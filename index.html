@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g368';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g369';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2407,6 +2407,11 @@ function birds(n,cx,cz,R,h,col,sz){const g=new THREE.BufferGeometry();g.setAttri
   const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P_=new THREE.Vector3(),Sc=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
   VEN.fx.push(dt=>{for(let i=0;i<n;i++){const b=B[i];b.a+=b.w*dt;b.f+=dt*(5+i%3);const fl=Math.sin(b.f)*(Math.sin(b.f*0.13+i)>0.2?1:0.15);// flap, then glide
       P_.set(b.cx+Math.cos(b.a)*b.r,b.h+Math.sin(b.a*2+i)*1.5,b.cz+Math.sin(b.a)*b.r);Q.setFromAxisAngle(Y,-b.a+(b.w>0?0:Math.PI));Sc.set(1,fl,1);M.compose(P_,Q,Sc);im.setMatrixAt(i,M)}im.instanceMatrix.needsUpdate=true})}
+function bugSwarm(cs,R,n){// little moths circling each light, flickering in its glow
+  const N=cs.length*n,pa=new Float32Array(N*3),sd=[];for(let i=0;i<N;i++)sd.push([rnd()*6.283,0.6+rnd()*0.9,(rnd()-0.5)*1.6,R*(0.3+rnd()*0.7)]);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pa,3));const m=new THREE.PointsMaterial({map:pTex(),size:0.16,color:0xfff3d6,transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,fog:false});
+  const p=new THREE.Points(g,m);p.frustumCulled=false;scene.add(p);
+  const up=()=>{const t=G.now||0;for(let i=0;i<N;i++){const c=cs[(i/n)|0],[a,w,h,r]=sd[i],an=a+t*w*2.2;pa[i*3]=c[0]+Math.cos(an)*r+Math.sin(t*3.1+a)*0.25;pa[i*3+1]=c[1]+h+Math.sin(t*2.3+a*3)*0.5;pa[i*3+2]=c[2]+Math.sin(an)*r}g.attributes.position.needsUpdate=true};up();VEN.fx.push(up)}
 function venueExtras(v,night,dusk){const{zc}=fz();
   if((v==='cage'||v==='roof')&&night&&CITYTOPS.length){// red warning lights on the tall towers, blinking together
     const pa=new Float32Array(CITYTOPS.length*3);CITYTOPS.forEach((t,i)=>pa.set(t,i*3));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pa,3));
@@ -2530,6 +2535,7 @@ function fieldTexture(hs){const sandF=sandF_();
       for(let i=0;i<70;i++){const xx=(rnd()-0.5)*2*HW,yy=FS.y0+rnd()*(110-FS.y0),r=PX*(1.5+rnd()*4),g=x.createRadialGradient(px(xx),py(yy),1,px(xx),py(yy),r),dry=rnd()<0.35;g.addColorStop(0,dry?'rgba(150,140,80,.35)':'rgba(120,170,80,.3)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px(xx)-r,py(yy)-r,2*r,2*r)}
       for(const[yy,r]of[[FS.start-5,3.2],[FS.start-1,2.2],[FS.start+8,2.4]]){const g=x.createRadialGradient(px(0),py(yy),1,px(0),py(yy),r*PX);g.addColorStop(0,'rgba(110,86,52,.75)');g.addColorStop(0.6,'rgba(110,86,52,.35)');g.addColorStop(1,'rgba(110,86,52,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}}
     else for(let y=-10;y<110;y+=5){x.fillStyle=sandF?((Math.floor((y+10)/5))%2?'#d9bd90':'#d5b98b'):(Math.floor((y+10)/5))%2?(wet?'#3b6a30':'#4b7d3b'):(wet?'#2f5927':'#3b6a2f');x.fillRect(0,py(y+5),W,5*PX+1)}
+    if(!yardF&&!sandF){const bw=W/8;for(let i=0;i<8;i++){x.fillStyle=i%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.045)';x.fillRect(i*bw,py(110),bw+1,py(0)-py(110))}}// mowed checkerboard
     const pc=document.createElement('canvas');pc.width=60;pc.height=135;const q=pc.getContext('2d');
     for(let i=0;i<60*135;i++){q.fillStyle=rnd()<0.5?`rgba(25,45,12,${rnd()*0.16})`:`rgba(140,150,70,${rnd()*0.09})`;q.fillRect(i%60,(i/60)|0,1,1)}
     x.imageSmoothingEnabled=true;if(!sandF)x.drawImage(pc,0,0,W,H);else{for(let i=0;i<60;i++){const xx=(rnd()-0.5)*2*HW,yy=FS.y0+rnd()*(110-FS.y0),r=PX*(2+rnd()*5),g=x.createRadialGradient(px(xx),py(yy),1,px(xx),py(yy),r),dk=rnd()<0.5;g.addColorStop(0,dk?'rgba(170,140,100,.28)':'rgba(255,245,225,.3)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px(xx)-r,py(yy)-r,2*r,2*r)}}
@@ -3234,6 +3240,7 @@ function buildHS(tut=true,dens=0.5){
     if(night){if(!FLARE)FLARE=new THREE.SpriteMaterial({map:canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,252,242,1)');g.addColorStop(0.08,'rgba(255,248,228,.95)');g.addColorStop(0.2,'rgba(255,236,196,.42)');g.addColorStop(0.5,'rgba(255,226,170,.12)');g.addColorStop(1,'rgba(255,220,160,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
       x.globalCompositeOperation='lighter';for(const a of[0,Math.PI/2]){const s=x.createLinearGradient(0,64,128,64);s.addColorStop(0,'rgba(255,240,210,0)');s.addColorStop(0.5,'rgba(255,240,210,.35)');s.addColorStop(1,'rgba(255,240,210,0)');x.save();x.translate(64,64);x.rotate(a);x.translate(-64,-64);x.fillStyle=s;x.fillRect(0,62,128,4);x.restore()}}),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false});
       const sp=new THREE.Sprite(FLARE);sp.scale.set(12,8,1);sp.position.set(x-sx*0.6,25.95,z);scene.add(sp)}}
+  if(night)try{bugSwarm([-1,1].flatMap(sx=>[-1,1].map(sz=>[sx*(r2+12)-sx*2.2,25.2,sz*36])),2.6,QUEST?14:24)}catch(e){}
   if(!tut)bowlCrowd(CR,night);
   // ---- home sideline practice gear (tutorial only: in a real game the teams bring their own)
   const e=HW*YD;if(tut){propParts(parts,'cooler',-(e+4.5),-4,Math.PI);propParts(parts,'cups',-(e+4.5),4,Math.PI);propParts(parts,'bottles',-(e+3.4),0,Math.PI);
@@ -4190,6 +4197,7 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
     else if(v==='dome'){buildBowl(dens,{dome:true});buildDome();buildBoards();buildSkyline();if(skycam)skycam.anchors=[[-40,44,-80],[40,44,-80],[-40,44,80],[40,44,80]]}
     else if(v==='college'){buildBowl(dens*0.85,{rows:34,rise:0.5,upper:false,roof:false,farEnd:false,college:true});buildBoards({ends:[-1],z:e=>e*(BOWL.Z0+12)});const an=buildTowers(night||dusk);if(skycam)skycam.anchors=an;buildCampus()}
     else{buildBowl(dens);buildBoards();buildSkyline()}
+    if((v==='pro'||v==='college')&&!night&&!snow&&!wet)try{birds(QUEST?5:8,0,0,70,48,0x26262a,0.7)}catch(e){}
   }
   STAD=scene.children.filter(o=>!preStad.has(o));
   worldTail(hs,wet,snow);LT0=null;applyPerf();applyTod();try{STAD=batchStatic(STAD)}catch(e){console.warn('batch',e)}
