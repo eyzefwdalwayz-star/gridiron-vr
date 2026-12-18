@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g364';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g365';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1324,7 +1324,7 @@ const OPPS={titans:{name:'Titans',color:'#b3122e',style:'Balanced',def:{},deep:1
   sharks:{name:'Sharks',color:'#0e7490',style:'Vertical attack',def:{C3:1.3,C1:1.3,C4:1.0},deep:2.2,quick:0.6,edge:{}}};
 
 // ---------- renderer / scene
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.debug.checkShaderErrors=false;// reading shader error logs makes the browser wait for each shader to finish building
 const MOBILE=matchMedia('(pointer:coarse)').matches,QUEST=/OculusBrowser|Quest|Pico/i.test(navigator.userAgent);let demoMode=false;// standalone headsets get the light build
 renderer.setPixelRatio(Math.min(devicePixelRatio,QUEST?1:MOBILE?1.25:1.5)); renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -2328,10 +2328,11 @@ const PYL=[];
 function pylonsBuild(){PYL.length=0;const geo=new THREE.BoxGeometry(0.1,0.46,0.1,1,4,1);geo.translate(0,0.23,0);{const P_=geo.attributes.position;for(let i=0;i<P_.count;i++){const y=P_.getY(i);if(y>0.45){P_.setX(i,P_.getX(i)*0.9);P_.setZ(i,P_.getZ(i)*0.9)}}geo.computeVertexNormals()}
   const pm=new THREE.MeshStandardMaterial({color:0xff6a13,roughness:0.75}),bm=new THREE.MeshStandardMaterial({color:0x1b1c1f,roughness:0.9}),base=new THREE.BoxGeometry(0.104,0.02,0.104);base.translate(0,0.01,0);
   for(const y of[0,-10,100,110])for(const sd of[-1,1]){if(y<FS.y0)continue;const g=new THREE.Group(),m=new THREE.Mesh(geo,pm),b=new THREE.Mesh(base,bm);m.castShadow=true;g.add(m,b);g.position.set(sd*HW*YD,0,zOf(y));scene.add(g);PYL.push({g,ax:0,az:0,vx:0,vz:0,hit:0})}}
-function pylonTick(dt){if(!PYL.length||!PYL[0].g.parent)return;const B_=NET.client&&NM.list?NM.list:ALL,L=QB.mesh&&!B_.includes(QB)?[...B_,QB]:B_,h=xrOn?headPos():null;
-  for(const q of PYL){const px=q.g.position.x,pz=q.g.position.z;q.hit-=dt;
-    const hitBy=(x,z,vx,vz)=>{const d=Math.hypot(x-px,z-pz),sp=Math.hypot(vx,vz);if(d<0.5&&sp>1&&q.hit<=0){const k=Math.min(1,sp/8)*(1-d/0.5)*7+1.5;q.vx+=vz/sp*k;q.vz-=vx/sp*k;q.hit=0.4}};
-    for(const p of L)hitBy(p.x,p.z,p.vx||0,p.vz||0);if(h&&VRB.sp>1){const dx=h.x-(VRB.lx??h.x),dz=h.z-(VRB.lz??h.z);hitBy(h.x,h.z,dx/Math.max(dt,1e-3),dz/Math.max(dt,1e-3))}
+// a player within half a metre knocks the pylon (no new arrays or closures each frame: this runs for every pylon, every frame)
+function pylonHit(q,x,z,vx,vz){const dx=x-q.g.position.x,dz=z-q.g.position.z,d2=dx*dx+dz*dz;if(d2>=0.25||q.hit>0)return;const sp=Math.sqrt(vx*vx+vz*vz);if(sp<=1)return;const d=Math.sqrt(d2),k=Math.min(1,sp/8)*(1-d/0.5)*7+1.5;q.vx+=vz/sp*k;q.vz-=vx/sp*k;q.hit=0.4}
+function pylonTick(dt){if(!PYL.length||!PYL[0].g.parent)return;const B_=NET.client&&NM.list?NM.list:ALL,xq=QB.mesh&&!B_.includes(QB),h=xrOn?headPos():null;
+  for(const q of PYL){q.hit-=dt;
+    for(const p of B_)pylonHit(q,p.x,p.z,p.vx||0,p.vz||0);if(xq)pylonHit(q,QB.x,QB.z,QB.vx||0,QB.vz||0);if(h&&VRB.sp>1){const dx=h.x-(VRB.lx??h.x),dz=h.z-(VRB.lz??h.z);pylonHit(q,h.x,h.z,dx/Math.max(dt,1e-3),dz/Math.max(dt,1e-3))}
     q.vx+=(-60*q.ax-5*q.vx)*dt;q.vz+=(-60*q.az-5*q.vz)*dt;q.ax=clamp(q.ax+q.vx*dt,-0.9,0.9);q.az=clamp(q.az+q.vz*dt,-0.9,0.9);q.g.rotation.set(q.ax,0,q.az)}
   if(h){VRB.lx=h.x;VRB.lz=h.z}}
 /* rain beads and snowflakes on the edge of your helmet view, outdoors with a helmet on. Rain drops slide down and run off, flakes melt */
@@ -2375,12 +2376,14 @@ function blindTick(dt){if(!xrOn||G.state!=='live'||G.mode==='tut'||QB.ai||QB.net
 function looseTick(){if(!xrOn||G.state!=='live'||G.mode==='tut')return;const c=meCarrier();if(!c||c===QB&&!G.qbRun)return;if(G.lsTip)return;
   const h=holdInfo();if(!h||h.dc<0.47||h.cov)return;let near=99;for(const d of D)if(d.down<=0)near=Math.min(near,dist(d,c));if(near>3)return;G.lsTip=1;buzz(h.hold,0.35,60)}
 function detailTick(dt){try{tmwTick()}catch(e){}try{blindTick(dt)}catch(e){}try{looseTick()}catch(e){}try{dirtTick()}catch(e){}try{pylonTick(dt)}catch(e){}try{visorTick(dt)}catch(e){}try{ballWetTick(dt)}catch(e){}}
-function divot(x,z,pw){if(!worldBuilt||isHome())return;if(!DIV.m){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const A=new Float32Array(DIV.N);DIV.aA=new THREE.InstancedBufferAttribute(A,1);DIV.aA.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aA',DIV.aA);
+// the divot mesh is made ahead of time (warmShaders) so the first divot of a game doesn't build a shader mid-play
+function divotMake(){if(DIV.m)return;const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const A=new Float32Array(DIV.N);DIV.aA=new THREE.InstancedBufferAttribute(A,1);DIV.aA.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aA',DIV.aA);
     const t=canvasTex(64,64,x_=>{x_.clearRect(0,0,64,64);for(let k=0;k<26;k++){const a=k/26*6.283,r=14+rnd()*12,px=32+Math.cos(a)*r*0.55,py=32+Math.sin(a)*r;const gg=x_.createRadialGradient(px,py,0,px,py,9);gg.addColorStop(0,'rgba(58,40,22,.85)');gg.addColorStop(1,'rgba(58,40,22,0)');x_.fillStyle=gg;x_.fillRect(0,0,64,64)}
       const c=x_.createRadialGradient(32,32,0,32,32,20);c.addColorStop(0,'rgba(40,27,14,.95)');c.addColorStop(1,'rgba(40,27,14,0)');x_.fillStyle=c;x_.fillRect(0,0,64,64)});
     const m=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     m.onBeforeCompile=sh=>{sh.vertexShader='attribute float aA;varying float vA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=aA;');sh.fragmentShader='varying float vA;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=vA;')};m.customProgramCacheKey=()=>'divot';
     DIV.m=new THREE.InstancedMesh(g,m,DIV.N);DIV.m.frustumCulled=false;DIV.m.renderOrder=1;DIV.life=new Float32Array(DIV.N);const M=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<DIV.N;i++)DIV.m.setMatrixAt(i,M)}
+function divot(x,z,pw){if(!worldBuilt||isHome())return;divotMake();
   if(DIV.m.parent!==scene){scene.add(DIV.m);DIV.life.fill(0);DIV.aA.array.fill(0)}const i=DIV.i;DIV.i=(i+1)%DIV.N;const sz=0.16+0.16*Math.min(1.6,pw),M=new THREE.Matrix4().compose(new THREE.Vector3(x+(rnd()-0.5)*0.2,0.012,z+(rnd()-0.5)*0.2),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),rnd()*6.283),new THREE.Vector3(sz*(0.7+rnd()*0.3),1,sz*(1+rnd()*0.6)));
   DIV.m.setMatrixAt(i,M);DIV.m.instanceMatrix.needsUpdate=true;DIV.life[i]=14;DIV.aA.array[i]=S.prec==='snow'?0.5:0.8;DIV.aA.needsUpdate=true}
 function divotTick(dt){if(!DIV.m||!DIV.m.parent)return;let ch=false;for(let i=0;i<DIV.N;i++)if(DIV.life[i]>0){DIV.life[i]-=dt;const a=Math.min(S.prec==='snow'?0.5:0.8,Math.max(0,DIV.life[i]/4)*0.8);if(Math.abs(DIV.aA.array[i]-a)>0.004){DIV.aA.array[i]=a;ch=true}}if(ch)DIV.aA.needsUpdate=true}
@@ -7056,6 +7059,24 @@ let errT=0;function showErr(e){console.error(e);const now=performance.now();if(n
 addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhandledrejection',e=>showErr(e.reason));
 renderer.setAnimationLoop((t,frame)=>{try{loopBody(t,frame)}catch(e){showErr(e);try{draw(camera)}catch(_){}}});// keep drawing even if one step failed, so the headset never freezes
 const PERF={acc:0,n:0,lvl:0};
+// shader warm-up: three.js builds a shader the first time an object is drawn, which freezes a headset for a moment. The load-time
+// warm-up only saw what was visible then, so the standing crowd, towels, effects, shadow passes and swapped player models were
+// built mid-play. This compiles everything in the scene, hidden or not (shadow versions too), and re-runs in quiet moments
+// (pre-snap, menus, between plays) whenever the scene has changed
+const WARM={k:'',t:0,rt:null};
+function warmShaders(force){const mi=renderer.info.memory,k=mi.geometries+':'+mi.textures+':'+scene.children.length+':'+renderer.shadowMap.enabled;if(!force&&k===WARM.k)return;WARM.k=k;
+  const hid=[],cul=[],cs=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}if(o.frustumCulled&&(o.isMesh||o.isPoints||o.isLine)){cul.push(o);o.frustumCulled=false}if(o.isMesh&&!o.castShadow&&!o.material?.transparent){cs.push(o);o.castShadow=true}});// players switch their shadows on and off with distance
+  const n0=renderer.info.programs.length;
+  try{renderer.compile(scene,camera)}catch(e){}
+  if(renderer.shadowMap.enabled){// shadow (depth) shaders are only built by a real shadow pass: one into a 1x1 target
+    const xr=renderer.xr.enabled,sa=renderer.shadowMap.autoUpdate,cur=renderer.getRenderTarget();
+    try{if(!WARM.rt)WARM.rt=new THREE.WebGLRenderTarget(1,1);renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.setRenderTarget(WARM.rt);
+      const lm=camera.layers.mask;camera.layers.mask=0;try{renderer.render(scene,camera)}finally{camera.layers.mask=lm}}catch(e){}// the camera sees nothing, so only the shadow pass draws
+    renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa;renderer.shadowMap.needsUpdate=true}
+  for(const o of hid)o.visible=false;for(const o of cul)o.frustumCulled=true;for(const o of cs)o.castShadow=false;
+  try{if(worldBuilt&&!isHome()){divotMake();if(DIV.m.parent!==scene)renderer.compile(DIV.m,camera,scene)}}catch(e){}
+  return renderer.info.programs.length-n0}
+function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if(st==='menu'||st==='presnap'||st==='wait'||st==='final'||G.paused)warmShaders()}
 function perfStep(){PERF.lvl++;
   if(PERF.lvl===1){if(sun)sun.castShadow=false;scene.traverse(o=>{if(o.userData?.blob){o.userData.blob.material.opacity=0.3;o.userData.blob.scale.setScalar(1)}})}
   if(PERF.lvl>=2&&rain?.userData.n)rain.geometry.setDrawRange(0,Math.round(rain.userData.n*(PERF.lvl>=3?0.45:0.7)));/* thinner rain or snow when the headset is struggling */
@@ -7140,7 +7161,7 @@ const HKA={last:0};
 setInterval(()=>{try{if(!(NET.match&&!NET.client&&G.mode==='match'))return;const now=performance.now();if(!HKA.last||now-HKA.last<250)return;
   try{tick(0.05)}catch(e){}try{humanPoseTick(0.05)}catch(e){}}catch(e){}},50);/* with no frames everyone else froze on "Waiting for the room maker" */
 function loopBody(t,frame){HKA.last=performance.now();
-  const dt=Math.min(0.05,clockEl.getDelta());mpvShared(dt);fpsTick(dt);try{downFadeTick(dt)}catch(e){}
+  const dt=Math.min(0.05,clockEl.getDelta());try{warmTick(dt)}catch(e){}mpvShared(dt);fpsTick(dt);try{downFadeTick(dt)}catch(e){}
   if(xrOn&&G.state&&G.state!=='menu'&&dt<0.25){PERF.acc+=dt;PERF.n++;if(PERF.acc>3){const avg=PERF.acc/PERF.n,tg=renderer.xr.getSession?.()?.frameRate||72;PERF.acc=PERF.n=0;if(avg>1.12/tg&&PERF.lvl<4)perfStep()}}// steps down when it runs about 10% under the headset's frame rate
   if(xrOn){readXR();mgTick(dt);if(needPlace&&renderer.xr.isPresenting){const[a,b,f]=needPlace;needPlace=false;placeQB(a,b,f||0)}}
   if(G.state&&G.state!=='menu'){
@@ -11336,7 +11357,7 @@ async function boot(){
   createTeams();setupPlay();G.state='menu';
   ldSet(80,'Warming up…');await nap(60);
   rig.position.set(18,9,zOf(G.los)+16);rig.rotation.y=0.75;camera.rotation.set(-0.35,0,0);
-  try{renderer.compile(scene,camera)}catch(e){}
+  try{warmShaders(true)}catch(e){}
   ldSet(100,'Ready for kickoff');
   if(isNewPlayer()){$('ldGo').textContent='Start the tutorial';$('ldSkip').classList.remove('hide');$('ldStep').textContent='First time here? The tutorial teaches you everything in about 5 minutes.';
     if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('ldGo').textContent='Tutorial on screen';$('ldGo').classList.add('alt')}}).catch(()=>{})}
