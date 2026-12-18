@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g363';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g364';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -711,7 +711,7 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
   <div class="ldbar" role="progressbar" aria-label="Loading"><div class="fill" id="ldFill"></div><div class="mk" id="ldBall"></div></div>
   <div class="ldrow"><span id="ldStep">Loading…</span><span id="ldPct">0%</span></div>
   <div class="note" id="ldTip"></div>
-  <div class="ldbtns"><button id="ldGoVR" class="hide">Start the tutorial in VR</button><button id="ldGo" class="hide">Tap to continue</button><button id="ldSkip" class="hide ldlink">Skip the tutorial</button></div>
+  <div class="ldbtns"><button id="ldGoVR" class="hide">VR mode</button><button id="ldGo" class="hide">Tap to continue</button><button id="ldSkip" class="hide ldlink">Skip the tutorial</button></div>
 </div></div>
 <div id="fps" class="hide">-- FPS</div>
 <div id="tut" class="hide"><div class="tc"><span id="tC"></span><button id="tSkip" class="tskip">Skip step ›</button></div><div class="tp"><i id="tP"></i></div><div id="tT"></div><div id="tB"></div><div id="tS"></div></div>
@@ -11339,14 +11339,20 @@ async function boot(){
   try{renderer.compile(scene,camera)}catch(e){}
   ldSet(100,'Ready for kickoff');
   if(isNewPlayer()){$('ldGo').textContent='Start the tutorial';$('ldSkip').classList.remove('hide');$('ldStep').textContent='First time here? The tutorial teaches you everything in about 5 minutes.';
-    if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('ldGoVR').classList.remove('hide');$('ldGo').textContent='Tutorial on screen';$('ldGo').classList.add('alt')}}).catch(()=>{})}
+    if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('ldGo').textContent='Tutorial on screen';$('ldGo').classList.add('alt')}}).catch(()=>{})}
   else $('ldGo').textContent='Continue';
-  $('ldGo').classList.remove('hide');$('ldGo').focus();
+  /* VR mode, for everyone: always on the start screen. A headset goes straight in; anywhere else it says what's needed */
+  $('ldGoVR').classList.remove('hide');$('ldGo').classList.remove('hide');
+  if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{ldGoVR.ok=ok;if(ok){$('ldGo').classList.add('alt');$('ldGoVR').focus()}}).catch(()=>{});
+  if(document.activeElement!==$('ldGoVR'))$('ldGo').focus();
 }
 function isNewPlayer(){return!PROF.tut&&!(PROF.builds||[]).some(Boolean)}
+const ldGoVR={ok:null};
 function ldLeave(){initAudio();loadUISounds();clearInterval(tipTimer);$('loading').classList.add('hide')}
 $('ldGo').onclick=()=>{ldLeave();if(isNewPlayer()){xrOn=false;demoMode=false;startTutorial();$('cross').classList.add('hide')}else{startPractice();showHub()}};
-$('ldGoVR').onclick=()=>{ldLeave();xrStart(startTutorial)};
+$('ldGoVR').onclick=()=>{
+  if(!navigator.xr||ldGoVR.ok===false){$('ldStep').textContent=navigator.xr?'No VR headset found. Open this page in the Meta Quest Browser to play in VR.':window.isSecureContext?'No VR here. Open this page in the Meta Quest Browser to play in VR.':'VR needs a secure link: open the https:// address of the game in the Meta Quest Browser.';return}
+  ldLeave();xrStart(isNewPlayer()?startTutorial:startPractice).then(()=>{if(!xrOn){tip('Could not start VR · playing on screen');$('ldGo').onclick()}})};/* if the headset refuses, you land on screen instead of a blank page *//* straight into the headset: new players to the tutorial, everyone else onto the practice field */
 $('ldSkip').onclick=()=>{ldLeave();PROF.tut=true;profSave();startPractice();showHub()};
 $('tSkip').onclick=()=>tutSkip();
 boot();
