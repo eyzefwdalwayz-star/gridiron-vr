@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g365';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g366';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2020,7 +2020,7 @@ function mannParts(o){const HEL=!o.ref&&!o.coach&&!o.pom&&!o.noHelm,AKk=o.armK||
     for(let i=0;i<P_.count;i++){const x=P_.getX(i),y=P_.getY(i),z=P_.getZ(i);uv.push(0.5-Math.atan2(x,-(z-czAt(y)))/(Math.PI*2),(y-y0)/(y1-y0));P_.setXYZ(i,x+N_.getX(i)*0.0028,y+N_.getY(i)*0.0028,z+N_.getZ(i)*0.0028)}
     for(let t=0;t<uv.length;t+=6){const us=[uv[t],uv[t+2],uv[t+4]];if(Math.max(...us)-Math.min(...us)>0.5)for(let q=0;q<3;q++)if(uv[t+q*2]<0.5)uv[t+q*2]+=1}// faces across the back seam wrap instead of smearing the whole texture
     g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.translate(0,-MJ.body[1],0);shell=g}
-  const R={body,head,hair,vis,root,shell,sl:[slv(-1),slv(1)],gl:[glv(-1),glv(1)],th:[thigh(-1),thigh(1)],sh:[shin(-1),shin(1)]};MGC.set(key,R);return R}
+  const R={body,head,hair,vis,root,shell,sl:[slv(-1),slv(1)],gl:[glv(-1),glv(1)],th:[thigh(-1),thigh(1)],sh:[shin(-1),shin(1)]};MGC.set(key,R);if(MGC.size>48)MGC.delete(MGC.keys().next().value);return R}// a body-shape cache, capped: new random players every game made it grow without end
 // ---------- the helmet (uploaded casco_v2 model): shell, facemask, inner pads, chin strap and cup, clips. Fitted over the mannequin skull.
 const HELM={raw:null,geo:{}},HELMF={s:0.129,c:[0,0.312,-0.0247],at:[0,1.776,-0.09],tilt:-0.3};
 function helmRaw(){if(HELM.raw)return HELM.raw;const J=JSON.parse(document.getElementById('helmData').textContent),mn=J.mn,mx=J.mx,b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer,out={};
@@ -2051,7 +2051,10 @@ function helmTuck(g){const P=g.attributes.position,c=[HELMF.at[0]-MJ.neck[0],HEL
 // printed arm sleeves: fade, stripes or carbon weave, painted vertex by vertex (a = round the arm, t = along it)
 function slvPat(c,P,y0=0,y1=-0.3){const A=new THREE.Color(c),B=new THREE.Color(P.acc||'#000');return(a,y)=>{let t=clamp((y0-y)/(y0-y1),0,1);if(P.pat==='grad')return A.clone().lerp(B,t);
   if(P.pat==='stripe')return(t>0.12&&t<0.2)||(t>0.26&&t<0.31)?B.clone():A.clone();if(P.pat==='carbon')return((Math.floor((a+Math.PI)*6)+Math.floor(t*20))%2)?A.clone():B.clone();return A.clone()}}
-function mergeParts(list,at,local){const gs=list.map(([g,c])=>{let x=g.index?g.toNonIndexed():g.clone();if(!local)x.translate(-at[0],-at[1],-at[2]);if(x.attributes.uv)x.deleteAttribute('uv');
+// parts stay indexed when merged: un-indexing repeated every shared vertex, so a player's body held about 4x the vertices it needed
+// (memory on the headset, and skinning work for its graphics chip every frame). Shapes without an index get a plain 0..n-1 one
+function idxd(x){if(!x.index){const n=x.attributes.position.count,a=n>65535?new Uint32Array(n):new Uint16Array(n);for(let i=0;i<n;i++)a[i]=i;x.setIndex(new THREE.BufferAttribute(a,1))}return x}
+function mergeParts(list,at,local){const gs=list.map(([g,c])=>{let x=idxd(g.clone());if(!local)x.translate(-at[0],-at[1],-at[2]);if(x.attributes.uv)x.deleteAttribute('uv');
     if(c){const n=x.attributes.position.count,a=new Float32Array(n*3),cc=new THREE.Color(c);for(let i=0;i<n;i++){a[i*3]=cc.r;a[i*3+1]=cc.g;a[i*3+2]=cc.b}x.setAttribute('color',new THREE.BufferAttribute(a,3))}return x});
   return mergeGeometries(gs,false)}// keeps each shape's own smooth normals
 
@@ -2253,7 +2256,7 @@ const TWM={};const towelMat=(c,P)=>{const k=c+JSON.stringify(P||0);if(TWM[k])ret
 // the body's big pieces (torso, pads, upper arms, legs) become one skinned mesh tied to the same joints, so a player is a few draws instead of a dozen
 function skinParts(g,list){list=list.filter(([geo])=>geo);if(list.length<2){for(const[geo,par]of list){const m=new THREE.Mesh(geo,MANNM);m.castShadow=true;par.add(m)}return}
   g.updateMatrixWorld(true);const bones=[...new Set(list.map(l=>l[1]))],inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),gs=[];
-  for(const[geo,par]of list){let x=geo.index?geo.toNonIndexed():geo.clone();for(const k of Object.keys(x.attributes))if(k!=='position'&&k!=='normal'&&k!=='color')x.deleteAttribute(k);
+  for(const[geo,par]of list){let x=idxd(geo.clone());for(const k of Object.keys(x.attributes))if(k!=='position'&&k!=='normal'&&k!=='color')x.deleteAttribute(k);
     x.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,par.matrixWorld));const n=x.attributes.position.count,bi=new Uint16Array(n*4),bw=new Float32Array(n*4),b=bones.indexOf(par);
     for(let i=0;i<n;i++){bi[i*4]=b;bw[i*4]=1}x.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(bi,4));x.setAttribute('skinWeight',new THREE.Float32BufferAttribute(bw,4));gs.push(x)}
   const mg=mergeGeometries(gs,false);gs.forEach(x=>x.dispose());if(!mg){for(const[geo,par]of list){const m=new THREE.Mesh(geo,MANNM);m.castShadow=true;par.add(m)}return}
@@ -2932,10 +2935,11 @@ function bakePerson(o,pose,W,out,hold){MLO=QUEST?0.15:0.45;const m=makeModelMann
   if(hold==='cam'){const c=new THREE.Mesh(merged([[BOX,'#1d1d1d',M4(0,0,0,0.14,0.12,0.2)],[CYL,'#111',M4(0,0,-0.16,0.045,0.18,0.045,Math.PI/2,0,0)]]),VC);c.position.set(0.12,-0.3,-0.14);u.elR.add(c)}
   m.applyMatrix4(W);m.updateMatrixWorld(true);
   m.traverse(ob=>{if(!ob.isMesh||!ob.visible||ob===u.blob)return;const mat=Array.isArray(ob.material)?ob.material[0]:ob.material;if(mat.map&&!mat.vertexColors)return;// number decals stay off the baked copy
-    const g=ob.geometry.index?ob.geometry.toNonIndexed():ob.geometry,pos=g.attributes.position,n=pos.count,pa=new Float32Array(n*3),ca=new Float32Array(n*3),col=g.attributes.color,b=mat.color||new THREE.Color(1,1,1),vc=col&&mat.vertexColors;
+    const g=ob.geometry,pos=g.attributes.position,n=pos.count,pa=new Float32Array(n*3),ca=new Float32Array(n*3),col=g.attributes.color,b=mat.color||new THREE.Color(1,1,1),vc=col&&mat.vertexColors;
     for(let i=0;i<n;i++){_bk.fromBufferAttribute(pos,i);if(ob.isSkinnedMesh)ob.applyBoneTransform(i,_bk);_bk.applyMatrix4(ob.matrixWorld);pa[i*3]=_bk.x;pa[i*3+1]=_bk.y;pa[i*3+2]=_bk.z;
       ca[i*3]=(vc?col.getX(i):1)*b.r;ca[i*3+1]=(vc?col.getY(i):1)*b.g;ca[i*3+2]=(vc?col.getZ(i):1)*b.b}
-    const out_=new THREE.BufferGeometry();out_.setAttribute('position',new THREE.BufferAttribute(pa,3));out_.setAttribute('color',new THREE.BufferAttribute(ca,3));out.push(out_)})}
+    let out_=new THREE.BufferGeometry();out_.setAttribute('position',new THREE.BufferAttribute(pa,3));out_.setAttribute('color',new THREE.BufferAttribute(ca,3));
+    if(g.index){out_.setIndex(g.index);out_=out_.toNonIndexed()}out.push(out_)})}// each shared vertex is posed once, then spread back out to triangles
 // vertex clustering: snap the baked sideline people to a fine grid and merge what lands together. Quick, and on Quest it takes
 // out most of the triangles in shapes you only ever see from across the field
 function clusterSimplify(g,cell){const P=g.attributes.position,C=g.attributes.color,I=g.index?g.index.array:null,n=P.count,map=new Map(),rep=new Int32Array(n),sum=[],cnt=[];
@@ -4133,7 +4137,7 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
   CHEER=null;const hs=!!opt.empty,v=hs?'hs':(S.venue||'pro'),dome=INDOORV(v),roofV=v==='roof';setFieldSize(v);G.venue=v;CRW.vs={pro:1,dome:1.2,college:1.05,hs:0.5,indoor:0.001,roof:0.001}[v]||1;
   const night=!hs&&!dome&&S.wx==='night',wet=!hs&&!dome&&S.prec==='rain',dusk=!hs&&!dome&&S.wx==='dusk',snow=!hs&&!dome&&S.prec==='snow';VC.roughness=wet?0.42:0.62;BOYM.roughness=wet?0.45:0.72;FLASH=null;
   shadowsOn=S.gfx==='high'||(S.gfx==='auto'&&(QUEST||xrOn||!MOBILE));SHL.key=null;
-  scene.clear();VEN.fx.length=0;CITYTOPS.length=0;scene.add(rig);crowdMeshes=[];chainCrew=null;skycam=null;ribbon=null;FLAG=null;
+  gpuDrop(scene);scene.clear();VEN.fx.length=0;CITYTOPS.length=0;scene.add(rig);crowdMeshes=[];chainCrew=null;skycam=null;ribbon=null;FLAG=null;
   scene.background=null;
   if(opt.arena){buildArena();worldTail(true);return}
   if(opt.locker){buildLocker();worldTail(true);STAD=[];return}
@@ -4554,9 +4558,9 @@ function makePlayer(role,team){
     stam:1,hist:[],job:'idle',eng:null,stun:0,down:0,freeT:0,lostT:0,tkCd:0,face:0};
 }
 function createTeams(){
-  if(QB.mesh){scene.remove(QB.mesh);QB.mesh=null}
-  for(const p of ALL)scene.remove(p.mesh);for(const r of REFS)scene.remove(r.mesh);
-  for(const p of TEAMS.extra||[])scene.remove(p.mesh);
+  if(QB.mesh){gpuDrop(QB.mesh);scene.remove(QB.mesh);QB.mesh=null}
+  for(const p of ALL){if(p.mesh)gpuDrop(p.mesh);scene.remove(p.mesh)}for(const r of REFS){if(r.mesh)gpuDrop(r.mesh);scene.remove(r.mesh)}
+  for(const p of TEAMS.extra||[]){if(p.mesh)gpuDrop(p.mesh);scene.remove(p.mesh)}
   ME.role=NET.match&&NM.oneVone?'CB1':userRole();ME.pos=POS[ME.role];if(PROF.player&&POSDEF[PROF.player.pos].side==='D'){ME.num=PROF.num;ME.name='You'}else ME.num=54;
   const HO=OFF.map(r=>makePlayer(r,'O')),AD=DEF.map(r=>makePlayer(r,'D')),AO=OFF.map(r=>makePlayer(r,'O')),HD=DEF.filter(r=>r!==ME.role).map(r=>makePlayer(r,'D'));
   // away players on offense use the base (non-difficulty) ratings scaled by difficulty so the AI offense matches the level
@@ -7076,7 +7080,26 @@ function warmShaders(force){const mi=renderer.info.memory,k=mi.geometries+':'+mi
   for(const o of hid)o.visible=false;for(const o of cul)o.frustumCulled=true;for(const o of cs)o.castShadow=false;
   try{if(worldBuilt&&!isHome()){divotMake();if(DIV.m.parent!==scene)renderer.compile(DIV.m,camera,scene)}}catch(e){}
   return renderer.info.programs.length-n0}
-function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if(st==='menu'||st==='presnap'||st==='wait'||st==='final'||G.paused)warmShaders()}
+// graphics memory: three.js keeps a model's shapes and textures on the graphics chip until they are disposed. Whole worlds
+// (scene.clear) and player models were dropped without that, so every world switch and every match piled up more until the
+// headset browser ran out of memory. What leaves the scene is noted here, and in the next quiet moment anything the scene
+// no longer uses is freed. Freeing is always safe: if something comes back later it is simply uploaded again
+const GPUF={g:new Set(),t:new Set(),s:new Set(),n:0};
+function gpuCollect(root,G_,T_,S_){if(!root)return;const tex=v=>{if(v&&v.isTexture)T_.add(v)};
+  root.traverse(o=>{if(o.geometry)G_.add(o.geometry);if(o.isSkinnedMesh&&o.skeleton&&S_)S_.add(o.skeleton);
+    const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of ms){for(const k in m)tex(m[k]);if(m.uniforms)for(const k in m.uniforms)tex(m.uniforms[k]?.value)}});
+  tex(root.background);tex(root.environment)}
+function gpuDrop(o){GPUF.prune=true;try{gpuCollect(o,GPUF.g,GPUF.t,GPUF.s)}catch(e){}}// call with whatever is being taken out of the scene
+function gpuFree(){if(!GPUF.g.size&&!GPUF.t.size&&!GPUF.s.size&&!GPUF.prune)return 0;GPUF.prune=false;const g=new Set(),t=new Set(),sk=new Set();gpuCollect(scene,g,t,sk);
+  for(const a of[QB,...(ALL||[]),...(REFS||[])])if(a?.mesh)gpuCollect(a.mesh,g,t,sk);// players about to be put back stay
+  let n=0;for(const x of GPUF.g)if(!g.has(x)){x.dispose();n++}for(const x of GPUF.t)if(!t.has(x)&&!x.isRenderTargetTexture){x.dispose();n++}for(const x of GPUF.s)if(!sk.has(x))x.dispose();
+  GPUF.g.clear();GPUF.t.clear();GPUF.s.clear();GPUF.n+=n;
+  // the body-detail and towel lists held old players for good (their parts still had a parent: the old model), keeping each model's data alive
+  const keep=new Set([scene]);for(const a of[QB,...(ALL||[]),...(REFS||[])])if(a?.mesh)keep.add(a.mesh);const live=o=>{let q=o;while(q.parent)q=q.parent;return keep.has(q)||keep.has(o)};
+  for(const L of[PLOD,TWS])for(const o of L)if(!live(o))L.delete(o);
+  try{if(!HL.pend&&HL.list.some(g=>!live(g)))hlReset()}catch(e){}// the highlight recorder kept recording (and holding) every old player too
+  return n}
+function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if((st==='menu'||st==='presnap'||st==='wait'||st==='final'||st==='net'||st==='tutorial'||G.paused)&&worldBuilt)try{gpuFree()}catch(e){}if(st==='menu'||st==='presnap'||st==='wait'||st==='final'||G.paused)warmShaders()}
 function perfStep(){PERF.lvl++;
   if(PERF.lvl===1){if(sun)sun.castShadow=false;scene.traverse(o=>{if(o.userData?.blob){o.userData.blob.material.opacity=0.3;o.userData.blob.scale.setScalar(1)}})}
   if(PERF.lvl>=2&&rain?.userData.n)rain.geometry.setDrawRange(0,Math.round(rain.userData.n*(PERF.lvl>=3?0.45:0.7)));/* thinner rain or snow when the headset is struggling */
@@ -8641,7 +8664,7 @@ function pfModel(pf,home){const K=teamKit(home!==false&&home!=='#2f6fd6'&&home!=
   {const pp=b.player=Object.assign({},b.player);if(!POSDEF[pp.pos])pp.pos='WR';if(!POSDEF[pp.pos].arch[pp.arch])pp.arch=Object.keys(POSDEF[pp.pos].arch)[0];if(!BODY[pp.body])pp.body='bal'}
   const keep=bSnap();let o;try{bLoad(b);o=applyProf({jersey:tm,trim:'#ffffff',helm:tm,pants:'#25282e',pstripe:tm,legging:'#1b1c20',cleat:'#f4f4f4',sole:tm,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num:b.num,name:''},true)}finally{bLoad(keep)}
   try{o.bulk=myBulk(b.player.pos)}catch(e){}Object.assign(o,K);o.num=b.num;return makeModel(o)}
-function netSwapMesh(holder,m){const old=holder.mesh;if(old){m.position.copy(old.position);m.rotation.copy(old.rotation);m.visible=old.visible;m.userData.face=old.userData?.face??0;scene.remove(old)}if(m.userData.blob)m.userData.blob.visible=true;holder.mesh=m;scene.add(m)}
+function netSwapMesh(holder,m){const old=holder.mesh;if(old){m.position.copy(old.position);m.rotation.copy(old.rotation);m.visible=old.visible;m.userData.face=old.userData?.face??0;scene.remove(old);if(old!==m)gpuDrop(old)}if(m.userData.blob)m.userData.blob.visible=true;holder.mesh=m;scene.add(m)}
 const NMTC={red:'#d0312d',blue:'#2f6fd6'};
 /* the team's uniform: Red wears the home kit of its team, Blue wears the white away kit of its team, exactly like the CPU players */
 function teamKit(home){const hc=S.homeColor||'#d0312d',ac=AWAY.color||'#2f6fd6',hn=String(S.home||'Red'),an=String(AWAY.name||'Blue');
@@ -8841,7 +8864,7 @@ function mpClear(){for(const p of MP.peers.values())scene.remove(p.av);MP.peers.
 const _pvA=new THREE.Vector3(),_pvB=new THREE.Vector3(),_pvQ=new THREE.Quaternion();
 function peerModel(nr,p){const pf=gmPf(nr),plz=G.mode==='tut'&&!!TUT.plaza,raw=pf?JSON.stringify([pf.look,pf.equip,pf.num,pf.player?.pos,MATCH.teams[nr],plz]):'none';// no helmets in the Plaza
   if(p.mk===raw&&p.m)return p.m;const tn=performance.now();if(tn-(p.mkT||0)<2000)return p.m||null;p.mkT=tn;p.mk=raw;if(!pf)return null;
-  try{if(p.m){scene.remove(p.m);p.m=null}const tm=MATCH.teams[nr]==='blue'?'#2f7bff':MATCH.teams[nr]==='red'?'#d0312d':(S.homeColor||'#c8102e');
+  try{if(p.m){scene.remove(p.m);gpuDrop(p.m);p.m=null}const tm=MATCH.teams[nr]==='blue'?'#2f7bff':MATCH.teams[nr]==='red'?'#d0312d':(S.homeColor||'#c8102e');
     const b={name:pf.n,num:pf.num??12,hand:'right',look:Object.assign({},PROF.look||{},pf.look&&typeof pf.look==='object'?pf.look:{}),equip:pf.equip||{},player:pf.player||{pos:'WR',arch:'',body:'bal',xp:0}};
     {const pp=b.player=Object.assign({},b.player);if(!POSDEF[pp.pos])pp.pos='WR';if(!POSDEF[pp.pos].arch[pp.arch])pp.arch=Object.keys(POSDEF[pp.pos].arch)[0];if(!BODY[pp.body])pp.body='bal'}
     readSettings();const keep=bSnap();let o;try{bLoad(b);o=applyProf({jersey:tm,trim:'#ffffff',helm:tm,pants:'#25282e',pstripe:tm,legging:'#1b1c20',cleat:'#f4f4f4',sole:tm,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num:b.num,name:''},true)}finally{bLoad(keep)}
