@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g360';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g361';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -8514,8 +8514,8 @@ function ringTick(){if(!NET.on||!mpN()||!worldBuilt){for(const r of RINGS.m.valu
 // matches: real players are shown the way practice shows them (their own head and hands driving the model), never the CPU's canned
 // animations. Only a tackle (the fall and getting up) is left to the game
 function humanPoseTick(dt){if(!NET.match||G.mode!=='match'||!worldBuilt)return;const L=netList(),me=mpMe(),pairs=NET.client?(NM.last&&NM.last.n)||[]:nmMap(L);
-  for(let i=0;i+1<pairs.length;i+=2){const nr=pairs[i+1],p=L[pairs[i]];if(nr===me||!p||!p.mesh||!p.mesh.visible)continue;const pe=MP.peers.get(nr);
-    if(!pe||!pe.rx||G.now-(pe.rxAt||0)>1.5||p.down>0||p.cDown||p.netDown){if(p.down>0||p.cDown||p.netDown){p.mesh.userData._hp=0;if(pe){pe.cr=null;pe.fl=null;pe.wasDown=true}}if(p.mesh.scale.x!==1&&!(p.down>0||p.cDown))p.mesh.scale.setScalar(1);continue}
+  for(let i=0;i+1<pairs.length;i+=2){const nr=pairs[i+1],p=L[pairs[i]];if(nr===me||!p||!p.mesh||!p.mesh.visible)continue;const pe=MP.peers.get(nr),dn=p.down>0||(!NET.client&&nr===QB.net&&p.mesh===QB.mesh&&QB.down>0);/* the quarterback's slot is a stand-in object: his fall is on QB */
+    if(!pe||!pe.rx||G.now-(pe.rxAt||0)>1.5||dn||p.cDown||p.netDown){if(dn||p.cDown||p.netDown){p.mesh.userData._hp=0;if(pe){pe.cr=null;pe.fl=null;pe.wasDown=true}}if(p.mesh.scale.x!==1&&!(dn||p.cDown))p.mesh.scale.setScalar(1);continue}
     if(pe.m!==p.mesh){pe.m=p.mesh;pe.px={live:true,team:p.team||'O',pos:'WR',x:p.x||0,z:p.z||0,vx:0,vz:0,down:0,act:null,job:'idle',hist:[],eng:null,stun:0,mesh:p.mesh};pe.lx=null}
     if(pe.wasDown){pe.wasDown=false;pe.upT=0.6}
     if(pe.av)pe.av.visible=false;p.mesh.userData._hp=performance.now();try{peerPose(pe,pe.rx,dt,false)}catch(e){}}
@@ -8670,10 +8670,10 @@ function netHostTick(dt){try{netEngSync()}catch(e){}
   if(NM.float&&G.state==='presnap'&&xrOn&&!G.paused){for(const c of ctrls){if(!c.src||!c.cur.grip)continue;c.g.getWorldPosition(_gh);if(_gh.distanceTo(ballMesh.position)<0.4){netGrab(mpMe());break}}}
   if(NM.float&&G.state==='presnap'&&!xrOn&&G.poss==='home'&&TUT.click)netGrab(mpMe());
   // a remote quarterback moves where he walks
-  if(QB.net&&NM.in[QB.net]){const t=NM.in[QB.net],dx=t.x-QB.x,dz=t.z-QB.z,d=Math.hypot(dx,dz),sp=Math.min(9,d/0.07);if(d<0.05){QB.vx=QB.vz=0}else{QB.vx=dx/d*sp;QB.vz=dz/d*sp}QB.x+=QB.vx*dt;QB.z+=QB.vz*dt}
+  if(QB.net&&NM.in[QB.net]&&!(QB.down>0)){const t=NM.in[QB.net],dx=t.x-QB.x,dz=t.z-QB.z,d=Math.hypot(dx,dz),sp=Math.min(9,d/0.07);if(d<0.05){QB.vx=QB.vz=0}else{QB.vx=dx/d*sp;QB.vz=dz/d*sp}QB.x+=QB.vx*dt;QB.z+=QB.vz*dt}
   for(const p of NM.ghosts||[]){if(p.mesh)p.mesh.visible=false;if(G.state!=='live')netGhost(p)}
   if(NM.t>0)return;NM.t=1/20;const a=[];const r3=v=>Math.round(v*1000)/1000;
-  for(const p of L){const g=p.mesh;if(g&&g.userData.root){const u=g.userData;let vis=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))?1:0):g===QB.mesh?1:(g===TEAMS.qbH||g===TEAMS.qbA)?0:(g.visible?1:0);if(vis&&p.net&&(p.down>0))vis=2;
+  for(const p of L){const g=p.mesh;if(g&&g.userData.root){const u=g.userData;let vis=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))?1:0):g===QB.mesh?1:(g===TEAMS.qbH||g===TEAMS.qbA)?0:(g.visible?1:0);if(vis&&((p.net&&p.down>0)||(g===QB.mesh&&QB.net&&QB.down>0)))vis=2;
       a.push(r3(g.position.x),r3(g.position.z),r3(g.rotation.y),vis,r3(u.root.rotation.x),r3(u.root.rotation.y),r3(u.root.rotation.z),r3(u.root.position.y+g.position.y),r3(u.body.rotation.x),r3(u.body.rotation.y),r3(u.head.rotation.x),r3(u.head.rotation.y));for(const k of JN)a.push(r3(u[k].rotation.x),r3(u[k].rotation.z))}
     else{const yaw=p===ME?Math.atan2(-camDir().x,-camDir().z):Math.atan2(-(p.vx||0),-(p.vz||0.001));const on=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))?1:0):(ALL.includes(p)?1:0);a.push(r3(p.x||0),r3(p.z||0),r3(yaw),on,0,0,0,0,0,0,0,0);for(const k of JN)a.push(0,0)}}
   const q=ballMesh.quaternion;a.push(r3(ballMesh.position.x),r3(ballMesh.position.y),r3(ballMesh.position.z),r3(q.x),r3(q.y),r3(q.z),r3(q.w),ballMesh.visible?1:0);
@@ -8736,14 +8736,14 @@ function netClientMoves(dt){if(dt<=0)return;const h=headPos();NMV.jcd-=dt;NMV.sc
     if(NMV.scd<=0&&!c.cur?.grip&&hs>2.2&&ext>0.4&&rad>1.8&&_mvH.y>h.y-0.62){NMV.scd=1.2;mpSend({t:'mv',k:'stiff',h:H,v:V})}
     if(NMV.wcd<=0&&Math.hypot(vx,vy,vz)>3.6){NMV.wcd=0.25;mpSend({t:'mv',k:'swing',h:H,v:V})}})}
 // on a client: build the same field, then just draw what the room maker sends
-function netClientStart(d){NET.match=true;NET.client=true;NM.gen=(NM.gen||0)+1;try{NM.hostNr=NET.lbc.myRoomMasterActorNr()}catch(e){}NM.waitT=false;NM.engK=1;NM.iCarry=false;NM.oneVone=!!d.one;Object.assign(MATCH,d.m||{});NET.venue=d.v||NET.venue;NM.asg=d.asg||{};NM.mine=NM.asg[mpMe()]||null;NM.last=NM.prev=null;NM.buf=null;NM.off=null;startGame();NM.fAt=Math.max(G.now,0.001);/* no frame within a few seconds and the room maker gone: back to the room */
+function netClientStart(d){NET.match=true;NET.client=true;NM.pubPlaced=false;/* left over from hosting a public game, it stopped this headset from being placed */NM.gen=(NM.gen||0)+1;try{NM.hostNr=NET.lbc.myRoomMasterActorNr()}catch(e){}NM.waitT=false;NM.engK=1;NM.iCarry=false;NM.oneVone=!!d.one;Object.assign(MATCH,d.m||{});NET.venue=d.v||NET.venue;NM.asg=d.asg||{};NM.mine=NM.asg[mpMe()]||null;NM.last=NM.prev=null;NM.buf=null;NM.off=null;startGame();NM.fAt=Math.max(G.now,0.001);/* no frame within a few seconds and the room maker gone: back to the room */
   NM.list=netList();for(const p of NM.list)if(!p.mesh){p.mesh=makeModel({jersey:'#d0312d',sleeve:'#d0312d',num:12,name:'',skin:SKIN[2],hair:'#222',hstyle:'short'});scene.add(p.mesh);NM.extra.push(p.mesh)}
   G.state='net';ball.state='net';frStat(NET.spec?'Watching the match':'Match on!');NM.lookN=0;
   {const Q=NM.lookQ||[];NM.lookQ=[];for(const q of Q)try{mpRecv(q,NM.hostNr)}catch(e){}}
   for(const ms of[1500,5000,10000])setTimeout(()=>{if(NET.match&&NET.client&&(NM.lookN||0)<10)mpSend({t:'lreq'})},ms);
   try{netTeamKit(NM.mine?NM.mine.team:'red')}catch(e){}
   if(!NM.mine&&!NET.spec){NET.spec=true;NM.autoSpec=true;setTimeout(()=>tip('No open spot on your team · watching this one from the sideline'),1500)}
-  if(NET.spec){NM.mine=null;placeQB((HW+4)*YD,zOf(50));rig.rotation.y=Math.PI/2;rig.updateMatrixWorld(true)}}// spectators: the near sideline at midfield, facing the field
+  if(NET.spec){NM.mine=null;placeQB((HW+4)*YD,zOf(50),Math.PI/2);rig.updateMatrixWorld(true)}}/* turned by placeQB, which allows for where your head is facing; turning the rig afterwards swung you off the spot */// spectators: the near sideline at midfield, facing the field
 const _ch=new THREE.Vector3(),_cv=new THREE.Vector3();
 function netThrowSend(vx,vy,vz,x,y,z){NM.thrown=true;const v=[vx,vy,vz].map(n=>Math.round(n*1000)/1000);mpSend({t:'throw',p:[x,y,z].map(n=>Math.round(n*1000)/1000),v,q:+(G.relQ??0.9).toFixed(3)});NM.pred={x,y,z,vx,vy,vz,t:performance.now(),b:0}}
 function netClientHands(dt,g_){if(G.paused||NET.spec)return;const me=mpMe(),c=domCtrl(),grip=!!c?.cur?.grip,trig=!!c?.cur?.trig,gp=grip&&!NM.pg,tp=trig&&!NM.pt2;NM.pg=grip;NM.pt2=trig;if(!c||!c.src)return;c.g.getWorldPosition(_ch);
@@ -8773,6 +8773,7 @@ function netClientTick(dt){try{mpPoseSend(dt)}catch(e){}try{netDpTick(dt)}catch(
   else u_=clamp((performance.now()-NM.lt)/Math.max(30,NM.lt-NM.pt),0,1.35);/* old hosts: no clock in the frame */
   const A=F2.a,B=P0.a,L=NM.list,uc=Math.min(1,u_);let i=0;const lp=(k)=>B[k]+(A[k]-B[k])*u_,lr=(k)=>B[k]+(A[k]-B[k])*uc;
   const g_=F.g;G.home=g_[0];G.away=g_[1];G.qtr=g_[2];G.clock=g_[3];G.down=g_[4];G.los=g_[5];G.firstY=g_[6];G.poss=g_[7]?'home':'away';G.np=g_[9];
+  try{losLine.position.z=zOf(G.los);fdLine.position.z=zOf(Math.min(100,G.firstY));fdLine.visible=G.firstY<100;if(ENV){const ry=G.poss==='home'||FS.k!=='full'?0:Math.PI;if(ENV.rotation.y!==ry)ENV.rotation.y=ry}}catch(e){}/* the lines move with the ball, and the stadium turns when Blue has it, exactly as on the room maker's headset */
   const meSet=new Set();{const pn=F.n||[],me_=mpMe();for(let q=0;q+1<pn.length;q+=2)if(pn[q+1]===me_&&L[pn[q]]?.mesh)meSet.add(L[pn[q]].mesh);if(g_[10]===me_){const qm=L[L.length-REFS.length-(G.poss==='home'?2:1)]?.mesh;if(qm)meSet.add(qm)}}
   const meI=[...meSet].find(m=>m.visible)||[...meSet][0]||null;NM.meMesh=meI;
   for(const p of L){const g=p.mesh;if(!g){i+=28;continue}const uu=g.userData;g.position.set(lp(i),0,lp(i+1));g.rotation.y=B[i+2]+angD(A[i+2],B[i+2])*uc;g.visible=A[i+3]>0.5&&!meSet.has(g);p.netDown=A[i+3]>1.5;
@@ -8976,7 +8977,7 @@ function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t))
   else if(d.t==='hike'){if(mpMaster()&&QB.net===from&&G.state==='presnap')snap()}
   else if(d.t==='throw'){if(mpMaster()&&QB.net===from&&qbHasBall()){QB.pick=null;const lg=lagOf(from)*0.8,[vx,vy,vz]=d.v;throwBall(vx,vy-9.81*lg,vz,d.p[0]+vx*lg,d.p[1]+vy*lg-4.905*lg*lg,d.p[2]+vz*lg);if(typeof d.q==='number')ball.q=clamp(d.q,0.4,1)}}// caught up by the delay
   else if(d.t==='qb'){NM.qbNr=d.nr;if(d.nr===me){if(!NM.qbMe){NM.qbMe=true;chime();flash?.('YOU\'RE AT QB','Pull the trigger to hike','')}}else if(d.nr)NM.qbMe=false}
-  else if(d.t==='spot'){if(d.to===me){rig.updateMatrixWorld(true);const h=headPos();rig.position.x+=d.x-h.x;rig.position.z+=d.z-h.z}}
+  else if(d.t==='spot'){if(d.to===me){if(typeof d.f==='number'){if(xrOn){camera.getWorldQuaternion(_nq);_me.setFromQuaternion(_nq);turnRig(_wrapA(d.f-_me.y))}else{yaw=d.f;rig.rotation.y=yaw}}rig.updateMatrixWorld(true);const h=headPos();rig.position.x+=d.x-h.x;rig.position.z+=d.z-h.z}}
   else if(d.t==='mend'){if(!NET.match)return;flash('FINAL',`${S.home} ${d.h} · ${AWAY.name} ${d.a}`,'');try{if(NET.client&&!d.early)recordNetMatch(d)}catch(e){console.warn('save',e)}const g=NM.gen;setTimeout(()=>{if(NM.gen===g&&NET.match)netMatchOver()},6000)}/* a match the room maker ended early doesn't count; a new match started meanwhile is left alone */
   else if(d.t==='team'){if(mpMaster()&&!NET.match&&['red','blue'].includes(d.team)){const n=Object.entries(MATCH.teams).filter(([k,v])=>v===d.team&&+k!==from).length;if(n<MATCH.ppt)MATCH.teams[from]=d.team;else mpSend({t:'tip',to:from,s:d.team.toUpperCase()+' is full'});mpSend({t:'cfg',m:MATCH});frMatch()}}/* full: the cfg puts them back where they were */
   else if(d.t==='sync'){if(d.m)Object.assign(MATCH,d.m);frMatch();if(d.pub)NET.pub=true;if((d.v&&d.v!==NET.venue)||(d.k&&d.k!==NET.kind)){NET.venue=d.v||NET.venue;NET.kind=d.k||NET.kind;frVen();startTutorial(true)}MP.holder=d.holder}}
