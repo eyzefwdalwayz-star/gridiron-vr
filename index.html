@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g362';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g363';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -6405,7 +6405,7 @@ function tacklePhys(c,d){const mc=massOf(c),md=massOf(d),rvx=d.vx-c.vx,rvz=d.vz-
   c.vx=vx+nx*j;c.vz=vz+nz*j;d.vx=vx+nx*j*0.6;d.vz=vz+nz*j*0.6;
   // which way he goes down: a soft drag-down falls the way he was running, a real hit falls the way he was hit
   const cs_=Math.hypot(c.vx,c.vz),fx=soft&&cs_>0.5?c.vx/cs_:nx,fz=soft&&cs_>0.5?c.vz/cs_:nz;
-  if(!c.isUser){c.down=soft?1.3:big?2.1:1.7;c.act='fall';c.fallAng=Math.atan2(fx,fz);c.fallK=soft?0.9:1;c.fallT=0;c.stun=c.down}
+  if(!c.isUser||(NET.match&&!NET.client&&G.mode==='match')){c.down=soft?1.3:big?2.1:1.7;c.act='fall';/* in a match the room maker's own body falls too: everyone else sees it, his own screen only dims */c.fallAng=Math.atan2(fx,fz);c.fallK=soft?0.9:1;c.fallT=0;c.stun=c.down}
   if(!d.isUser){d.down=soft?1.0:1.5;d.act=big?'dive':'wrap';d.fallAng=Math.atan2(fx,fz);d.fallK=1;d.fallT=0}
   return{k,big,soft}}
 /* you went down: your view dims for a moment and comes back with the whistle. The camera itself never moves */
@@ -8598,7 +8598,7 @@ function netSelfSync(dt){if(G.mode!=='match')return;const h=headPos(),cd=camDir(
   for(const p of ALL){if(!(p.isUser||p===ME)||!p.mesh)continue;if(p.down>0){p.vx*=0.8;p.vz*=0.8;p.jy=0;p.mesh.visible=false;continue}let vx=(h.x-(p.x??h.x))*k,vz=(h.z-(p.z??h.z))*k;const sp=Math.hypot(vx,vz);if(sp>10){vx=vz=0}
     p.vx=lerp(p.vx||0,vx,0.5);p.vz=lerp(p.vz||0,vz,0.5);p.x=h.x;p.z=h.z;p.jy=jy;p.mesh.userData.face=yaw;p.mesh.visible=false}// hidden for you (you are inside it), shown to everyone else
   const qm=G.poss==='home'?TEAMS.qbH:TEAMS.qbA;if(qm&&QB.mesh!==qm){if(QB.mesh&&QB.mesh!==qm)QB.mesh.visible=false;QB.mesh=qm}
-  if(QB.mesh){if(!QB.ai&&!QB.net){let vx=(h.x-QB.x)*k,vz=(h.z-QB.z)*k;if(Math.hypot(vx,vz)>10)vx=vz=0;QB.vx=lerp(QB.vx||0,vx,0.5);QB.vz=lerp(QB.vz||0,vz,0.5);QB.x=h.x;QB.z=h.z;QB.jy=jy;QB.mesh.userData.face=yaw;QB.mesh.visible=false}
+  if(QB.mesh){if(!QB.ai&&!QB.net&&QB.down>0){QB.vx*=0.8;QB.vz*=0.8;QB.mesh.visible=false}else if(!QB.ai&&!QB.net){let vx=(h.x-QB.x)*k,vz=(h.z-QB.z)*k;if(Math.hypot(vx,vz)>10)vx=vz=0;QB.vx=lerp(QB.vx||0,vx,0.5);QB.vz=lerp(QB.vz||0,vz,0.5);QB.x=h.x;QB.z=h.z;QB.jy=jy;QB.mesh.userData.face=yaw;QB.mesh.visible=false}
     else{QB.mesh.visible=true;if(QB.net&&NM.in[QB.net])QB.jy=NM.in[QB.net].jy||0}}}
 function netPoseR(x,y,z,q,hd,gp,j,se){const r2=v=>Math.round(v*1000)/1000,H=Array.isArray(hd)&&hd.length>=6?hd:[x-0.25,y-0.6,z,x+0.25,y-0.6,z];
   return[r2(x),r2(y),r2(z),...(Array.isArray(q)&&q.length===4?q.map(r2):[0,0,0,1]),r2(H[0]),r2(H[1]),r2(H[2]),0,0,0,1,r2(H[3]),r2(H[4]),r2(H[5]),0,0,0,1,gp&&gp[0]?1:0,gp&&gp[1]?1:0,r2(j||0),r2(se||1.65)]}
@@ -8681,7 +8681,7 @@ function netHostTick(dt){try{netEngSync()}catch(e){}
   if(QB.net&&NM.in[QB.net]&&!(QB.down>0)){const t=NM.in[QB.net],dx=t.x-QB.x,dz=t.z-QB.z,d=Math.hypot(dx,dz),sp=Math.min(9,d/0.07);if(d<0.05){QB.vx=QB.vz=0}else{QB.vx=dx/d*sp;QB.vz=dz/d*sp}QB.x+=QB.vx*dt;QB.z+=QB.vz*dt}
   for(const p of NM.ghosts||[]){if(p.mesh)p.mesh.visible=false;if(G.state!=='live')netGhost(p)}
   if(NM.t>0)return;NM.t=1/20;const a=[];const r3=v=>Math.round(v*1000)/1000;
-  for(const p of L){const g=p.mesh;if(g&&g.userData.root){const u=g.userData;let vis=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))?1:0):g===QB.mesh?1:(g===TEAMS.qbH||g===TEAMS.qbA)?0:(g.visible?1:0);if(vis&&((p.net&&p.down>0)||(g===QB.mesh&&QB.net&&QB.down>0)))vis=2;
+  for(const p of L){const g=p.mesh;if(g&&g.userData.root){const u=g.userData;let vis=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))?1:0):g===QB.mesh?1:(g===TEAMS.qbH||g===TEAMS.qbA)?0:(g.visible?1:0);if(vis&&((p.down>0&&(p.net||p.isUser||p===ME))||(g===QB.mesh&&QB.down>0)))vis=2;
       a.push(r3(g.position.x),r3(g.position.z),r3(g.rotation.y),vis,r3(u.root.rotation.x),r3(u.root.rotation.y),r3(u.root.rotation.z),r3(u.root.position.y+g.position.y),r3(u.body.rotation.x),r3(u.body.rotation.y),r3(u.head.rotation.x),r3(u.head.rotation.y));for(const k of JN)a.push(r3(u[k].rotation.x),r3(u[k].rotation.z))}
     else{const yaw=p===ME?Math.atan2(-camDir().x,-camDir().z):Math.atan2(-(p.vx||0),-(p.vz||0.001));const on=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))?1:0):(ALL.includes(p)?1:0);a.push(r3(p.x||0),r3(p.z||0),r3(yaw),on,0,0,0,0,0,0,0,0);for(const k of JN)a.push(0,0)}}
   const q=ballMesh.quaternion;a.push(r3(ballMesh.position.x),r3(ballMesh.position.y),r3(ballMesh.position.z),r3(q.x),r3(q.y),r3(q.z),r3(q.w),ballMesh.visible?1:0);
