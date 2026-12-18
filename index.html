@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g370';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g371';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1715,7 +1715,7 @@ function cleatParts(o,S_,A_,acc){const m=o.cleatM||(o.shoeHi?'high':'classic'),M
   // toe spring: the front of the boot curves up a touch
   for(const[g]of P){const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const z=pa.getZ(i),k=Math.max(0,(-z-0.1*M.l)/(0.09*M.l));if(k>0)pa.setY(i,pa.getY(i)+0.01*k*k)}pa.needsUpdate=true;g.computeVertexNormals()}
   return P}
-function mannParts(o){const HEL=!o.ref&&!o.coach&&!o.pom&&!o.noHelm,AKk=o.armK||1,AK=r=>AKk===1?r:r.map(([y,a,b,c,...z])=>[y,a*AKk,b*AKk,c*AKk,...z]),AKw=r=>AKk===1?r:r.map(([y,a,b,c,...z])=>{const f=1+(AKk-1)*clamp((y+0.26)/0.22,0.1,1);return[y,a*f,b*f,c*f,...z]});const key=[HEL?1:0,AKk,JSON.stringify([o.gloveD,o.band,o.elbow,o.sleeveP,o.eyeb,o.eyebC,o.neck,o.shoeHi,o.cleatM,o.lace,o.spike,o.wc]),o.jersey,o.trim,o.pants,o.pstripe,o.sock,o.legging,o.cleat,o.sole,o.glove,o.ref?1:0,o.coach?1:0,o.cap||'',o.pom?1:0,MLO,o.skin,o.hair,o.hstyle,o.beard?1:0,o.armSleeve||'',o.foreSleeve||'',o.tape||'',o.head||'',o.headC||'',o.mouth||'',o.legs||'',o.legC||'',o.jfit||'',o.jslv||''].join('|');if(MGC.has(key))return MGC.get(key);
+function mannParts(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole==null||o.sock==null)o={...o,pants:o.pants??'#ebe6d8',legging:o.legging??'#1b1c20',cleat:o.cleat??'#f4f4f4',sole:o.sole??'#2a2a2a',sock:o.sock??(o.jersey||'#f4f4f4')};/* a kit missing its lower half (placeholder bodies) still builds in one piece */const HEL=!o.ref&&!o.coach&&!o.pom&&!o.noHelm,AKk=o.armK||1,AK=r=>AKk===1?r:r.map(([y,a,b,c,...z])=>[y,a*AKk,b*AKk,c*AKk,...z]),AKw=r=>AKk===1?r:r.map(([y,a,b,c,...z])=>{const f=1+(AKk-1)*clamp((y+0.26)/0.22,0.1,1);return[y,a*f,b*f,c*f,...z]});const key=[HEL?1:0,AKk,JSON.stringify([o.gloveD,o.band,o.elbow,o.sleeveP,o.eyeb,o.eyebC,o.neck,o.shoeHi,o.cleatM,o.lace,o.spike,o.wc]),o.jersey,o.trim,o.pants,o.pstripe,o.sock,o.legging,o.cleat,o.sole,o.glove,o.ref?1:0,o.coach?1:0,o.cap||'',o.pom?1:0,MLO,o.skin,o.hair,o.hstyle,o.beard?1:0,o.armSleeve||'',o.foreSleeve||'',o.tape||'',o.head||'',o.headC||'',o.mouth||'',o.legs||'',o.legC||'',o.jfit||'',o.jslv||''].join('|');if(MGC.has(key))return MGC.get(key);
   const C=c=>new THREE.Color(c),jer=o.jersey,trim=o.trim||'#ffffff',acc=o.pstripe&&o.pstripe!==o.pants?o.pstripe:trim,shirt=o.ref?'#f4f4f4':jer,band=o.ref?'#141414':trim,leg=o.legging||o.sock||'#1c1d21';
   // 7-on-7 shirt: a loose, untucked tee that hangs straight from the shoulders to the hips
   const KIT=!o.ref&&!o.coach&&!o.pom,FIT=KIT?o.jfit||'loose':'loose',SLK=KIT?o.jslv||'std':'std';
@@ -5323,7 +5323,7 @@ function invJoin(i){const v=INV.list[i];if(!v)return;INV.list.splice(i,1);if(v.r
   if(NET.on){const m=NET.match;netLeave();if(m)netMatchOver()}
   NET.spec=!!NET.specNext;NET.specNext=false;
   if(v.pub&&v.reg){NET.pub=true;NET.kind=v.kind;NET.venue=v.ven;NET.code='';NET.host=false;if(typeof Photon==='undefined'){tip('The room service did not load');return}const c=phNew(v.reg);phWire(c);netStart();phOnReady(c,()=>{try{c.joinRoom(v.pub)}catch(e){tip('That room has closed')}})}
-  else if(v.code){NET.entry=v.code;netJoin()}try{hbGo&&hbGo('play')}catch(e){}}
+  else if(v.code){NET.entry=v.code;netJoin()}}
 function socRender(){const w=$('socList'),tb=$('socTabs');if(!w)return;const s=soc(),tab=socRender.tab||'fr',cnt={fr:Object.keys(s.fr).length,fol:Object.keys(s.fol).length,inR:Object.keys(s.inR).length};
   tb.innerHTML='';for(const[k,n]of[['fr','Friends'],['fol','Following'],['inR','Requests']]){const b=document.createElement('button');b.className='hb-chip'+(tab===k?' on':'');b.textContent=`${n} · ${cnt[k]}`;b.onclick=()=>{socRender.tab=k;uiSnd('toggle');socRender()};tb.appendChild(b)}
   const L=Object.entries(s[tab]).sort((a,b)=>(b[1].seen||b[1].t)-(a[1].seen||a[1].t));w.innerHTML='';
@@ -8813,7 +8813,7 @@ function netClientMoves(dt){if(dt<=0)return;const h=headPos();NMV.jcd-=dt;NMV.sc
     if(NMV.wcd<=0&&Math.hypot(vx,vy,vz)>3.6){NMV.wcd=0.25;mpSend({t:'mv',k:'swing',h:H,v:V})}})}
 // on a client: build the same field, then just draw what the room maker sends
 function netClientStart(d){NET.match=true;NET.client=true;NM.pubPlaced=false;/* left over from hosting a public game, it stopped this headset from being placed */NM.gen=(NM.gen||0)+1;try{NM.hostNr=NET.lbc.myRoomMasterActorNr()}catch(e){}NM.waitT=false;NM.engK=1;NM.iCarry=false;NM.oneVone=!!d.one;Object.assign(MATCH,d.m||{});NET.venue=d.v||NET.venue;NM.asg=d.asg||{};NM.mine=NM.asg[mpMe()]||null;NM.last=NM.prev=null;NM.buf=null;NM.off=null;startGame();NM.fAt=Math.max(G.now,0.001);/* no frame within a few seconds and the room maker gone: back to the room */
-  NM.list=netList();for(const p of NM.list)if(!p.mesh){p.mesh=makeModel({jersey:'#d0312d',sleeve:'#d0312d',num:12,name:'',skin:SKIN[2],hair:'#222',hstyle:'short'});scene.add(p.mesh);NM.extra.push(p.mesh)}
+  NM.list=netList();for(const p of NM.list)if(!p.mesh){p.mesh=makeModel({...teamKit(true),num:12,name:'',skin:SKIN[2],hair:'#222',hstyle:'short'});scene.add(p.mesh);NM.extra.push(p.mesh)}
   G.state='net';ball.state='net';frStat(NET.spec?'Watching the match':'Match on!');NM.lookN=0;
   {const Q=NM.lookQ||[];NM.lookQ=[];for(const q of Q)try{mpRecv(q,NM.hostNr)}catch(e){}}
   for(const ms of[1500,5000,10000])setTimeout(()=>{if(NET.match&&NET.client&&(NM.lookN||0)<10)mpSend({t:'lreq'})},ms);
