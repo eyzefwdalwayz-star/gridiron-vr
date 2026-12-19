@@ -1596,14 +1596,52 @@ function seatTexture(c){return canvasTex(256,64,(x)=>{x.fillStyle='#2b2f36';x.fi
 
 // on Quest the 3D crowd is thinned for frame rate, so the seats themselves get painted fans: 32 seats per tile, most of them
 // filled with a shirt and a head, so the stands read as full from the field at no extra cost
-function crowdSeatTexture(c,fill){const pal=[c,c,'#ffffff','#ffffff','#f2f2f2','#1f1f1f','#d9d4c7','#9aa1a9',AWAY.color,'#b33a3a','#e0b23a','#e07b2f','#7fb3e0','#3f8f4f','#6d2f3a','#c9a227'];
-  return canvasTex(2048,64,(x)=>{x.fillStyle='#2b2f36';x.fillRect(0,0,2048,64);
-    for(let i=0;i<32;i++){const X=i*64;const g=x.createLinearGradient(0,6,0,58);g.addColorStop(0,c);g.addColorStop(1,'#111');x.fillStyle=g;x.beginPath();x.roundRect(X+5,6,54,50,10);x.fill();
-      if(rnd()>fill)continue;const sx=X+32+(rnd()-0.5)*8;x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.roundRect(sx-25,22,50,42,14);x.fill();x.fillStyle=pal[(rnd()*pal.length)|0];x.beginPath();x.roundRect(sx-23,22,46,42,14);x.fill();
-      x.fillStyle=SKIN[(rnd()*SKIN.length)|0];x.beginPath();x.arc(sx,13,12,0,7);x.fill();if(rnd()<0.22){x.fillStyle=rnd()<0.6?c:'#222';x.fillRect(sx-13,0,26,8)}}})}
+// painted fans for the seats (used in the headset): two rows of the same 32 fans, sitting (top half) and on their feet cheering (bottom half)
+function crowdSeatTexture(c,fill){const pal=[c,c,c,c,'#ffffff','#ffffff','#f2f2f2','#1f1f1f','#d9d4c7','#9aa1a9',AWAY.color,'#b33a3a','#e0b23a','#e07b2f','#7fb3e0','#3f8f4f','#6d2f3a','#2a3f6b'];
+  const HC=['#141010','#2b1d14','#4a3220','#7a5532','#c9a46a','#8a3b1e','#9a9a9a'],FW=64,FH=64;
+  return canvasTex(FW*32,FH*2,(x)=>{x.fillStyle='#22262d';x.fillRect(0,0,FW*32,FH*2);
+    for(let i=0;i<32;i++){let sd=(i+1)*9301+Math.floor(rnd()*1e5);const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+      const here=r()<fill,kid=r()<0.12,sc=kid?0.8:0.92+r()*0.14,shirt=pal[(r()*pal.length)|0],skin=SKIN[(r()*SKIN.length)|0],hair=HC[(r()*HC.length)|0],
+        hs=r(),hat=r()<0.22?(r()<0.6?c:'#202020'):null,num=shirt===c&&r()<0.55?String(1+((r()*89)|0)):null,stripe=r()<0.18,glasses=r()<0.15,paint=shirt===c&&r()<0.2,
+        prop=r()<0.07?'finger':r()<0.06?'sign':r()<0.1&&shirt===c?'towel':null,armsUp=r();
+      for(let st=0;st<2;st++){const X=i*FW,Y=st*FH,cx=X+FW/2+(r()-0.5)*6;
+        // the seat back
+        const g=x.createLinearGradient(0,Y+8,0,Y+FH);g.addColorStop(0,c);g.addColorStop(1,'#0d0f12');x.fillStyle=g;x.beginPath();x.roundRect(X+6,Y+20,FW-12,FH-22,9);x.fill();
+        if(!here)continue;
+        const lift=st?-5:0,top=Y+24+lift+(1-sc)*20,w=40*sc,hr=10.5*sc,hy=top-hr+2;
+        x.save();x.beginPath();x.rect(X,Y,FW,FH);x.clip();
+        // arms (raised when standing and cheering)
+        const arm=(sx,up)=>{x.strokeStyle=shirt;x.lineCap='round';x.lineWidth=8*sc;x.beginPath();x.moveTo(cx+sx*w*0.38,top+6);
+          if(up){x.lineTo(cx+sx*w*0.55,hy-hr*0.6);x.stroke();x.fillStyle=skin;x.beginPath();x.arc(cx+sx*w*0.57,hy-hr*0.9,3.6*sc,0,7);x.fill()}
+          else{x.lineTo(cx+sx*w*0.46,top+28);x.stroke()}};
+        const up1=st===1&&armsUp<0.85,up2=st===1&&armsUp<0.5;
+        // body with shading
+        const bg=x.createLinearGradient(cx-w/2,0,cx+w/2,0);bg.addColorStop(0,shirt);bg.addColorStop(0.75,shirt);bg.addColorStop(1,'#000000');
+        x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.roundRect(cx-w/2-1,top+1,w+2,FH,14*sc);x.fill();
+        arm(-1,up1);arm(1,up2);
+        x.fillStyle=bg;x.beginPath();x.roundRect(cx-w/2,top,w,FH,14*sc);x.fill();
+        x.fillStyle='rgba(255,255,255,.12)';x.fillRect(cx-w/2+3,top+2,w*0.35,FH);
+        if(stripe){x.fillStyle=shirt===c?'#ffffff':c;x.fillRect(cx-w/2,top+16,w,4)}
+        if(num){x.fillStyle=shirt==='#ffffff'?c:'#ffffff';x.font=`800 ${15*sc|0}px ${SPF}`;x.textAlign='center';x.textBaseline='middle';x.fillText(num,cx,top+19)}
+        // neck and head
+        x.fillStyle=skin;x.fillRect(cx-3*sc,hy+hr-3,6*sc,7);x.beginPath();x.arc(cx,hy,hr,0,7);x.fill();
+        x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(cx+hr*0.35,hy+hr*0.2,hr*0.75,0,7);x.fill();
+        if(paint){x.fillStyle=c;x.fillRect(cx-hr*0.8,hy+1,hr*0.5,2.5);x.fillRect(cx+hr*0.3,hy+1,hr*0.5,2.5)}
+        if(glasses){x.fillStyle='#111';x.fillRect(cx-hr*0.75,hy-2,hr*1.5,3.4)}
+        if(hat){x.fillStyle=hat;x.beginPath();x.arc(cx,hy-1,hr*1.02,Math.PI,0);x.fill();x.fillRect(cx-hr*1.3,hy-2,hr*1.3,3)}
+        else if(hs<0.35){x.fillStyle=hair;x.beginPath();x.arc(cx,hy-1.5,hr*0.98,Math.PI*1.05,-0.05);x.fill()}
+        else if(hs<0.5){x.fillStyle=hair;x.beginPath();x.arc(cx,hy-3,hr*1.25,0,7);x.fill();x.fillStyle=skin;x.beginPath();x.arc(cx,hy+1.5,hr*0.82,0,7);x.fill()}
+        else if(hs<0.62){x.fillStyle=hair;x.beginPath();x.arc(cx,hy-1,hr*1.02,Math.PI*0.95,0.05);x.fill();x.fillRect(cx-hr,hy-1,hr*0.35,hr*1.6);x.fillRect(cx+hr*0.65,hy-1,hr*0.35,hr*1.6)}
+        else if(hs<0.85){x.fillStyle=hair;x.fillRect(cx-hr*0.8,hy-hr,hr*1.6,hr*0.45)}
+        // props: foam finger, a sign, a towel
+        if(st===1&&prop==='finger'){x.fillStyle=c;x.beginPath();x.roundRect(cx+w*0.42,hy-hr*2.4,9*sc,18*sc,3);x.fill();x.fillRect(cx+w*0.42+2,hy-hr*3.4,4*sc,10*sc)}
+        if(st===1&&prop==='sign'){x.fillStyle='#f4f4f0';x.fillRect(cx-22*sc,hy-hr*2.9,44*sc,16*sc);x.fillStyle=c;x.font=`800 ${9*sc|0}px ${SPF}`;x.textAlign='center';x.textBaseline='middle';x.fillText(r()<0.5?'DEFENSE':'#1 FAN',cx,hy-hr*2.9+8*sc)}
+        if(st===1&&prop==='towel'){x.fillStyle='#ffffff';x.beginPath();x.roundRect(cx-w*0.7,hy-hr*2.6,12*sc,14*sc,3);x.fill()}
+        x.restore()}}})}
 // each row of seats starts the painted pattern at a different place, so the same fans don't line up in columns up the stand
+const CRWU={t:{value:0},k:{value:0}};
 function rowJitter(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWy=(modelMatrix*vec4(transformed,1.)).y;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWy;').replace('#include <map_fragment>','#ifdef USE_MAP\n diffuseColor*=texture2D(map,vMapUv+vec2(floor(vWy/0.41)*0.618,0.));\n#endif')};m.customProgramCacheKey=()=>'rowJitter';return m}
+  sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWy;uniform float uCt,uCk;').replace('#include <map_fragment>','#ifdef USE_MAP\n vec2 cuv=vMapUv+vec2(floor(vWy/0.41)*0.618,0.);float fid=floor(cuv.x*32.0)+floor(vWy/0.41)*37.0;float hh=fract(sin(fid*12.9898)*43758.5453);float stand=step(0.0,uCk-0.25)*step(1.0-uCk*0.9,0.5+0.5*sin(uCt*2.2+hh*6.2832));float bob=stand*abs(sin(uCt*8.0+hh*20.0))*0.05;cuv.y=stand>0.5?clamp(cuv.y*0.5-bob,0.0,0.5):0.5+cuv.y*0.5;\n diffuseColor*=texture2D(map,cuv);\n#endif')};m.customProgramCacheKey=()=>'rowJitter2';return m}
 // ---------- pro stadium bowl: one continuous bowl on a rounded-rectangle footprint around the field.
 // Lower bowl all the way round; club level with suites, an upper deck and a cantilevered roof along both sidelines and through
 // all four corners; open ends with giant video boards, so the city skyline shows over the end-zone seats.
@@ -1620,6 +1658,7 @@ function stripGeo(list,u0=0,scale=40){// quads along the bowl (plane facing the 
     g.applyMatrix4(M4(q.x,q.y,0,1,1,1,0,-Math.PI/2,0).premultiply(q.T));gs.push(g)}return gs.length?mergeGeometries(gs):null}
 function buildBowl(dens,cfg={}){
   const V=Object.assign({rows:24,rise:0.46,upper:true,roof:true,farEnd:true,college:false,dome:false},cfg);
+  const PAINTED=QUEST||dens<0.4;// painted fans on the seats; no 3D figures on top of them
   const conc=V.college?'#8b8478':'#666c74',concD=V.college?'#746d62':'#50555c',concU='#5a6068',concUD='#474b52';
   const bodies=[[],[]],heads=[],caps=[],towels=[],plumes=[],press=[];
   const shirt=[S.homeColor,S.homeColor,S.homeColor,S.homeColor,S.homeColor,'#ffffff','#f1f1f1','#d9d4c7',AWAY.color,AWAY.color,'#1f1f1f','#c9a227','#6b7280','#3b5bdb'];
@@ -1640,7 +1679,7 @@ function buildBowl(dens,cfg={}){
         for(const[a,b]of cut.length?ivs(len,cut):[[-len/2,len/2]]){const pl=b-a;if(pl<0.05)continue;const sp=new THREE.PlaneGeometry(pl,0.44),uv=sp.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*pl/2.4);
           sp.applyMatrix4(M4(x+0.28,y+0.22,(a+b)/2,1,1,1,0,-Math.PI/2,0).premultiply(R));seats.push(sp)}
         for(const az of aisles)if(!inCut(az))add('#8a9098',M4(x,y+0.02,az,0.86,0.06,1.2));
-        for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>dens||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
+        if(!PAINTED)for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>dens||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
           const v=new THREE.Vector3(x+0.12,y+0.47,zz+(rnd()-0.5)*0.1).applyMatrix4(R),ph=rnd()<0.5?0:1;
           const band=!upper&&sg.kind==='end'&&(V.college?!sg.far:sg.far)&&Math.abs(zz)<(V.college?13:9)&&r<(V.college?10:8),stu=V.college&&sg.kind==='side'&&sg.ry===0&&Math.abs(zz)<32&&r<18;
           const col=band?(r%3===0?'#f4f4f4':S.homeColor):stu?(rnd()<0.78?S.homeColor:'#ffffff'):shirt[(rnd()*shirt.length)|0];
@@ -1699,7 +1738,7 @@ function buildBowl(dens,cfg={}){
   if(under.length)scene.add(new THREE.Mesh(merged(under),new THREE.MeshBasicMaterial({vertexColors:true})));
   if(bandO.length){const g=stripGeo(bandO,0,8);const pos=g.attributes.position,nrm=g.attributes.normal;for(let i=0;i<nrm.count;i++)nrm.setXYZ(i,-nrm.getX(i),-nrm.getY(i),-nrm.getZ(i));
    scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:night?S.homeColor:'#5b6470',side:THREE.DoubleSide,toneMapped:false})))}
-  const painted=QUEST||dens<0.4,st=painted?crowdSeatTexture(S.homeColor,0.8-dens):seatTexture(S.homeColor);st.wrapS=THREE.RepeatWrapping;if(painted)st.repeat.x=1/8;
+  const painted=QUEST||dens<0.4,st=painted?crowdSeatTexture(S.homeColor,Math.max(0.88,0.8-dens)):seatTexture(S.homeColor);st.wrapS=THREE.RepeatWrapping;if(painted)st.repeat.x=1/8;
   const sj=m=>painted?rowJitter(m):m;
   scene.add(new THREE.Mesh(mergeGeometries(seatsL),sj(new THREE.MeshStandardMaterial({map:st,roughness:0.6}))));
   if(seatsU.length)scene.add(new THREE.Mesh(mergeGeometries(seatsU),sj(new THREE.MeshStandardMaterial({map:st,roughness:0.7,color:0xb8b8b8}))));
@@ -6403,7 +6442,7 @@ function tick(dt){
   if(G.state==='live'&&ball.state==='carried'&&ball.carrier&&ball.carrier.team==='O'){const c=ball.carrier,togo=100-yOf(c.z),sp=Math.hypot(c.vx,c.vz);
     if(togo<30&&sp>3.5){const k=(30-togo)/30;crowdTgt=Math.max(crowdTgt,(G.poss==='home'?0.28:0.18)+k*(G.poss==='home'?0.5:0.22));crowdHold=Math.max(crowdHold,0.4)}}// the stadium rises as he closes on the end zone
   stepsTick(dt);
-  const cb=clamp((crowdLvl-0.15)*3,0,1);if(FLASH){const u_=FLASH.material.uniforms;u_.t.value=G.now;u_.k.value=cb;u_.sc.value=PFX.pts.material.uniforms.sc.value}for(const m of crowdMeshes){m.position.y=Math.max(0,Math.sin(G.now*9+m.userData.ph*Math.PI)*0.25*cb);
+  const cb=clamp((crowdLvl-0.15)*3,0,1);CRWU.t.value=G.now;CRWU.k.value=cb;if(FLASH){const u_=FLASH.material.uniforms;u_.t.value=G.now;u_.k.value=cb;u_.sc.value=PFX.pts.material.uniforms.sc.value}for(const m of crowdMeshes){m.position.y=Math.max(0,Math.sin(G.now*9+m.userData.ph*Math.PI)*0.25*cb);
     if(m.userData.off||(S.perfMode&&!WOPT.arena)||S.crowdOff){m.visible=false;continue}// performance mode: no crowd (this loop used to switch it back on)
     if(m.userData.kind){const up=cb>0.25&&Math.sin(G.now*2.2+m.userData.ph*Math.PI)>-0.3;m.visible=m.userData.kind==='up'?up:!up}
     if(m.userData.towel){m.position.x=Math.sin(G.now*11+m.userData.ph*2)*0.12;m.position.z=Math.cos(G.now*11+m.userData.ph*2)*0.12}}
@@ -9589,8 +9628,9 @@ async function initPost(){
     c.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),0.3,0.45,0.98));c.addPass(new OutputPass());c.setSize(innerWidth,innerHeight);composer=c;
   }catch(e){composer=null;console.warn('post-processing unavailable',e)}
 }
-let SHF=0;
-function draw(cam){if(CUR.scene&&CUR.a>=0.999){curDraw();return}if(renderer.xr.isPresenting&&renderer.shadowMap.enabled&&cam===camera){renderer.shadowMap.autoUpdate=false;if((SHF^=1)===1)renderer.shadowMap.needsUpdate=true}// headset: the shadow pass runs every other frame, about half its cost
+let SHF=0;const AQ={ema:13.9,last:0,hi:0,lo:0,n:2};
+function draw(cam){if(CUR.scene&&CUR.a>=0.999){curDraw();return}if(renderer.xr.isPresenting&&renderer.shadowMap.enabled&&cam===camera){const now=performance.now(),d=now-AQ.last;AQ.last=now;if(d>0&&d<100){AQ.ema+=(d-AQ.ema)*0.05;if(AQ.ema>15.5){AQ.hi+=d;AQ.lo=0;if(AQ.hi>3000&&AQ.n<4){AQ.n++;AQ.hi=0}}else if(AQ.ema<13){AQ.lo+=d;AQ.hi=0;if(AQ.lo>8000&&AQ.n>2){AQ.n--;AQ.lo=0}}}
+    renderer.shadowMap.autoUpdate=false;SHF=(SHF+1)%AQ.n;if(SHF===0)renderer.shadowMap.needsUpdate=true}// headset: the shadow pass runs every other frame, about half its cost
   if(composer&&!renderer.xr.isPresenting){rpass.camera=cam;composer.render()}else renderer.render(scene,cam)}
 
 // ---------- start / menu
