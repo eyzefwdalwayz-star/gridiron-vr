@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g373';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g374';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -38,7 +38,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ctl div{background:rgba(0,0,0,.22);border-radius:10px;padding:12px 14px}
 .ctl b{color:var(--gold)}
 .ctl p{margin:3px 0;font-size:14px}
-#hSta{flex-basis:100%;height:5px;margin:4px 6px 2px;background:#0d1a12;border-radius:3px;overflow:hidden}#hSta i{display:block;height:100%;width:100%;background:#3ddc84;transition:width .1s}#hSta.hide{display:none}
+#hud>#hSta{display:block;flex-basis:100%;height:6px;padding:0;margin:4px 8px 3px;background:#0d1a12;border:0;border-radius:3px;overflow:hidden}#hSta i{display:block;height:100%;width:100%;background:#3ddc84;transition:width .1s}#hud>#hSta.hide{display:none}/* the scoreboard's #hud>div rule used to squash the fill to nothing */
 #hud{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:3;display:flex;align-items:stretch;flex-wrap:wrap;justify-content:center;max-width:96vw;font:600 13px Barlow,sans-serif;background:linear-gradient(#232a34,#0c0f14);border:1px solid rgba(255,255,255,.14);border-top:3px solid #f2c230;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}
 #hud>div{display:flex;align-items:center;padding:5px 10px;border-left:1px solid rgba(255,255,255,.1);white-space:nowrap}#hud>div:first-child{border-left:0;padding:0}#hud #play:empty{display:none}
 #hud .sc{font:700 18px Oswald,sans-serif}.tm{padding:5px 10px;color:#fff;text-shadow:0 1px 2px #000;align-self:stretch;display:flex;align-items:center;gap:5px}.pt{padding:5px 10px;background:#07090c;min-width:26px;text-align:center;align-self:stretch;display:flex;align-items:center;justify-content:center}.bl{color:#f2c230;font-size:10px}
