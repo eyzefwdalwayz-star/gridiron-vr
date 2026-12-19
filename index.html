@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g375';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g376';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -4534,7 +4534,7 @@ const WATCH={cv:document.createElement('canvas'),last:'',a:0,p:new THREE.Vector3
 WATCH.tex=new THREE.CanvasTexture(WATCH.cv);WATCH.tex.colorSpace=THREE.SRGBColorSpace;WATCH.tex.generateMipmaps=false;WATCH.tex.minFilter=THREE.LinearFilter;
 WATCH.m=new THREE.Mesh(new THREE.PlaneGeometry(0.1,0.0586),new THREE.MeshBasicMaterial({map:WATCH.tex,transparent:true,depthTest:false,depthWrite:false,opacity:0}));WATCH.m.renderOrder=12;WATCH.m.visible=false;
 function watchDraw(){const pl=PLAYS[G.pi],ball=G.los<50?`OWN ${Math.round(G.los)}`:G.los>50?`OPP ${Math.round(100-G.los)}`:'50',
-  dd=G.pat?'PAT TRY':ddStr().toUpperCase(),play=!myDef()?(pl?.n||'').toUpperCase():`DEF · ${(COVN[G.call]||'').toUpperCase()}`,key=dd+'|'+ball+'|'+play;
+  dd=G.pat?(G.pat===2?'2-PT TRY':'PAT TRY'):ddStr().toUpperCase(),play=!myDef()?(pl?.n||'').toUpperCase():`DEF · ${(COVN[G.call]||'').toUpperCase()}`,key=dd+'|'+ball+'|'+play;
   if(key===WATCH.last)return;WATCH.last=key;const x=WATCH.cv.getContext('2d');x.clearRect(0,0,512,300);
   x.fillStyle='rgba(6,14,10,.9)';x.beginPath();x.roundRect(6,6,500,288,40);x.fill();x.lineWidth=6;x.strokeStyle='#2b3a33';x.stroke();
   x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd84a';x.font='800 88px Oswald, Impact, sans-serif';x.fillText(dd,256,90);
@@ -5782,6 +5782,7 @@ function actionA(){
   if(NET.match&&NET.client&&G.mode==='match'){if(!NM.pres&&!(NM.huCd>G.now)){NM.huCd=G.now+1;mpSend({t:'hu'})}return}
   if(G.state==='pregame')return;
   if(G.mode==='tut'){if(TUT.practice){if(RM.on&&NET.on&&!RM.v.has(mpMe())){rmVote();return}if(MCH.on&&MCH.rt){mchHut();return}rcvGo();return}if(TUT.adv>0&&TUT.step<TSTEPS.length-1){tutGo(TUT.step+1);return}/* the NEXT arrow */if(TUT.step===TSTEPS.length-1)tutFinish();else if(TCUR().ack&&TUT.adv<=0)TUT.ack=true;else rcvGo();return}
+  if(G.state==='wait'&&G.tryK&&G.tryK.ask&&!G.tryK.two){G.tryK.two=true;flash('GOING FOR TWO','One play from the 3 · score again for 2 points','');uiSnd('confirm');buzz('both',0.35,90);G.wait.t=Math.max(G.wait.t,G.wait.dur-1.2);return}
   if(G.state==='presnap'){if(NET.match&&NM.float)return;if(G.poss!=='away'||S.demo)snap()}
   else if(G.state==='wait'&&G.wait&&G.wait.then===advance&&G.mode==='match'&&(!NET.on||(NET.match&&!NET.client))&&G.poss==='home'&&G.next===G.poss&&!G.pat&&G.wait.t>0.6&&!G.hurry&&G.clock>0){G.hurry=true;G.wait.t=Math.max(G.wait.t,G.wait.dur-0.1);uiSnd('toggle');buzz('both',0.3,40)}
   else if(G.state==='wait'&&G.wait&&G.wait.t>0.6)G.wait.t=99;
@@ -6668,14 +6669,14 @@ function endPlay(res){
    const ck=off+G.call,c=G.covRes[ck]||(G.covRes[ck]={n:0,bad:0});c.n++;if(score==='td'||yds>=12)c.bad++}
   let next=off;
   if(G.opi&&res.type!=='int'&&res.type!=='fumbleLost'&&!res.six){title=`FLAG · Offensive pass interference, #${G.opi.who.num}`;sub='10 yards, replay the down';newLos=Math.max(1,los-10);first=false;downs=false;score=null;turn=null;G.flags=[]}
-  if(G.pat){// the try after a touchdown: one play from the 3 for a point
-    const good=score==='td';if(good)addPts(off,1);title=good?'PAT GOOD':'PAT NO GOOD';sub=good?`${tname(off)} add the point`:sub;
+  if(G.pat){// the two-point try after a touchdown: one play from the 3
+    const good=score==='td',two=G.pat===2;if(good)addPts(off,two?2:1);title=two?(good?'TWO-POINT TRY GOOD':'TWO-POINT TRY FAILS'):(good?'PAT GOOD':'PAT NO GOOD');sub=good?`${tname(off)} add ${two?'two points':'the point'}`:two?`Stopped short · ${G.home}–${G.away}`:sub;if(two&&good){if(off==='home'){cheer(0.5,2.5);buzz('both',0.4,200)}else aww(0.5)}
     if(res.six){addPts(other(off),2);title='DEFENSIVE TWO!';sub=`${name(res.c)} took it all the way back`}
     score=null;turn=null;G.pat=false;next=other(off);G.startY=FS.start;G.clockRun=false;
     G.next=next;G.lastMsg=title+(sub?' · '+sub:'');flash(title,sub,'');G.refSig=good?'td':'inc';G.repWant=false;REC.endT=G.now;G.state='wait';G.wait={t:0,dur:3.6,then:advance};updateHud();drawBand();return}
   if(turn&&turn.k==='int')addPts(other(off),res.six?7:3);else if(turn&&res.six)addPts(other(off),7);
   if(res.six){title=res.type==='int'?'PICK SIX!':'SCOOP AND SCORE!';sub=`${name(res.c)} · ${res.type==='int'?'interception':'fumble'} return touchdown`;if(off==='away'){cheer(0.7,4);confetti(true)}}
-  if(score==='td'){addPts(off,7);tdCelebrate(res.c);if(res.c&&(res.c.isUser||(res.c===QB&&!QB.ai)||(off==='home'&&!QB.ai&&res.c.team==='O')))myTdFx(res.c);if(res.c)tdCallout(res.c,res.c.isUser||(res.c===QB&&!QB.ai)?'BY YOU':`#${res.c.num} ${res.c.name}`);sub+=' · extra point good';next=other(off);G.startY=FS.start;G.clockRun=false;say(`Touchdown ${tname(off)}!`);// the extra point is automatic
+  if(score==='td'){addPts(off,6);tdCelebrate(res.c);if(res.c&&(res.c.isUser||(res.c===QB&&!QB.ai)||(off==='home'&&!QB.ai&&res.c.team==='O')))myTdFx(res.c);if(res.c)tdCallout(res.c,res.c.isUser||(res.c===QB&&!QB.ai)?'BY YOU':`#${res.c.num} ${res.c.name}`);sub+=tryStart(off);next=other(off);G.startY=FS.start;G.clockRun=false;say(`Touchdown ${tname(off)}!`);// then the try: kick for 1 or go for 2
     if(off==='home'){confetti(true);boardFx('td',5);buzz('both',0.4,380)}else{cheer(0.02,3);aww(0.7);setTimeout(()=>boo(2.6),1500)}}
   else if(score==='safety'){addPts(other(off),2);title='SAFETY';sub='Two points, defense';next=other(off);G.startY=35+rnd()*10;if(off==='away')confetti(false)}
   else if(turn){next=other(off);G.startY=FS.start}
@@ -6697,12 +6698,23 @@ function endPlay(res){
     if(res.type==='td'){hc.celeb=(rnd()*7)|0;hc.celT=0;for(const q of near.slice(0,2))if(dist(q,hc)<24){q.help=hc;q.five=true}}
     else if(near[0]&&dist(near[0],hc)<10)near[0].help=hc}}
   G.repWant=score==='td'||res.type==='int'||gained>=20;REC.endT=G.now;
-  G.state='wait';G.wait={t:0,dur:4.2,then:advance};
+  G.state='wait';G.wait={t:0,dur:4.2,then:advance};if(score==='td'&&G.tryK){G.wait.then=tryGo;if(G.tryK.ask)G.wait.dur=6}
   {const me=res.c&&(res.c.isUser||(res.c===QB&&!QB.ai));G.cel=null;    if(score==='td'&&res.c&&res.c.net&&ball.carrier===res.c&&NET.match&&!NET.client){G.cel={t0:G.now,done:false,ref:null,hold:0,net:1};G.wait.dur+=2}
     if(xrOn&&score==='td'&&me&&ball.carrier===res.c&&REFS.length){const h=headPos();let r0=null,bd=1e9;for(const r of REFS){const d=Math.hypot(r.x-h.x,r.z-h.z);if(d<bd){bd=d;r0=r}}
      G.cel={t0:G.now,done:false,ref:r0,hold:0};G.wait.dur+=2}}
   updateHud();drawBand();
 }
+/* the try after a touchdown. Kick it: 1 point, automatic. Go for 2: one play from the 3, score again for 2 points.
+   You choose when your offense scores in a single-player game (A in a headset, Space or Snap on a screen); the computer, and online
+   matches, go by the usual late-game chart (2 when it ties, takes the lead or makes it a two-score game), and now and then early */
+function tryChart(off){const d=(off==='home'?G.home-G.away:G.away-G.home),late=G.qtr>=(G.np||2)&&G.clock<=300;
+  if(late)return[-10,-8,-5,-4,-2,1,4,5,12].includes(d);return rnd()<0.06}
+function tryStart(off){const ask=off==='home'&&G.mode==='match'&&!S.demo&&!NET.match;G.tryK={off,ask,two:ask?false:tryChart(off)};
+  return ask?` · ${xrOn?'Press A':TOUCH?'Tap SNAP':'Press Space'} to go for 2 · or kick for 1`:G.tryK.two?' · going for two':' · extra point coming'}
+function tryGo(){const K=G.tryK;G.tryK=null;if(!K){advance();return}
+  if(!K.two){addPts(K.off,1);G.lastMsg=`Extra point good · ${tname(K.off)}`;flash('EXTRA POINT GOOD',`${S.home} ${G.home} · ${AWAY.name} ${G.away}`,'');G.state='wait';G.wait={t:0,dur:2.2,then:advance};updateHud();drawBand();return}
+  G.pat=2;G.los=97;G.down=1;G.firstY=100;G.clockRun=false;setupPlay();
+  flash('TWO-POINT TRY',K.off==='home'?'One play from the 3 · get it in for 2':`${tname(K.off)} go for two · stop them`,'');updateHud();drawBand()}
 function kick(kind){
   const lineToGo=100-G.los;
   if(kind==='fg'){const dist_=lineToGo+17,p=clamp(0.99-Math.max(0,dist_-25)*0.014,0.05,0.99);
@@ -6791,7 +6803,7 @@ function ddStr(){if(G.pat)return 'PAT try';const tg=G.firstY-G.los;return `${ord
 function updateHud(){
   {const k=`${G.home}|${G.away}|${G.poss}`,el=$('hScore');if(el.dataset.k!==k){el.dataset.k=k;const bl=t=>G.poss===t?'<span class=bl>●</span>':'';
     el.innerHTML=`<span class=tm style="background:${S.homeColor}">${bl('home')}${S.home.toUpperCase()}</span><span class=pt>${G.home}</span><span class=tm style="background:${AWAY.color}">${bl('away')}${AWAY.name.toUpperCase()}</span><span class=pt>${G.away}</span>`}}
-  $('hDown').textContent=`${ddStr()} · ${fieldPos(G.los)}`;
+  $('hDown').textContent=G.pat===2?`Two-point try · ${fieldPos(G.los)}`:`${ddStr()} · ${fieldPos(G.los)}`;
   $('hClock').textContent=`${HLAB()} ${clk(G.clock)} · :${String(Math.max(0,Math.ceil(G.pc))).padStart(2,'0')}`;
   $('play').textContent=G.state==='presnap'&&G.poss!=='away'?`▲▼ ${PLAYS[G.pi].n}`:'';
 }
@@ -7485,7 +7497,7 @@ function tick(dt){
     // ball resting at C (in a Private Arena match it floats at the QB spot until someone grabs it)
     if(NET.match&&NM.float){netFloat(dt)}else{const u=P.C.mesh?.userData;if(u&&u.elR){_co.set(-0.055,-0.15,-0.065);u.elR.localToWorld(_co);ballMesh.position.set(_co.x,0.15,_co.z)}else ballMesh.position.set(P.C.x,0.15,P.C.z-0.25);ballMesh.rotation.set(0,0,0)}// under the center's hand
   }else if(G.state==='live'){
-    G.clock-=dt;if(G.clock<0)G.clock=0;
+    if(!G.pat)G.clock-=dt;if(G.clock<0)G.clock=0;
     liveUpdate(dt);
   }else if(G.state==='wait'){
     if(G.repWant&&G.wait.t>(G.cel&&!G.cel.done?4.2:2.2)){G.repWant=false;if(startReplay())return}
