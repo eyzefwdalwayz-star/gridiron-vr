@@ -3774,7 +3774,7 @@ function setupPlay(){
   updateChains();
   losLine.position.z=zOf(G.los);fdLine.position.z=zOf(Math.min(100,G.firstY));fdLine.visible=G.firstY<100;
   if(G.clock<=0)G.clockRun=false;
-  G.kSel=null;G.kAsk=false;if(realF()&&G.down===4&&!G.pat){if(G.poss==='home'&&!QB.ai&&!QB.net){G.kAsk=true;G.kSel=aiFourth()==='go'?null:aiFourth();setTimeout(()=>{if(G.state==='presnap'&&G.kAsk)fourthShow()},700)}else G.kSel=aiFourth();if(G.kSel==='go')G.kSel=null}
+  G.kSel=null;G.kAsk=false;if(realF()&&G.down===4&&!G.pat){if(G.poss==='home'&&!QB.ai&&!QB.net){G.kAsk=true;G.kSel=aiFourth()==='go'?null:aiFourth();setTimeout(()=>{if(G.state==='presnap'&&G.kAsk)fourthShow()},700)}else{G.kSel=aiFourth();const tn=tname(G.poss),m=G.kSel==='punt'?`${tn} will punt`:G.kSel==='fg'?`${tn} will try a ${Math.round(fgDist())}-yard field goal`:`${tn} are going for it`;G.pc=Math.max(G.pc,28.5);setTimeout(()=>{if(G.state==='presnap'&&G.down===4)flash('4TH DOWN',m,ddStr())},900)}if(G.kSel==='go')G.kSel=null}
   setIcons();drawBand();updateHud();
   if(G.poss==='away'){const m=[`DEFENSE · ${ddStr()}`,`${COVN[G.call]} · ${ME.hint}`,xrOn?'Two-hand touch: tag the ball carrier with both hands. Squeeze grip to pick off a pass.':'Tap TAG when you reach the ball carrier.'];
     if(xrOn)setTimeout(()=>{if(G.state==='presnap')showPanel(m,4)},500);else flashMe(m[0],m[1],m[2])}
@@ -3822,7 +3822,7 @@ function placeQB(x,z,face=0){
   qbHist.length=0;
 }
 function headPos(){camera.getWorldPosition(_v);return _v}
-const fadeMesh=new THREE.Mesh(new THREE.SphereGeometry(0.4,12,8),new THREE.MeshBasicMaterial({color:0,side:THREE.BackSide,transparent:true,opacity:0,depthTest:false}));fadeMesh.renderOrder=20;camera.add(fadeMesh);
+var FH=0;const fadeMesh=new THREE.Mesh(new THREE.SphereGeometry(0.4,12,8),new THREE.MeshBasicMaterial({color:0,side:THREE.BackSide,transparent:true,opacity:0,depthTest:false}));fadeMesh.renderOrder=20;camera.add(fadeMesh);
 const vig=new THREE.Mesh(new THREE.RingGeometry(0.16,0.6,32),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,depthTest:false}));vig.position.z=-0.25;vig.renderOrder=19;camera.add(vig);
 /* ---------- transitions: a black screen with the GRIDLOCK logo. It fades in BEFORE the heavy work (building a stadium, the teams,
    the lobby), so a headset holds the logo on screen while the game is busy instead of freezing on the old world. Behind it the new
@@ -5724,7 +5724,7 @@ function kickSetFG(kind,kt){
     if(i<D_.length-1){p.x=bx+side(i)*1.15*YD;p.z=zl+dir*1.1}else{p.x=bx;p.z=zOf(G.los+9)}});
   try{REFS[0].x=bx+4;REFS[0].z=zOf(G.los+4);REFS[1].x=bx-6;REFS[1].z=zOf(G.los-12);REFS[2].x=(HW+1.5)*YD;REFS[2].z=zl}catch(e){}
   try{if(uk)placeQB(bx-1.05*YD,zl-dir*0.75,0);else if(kt!=='home')placeQB(bx+0.6*YD,zl+dir*1.1,Math.PI);else placeQB(-(HW+3)*YD,zl,-Math.PI/2)}catch(e){}
-  G.kickR={kind,ph:'pre',t:-2.2,K:K_,H,C,dir,bx};ball.state='kick';ball.carrier=null;ballMesh.visible=true;
+  G.kickR={kind,ph:'pre',t:-3,K:K_,H,C,dir,bx};ball.state='kick';ball.carrier=null;ballMesh.visible=true;
   if(kind==='fg')flash('FIELD GOAL',`${Math.round(fgDist())}-yard try`,'');else flash('EXTRA POINT',tname(kt),'');
   updateHud();drawBand()}
 function fgLaunch(R_){R_.ph='fly';if(R_.K)R_.K.kickT=0.55;
@@ -5744,7 +5744,8 @@ function fgLive(dt,R_){R_.t+=dt;const t=R_.t,K_=R_.K,H=R_.H,C=R_.C,dir=R_.dir,bx
     if(t>0&&p.team==='D'){const tz=zl+dir*0.2,sp=Math.abs(p.z-tz)>0.4?0.45:0.05;steer(p,p.x+(bx-p.x)*0.15,tz,dt,sp)}else{p.vx*=0.7;p.vz*=0.7}
     p.x+=p.vx*dt;p.z+=p.vz*dt}
   for(const q of[H,C])if(q){q.vx=q.vz=0}}
-function kickStart(kind,kt){
+function kickStart(kind,kt){G.state='kick';G.kick=null;G.kickR={pend:true,kind,kt,ft:0};FH=0.6;panel.visible=false;G.clockRun=false;G.kSel=null;G.kAsk=false}
+function kickGo(kind,kt){
   if(kind==='fg'||kind==='xp'){if(G.poss!==kt)setPoss(kt);kickSetFG(kind,kt);return}
   if(G.poss!==kt)setPoss(kt);if(kind==='ko'){G.los=G.koFrom||35;G.koFrom=null;G.xBall=0}
   G.state='kick';G.t=0;G.result=null;G.throwInfo=null;G.ret=null;G.retK=null;G.flags=[];G.pat=false;G.clockRun=false;G.kSel=null;G.kAsk=false;panel.visible=false;G.kick=null;
@@ -5759,9 +5760,10 @@ function kickStart(kind,kt){
   if(kind==='punt'&&P.C&&!users(P.C)){P.C.x=bx;P.C.z=zOf(G.los)-dir*0.35}
   if(K_){K_.x=bx+(kind==='ko'?-2.2:0);K_.z=zOf(G.los-(kind==='ko'?7:15))}
   const lx=clamp(bx+(rnd()-0.5)*14,(-HW+3)*YD,(HW-3)*YD),lz=zOf(Math.min(land,108));
-  const rr=D_.slice().sort((a,b)=>(/S|CB/.test(b.role)?1:0)-(/S|CB/.test(a.role)?1:0))[0];
+  const meR=!NET.match&&kt!=='home'?D.find(p=>p.isUser)||null:null;// you return every kick
+  const rr=meR||D_.slice().sort((a,b)=>(/S|CB/.test(b.role)?1:0)-(/S|CB/.test(a.role)?1:0))[0];
   /* the return team: a front wall across the field (10 yards off the ball on a kickoff, on the line for a punt), the rest as a second wall in front of the returner */
-  const userRecv=kt!=='home',rest=D_.filter(p=>p!==rr),nF=Math.min(rest.length,Math.max(2,Math.ceil((rest.length+(userRecv?1:0))*0.6))),front=rest.slice(0,nF),back=rest.slice(nF);
+  const userRecv=kt!=='home'&&!meR,rest=D_.filter(p=>p!==rr),nF=Math.min(rest.length,Math.max(2,Math.ceil((rest.length+(userRecv?1:0))*0.6))),front=rest.slice(0,nF),back=rest.slice(nF);
   const fz=zOf(G.los+(kind==='ko'?16:1.2)),bz=zOf(Math.min(land,100)-13),nFS=nF+(userRecv?1:0),fx=i=>(-HW+5+i*(2*HW-10)/Math.max(1,nFS-1))*YD;
   front.forEach((p,i)=>{const k=userRecv&&i>=Math.floor(nFS/2)?i+1:i;p.x=fx(k);p.z=fz});
   back.forEach((p,i)=>{p.x=clamp(lx+(back.length<2?0:(i/(back.length-1)-0.5))*16*YD,(-HW+3)*YD,(HW-3)*YD);p.z=bz});
@@ -5770,11 +5772,11 @@ function kickStart(kind,kt){
   // each blocker takes the cover man across from him
   {const cov=line.slice().sort((a,b)=>a.x-b.x),bl=[...front,...back].sort((a,b)=>a.x-b.x);bl.forEach((p,i)=>{p.blk=cov[Math.round(i*(cov.length-1)/Math.max(1,bl.length-1))]||null})}
   // you: in the middle of your team's line
-  try{if(defOn()&&!userRecv)placeQB(-(HW+3)*YD,zOf(G.los),-Math.PI/2);else if(userRecv)placeQB(fx(Math.floor(nFS/2)),fz,Math.PI);else placeQB(wx(Math.floor(nL/2)),zOf(G.los-1),0)}catch(e){}
+  try{if(meR)placeQB(lx,lz,Math.PI);else if(defOn()&&kt==='home')placeQB(-(HW+3)*YD,zOf(G.los),-Math.PI/2);else if(userRecv)placeQB(fx(Math.floor(nFS/2)),fz,Math.PI);else placeQB(wx(Math.floor(nL/2)),zOf(G.los-1),0)}catch(e){}
   try{REFS[0].x=bx;REFS[0].z=zOf(Math.min(land,100)+6);REFS[1].x=bx+6;REFS[1].z=zOf(G.los-19);REFS[2].x=(HW+1.5)*YD;REFS[2].z=zOf(G.los)}catch(e){}
   if(QB.ai&&QB.mesh){QB.x=bx+3;QB.z=zOf(G.los-4);QB.vx=QB.vz=0;QB.down=0}
-  const fair=kind==='punt'&&land<100&&rnd()<0.25;
-  G.kickR={kind,land,len,r:rr,fair,lx,lz,K:K_,ph:'pre',t:kind==='ko'?-3.6:-2.2,dir,bx,noret:land>=100||!rr||fair||(NET.match&&NET.client)};
+  const fair=!meR&&kind==='punt'&&land<100&&rnd()<0.25;
+  G.kickR={kind,land,len,r:rr,fair,lx,lz,K:K_,ph:'pre',t:kind==='ko'?-4:-3,dir,bx,noret:land>=100||!rr||fair||(NET.match&&NET.client)};
   ball.state='kick';ball.carrier=null;ballMesh.visible=true;try{if(!xrOn)downFade()}catch(e){}
   if(kind==='punt')flash('PUNT',`${tname(kt)} punt it away`,'');
   updateHud();drawBand()}
@@ -5789,6 +5791,7 @@ function kBlock(p,dt,rx,rz){const c=p.blk&&p.blk.down<=0?p.blk:null;
   const k=0.3,tx=c.x+(rx-c.x)*k,tz=c.z+(rz-c.z)*k;steer(p,tx,tz,dt,Math.hypot(tx-p.x,tz-p.z)>3?0.95:0.7);
   if(Math.hypot(c.x-p.x,c.z-p.z)<0.85&&(c.blkCd||0)<G.t){c.blkCd=G.t+0.9;if(rnd()<0.8){c.stun=0.6;c.vx*=0.3;c.vz*=0.3;p.vx*=0.6;p.vz*=0.6;try{padSnd({x:p.x,y:1.1,z:p.z},0.5)}catch(e){}}}}
 function kickLive(dt){if(NET.match&&NET.client){kickTick(dt);return}const R_=G.kickR;if(!R_){G.state='wait';G.wait={t:0,dur:1,then:advance};return}
+  if(R_.pend){R_.ft+=dt;for(const p of ALL)if(!p.isUser&&!p.net){p.vx*=0.85;p.vz*=0.85;p.x+=p.vx*dt;p.z+=p.vz*dt}if(R_.ft>=0.32){G.kickR=null;kickGo(R_.kind,R_.kt)}return}
   G.t+=dt;if(R_.kind==='fg'||R_.kind==='xp'){fgLive(dt,R_);return}const lx=R_.lx,lz=R_.lz,K_=R_.K,dir=R_.dir,bx=R_.bx;
   if(R_.ph==='pre'){R_.t+=dt;const t=R_.t;
     if(t<0){ballMesh.position.set(bx,R_.kind==='ko'?0.2:0.15,zOf(G.los));ballMesh.rotation.set(R_.kind==='ko'?Math.PI/2-0.25:0,0,0);if(K_){K_.vx=K_.vz=0}for(const p of[...ALL,QB])if(p&&!p.isUser&&!p.net&&p!==K_){p.vx*=0.7;p.vz*=0.7;p.x+=p.vx*dt;p.z+=p.vz*dt}if(t>-0.25&&!R_.hut){R_.hut=1;if(R_.kind==='punt')cadence('hut')}return}
@@ -5824,6 +5827,7 @@ function advance(){
   advanceTo(G.next);
 }
 function advanceTo(team){
+  if(realF()&&!G.ko&&team!==G.poss&&!G._fd){G._fd=true;FH=0.55;G.state='wait';G.wait={t:0,dur:0.34,then:()=>advanceTo(team)};return}G._fd=false;
   if(realF()&&G.ko){const kt=G.ko;G.ko=null;G.state='wait';G.next=team;flash('KICKOFF',`${tname(kt)} kick off to ${tname(other(kt))}`,'');G.wait={t:0,dur:2.2,then:()=>kickStart('ko',kt)};updateHud();return}
   if(team!==G.poss){
     if(S.demo&&team==='away'){oppDrive();return}
@@ -6327,7 +6331,7 @@ function loopBody(t,frame){HKA.last=performance.now();
   }
   rcdTick(dt);hlTick(dt);if(RV.on)rvTick(dt);if(!NET.client)try{humanPoseTick(dt)}catch(e){}try{nmTick()}catch(e){}if(NET.client)try{humanPoseTick(dt)}catch(e){}try{ringTick()}catch(e){}try{if(xrOn)camTick(dt);else if(CAMH.on)camToggle(false)}catch(e){console.warn(e)}comfortTick(dt);voiceTick(dt);gsTick(dt);crowdSwell();
   touchUI();if(TOUCH&&!xrOn)$('cross').classList.toggle('hide',!touchActive()||S.demo);
-  if(fade>0){fade=Math.max(0,fade-dt*2.5)}fadeMesh.material.opacity=fade;
+  if(FH>0){FH-=dt;fade=Math.min(1,fade+dt*5)}else if(fade>0){fade=Math.max(0,fade-dt*2.2)}fadeMesh.material.opacity=fade;
   if(G.panelT>0){G.panelT-=dt;bigTick(dt);if(G.panelT<=0){panel.visible=false;panel.scale.setScalar(1)}}
   vtipTick(dt);vkTick();vhudTick(dt);watchTick(dt);lobbyTick(dt);
   if(xrOn){calTick(dt);vrbTick(dt)}
