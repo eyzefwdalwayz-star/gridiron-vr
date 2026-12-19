@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g382';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g383';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -10799,10 +10799,11 @@ for(const[k,list]of Object.entries({
   towel:[{id:'tw_gold_e',n:'Black · gold edge',c:'#141414',acc:'#e3b341',pat:'edge',price:500},{id:'tw_neon',n:'Black · neon stripes',c:'#141414',acc:'#39ff88',pat:'stripe',price:450}],
   visor:[{id:'v_neon',n:'Neon',c:'#39ff88',price:600},{id:'v_sunset',n:'Sunset',c:'#ff7a3d',price:650,lvl:4}],
   back:[{id:'bp_neon',n:'Neon honeycomb',c:'#141414',acc:'#39ff88',pat:'hex',price:900}]}))if(COS[k])for(const it of list)if(!COS[k].some(i=>i.id===it.id))COS[k].push(it);
-const TRAILS=[{id:'tr_classic',n:'Classic white',c:['#ffffff']},{id:'tr_team',n:'Team colour',team:1,price:500},{id:'tr_fire',n:'Fire',c:['#fff2a8','#ff9a2e','#e0301e'],price:900},
-  {id:'tr_ice',n:'Ice',c:['#ffffff','#9fe6ff','#2f8fff'],price:900},{id:'tr_neon',n:'Neon',c:['#d9ffe9','#39ff88','#13c26b'],price:1100,lvl:3},
-  {id:'tr_plasma',n:'Plasma',c:['#ffe0ff','#ff4fd8','#7a3dff'],price:1500,lvl:6},{id:'tr_comet',n:'Comet',c:['#ffffff','#cfe3ff','#5b6cff'],w:1.6,price:1800,lvl:8},
-  {id:'tr_gold',n:'Gold',c:['#fffbe0','#f5c542','#b07d16'],price:2200,lvl:10},{id:'tr_rainbow',n:'Rainbow',rainbow:1,price:3000,lvl:15}];
+const TRAILS=[{id:'tr_classic',n:'Classic white',c:['#ffffff']},{id:'tr_team',n:'Team colour',team:1,price:500,fx:'team'},{id:'tr_fire',n:'Fire',c:['#fff2a8','#ff9a2e','#e0301e'],price:900,fx:'fire',w:1.5,add:1},
+  {id:'tr_ice',n:'Ice',c:['#ffffff','#9fe6ff','#2f8fff'],price:900,fx:'ice'},{id:'tr_neon',n:'Neon',c:['#d9ffe9','#39ff88','#13c26b'],price:1100,lvl:3,fx:'neon',add:1},
+  {id:'tr_plasma',n:'Plasma',c:['#ffe0ff','#ff4fd8','#7a3dff'],price:1500,lvl:6,fx:'plasma',add:1},{id:'tr_comet',n:'Comet',c:['#ffffff','#cfe3ff','#5b6cff'],w:1.6,price:1800,lvl:8,fx:'comet',add:1},
+  {id:'tr_magma',n:'Magma',c:['#ffd27a','#ff5a10','#3a0904'],w:1.45,price:2000,lvl:9,fx:'magma'},
+  {id:'tr_gold',n:'Gold',c:['#fffbe0','#f5c542','#b07d16'],price:2200,lvl:10,fx:'gold'},{id:'tr_rainbow',n:'Rainbow',rainbow:1,price:3000,lvl:15,fx:'rainbow'}];
 const NFONTS=[{id:'nf_classic',n:'Classic',f:'700 {s}px Barlow, Arial, sans-serif'},{id:'nf_block',n:'Block',f:'800 {s}px Oswald, Impact, sans-serif',up:1},
   {id:'nf_serif',n:'Serif',f:'italic 700 {s}px Georgia, "Noto Serif", serif',price:500},{id:'nf_mono',n:'Typewriter',f:'700 {s}px "Courier New", "Droid Sans Mono", monospace',price:400},
   {id:'nf_varsity',n:'Varsity',f:'800 {s}px Oswald, Impact, sans-serif',up:1,stroke:'#f5c542',price:800},{id:'nf_script',n:'Script',f:'italic 700 {s}px "Dancing Script", cursive',price:900,lvl:4},
@@ -11302,21 +11303,28 @@ const TRL={N:22,pts:[],mesh:null,a:0,_c:new THREE.Vector3(),_d:new THREE.Vector3
 // your ball trail (bought at the Trail Lab) shows on your own throws: practice, the Plaza, and passes you throw in a match
 function trailDef(){const id=PROF.trail;if(!id||id==='tr_classic')return null;const mine=G.mode==='tut'||(QB.isUser&&!QB.ai&&G.poss==='home');return mine?TRAILS.find(t=>t.id===id)||null:null}
 const _tc=new THREE.Color(),_tc2=new THREE.Color();
-function trailCol(T,f){if(T.rainbow)return _tc.setHSL((f*0.85+G.now*0.25)%1,1,0.6);if(T.team)return _tc.set(S.homeColor||'#c8102e').lerp(_tc2.set('#ffffff'),Math.max(0,0.5-f));
+function trailCol(T,f){const t=G.now;
+  if(T.fx==='magma'){const n=Math.sin(f*38-t*7)*Math.sin(f*15+t*2.6)+0.35*Math.sin(f*71-t*11),hot=clamp((n-0.15)/0.6,0,1)*(1-f*0.55)+(f<0.12?1-f/0.12:0);
+    return _tc.set('#2a0703').lerp(_tc2.set(f<0.25?'#ffd06a':'#ff4a0c'),clamp(hot,0,1))}// dark cooling crust, glowing cracks moving through it, white-hot at the ball
+  if(T.fx==='fire'){const fl=0.75+0.25*Math.sin(t*31+f*23)*Math.sin(t*17-f*9);const c=T.c,u=clamp(f*1.25,0,1)*(c.length-1),i=Math.min(c.length-2,Math.floor(u));return _tc.set(c[i]).lerp(_tc2.set(c[i+1]),u-i).multiplyScalar(fl)}
+  if(T.fx==='neon'){const c=T.c;return _tc.set(c[1]).lerp(_tc2.set(c[0]),Math.max(0,Math.sin(t*22+f*30))*0.6).multiplyScalar(0.8+0.2*Math.sin(t*47))}
+  if(T.fx==='plasma'){const c=T.c;return _tc.set(c[1]).lerp(_tc2.set(c[2]),0.5+0.5*Math.sin(f*12-t*9)).lerp(_tc2.set(c[0]),f<0.1?1-f/0.1:0)}
+  if(T.rainbow)return _tc.setHSL((f*0.85+G.now*0.25)%1,1,0.6);if(T.team)return _tc.set(S.homeColor||'#c8102e').lerp(_tc2.set('#ffffff'),Math.max(0,0.5-f));
   const c=T.c,u=f*(c.length-1),i=Math.min(c.length-2,Math.floor(u));if(c.length<2)return _tc.set(c[0]);return _tc.set(c[i]).lerp(_tc2.set(c[i+1]),u-i)}
-function trailTick(dt){
+function trailTick(dt){try{tfxTick(dt)}catch(e){}
   if(!TRL.mesh){const g=new THREE.BufferGeometry(),N=TRL.N;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*2*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*2*4),4));
     const idx=[];for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);
     TRL.mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide}));TRL.mesh.frustumCulled=false;TRL.mesh.renderOrder=3}
   if(TRL.mesh.parent!==scene)scene.add(TRL.mesh);
   const fly=(ball.state==='air'||ball.state==='kick')&&S.trail!==false&&!RV.on&&G.mode!=='rview';
-  if(fly){const p=TRL.pts,last=p[0];if(!last||Math.hypot(ball.x-last.x,ball.y-last.y,ball.z-last.z)>0.12){const qv=ball.q??0.85,amp=qv<0.78?(0.78-qv)*0.42:0;p.unshift({x:ball.x,y:ball.y,z:ball.z,w:Math.sin(G.now*19)*amp+Math.sin(G.now*7.3)*amp*0.5});if(p.length>TRL.N)p.length=TRL.N}else{last.x=ball.x;last.y=ball.y;last.z=ball.z}TRL.a=Math.min(1,TRL.a+dt*8)}
+  if(fly){const p=TRL.pts,last=p[0];if(!last||Math.hypot(ball.x-last.x,ball.y-last.y,ball.z-last.z)>0.12){const qv=ball.q??0.85,amp=qv<0.78?(0.78-qv)*0.42:0;p.unshift({x:ball.x,y:ball.y,z:ball.z,w:Math.sin(G.now*19)*amp+Math.sin(G.now*7.3)*amp*0.5});if(p.length>TRL.N)p.length=TRL.N}else{last.x=ball.x;last.y=ball.y;last.z=ball.z}TRL.a=Math.min(1,TRL.a+dt*8);
+    const TD0=trailDef();if(TD0&&TD0.fx)try{tfxEmit(TD0,dt)}catch(e){}}
   else{TRL.a-=dt*3;if(TRL.a<=0){TRL.a=0;TRL.pts.length=0}}
   const p=TRL.pts,n=p.length;TRL.mesh.visible=n>1&&TRL.a>0;if(!TRL.mesh.visible)return;
   camera.getWorldPosition(TRL._c);const P=TRL.mesh.geometry.attributes.position,C=TRL.mesh.geometry.attributes.color;
   // a tight spiral leaves a bright, clean, slightly wider trail; a wobbly throw leaves a dim, shaky one
   const qv=ball.q??0.85,qk=clamp((qv-0.55)/0.35,0,1),wK=0.8+0.45*qk,aK=0.55+0.6*qk,tr=1-0.12*qk,tg=1-0.03*qk;
-  const TD=trailDef(),wM=TD?TD.w||1.25:1;
+  const TD=trailDef(),wM=TD?TD.w||1.25:1,bl=TD&&TD.add?THREE.AdditiveBlending:THREE.NormalBlending;if(TRL.mesh.material.blending!==bl){TRL.mesh.material.blending=bl;TRL.mesh.material.needsUpdate=true}
   for(let i=0;i<TRL.N;i++){const q=p[Math.min(i,n-1)],r=p[Math.min(i+1,n-1)],o=p[Math.min(Math.max(i-1,0),n-1)];
     TRL._d.set(o.x-r.x,o.y-r.y,o.z-r.z);if(TRL._d.lengthSq()<1e-8)TRL._d.set(0,0,1);
     TRL._s.set(q.x-TRL._c.x,q.y-TRL._c.y,q.z-TRL._c.z).cross(TRL._d).normalize();
@@ -11324,6 +11332,69 @@ function trailTick(dt){
     P.setXYZ(i*2,cx+TRL._s.x*w,cy+TRL._s.y*w,cz+TRL._s.z*w);P.setXYZ(i*2+1,cx-TRL._s.x*w,cy-TRL._s.y*w,cz-TRL._s.z*w);
     if(TD){const c=trailCol(TD,f);C.setXYZW(i*2,c.r,c.g,c.b,Math.min(1,al*1.25));C.setXYZW(i*2+1,c.r,c.g,c.b,Math.min(1,al*1.25))}else{C.setXYZW(i*2,tr,tg,1,al);C.setXYZW(i*2+1,tr,tg,1,al)}}
   P.needsUpdate=true;C.needsUpdate=true}
+/* trail effects: flames, lava drips, frost, sparks, glitter... Two shared particle pools (one glows, one is smoke and soot),
+   one draw each, a few hundred particles at most, so a fancy trail costs next to nothing */
+const TFX={pools:null,acc:0,glow:null};
+function tfxPool(N,add){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aC',new THREE.BufferAttribute(new Float32Array(N*4),4).setUsage(THREE.DynamicDrawUsage));g.setAttribute('aS',new THREE.BufferAttribute(new Float32Array(N*2),2).setUsage(THREE.DynamicDrawUsage));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{uH:{value:900},uT:{value:0}},
+    vertexShader:'attribute vec4 aC;attribute vec2 aS;uniform float uH;varying vec4 vC;varying float vSh;void main(){vC=aC;vSh=aS.y;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(aS.x*uH*projectionMatrix[1][1]*0.5/max(0.2,-mv.z),0.0,96.0);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'varying vec4 vC;varying float vSh;void main(){vec2 c=gl_PointCoord-0.5;float d=length(c)*2.0;if(d>1.0)discard;float a=(1.0-d)*(1.0-d);if(vSh>0.5){float x=max(0.0,1.0-abs(c.x)*9.0)*max(0.0,1.0-abs(c.y)*2.2),y=max(0.0,1.0-abs(c.y)*9.0)*max(0.0,1.0-abs(c.x)*2.2);a=max(a*a*1.6,max(x,y));}gl_FragColor=vec4(vC.rgb,vC.a*a);}'});
+  const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=4;
+  return{N,pts,i:0,n:0,p:new Float32Array(N*3),v:new Float32Array(N*3),life:new Float32Array(N),max:new Float32Array(N),c0:new Float32Array(N*4),c1:new Float32Array(N*4),s:new Float32Array(N*2),gr:new Float32Array(N),dr:new Float32Array(N),sh:new Float32Array(N),tw:new Float32Array(N),fl:new Float32Array(N)}}
+function tfxInit(){if(TFX.pools)return;TFX.pools={g:tfxPool(QUEST?220:360,true),s:tfxPool(QUEST?70:120,false)};
+  TFX.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:CFXT||(CFXT=canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.3,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)})),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));TFX.glow.renderOrder=5}
+const _tfc=new THREE.Color(),_tfc2=new THREE.Color();
+// one particle: where, how fast, how long, colour from start to end (rgba), size from start to end, gravity, drag, star shape, twinkle, lands on the turf
+function tfxAdd(pool,x,y,z,vx,vy,vz,life,c0,c1,s0,s1,gr=0,dr=0,sh=0,tw=0,fl=0){const P=pool,i=P.i;P.i=(i+1)%P.N;
+  P.p[i*3]=x;P.p[i*3+1]=y;P.p[i*3+2]=z;P.v[i*3]=vx;P.v[i*3+1]=vy;P.v[i*3+2]=vz;P.life[i]=life;P.max[i]=life;
+  for(let k=0;k<4;k++){P.c0[i*4+k]=c0[k];P.c1[i*4+k]=c1[k]}P.s[i*2]=s0;P.s[i*2+1]=s1;P.gr[i]=gr;P.dr[i]=dr;P.sh[i]=sh;P.tw[i]=tw;P.fl[i]=fl}
+const R_=a=>(Math.random()-0.5)*a;
+function tfxEmit(T,dt){tfxInit();const P=TFX.pools,bx=ball.x,by=ball.y,bz=ball.z,vx=ball.vx||0,vy=ball.vy||0,vz=ball.vz||0,sp=Math.hypot(vx,vy,vz)||1;
+  TFX.acc+=dt*(QUEST?60:90);const n=Math.floor(TFX.acc);TFX.acc-=n;const c=T.c||['#ffffff','#ffffff','#ffffff'];
+  for(let k=0;k<n;k++){const back=Math.random()*0.6,x=bx-vx/sp*back,y=by-vy/sp*back,z=bz-vz/sp*back;// spread along the last bit of the path
+    switch(T.fx){
+      case 'fire':{// licking flames that rise and burn out, and a few embers spat sideways
+        tfxAdd(P.g,x+R_(0.08),y+R_(0.08),z+R_(0.08),vx*0.04+R_(0.4),0.9+Math.random()*0.9,vz*0.04+R_(0.4),0.28+Math.random()*0.25,[1,0.93,0.55,0.95],[0.85,0.12,0.02,0],0.17,0.34,0.6,1.8,0,6);
+        if(Math.random()<0.18)tfxAdd(P.g,x,y,z,R_(3),1+Math.random()*2,R_(3),0.6+Math.random()*0.4,[1,0.85,0.35,1],[1,0.25,0,0],0.04,0.025,-4,0.6,0,0);
+        if(Math.random()<0.12)tfxAdd(P.s,x,y+0.1,z,R_(0.3),0.7,R_(0.3),0.9,[0.18,0.13,0.1,0.32],[0.25,0.25,0.25,0],0.18,0.5,0.3,1.2);break}
+      case 'magma':{// molten drips that fall, splash on the turf and cool from orange to black; a smoky haze behind it
+        if(Math.random()<0.4)tfxAdd(P.g,x+R_(0.06),y-0.05,z+R_(0.06),vx*0.12+R_(0.5),-0.3+R_(0.6),vz*0.12+R_(0.5),1.6+Math.random()*1.2,[1,0.62,0.15,1],[0.45,0.03,0,0.9],0.1,0.08,-9.8,0.15,0,0,1);
+        tfxAdd(P.g,x+R_(0.1),y+R_(0.1),z+R_(0.1),R_(0.3),0.25,R_(0.3),0.35,[1,0.45,0.08,0.7],[0.6,0.05,0,0],0.2,0.12,0,2);
+        if(Math.random()<0.35)tfxAdd(P.s,x,y,z,R_(0.25),0.45+Math.random()*0.3,R_(0.25),1.3+Math.random()*0.6,[0.14,0.07,0.05,0.5],[0.3,0.28,0.26,0],0.16,0.6,0.2,1.0);break}
+      case 'ice':{// frost crystals that twinkle and settle, and a cold mist
+        if(Math.random()<0.55)tfxAdd(P.g,x+R_(0.12),y+R_(0.12),z+R_(0.12),R_(0.5),R_(0.5),R_(0.5),0.7+Math.random()*0.6,[0.9,0.97,1,1],[0.45,0.75,1,0],0.06,0.03,-0.5,0.8,1,14);
+        if(Math.random()<0.35)tfxAdd(P.g,x,y,z,R_(0.2),R_(0.2),R_(0.2),0.6,[0.7,0.88,1,0.22],[0.6,0.8,1,0],0.2,0.45,0,1.5);break}
+      case 'neon':{// crackling electric sparks
+        tfxAdd(P.g,x,y,z,R_(5),R_(5),R_(5),0.1+Math.random()*0.12,[0.85,1,0.92,1],[0.1,1,0.5,0],0.05,0.02,0,4,0,25);
+        if(Math.random()<0.25)tfxAdd(P.g,x,y,z,0,0,0,0.25,[0.3,1,0.6,0.4],[0.1,0.9,0.4,0],0.25,0.1,0,0);break}
+      case 'plasma':{// two streams of energy spiralling round the ball's path
+        const a=G.now*22+k*0.5,ux=-vz/sp,uz=vx/sp;for(const ph of[0,Math.PI]){const cx=Math.cos(a+ph)*0.16,cy=Math.sin(a+ph)*0.16;
+          tfxAdd(P.g,x+ux*cx,y+cy,z+uz*cx,0,0,0,0.45,ph?[1,0.55,0.95,1]:[0.7,0.45,1,1],[0.45,0.2,1,0],0.09,0.02,0,0,0,0)}break}
+      case 'comet':{// glowing dust that hangs in the air, a few stars in it
+        tfxAdd(P.g,x+R_(0.15),y+R_(0.15),z+R_(0.15),R_(0.15),R_(0.15),R_(0.15),1.1+Math.random()*0.6,[0.85,0.9,1,0.35],[0.35,0.42,1,0],0.14,0.38,0,0.6);
+        if(Math.random()<0.15)tfxAdd(P.g,x+R_(0.2),y+R_(0.2),z+R_(0.2),0,0,0,0.9,[1,1,1,1],[0.6,0.7,1,0],0.07,0.03,0,0,1,10);break}
+      case 'gold':{// glitter flakes that twinkle as they drift down
+        if(Math.random()<0.6)tfxAdd(P.g,x+R_(0.14),y+R_(0.14),z+R_(0.14),R_(0.6),0.2+R_(0.4),R_(0.6),1+Math.random()*0.8,[1,0.92,0.55,1],[0.85,0.55,0.1,0],0.06,0.04,-1.2,1.2,1,18);break}
+      case 'rainbow':case 'team':{// star sparkles, every colour of the rainbow or your team's
+        if(Math.random()<0.55){if(T.fx==='team')_tfc.set(S.homeColor||'#c8102e').lerp(_tfc2.set('#ffffff'),Math.random()*0.4);else _tfc.setHSL(Math.random(),1,0.62);
+          tfxAdd(P.g,x+R_(0.14),y+R_(0.14),z+R_(0.14),R_(0.7),R_(0.7),R_(0.7),0.6+Math.random()*0.5,[_tfc.r,_tfc.g,_tfc.b,1],[_tfc.r,_tfc.g,_tfc.b,0],0.07,0.03,-0.6,1,1,16)}break}}}
+  // a glow round the ball itself for the trails that burn or shine
+  const gl=TFX.glow,gc={fire:'#ffb040',magma:'#ff5a10',plasma:'#ff6ae8',comet:'#cfe0ff',neon:'#5bff9e'}[T.fx];
+  if(gc){if(gl.parent!==scene)scene.add(gl);gl.visible=true;gl.material.color.set(gc);gl.position.set(bx,by,bz);const s=(T.fx==='magma'?0.55:0.5)*(0.92+0.08*Math.sin(G.now*30));gl.scale.set(s,s,1);TFX.glowT=G.now}}
+function tfxTick(dt){if(!TFX.pools)return;if(TFX.glow.visible&&G.now-(TFX.glowT||0)>0.05)TFX.glow.visible=false;
+  const H=xrOn?1700:renderer.domElement.height;
+  for(const k in TFX.pools){const P=TFX.pools[k],pos=P.pts.geometry.attributes.position,C=P.pts.geometry.attributes.aC,Sz=P.pts.geometry.attributes.aS;let live=0;
+    for(let i=0;i<P.N;i++){if(P.life[i]<=0){if(C.array[i*4+3]!==0){C.array[i*4+3]=0;live=live||1}continue}live++;
+      P.life[i]-=dt;const u=1-Math.max(0,P.life[i])/P.max[i],dr=Math.max(0,1-P.dr[i]*dt);
+      P.v[i*3]*=dr;P.v[i*3+2]*=dr;P.v[i*3+1]=P.v[i*3+1]*dr+P.gr[i]*dt;
+      P.p[i*3]+=P.v[i*3]*dt;P.p[i*3+1]+=P.v[i*3+1]*dt;P.p[i*3+2]+=P.v[i*3+2]*dt;
+      if(P.fl[i]&&P.p[i*3+1]<0.03){P.p[i*3+1]=0.03;P.v[i*3]=P.v[i*3+1]=P.v[i*3+2]=0;P.gr[i]=0;P.s[i*2+1]=P.s[i*2]*1.8}// lava splats flat on the turf and spreads a little
+      pos.array[i*3]=P.p[i*3];pos.array[i*3+1]=P.p[i*3+1];pos.array[i*3+2]=P.p[i*3+2];
+      const tw=P.tw[i]?0.55+0.45*Math.sin(G.now*P.tw[i]+i*1.7):1;
+      for(let q=0;q<3;q++)C.array[i*4+q]=P.c0[i*4+q]+(P.c1[i*4+q]-P.c0[i*4+q])*u;C.array[i*4+3]=(P.c0[i*4+3]+(P.c1[i*4+3]-P.c0[i*4+3])*u)*tw;
+      Sz.array[i*2]=P.s[i*2]+(P.s[i*2+1]-P.s[i*2])*u;Sz.array[i*2+1]=P.sh[i]}
+    if(live){if(P.pts.parent!==scene)scene.add(P.pts);P.pts.visible=true;P.pts.material.uniforms.uH.value=H;pos.needsUpdate=true;C.needsUpdate=true;Sz.needsUpdate=true}else P.pts.visible=false}}
 // catch impact: a ring of light bursts out from your hands (two rings and gold on a contested or high-pointed grab), with a harder buzz
 const CFX=[];let CFXG=null,CFXT=null;
 function catchFx(pos,big){if(!CFXG)CFXG=new THREE.RingGeometry(0.86,1,40);
