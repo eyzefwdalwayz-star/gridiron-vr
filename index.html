@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g374';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g375';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -38,8 +38,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ctl div{background:rgba(0,0,0,.22);border-radius:10px;padding:12px 14px}
 .ctl b{color:var(--gold)}
 .ctl p{margin:3px 0;font-size:14px}
-#hud>#hSta{display:block;flex-basis:100%;height:6px;padding:0;margin:4px 8px 3px;background:#0d1a12;border:0;border-radius:3px;overflow:hidden}#hSta i{display:block;height:100%;width:100%;background:#3ddc84;transition:width .1s}#hud>#hSta.hide{display:none}/* the scoreboard's #hud>div rule used to squash the fill to nothing */
-#hud{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:3;display:flex;align-items:stretch;flex-wrap:wrap;justify-content:center;max-width:96vw;font:600 13px Barlow,sans-serif;background:linear-gradient(#232a34,#0c0f14);border:1px solid rgba(255,255,255,.14);border-top:3px solid #f2c230;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}
+#hSta{display:block;position:fixed;z-index:3;pointer-events:none;height:4px;padding:0;margin:0;background:rgba(10,14,20,.8);border:0;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08)}#hSta i{display:block;height:100%;width:100%;background:#3ddc84;border-radius:999px;transition:width .1s}#hSta.hide{display:none}/* placed just above the scoreboard by stamDraw */
+#hud{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:max-content;z-index:3;display:flex;align-items:stretch;flex-wrap:wrap;justify-content:center;max-width:96vw;font:600 13px Barlow,sans-serif;background:linear-gradient(#232a34,#0c0f14);border:1px solid rgba(255,255,255,.14);border-top:3px solid #f2c230;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}
 #hud>div{display:flex;align-items:center;padding:5px 10px;border-left:1px solid rgba(255,255,255,.1);white-space:nowrap}#hud>div:first-child{border-left:0;padding:0}#hud #play:empty{display:none}
 #hud .sc{font:700 18px Oswald,sans-serif}.tm{padding:5px 10px;color:#fff;text-shadow:0 1px 2px #000;align-self:stretch;display:flex;align-items:center;gap:5px}.pt{padding:5px 10px;background:#07090c;min-width:26px;text-align:center;align-self:stretch;display:flex;align-items:center;justify-content:center}.bl{color:#f2c230;font-size:10px}
 #rep{position:fixed;left:16px;top:16px;z-index:4;background:linear-gradient(#c81e1e,#8f1010);color:#fff;font:700 20px Oswald,sans-serif;letter-spacing:2px;padding:6px 14px;border-radius:4px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
@@ -1024,7 +1024,7 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
   </div>
 </div>
 <div id="rep" class="hide"><i></i>INSTANT REPLAY<small>tap to skip</small></div>
-<div id="hud" class="hide"><div class="sc" id="hScore"></div><div id="hDown"></div><div id="hClock"></div><div id="play"></div><div id="hSta" class="hide" title="Stamina"><i></i></div></div>
+<div id="hud" class="hide"><div class="sc" id="hScore"></div><div id="hDown"></div><div id="hClock"></div><div id="play"></div></div><div id="hSta" class="hide" title="Stamina"><i></i></div>
 <div id="msg"><div class="t" id="mT"></div><div class="s" id="mS"></div></div>
 <div id="help" class="hide">↑↓ play · Space snap · hold/release mouse to throw · F pump fake · R hot route (look at a receiver) · WASD move · Shift sprint · T timeout · Esc pause</div>
 <div id="charge" class="hide"><i id="chargeBar"></i></div>
@@ -10949,10 +10949,13 @@ function stamTick(dt){if(!(dt>0))return;if(!stamOn()){STAM.v=1;STAM.lp=null;STAM
   if(STAM.v<0.04&&!STAM.warn){STAM.warn=true;tip('Gassed · ease off to get your legs back');buzz('both',0.4,120)}if(STAM.v>0.5)STAM.warn=false;
   stamDraw(dt)}
 function stamDraw(dt){const on=stamOn(),v=STAM.v,col=v>0.5?'#3ddc84':v>0.3?'#f2c230':'#ff4b3a';
-  if(xrOn&&band.m){if(!STAM.bar){const g=new THREE.Group(),bg=new THREE.Mesh(new THREE.PlaneGeometry(0.17,0.014),new THREE.MeshBasicMaterial({color:0x0d1a12,toneMapped:false})),
-      fg=new THREE.Mesh(new THREE.PlaneGeometry(0.162,0.008),new THREE.MeshBasicMaterial({color:0x3ddc84,toneMapped:false}));fg.position.z=0.0005;fg.geometry.translate(0.081,0,0);fg.position.x=-0.081;g.add(bg,fg);g.position.set(0,0.0735,0.0005);band.m.add(g);STAM.bar={g,fg}}
-    STAM.bar.g.visible=on;if(on){STAM.bar.fg.scale.x=Math.max(0.001,v);STAM.bar.fg.material.color.set(col)}}
-  if((STAM.dt+=dt||0)<0.1)return;STAM.dt=0;const el=$('hSta');if(!el)return;el.classList.toggle('hide',!on||xrOn);if(on){const f=el.firstChild;f.style.width=(v*100).toFixed(0)+'%';f.style.background=col}}
+  if(xrOn&&VHUD.txt?.m){if(!STAM.bar){const cv=document.createElement('canvas');cv.width=512;cv.height=24;const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+      /* a thin pill just above the floating clock and score line, drawn on top like the rest of the VR HUD */
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(0.36,0.009),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthTest:false,depthWrite:false}));m.renderOrder=12;m.position.set(0,0.0975/2+0.008,0.0005);VHUD.txt.m.add(m);STAM.bar={m,cv,x:cv.getContext('2d'),t,k:''}}
+    const B=STAM.bar;B.m.visible=on;const k=on?Math.round(v*100)+col:'';if(on&&k!==B.k){B.k=k;const x=B.x,W=512,H=24,r=H/2;x.clearRect(0,0,W,H);
+      const pill=(w)=>{x.beginPath();x.roundRect(0,0,Math.max(H,w),H,r);x.fill()};x.fillStyle='rgba(10,14,20,.85)';pill(W);if(v>0.005){x.fillStyle=col;pill(W*v)}B.t.needsUpdate=true}}
+  if((STAM.dt+=dt||0)<0.1)return;STAM.dt=0;const el=$('hSta');if(!el)return;el.classList.toggle('hide',!on||xrOn);if(on){const f=el.firstChild;f.style.width=(v*100).toFixed(0)+'%';f.style.background=col;
+    const r=$('hud').getBoundingClientRect(),top_=r.top<60;/* phones keep the scoreboard at the top: the bar goes under it there */el.style.left=(r.left+12)+'px';el.style.width=Math.max(40,r.width-24)+'px';el.style.top=(top_?r.bottom+6:r.top-10)+'px'}}
 const myDef=()=>NET.match&&NET.client?(myTeam()==='red')!==(G.poss==='home'):G.poss==='away';/* am I on defense (on any headset) */
 const spdMul=()=>stamMul()*engK()*(1+((myDef()?defR('SPD'):skillOn()?skR('SPD'):qbR('SPD'))-72)*0.009)*(skillOn()&&USR&&ball.carrier===USR?1+0.03*badge('yac'):1);// ratings you can feel: a 90-speed player is ~16% quicker than a 72
 function thpMul(){return 1+(qbR('THP')-72)*0.006}
