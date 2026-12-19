@@ -4334,7 +4334,7 @@ const XPG={
     for(const r of U.rows()){if(r.big){out.push({info:r.big.t},{info:r.big.s});if(r.big.x)out.push({info:r.big.x});continue}
       if(r.h){out.push({info:'—  '+r.h.toUpperCase()+'  —'});continue}
       if(r.input){const I=r.input;out.push({label:r.label,val:(I.v||I.ph||'')+'  ›',fn:()=>{GMP.kb=true;GMP.txt=I.v||'';GMP.kbC=v=>{I.set(v);U.redraw()};gmDrawL()}});continue}
-      if(r.btns){const bs=r.btns.map(b=>b.mid?{label:(r.label?r.label+': ':'')+b.label,mid:true,fn:()=>{}}:{label:b.label,off:b.off,fn:()=>{if(b.fn)b.fn()}});out.push({btns:bs});continue}
+      if(r.btns){const bs=r.btns.map(b=>b.mid?{label:(r.label?r.label+': ':'')+b.label,mid:true,fn:()=>{}}:{label:b.label,off:b.off,on:b.on,fn:()=>{if(b.fn)b.fn()}});out.push({btns:bs});continue}
       if(r.fn){out.push({label:r.label,val:r.val||'›',fn:r.fn,hero:r.hero});continue}
       if(r.info!=null)out.push({info:r.info+(r.val?'  ·  '+r.val:'')})}
     return out},
@@ -9497,7 +9497,7 @@ function switchTo(fn){curtain(fn)}
 let CARG=null;
 function carOpen(){const U=window.CUI;if(!U){tip('Career mode did not load');return}U.open();if(xrOn){vmGo('car',true)}else{hbHideAll();$('menu').classList.add('hide')}}
 function carPlay(){const sp=window.GCAR&&GCAR.gameSpec();if(!sp||CARG)return;if(NET.on)try{netLeave()}catch(e){}
-  CARG={sp,real:PROF.player,done:false};PROF.player={pos:sp.pos,arch:sp.arch,body:'bal',r:Object.assign({},sp.r),spent:0,xp:0,best:{},last:0,rec:0};
+  const cl=(GCAR.UP()||{}).look;CARG={sp,real:PROF.player,look:PROF.look,done:false};if(cl&&cl.hstyle)PROF.look=Object.assign({},PROF.look||{},cl);PROF.player={pos:sp.pos,arch:sp.arch,body:'bal',r:Object.assign({},sp.r),spent:0,xp:0,best:{},last:0,rec:0};
   const el=$('car');if(el)el.classList.add('hide');if(window.CUI)window.CUI.on=false;$('sMode').value='quick';if(VM.open){VM.want='home';vmShow(false)}setPause(false);musicOff();switchTo(startGame)}
 const CVEN={hs:'hs',col:'college',pro:'pro'};
 function carSetup(){const sp=CARG.sp,sh=n=>n.length<=12?n:n.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase();
@@ -9510,11 +9510,11 @@ function carRecord(){const st=G.st,ds=G.dst||{},g=CARG.sp.pos,me={};
   if(g==='RB')Object.assign(me,{car:st.ra|0,ryd:st.ry|0});
   if(['LB','CB','S'].includes(g))Object.assign(me,{tkl:ds.tk|0,sk:ds.sk|0,dint:ds.int|0,pd:ds.pbu|0});
   try{GCAR.gameResult({us:G.home,them:G.away,me})}catch(e){console.warn('career result',e)}
-  PROF.player=CARG.real;CARG.done=true;let line='';try{line=GCAR.statLine(GCAR.UP().pos,me)}catch(e){}
+  PROF.player=CARG.real;PROF.look=CARG.look;CARG.done=true;let line='';try{line=GCAR.statLine(GCAR.UP().pos,me)}catch(e){}
   return`Career game saved${line?' · '+line:''}`}
-function carEnd(open){const c=CARG;CARG=null;if(c&&!c.done)PROF.player=c.real;stopAmbience();G.paused=false;G.state='menu';panel.visible=false;$('final').classList.add('hide');$('pause').classList.add('hide');document.exitPointerLock?.();
+function carEnd(open){const c=CARG;CARG=null;if(c&&!c.done){PROF.player=c.real;PROF.look=c.look}stopAmbience();G.paused=false;G.state='menu';panel.visible=false;$('final').classList.add('hide');$('pause').classList.add('hide');document.exitPointerLock?.();
   curtain(()=>{if(G.mode!=='lobby'){try{startLobby()}catch(e){console.warn(e)}}if(open&&window.CUI){const U=window.CUI;if(c&&c.done){U.stack=[];U.page='result'}setTimeout(carOpen,xrOn?400:0)}})}
-window.GBR={play:carPlay,vr:()=>xrOn&&VM.open&&VM.page==='x:car',redraw:()=>{if(VM.open&&VM.page==='x:car')vmDraw()},closed:()=>{if(xrOn&&VM.open&&VM.page==='x:car')vmBack();else{try{showHub()}catch(e){}}},snd:k=>uiSnd(k)};// the black GRIDLOCK screen covers the change
+window.GBR={get looks(){return{SKIN,HAIRC,HSTN}},play:carPlay,vr:()=>xrOn&&VM.open&&VM.page==='x:car',redraw:()=>{if(VM.open&&VM.page==='x:car')vmDraw()},closed:()=>{if(xrOn&&VM.open&&VM.page==='x:car')vmBack();else{try{showHub()}catch(e){}}},snd:k=>uiSnd(k)};// the black GRIDLOCK screen covers the change
 
 // ---------- phone touch controls
 const TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
@@ -9765,7 +9765,7 @@ function bLoad(b){const d=profDefault();b=b?JSON.parse(JSON.stringify(b)):null;P
 if(!Array.isArray(PROF.builds))PROF.builds=[null,null,null];PROF.slot=clamp(PROF.slot|0,0,2);if(PROF.player&&!PROF.builds[PROF.slot]){PROF.player.xp=PROF.player.xp??PROF.xp;PROF.builds[PROF.slot]=bSnap()}// older saves: the one player becomes build 1
 while(PROF.builds.length<3)PROF.builds.push(null);PROF.slot=clamp(PROF.slot|0,0,2);
 if((PROF.builds||[]).some(Boolean))PROF.onboarded=true;
-function profSave(){if(CARG&&!CARG.done){const c=CARG,cp=PROF.player;CARG=null;PROF.player=c.real;try{profSave()}finally{PROF.player=cp;CARG=c}return}if(NET.on&&NET.lbc)setTimeout(()=>{try{mpMyName()}catch(e){}},0);if(PROF.builds&&PROF.player)PROF.builds[PROF.slot]=bSnap();try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){}}
+function profSave(){if(CARG&&!CARG.done){const c=CARG,cp=PROF.player,cl=PROF.look;CARG=null;PROF.player=c.real;PROF.look=c.look;try{profSave()}finally{PROF.player=cp;PROF.look=cl;CARG=c}return}if(NET.on&&NET.lbc)setTimeout(()=>{try{mpMyName()}catch(e){}},0);if(PROF.builds&&PROF.player)PROF.builds[PROF.slot]=bSnap();try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){}}
 const lvlOf=xp=>Math.min(50,1+Math.floor(xp/400));
 // level titles: a new one every 5 levels; shown above your name on name tags, the players board, your profile and the leaderboards
 const TIERS=[[1,'Novice','#7d8590'],[5,'Rookie','#9aa4b1'],[10,'Starter','#c3cad4'],[15,'Varsity','#e8ecf1'],[20,'Pro','#ffffff'],[25,'Veteran','#9cc3ff'],[30,'Elite','#6aa6ff'],[35,'All-Star','#3d8bff'],[40,'Legend','#2f7bff'],[45,'Hall of Famer','#2f7bff']];
