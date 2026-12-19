@@ -3663,6 +3663,10 @@ function spotD(look){
   if(look==='C0'){m.MLB=d(bx+1.5,4);m.WLB=d(bx-1,3)}else{m.MLB=d(bx+2,6);m.WLB=d(bx-2.5,6)}
   if(look==='C2'){m.FS=d(bx-10*WS,12);m.SS=d(bx+10*WS,12)}else if(look==='C4'){m.FS=d(bx-8*WS,10);m.SS=d(bx+8*WS,10)}
   else if(look==='C0'){m.FS=d(bx,9);m.SS=d(bx+4,4)}else{m.FS=d(bx,13);m.SS=d(bx+5,7.5)}
+  // a few yards to go (or the goal line close): come up and take the short stuff away
+  {const togo=Math.max(1,Math.min(G.firstY,100)-G.los),room=100-G.los,cap=k=>{const r=m[k];if(!r)return;const dy=(lz-r.z)/YD,lim=k==='FS'?Math.max(togo+6,Math.min(room,9)):k==='SS'?togo+3.5:togo+(k==='MLB'||k==='WLB'?1.5:0.8);if(dy>lim)r.z=lz-Math.max(1,lim)*YD};
+   if(togo<=5||room<=12)for(const k in m)cap(k)}
+  m.MLB=d(bx+0.5,Math.min((lz-m.MLB.z)/YD,4.5));// the rusher walks up
   return m;
 }
 function callDefense(){
@@ -3687,6 +3691,10 @@ function defAssign(){
     C2:{CB1:z(-15,5,7),CB2:z(15,5,7),NB:z(bx+hs*10,9,6),MLB:z(bx+3,10,5),WLB:z(bx-3,10,5),FS:z(-10,18,13,1),SS:z(10,18,13,1)},
     C3:{CB1:z(-16,18,9,1),CB2:z(16,18,9,1),FS:z(bx,18,8,1),NB:z(bx+hs*11,7,6),SS:z(bx-hs*11,7,6),MLB:z(bx+3,10,5),WLB:z(bx-3,10,5)},
     C4:{CB1:z(-17,18,7,1),CB2:z(17,18,7,1),FS:z(-6,18,7,1),SS:z(6,18,7,1),NB:z(bx+hs*13,6,6),WLB:z(bx-hs*11,7,6),MLB:z(bx,10,6)}}[c];
+  /* pressure: the middle linebacker rushes on a count every snap (a zero blitz sends the free safety too). In zone, the weak-side backer
+     spies the quarterback: he sits in his hook zone, and comes up to fill as soon as the QB leaves the pocket */
+  A.MLB={type:'rush'};if(c==='C0')A.FS={type:'rush',soon:1};
+  G.rushAt=[2.7,2.15,1.8,1.5][S.diff|0]??2.15;G.spy=(c==='C2'||c==='C3'||c==='C4')?P.WLB:c==='C1R'?P.SS:null;
   for(const r in A)P[r].a=A[r];
 }
 
@@ -4841,6 +4849,7 @@ function defAI(d,dt){if(d.ghost){netGhost(d);return}if(d.net){netDrive(d,dt);ret
   if(G.runPlay&&G.t>0.55&&(d.pos==='LB'||d.pos==='DL')&&ball.state!=='air'){pursue(d,c&&c!==QB?c:P.RB,dt);return}
   const a=d.a;
   if(a.type==='rush'||d.job==='rush'){rushAI(d,dt);return}
+  if(d===G.spy&&qbHasBall()&&ball.state==='held'&&G.sO?.QB){const out=Math.abs(QB.x-G.sO.QB.x)>3.5*YD||yOf(QB.z)>G.los-3||G.t>3.2;if(out&&ball.state!=='air'){d.job='rush';pursue(d,QB,dt);return}}// spy: the QB broke the pocket
   if(d.biteT>0&&ball.state!=='air'){d.biteT-=dt;steer(d,d.biteP.x,d.biteP.z,dt);return}// bit on the pump fake
   if(a.type==='man')manAI(d,a.tgt,dt);else zoneAI(d,a,dt);
 }
@@ -4850,6 +4859,7 @@ function pursue(d,c,dt){const rx=c.x-d.x,rz=c.z-d.z,vs=d.spd*0.97,A=c.vx*c.vx+c.
   t=t>0?Math.min(t,2.5):Math.min(1.3,Math.sqrt(C)/d.spd);steer(d,clamp(c.x+c.vx*t,(-HW+0.6)*YD,(HW-0.6)*YD),Math.max(c.z+c.vz*t,zOf(110)),dt)}
 function rushAI(d,dt){
   const tgt=G.runPlay&&carrier()&&carrier()!==QB?carrier():QB;
+  if(tgt===QB&&qbHasBall()&&!G.qbRun&&G.rushAt&&G.t<G.rushAt*(d.a?.soon?0.75:1)){steer(d,d.x+(QB.x-d.x)*0.05,Math.min(d.z,zOf(G.los+0.6)),dt,0.35);return}// the rush count
   if(d.pos==='DL'&&(d.role==='LE'||d.role==='RE')&&G.t<0.9&&tgt===QB){const s=d.role==='LE'?-1:1;steer(d,QB.x+s*3.8*YD,QB.z-1.5,dt);return}
   pursue(d,tgt,dt);
 }
@@ -5208,7 +5218,7 @@ function jarCheck(c,d){if(G.catchAt==null||G.t-G.catchAt>0.5||c===QB||G.ret||!G.
   G.jarBy=d;endPlay({type:'inc'});return true}
 function tackleCheck(c,dt){
   const sackOnly=c===QB&&qbHasBall()&&!G.qbRun;// CPU defenders don't rush (the 8-second clock does that job), but you can get after the quarterback yourself
-  for(const d of D){if(d.stun>0||d.down>0||d.tkCd>0)continue;if(d.net&&!netHd(d.net))continue;if(sackOnly&&!d.isUser&&!d.net)continue;
+  for(const d of D){if(d.stun>0||d.down>0||d.tkCd>0)continue;if(d.net&&!netHd(d.net))continue;if(sackOnly&&!d.isUser&&!d.net&&!(d.a?.type==='rush'||d.job==='rush'))continue;
     if(FLG.on){if(d.isUser){const h_=meFlag(c);if(h_){d.tkCd=0.45;G.dst.tk++;if(sackOnly)G.dst.sk=(G.dst.sk||0)+1;flagPull(c,d,h_==='both'?null:h_);return true}continue}
       if(d.net&&netHd(d.net)){if(netFlag(d,c)){d.tkCd=0.45;if(sackOnly)G.sackNow=true;flagPull(c,d,null);youTip(d,'Flag pulled!',0.6);return true}continue}
       if(dist(d,c)<0.85){d.tkCd=0.45;const pf=clamp(0.82+(d.tak-(c.elus||0.3))*0.22-(MV.jukeT>0&&meCarrier()===c?0.4:0)-((c.mvT||0)>G.now?0.18:0),0.5,0.96);if(rnd()<pf){flagPull(c,d);return true}d.stun=0.4;c.slowT=0.25}continue}
