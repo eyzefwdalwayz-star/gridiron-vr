@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g378';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g379';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -5888,7 +5888,7 @@ function offAI(p,dt){
     case 'pb':passBlock(p,dt);break;
     case 'rblk':runBlock(p,dt);break;
     case 'route':runRoute(p,dt);break;
-    case 'check':{const thr=G.t<1.3&&D.find(d=>d.a?.type==='rush'&&!d.eng&&dist(d,QB)<5.5&&!O.some(o=>o.blk===d&&o!==p));
+    case 'check':{const thr=G.t<1.3&&D.find(d=>(d.a?.type==='rush'||d.net||d.isUser)&&!d.eng&&dist(d,QB)<5.5&&!O.some(o=>o.blk===d&&o!==p));
       if(thr){p.blk=thr;blockTo(p,thr,QB,dt)}else if(G.t>=0.9){p.job='route';p.blk=null}else steer(p,p.x,p.z,dt);break}
     case 'fake':if(G.t<0.9)steer(p,QB.x+1.4*YD,QB.z-0.6,dt);else{p.job='pb'}break;
     case 'rbrun':rbRun(p,dt);break;
@@ -5906,7 +5906,7 @@ function blockTo(b,d,goal,dt){
 function passBlock(p,dt){
   if(p.blk&&(p.blk.down>0||p.blk.stun>0))p.blk=null;
   if(!p.blk||p.blk.eng&&p.blk.eng.b!==p){
-    let best=null,bd=4.5;for(const d of D){if(d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser)continue;const dd=dist(d,p);if(dd<bd&&(!d.eng||d.eng.n<2)&&dist(d,QB)<9){bd=dd;best=d}}
+    let best=null,bd=4.5;for(const d of D){if(d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!(d.net&&dist(d,QB)<7))continue;const dd=dist(d,p);if(dd<bd&&(!d.eng||d.eng.n<2)&&dist(d,QB)<9){bd=dd;best=d}}
     if(best){p.blk=best}else{const lz=zOf(G.los);steer(p,p.x,Math.max(p.z,lz+1.4*YD),dt,0.6);return}
   }
   blockTo(p,p.blk,c0(),dt);
@@ -6020,14 +6020,18 @@ function manAI(d,t,dt){
   const px=L.x+L.vx*delay*0.7,pz=L.z+L.vz*delay*0.7,inside=Math.sign(G.xBall*YD-px)*0.5,deep=yOf(t.z)-G.los>10?-1.9:-1.0;
   steer(d,clamp(px+inside,(-HW+0.8)*YD,(HW-0.8)*YD),pz+deep,dt);
 }
+/* a receiver whose man-to-man defender is a real teammate (online, or you) who has wandered off him: the zone players pick him up */
+function openMan(r){for(const q of D){if(!q||!(q.net||q.isUser||q===ME)||q.a?.type!=='man'||q.a.tgt!==r)continue;const hp=q===ME&&!q.net?headPos():q;return Math.hypot(hp.x-r.x,hp.z-r.z)>4.5*YD}return false}
 function zoneAI(d,a,dt){
   const lx=a.lx*YD,lz=zOf(G.los+a.ly),wid=a.w*YD;let tx=lx,tz=lz;
   if(G.t<0.5){tz=lerp(d.z,lz,0.4)}
   let thr=null,best=1e9;
-  for(const r of[P.X,P.Z,P.H,P.TE,P.RB]){if(r.job!=='route'&&r.job!=='target')continue;const L=lagPos(r,0.3-0.15*d.cov);
-    const ry=yOf(L.z)-G.los;
-    if(a.deep){if(Math.abs(L.x-lx)<wid+2*YD&&ry>6){const s=-ry;if(s<best){best=s;thr=L}}}
-    else{const dd=Math.hypot(L.x-lx,L.z-lz);if(dd<wid+3*YD&&ry<a.ly+6){if(dd<best){best=dd;thr=L}}}}
+  for(const r of O){if(!r||r===QB||r.ghost||r.down>0)continue;const hum=!!(r.net||r.isUser);// every eligible, the center too; a real player is a threat wherever he goes
+    if(!hum&&r.job!=='route'&&r.job!=='target')continue;const L=lagPos(r,0.3-0.15*d.cov);
+    const ry=yOf(L.z)-G.los;if(hum&&ry<0.5)continue;
+    const loose=G.t>0.8&&openMan(r)?(a.deep?6:3*YD):0;// his man is a teammate who's left him: help out
+    if(a.deep){if(Math.abs(L.x-lx)<wid+2*YD+(loose?4*YD:0)&&ry>6){const s=-ry-loose;if(s<best){best=s;thr=L}}}
+    else{const dd=Math.hypot(L.x-lx,L.z-lz);if(dd<wid+3*YD+loose&&ry<a.ly+6){if(dd-loose<best){best=dd-loose;thr=L}}}}
   // read the quarterback's eyes: drift toward the man he's staring at if he's near your area
   const eyes=QB.readR&&qbHasBall()?QB.readR:null;
   if(eyes&&!a.deep&&Math.hypot(eyes.x-lx,eyes.z-lz)<wid+5*YD){const k=0.12+0.22*clamp(d.cov,0,1);thr={x:lerp(thr?thr.x:eyes.x,eyes.x,k),z:lerp(thr?thr.z:eyes.z,eyes.z,k)}}
