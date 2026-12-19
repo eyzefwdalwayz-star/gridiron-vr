@@ -4264,8 +4264,9 @@ function gmDrawR(){GMP.rT=performance.now();if(VM.root==='home'&&!NET.on)return 
 function gmShow(on){if(on&&!GMP.L){GMP.L=gmPanel(-1);GMP.R=gmPanel(1)}if(!GMP.L)return;GMP.L.m.visible=GMP.R.m.visible=on;if(on){gmSync();GMP.kb=false;GMP.view=null;gmDrawL();gmDrawR()}}
 function gmKey(k){if(k==='mp'){vmGo('mp',true);return}if((k==='kick'||k==='vkick')&&GMP.view){vkStart(GMP.view);gmDrawL();gmDrawR();return}if(k==='follow'&&GMP.view){socFollow(GMP.view);uiSnd('click');gmDrawL();gmDrawR();return}if(k==='friend'&&GMP.view){socFriend(GMP.view);uiSnd('click');gmDrawL();gmDrawR();return}if(k==='decline'&&GMP.view){socDecline(GMP.view);gmDrawL();gmDrawR();return}
   if(k==='back'){GMP.view=null;uiSnd('back');gmDrawL();gmDrawR();return}if(k==='rename'){GMP.kb=true;GMP.txt=gmName();uiSnd('click');gmDrawL();return}
-  if(k==='cancel'){GMP.kb=false;GMP.kbQ=false;uiSnd('close');gmDrawL();return}
+  if(k==='cancel'){GMP.kb=false;GMP.kbQ=false;GMP.kbC=null;uiSnd('close');gmDrawL();return}
   if(k==='save'&&GMP.kbQ){GMP.kb=false;GMP.kbQ=false;uiSnd('confirm');gmDrawL();connSearch(GMP.txt);return}
+  if(k==='save'&&GMP.kbC){const n=GMP.txt.trim().replace(/\s+/g,' ').slice(0,14),f=GMP.kbC;GMP.kbC=null;GMP.kb=false;f(n);uiSnd('confirm');gmDrawL();if(VM.open)setTimeout(vmDraw,0);return}
   if(k==='save'){const n=GMP.txt.trim().replace(/\s+/g,' ').slice(0,14);if(!n){uiSnd('error');return}if(GMP.onSave){GMP.onSave(n);GMP.onSave=null}PROF.name=n;try{mpSaved()}catch(e){}if(VM.open)setTimeout(vmDraw,0);try{profSave()}catch(e){}try{if(NET.on)mpMyName()}catch(e){}GMP.kb=false;uiSnd('confirm');tip(`You're now ${n}`);gmDrawL();gmDrawR();return}
   if(k==='del'){GMP.txt=GMP.txt.slice(0,-1)}else if(GMP.txt.length<14)GMP.txt+=k;uiSnd('tick');gmDrawL()}
 // side panel ray test: returns canvas coordinates on the hit panel
@@ -4316,7 +4317,7 @@ function homeRows(){const pl=PROF.player,t=pl?tourCur():null,inL=isHome();
     {k:inL?'h_practice':'h_resume',label:inL?'Practice field':'Back to practice'},
     {k:TUT.plaza&&G.mode==='tut'?'h_field':'h_plaza',label:TUT.plaza&&G.mode==='tut'?'Home field':'Football Plaza'},
     ...(inL&&pzRoomOn()?[{k:'h_party',label:ptyIn()?`Party · ${PTY.mem.length}`:PTY.inv.length?`Party · ${PTY.inv.length} invite${PTY.inv.length>1?'s':''}`:'Party'}]:[]),...(inL&&TUT.plaza?[{k:'h_challenges',label:'Plaza challenges'}]:[]),
-    {k:'h_mp',label:'MyPlayer'},{k:'h_boards',label:'Leaderboards'},{k:'h_social',label:(CONN.inb?.in?.length)?`Friends · ${CONN.inb.in.length}`:'Friends'},
+    {k:'h_career',label:'Career'},{k:'h_mp',label:'MyPlayer'},{k:'h_boards',label:'Leaderboards'},{k:'h_social',label:(CONN.inb?.in?.length)?`Friends · ${CONN.inb.in.length}`:'Friends'},
     {k:'h_replays',label:'Replays'},{k:'h_tasks',label:'Daily tasks'},{k:'h_learn',label:'Learn football'},
     {k:'set',label:'Settings'},{k:'exit',label:'Exit VR'}]}
 // ---------- native menu pages (everything the old big screen did, now inside the three-panel menu)
@@ -4328,6 +4329,15 @@ const cyc=(arr,cur,d)=>arr[(arr.indexOf(cur)+d+arr.length*8)%arr.length];
 const pick=(label,val,set,arr,cur,names,sw)=>({label,val,sw,fn:()=>set(cyc(arr,cur,1)),alt:d=>set(cyc(arr,cur,d)),btns3:true});
 function mpSaved(){if(PROF.player)PROF.builds[PROF.slot]=bSnap();profSave();try{mpModel()}catch(e){}try{PRT.cache={}}catch(e){}}
 const XPG={
+  // career mode: the same pages as the desktop screen
+  car(){const U=window.CUI;if(!U)return[{info:'Career mode did not load'}];const out=[];if(U.stack.length)out.push({label:'‹  Back',fn:()=>U.back()});
+    for(const r of U.rows()){if(r.big){out.push({info:r.big.t},{info:r.big.s});if(r.big.x)out.push({info:r.big.x});continue}
+      if(r.h){out.push({info:'—  '+r.h.toUpperCase()+'  —'});continue}
+      if(r.input){const I=r.input;out.push({label:r.label,val:(I.v||I.ph||'')+'  ›',fn:()=>{GMP.kb=true;GMP.txt=I.v||'';GMP.kbC=v=>{I.set(v);U.redraw()};gmDrawL()}});continue}
+      if(r.btns){const bs=r.btns.map(b=>b.mid?{label:(r.label?r.label+': ':'')+b.label,mid:true,fn:()=>{}}:{label:b.label,off:b.off,fn:()=>{if(b.fn)b.fn()}});out.push({btns:bs});continue}
+      if(r.fn){out.push({label:r.label,val:r.val||'›',fn:r.fn,hero:r.hero});continue}
+      if(r.info!=null)out.push({info:r.info+(r.val?'  ·  '+r.val:'')})}
+    return out},
   mp(){const pl=PROF.player;if(!pl)return XPG.mpc();const pd=POSDEF[pl.pos],ar=pd.arch[pl.arch],lv=lvlOf(pl.xp||0);
     return[{info:`${PROF.name} #${PROF.num}  ·  ${ar.n} ${pd.n}  ·  OVR ${ovrPl(pl)}  ·  Level ${lv}`},
       {label:'Builds',val:`Build ${PROF.slot+1} of 3  ›`,fn:()=>vmGo('slots')},
@@ -4412,7 +4422,7 @@ const XPG={
       else rows.push({btns:[{label:'Accept',fn:()=>{S_.fr[id]=S_.inR[id];delete S_.inR[id];if(nr!=null)mpSend({t:'sacc',to:nr,id:lbId(),n:gmName()});socSave();uiSnd('confirm');tip(`You and ${c.n} are now friends`)}},{label:'Decline',fn:()=>{delete S_.inR[id];if(nr!=null)mpSend({t:'sdec',to:nr,id:lbId()});socSave()}}]})}
     return rows}};
 function socNr(id){try{if(!NET.on)return null;for(const nr of qvNrs()){const pf=gmPf(nr);if(pf&&pf.id===id)return nr}}catch(e){}return null}
-const XTTL={conn:'FRIENDS',fits:'OUTFITS',mp:'MYPLAYER',rate:'RATINGS',slots:'BUILDS',look:'LOOK',gear:'GEAR',lob:'PUBLIC LOBBIES',fr:'PRIVATE LOBBIES',maps:'CHOOSE A STADIUM',rp:'REPLAYS',lb:'LEADERBOARDS',tk:'DAILY TASKS',learn:'LEARN FOOTBALL',soc:'FRIENDS'};
+const XTTL={get car(){try{return window.CUI.title()||'CAREER'}catch(e){return'CAREER'}},conn:'FRIENDS',fits:'OUTFITS',mp:'MYPLAYER',rate:'RATINGS',slots:'BUILDS',look:'LOOK',gear:'GEAR',lob:'PUBLIC LOBBIES',fr:'PRIVATE LOBBIES',maps:'CHOOSE A STADIUM',rp:'REPLAYS',lb:'LEADERBOARDS',tk:'DAILY TASKS',learn:'LEARN FOOTBALL',soc:'FRIENDS'};
 function xRows(){const name=VM.page.slice(2),all=(XPG[name]?XPG[name]():[]).filter(Boolean),PER=10;VM.xo=VM.xo||0;let rows=all;
   if(all.length>PER+1){const o=Math.min(VM.xo,Math.max(0,all.length-PER));rows=all.slice(o,o+PER);if(o>0)rows.unshift({label:'▲  More above',fn:()=>{VM.xo=Math.max(0,o-PER)}});if(o+PER<all.length)rows.push({label:'▼  More below',fn:()=>{VM.xo=o+PER}})}
   for(const r of rows){if(r.info&&!r.fn)r.off=true;if(r.btns3&&!r.btns){const f=r.fn,a=r.alt;r.btns=[{label:'‹',fn:()=>a(-1)},{label:r.label,mid:true,fn:()=>a(1)},{label:'›',fn:()=>a(1)}]}}
@@ -4559,7 +4569,7 @@ function vmDo(r){if(!r){return}if(r.off){uiSnd('error');return}if(r.fn){uiSnd('c
   else if(r.k==='play'||r.k==='tour'){$('sMode').value=r.k==='tour'?'tour':'quick';setPause(false);musicOff();switchTo(startGame)}
   else if(r.k==='tutorial'){setPause(false);switchTo(startTutorial)}
   else if(r.k==='h_party')homeHub('party');else if(r.k==='h_challenges')homeHub('challenges');
-  else if(r.k==='h_lobbies')homeHub('lobbies');else if(r.k==='h_friend')homeHub('friend');else if(r.k==='h_myplayer'||r.k==='h_mp')homeHub('myplayer');else if(r.k==='h_more')homeHub(null);else if(r.k==='h_boards')homeHub('boards');else if(r.k==='h_social')homeHub('social');else if(r.k==='h_conn')homeHub('conn');else if(r.k==='h_replays')homeHub('replays');else if(r.k==='h_tasks')homeHub('tasks');else if(r.k==='h_learn')homeHub('learn');
+  else if(r.k==='h_lobbies')homeHub('lobbies');else if(r.k==='h_friend')homeHub('friend');else if(r.k==='h_myplayer'||r.k==='h_mp')homeHub('myplayer');else if(r.k==='h_more')homeHub(null);else if(r.k==='h_boards')homeHub('boards');else if(r.k==='h_social')homeHub('social');else if(r.k==='h_conn')homeHub('conn');else if(r.k==='h_career')carOpen();else if(r.k==='h_replays')homeHub('replays');else if(r.k==='h_tasks')homeHub('tasks');else if(r.k==='h_learn')homeHub('learn');
   else if(r.k==='h_practice'){VM.open=false;vmShow(false);G.paused=false;enterPractice()}
   else if(r.k==='h_plaza'||r.k==='h_field'){if(NET.on){tip('Leave your room first');return}VM.open=false;vmShow(false);G.paused=false;switchTo(r.k==='h_plaza'?startPlaza:startHome)}else if(r.k==='h_resume'){VM.open=false;vmShow(false);G.paused=false}
   else if(r.k==='lpow'){PG.pow=(PG.pow+1)%3;vmDraw()}else if(r.k==='larc'){PG.arc=(PG.arc+1)%3;vmDraw()}else if(r.k==='lstop'){pgStop();vmDraw()}else if(r.k==='treset'){PG.hits=0;PG.streak=0;vmDraw()}
@@ -5693,6 +5703,7 @@ function finalScreen(){if(NET.match&&!NET.client){mpSend({t:'mend',h:G.home,a:G.
   $('fStats').innerHTML=items.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
   $('fRew').textContent=G.mode==='match'&&!S.demo?recordMatch():'';
   if(G.tour){if(G.tourMsg)lines.splice(lines.length-1,0,G.tourMsg);lines[lines.length-1]=G.tour.over?'A · new tournament':'A · next game'}$('fAgain').textContent=G.tour?(G.tour.over?(G.tour.champ?'Next tournament':'New tournament'):'Next game'):'Play again';
+  if(CARG){lines[lines.length-1]='A · back to your career';$('fAgain').textContent='Back to career'}
   if(xrOn)showPanel(lines,1e9);
   if(!xrOn){$('final').classList.remove('hide');document.exitPointerLock?.()}
 }
@@ -9480,7 +9491,30 @@ function startTutorial(prac){
   if(TUT.locker){tutClear();$('tT').textContent='Locker room';$('tB').textContent=xrOn?'Look in the mirror on the right. Menu button to leave.':'WASD to walk, the mirror is on your right. Esc to leave.';$('tC').textContent='LOCKER ROOM';$('tS').textContent='';if(xrOn)setTimeout(()=>showPanel(['LOCKER ROOM',`Press ${S.lefty?'B':'Y'} for the menu`],4),600);if(NET.on){tutClear();TCUR().setup();TUT.board.visible=false}}
   else if(xrOn)setTimeout(()=>TUT.practice?pracGo():tutGo(0),500);else TUT.practice?pracGo():tutGo(0);
 }
-function switchTo(fn){curtain(fn)}// the black GRIDLOCK screen covers the change
+function switchTo(fn){curtain(fn)}
+// ---------- career mode bridge. A career game uses a stand-in player built from the career ratings; the MyPlayer build, XP, coins,
+// online stats, leaderboards and daily tasks are never touched by it
+let CARG=null;
+function carOpen(){const U=window.CUI;if(!U){tip('Career mode did not load');return}U.open();if(xrOn){vmGo('car',true)}else{hbHideAll();$('menu').classList.add('hide')}}
+function carPlay(){const sp=window.GCAR&&GCAR.gameSpec();if(!sp||CARG)return;if(NET.on)try{netLeave()}catch(e){}
+  CARG={sp,real:PROF.player,done:false};PROF.player={pos:sp.pos,arch:sp.arch,body:'bal',r:Object.assign({},sp.r),spent:0,xp:0,best:{},last:0,rec:0};
+  const el=$('car');if(el)el.classList.add('hide');if(window.CUI)window.CUI.on=false;$('sMode').value='quick';if(VM.open){VM.want='home';vmShow(false)}setPause(false);musicOff();switchTo(startGame)}
+const CVEN={hs:'hs',col:'college',pro:'pro'};
+function carSetup(){const sp=CARG.sp,sh=n=>n.length<=12?n:n.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase();
+  S.home=sh(sp.home.masc||sp.home.name);S.homeColor=sp.home.col||S.homeColor;S.diff=sp.diff;S.venue=CVEN[sp.level]||'hs';if(INDOORV(S.venue)){S.wx='day';S.prec='clear'}S.wx=vTod(S.venue,S.wx);
+  const ks=Object.keys(OPPS),k=ks[[...sp.away.name].reduce((a,c)=>a+c.charCodeAt(0),0)%ks.length];let an=sh(sp.away.masc||sp.away.name);if(an===S.home)an=sh(sp.away.name);
+  Object.assign(AWAY,OPPS[k],{name:an,n:an,color:sp.away.col||OPPS[k].color})}
+function carRecord(){const st=G.st,ds=G.dst||{},g=CARG.sp.pos,me={};
+  if(g==='QB')Object.assign(me,{att:st.att|0,cmp:st.comp|0,pyd:st.yds|0,ptd:st.td|0,int:st.int|0});
+  if(g==='WR'||g==='RB')Object.assign(me,{rec:st.rec|0,recyd:st.recY|0,rectd:st.recTd|0});
+  if(g==='RB')Object.assign(me,{car:st.ra|0,ryd:st.ry|0});
+  if(['LB','CB','S'].includes(g))Object.assign(me,{tkl:ds.tk|0,sk:ds.sk|0,dint:ds.int|0,pd:ds.pbu|0});
+  try{GCAR.gameResult({us:G.home,them:G.away,me})}catch(e){console.warn('career result',e)}
+  PROF.player=CARG.real;CARG.done=true;let line='';try{line=GCAR.statLine(GCAR.UP().pos,me)}catch(e){}
+  return`Career game saved${line?' · '+line:''}`}
+function carEnd(open){const c=CARG;CARG=null;if(c&&!c.done)PROF.player=c.real;stopAmbience();G.paused=false;G.state='menu';panel.visible=false;$('final').classList.add('hide');$('pause').classList.add('hide');document.exitPointerLock?.();
+  curtain(()=>{if(G.mode!=='lobby'){try{startLobby()}catch(e){console.warn(e)}}if(open&&window.CUI){const U=window.CUI;if(c&&c.done){U.stack=[];U.page='result'}setTimeout(carOpen,xrOn?400:0)}})}
+window.GBR={play:carPlay,vr:()=>xrOn&&VM.open&&VM.page==='x:car',redraw:()=>{if(VM.open&&VM.page==='x:car')vmDraw()},closed:()=>{if(xrOn&&VM.open&&VM.page==='x:car')vmBack();else{try{showHub()}catch(e){}}},snd:k=>uiSnd(k)};// the black GRIDLOCK screen covers the change
 
 // ---------- phone touch controls
 const TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
@@ -9566,7 +9600,7 @@ function startGame(){
   if(!demoMode&&!PROF.player&&!NET.match&&!S.demo){needBuild();return}
   stopAmbience();musicOff();setTimeout(initPost,50);
   readSettings();G.open=null;FLG.on=NET.match?!!MATCH.flag:FLAGON&&!demoMode;S.demo=demoMode;if(!S.demo&&PROF.player){PROF.player.last=Date.now();profSave()}
-  let TS=null;if(!S.demo&&$('sMode').value==='tour'&&PROF.player){const t=tourCur()||tourNew();Object.assign(AWAY,OPPS[t.opps[t.res.length]]);S.diff=TOURS[t.tier].diff;TS=t}
+  let TS=null;if(CARG&&!CARG.done)carSetup();else if(!S.demo&&$('sMode').value==='tour'&&PROF.player){const t=tourCur()||tourNew();Object.assign(AWAY,OPPS[t.opps[t.res.length]]);S.diff=TOURS[t.tier].diff;TS=t}
   else if($('sOpp').value==='rand'){const ks=Object.keys(OPPS);Object.assign(AWAY,OPPS[ks[(Math.random()*ks.length)|0]])}
   if(NET.match){S.demo=false;S.qlen=MATCH.ql;S.venue=NET.venue==='practice'||/^lk-/.test(NET.venue||'')?'hs':NET.venue;S.wx=TMS[MATCH.tm|0]||'day';S.prec=PRS[MATCH.pr|0]||'clear';if(INDOORV(S.venue)){S.wx='day';S.prec='clear'}S.wx=vTod(S.venue,S.wx);{const tn=Array.isArray(MATCH.tn)?MATCH.tn:['titans','mariners'],A=OPPS[tn[0]]||OPPS.titans,Bt=OPPS[tn[1]]||OPPS.mariners;S.home=A.name;S.homeColor=A.color;Object.assign(AWAY,Bt,{n:Bt.name});NMTC.red=A.color;NMTC.blue=Bt.color}TS=null}
   if(NET.match){NM.votes={};Object.assign(QV,{mine:0,cnt:{},lead:{red:0,blue:0}})}
@@ -9576,8 +9610,8 @@ function startGame(){
   if(!xrOn)$('lock').classList.toggle('hide',locked||S.demo||TOUCH);$('exitDemo').classList.toggle('hide',!S.demo);$('camBtn').classList.toggle('hide',!S.demo);$('camBtn').textContent=demoCam==='pov'?'TV view':'QB view';if(S.demo){$('help').classList.add('hide');tvCam.position.set(0,9,zOf(25)+16)}
   setupPlay();flash(`${S.home} ball`,'7-on-7 · ball on the 40, going in',NET.match?'':skillOn()?'Run your route · the QB is looking for you':'Read the safeties before you snap');
 }
-function restart(){const t=G.mode==='tut';G.paused=false;G.finT=0;panel.visible=false;$('final').classList.add('hide');$('pause').classList.add('hide');curtain(()=>t?startTutorial():startGame())}
-function toMenu(){stopAmbience();G.paused=false;G.state='menu';panel.visible=false;document.exitPointerLock?.();if(G.mode!=='lobby'){try{startLobby()}catch(e){console.warn(e)}}
+function restart(){if(CARG){carEnd(true);return}const t=G.mode==='tut';G.paused=false;G.finT=0;panel.visible=false;$('final').classList.add('hide');$('pause').classList.add('hide');curtain(()=>t?startTutorial():startGame())}
+function toMenu(){if(CARG){carEnd(true);return}stopAmbience();G.paused=false;G.state='menu';panel.visible=false;document.exitPointerLock?.();if(G.mode!=='lobby'){try{startLobby()}catch(e){console.warn(e)}}
   S.demo=false;demoMode=false;if(QB.mesh){scene.remove(QB.mesh);QB.mesh=null}QB.ai=false;
   ['pause','final','hud','help','charge','cross','lock','exitDemo','tut','camBtn'].forEach(i=>$(i).classList.add('hide'));showHub();$('mT').textContent='';$('mS').textContent=''}
 $('bCal').onclick=()=>{uiSnd('confirm');calStart()};
@@ -9731,7 +9765,7 @@ function bLoad(b){const d=profDefault();b=b?JSON.parse(JSON.stringify(b)):null;P
 if(!Array.isArray(PROF.builds))PROF.builds=[null,null,null];PROF.slot=clamp(PROF.slot|0,0,2);if(PROF.player&&!PROF.builds[PROF.slot]){PROF.player.xp=PROF.player.xp??PROF.xp;PROF.builds[PROF.slot]=bSnap()}// older saves: the one player becomes build 1
 while(PROF.builds.length<3)PROF.builds.push(null);PROF.slot=clamp(PROF.slot|0,0,2);
 if((PROF.builds||[]).some(Boolean))PROF.onboarded=true;
-function profSave(){if(NET.on&&NET.lbc)setTimeout(()=>{try{mpMyName()}catch(e){}},0);if(PROF.builds&&PROF.player)PROF.builds[PROF.slot]=bSnap();try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){}}
+function profSave(){if(CARG&&!CARG.done){const c=CARG,cp=PROF.player;CARG=null;PROF.player=c.real;try{profSave()}finally{PROF.player=cp;CARG=c}return}if(NET.on&&NET.lbc)setTimeout(()=>{try{mpMyName()}catch(e){}},0);if(PROF.builds&&PROF.player)PROF.builds[PROF.slot]=bSnap();try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){}}
 const lvlOf=xp=>Math.min(50,1+Math.floor(xp/400));
 // level titles: a new one every 5 levels; shown above your name on name tags, the players board, your profile and the leaderboards
 const TIERS=[[1,'Novice','#7d8590'],[5,'Rookie','#9aa4b1'],[10,'Starter','#c3cad4'],[15,'Varsity','#e8ecf1'],[20,'Pro','#ffffff'],[25,'Veteran','#9cc3ff'],[30,'Elite','#6aa6ff'],[35,'All-Star','#3d8bff'],[40,'Legend','#2f7bff'],[45,'Hall of Famer','#2f7bff']];
@@ -9783,7 +9817,7 @@ function today(){const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-
 function daily(){const t=today();if(!PROF.daily||PROF.daily.date!==t){let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;const pool=[...TASKP],ids=[];
     while(ids.length<3){h=(h*1103515245+12345)>>>0;ids.push(pool.splice(h%pool.length,1)[0].id)}PROF.daily={date:t,ids,prog:{},claimed:{},bonus:false};profSave()}return PROF.daily}
 // end of a match: XP, coins, career stats, task progress
-function recordMatch(){const st=G.st,ds=G.dst||{},win=G.home>G.away,loss=G.home<G.away,S_=PROF.stats;
+function recordMatch(){if(CARG&&!CARG.done)return carRecord();const st=G.st,ds=G.dst||{},win=G.home>G.away,loss=G.home<G.away,S_=PROF.stats;
   const add={games:1,wins:win?1:0,comp:st.comp,yds:st.yds,td:st.td,dint:ds.int||0,tk:ds.tk||0,sk:ds.sk||0};
   setTimeout(lbSubmit,500);S_.games++;if(win)S_.wins++;else if(loss)S_.losses++;else S_.ties++;S_.comp+=st.comp;S_.att+=st.att;S_.yds+=st.yds;S_.td+=st.td;S_.int+=st.int;S_.dint+=ds.int||0;S_.tk+=ds.tk||0;
   const dly=daily();for(const id of dly.ids){const T=TASKP.find(x=>x.id===id);dly.prog[T.k]=(dly.prog[T.k]||0)+(add[T.k]||0)}
@@ -9820,6 +9854,7 @@ function musicOn(){}// menu music was removed
 function musicOff(){songOff();if(!MUS.on)return;MUS.on=false;clearInterval(MUS.id);const g=MUS.g,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+0.8);setTimeout(()=>g.disconnect(),1000)}
 
 function hbOpen(k){
+  if(k==='career'){carOpen();return}
   if(k==='practice'||k==='machine'){uiSnd('confirm');if(NET.on)netLeave();const was=MCH.on;MCH.on=k==='machine';const inP=isPractice();enterPractice();if(inP&&was!==MCH.on)pracGo();return}
   if(k==='vr'){if(xrOn){enterPractice();return}$('hub').classList.add('hide');musicOff();xrStart(startPractice);return}
   if(k==='play'||k==='settings'){readSettings();renderTour();hbHideAll();$('menu').classList.toggle('settings',k==='settings');$('menuTitle').textContent=k==='settings'?'SETTINGS':'MATCH SETUP';$('menu').classList.remove('hide');$('menu').scrollTop=0;uiSnd('open');return}
@@ -10124,7 +10159,7 @@ function renderLearn(){$('lnDone').textContent=PROF.tut?'You have finished it ·
 
 // wiring
 document.addEventListener('click',e=>{const t=e.target.closest('[data-commit],[data-del],[data-slot],[data-slots],[data-go],[data-back],[data-rate],[data-look],[data-cw],[data-eq],[data-claim],[data-buy],[data-tier]');if(!t)return;
-  if(t.dataset.go){if($('hub').classList.contains('gate')&&!['myplayer','settings'].includes(t.dataset.go)){uiSnd('error');hbToast('Create your MyPlayer build first');return}hbOpen(t.dataset.go);return}
+  if(t.dataset.go){if($('hub').classList.contains('gate')&&!['myplayer','settings','career'].includes(t.dataset.go)){uiSnd('error');hbToast('Create your MyPlayer build first');return}hbOpen(t.dataset.go);return}
   if(t.dataset.commit){const pl=PROF.player;if(!pl)return;pl.commit=pl.commit===t.dataset.commit?null:t.dataset.commit;profSave();uiSnd('confirm');hbToast(pl.commit?`Committed to ${pl.commit}!`:'Decommitted · keep your options open');renderMP();return}
   if(t.dataset.del!=null){e.stopPropagation();delSlot(+t.dataset.del);return}
   if(t.dataset.slot!=null){pickSlot(+t.dataset.slot);return}
