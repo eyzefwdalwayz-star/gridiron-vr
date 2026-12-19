@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g372';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g373';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -38,6 +38,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ctl div{background:rgba(0,0,0,.22);border-radius:10px;padding:12px 14px}
 .ctl b{color:var(--gold)}
 .ctl p{margin:3px 0;font-size:14px}
+#hSta{flex-basis:100%;height:5px;margin:4px 6px 2px;background:#0d1a12;border-radius:3px;overflow:hidden}#hSta i{display:block;height:100%;width:100%;background:#3ddc84;transition:width .1s}#hSta.hide{display:none}
 #hud{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:3;display:flex;align-items:stretch;flex-wrap:wrap;justify-content:center;max-width:96vw;font:600 13px Barlow,sans-serif;background:linear-gradient(#232a34,#0c0f14);border:1px solid rgba(255,255,255,.14);border-top:3px solid #f2c230;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}
 #hud>div{display:flex;align-items:center;padding:5px 10px;border-left:1px solid rgba(255,255,255,.1);white-space:nowrap}#hud>div:first-child{border-left:0;padding:0}#hud #play:empty{display:none}
 #hud .sc{font:700 18px Oswald,sans-serif}.tm{padding:5px 10px;color:#fff;text-shadow:0 1px 2px #000;align-self:stretch;display:flex;align-items:center;gap:5px}.pt{padding:5px 10px;background:#07090c;min-width:26px;text-align:center;align-self:stretch;display:flex;align-items:center;justify-content:center}.bl{color:#f2c230;font-size:10px}
@@ -1023,7 +1024,7 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
   </div>
 </div>
 <div id="rep" class="hide"><i></i>INSTANT REPLAY<small>tap to skip</small></div>
-<div id="hud" class="hide"><div class="sc" id="hScore"></div><div id="hDown"></div><div id="hClock"></div><div id="play"></div></div>
+<div id="hud" class="hide"><div class="sc" id="hScore"></div><div id="hDown"></div><div id="hClock"></div><div id="play"></div><div id="hSta" class="hide" title="Stamina"><i></i></div></div>
 <div id="msg"><div class="t" id="mT"></div><div class="s" id="mS"></div></div>
 <div id="help" class="hide">↑↓ play · Space snap · hold/release mouse to throw · F pump fake · R hot route (look at a receiver) · WASD move · Shift sprint · T timeout · Esc pause</div>
 <div id="charge" class="hide"><i id="chargeBar"></i></div>
@@ -7217,7 +7218,7 @@ function loopBody(t,frame){HKA.last=performance.now();
   if(G.state&&G.state!=='menu'){
     audioListener();inputFrame(dt);hofTick(dt);fpBodyTick(dt);
     if(xrOn)movesTick(dt);
-    if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
+    if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);try{stamTick(dt*ts)}catch(e){}PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
   }
   rcdTick(dt);hlTick(dt);if(RV.on)rvTick(dt);if(!NET.client)try{humanPoseTick(dt)}catch(e){}try{nmTick()}catch(e){}if(NET.client)try{humanPoseTick(dt)}catch(e){}try{ringTick()}catch(e){}try{if(xrOn)camTick(dt);else if(CAMH.on)camToggle(false)}catch(e){console.warn(e)}comfortTick(dt);voiceTick(dt);gsTick(dt);crowdSwell();
   touchUI();if(TOUCH&&!xrOn)$('cross').classList.toggle('hide',!touchActive()||S.demo);
@@ -10875,43 +10876,43 @@ function starterTick(){{$('hbStarter').classList.add('hide');return}const left=P
 setInterval(()=>{if(!$('hub').classList.contains('hide'))starterTick();if(!$('hbTasks').classList.contains('hide'))tkResetTick();if(!$('hbStore').classList.contains('hide')&&!PROF.starter.claimed)renderPack()},1000);
 
 // ---------- MyPlayer creation · name, position, build; start at 70 OVR, grow to your build's 99 potential
-const RAT={RTE:'Route running',CIT:'Catch in traffic',ELU:'Elusiveness',SPD:'Speed',THP:'Throw power',SAC:'Short accuracy',MAC:'Medium accuracy',DAC:'Deep accuracy',TOR:'Throw on the run',TAG:'Tagging',CTH:'Catching',PBU:'Play the ball',JMP:'Jumping'};
+const RAT={RTE:'Route running',CIT:'Catch in traffic',ELU:'Elusiveness',SPD:'Speed',THP:'Throw power',SAC:'Short accuracy',MAC:'Medium accuracy',DAC:'Deep accuracy',TOR:'Throw on the run',TAG:'Tagging',CTH:'Catching',PBU:'Play the ball',JMP:'Jumping',STA:'Stamina'};
 const RATD={RTE:'Separation from man coverage at the break',CIT:'Hanging on with a defender draped on you',ELU:'Making tacklers miss their tag',SPD:'How fast you run',THP:'Velocity and range on your throws',SAC:'Throws under 12 yards',MAC:'Throws from 12 to 25 yards',DAC:'Throws over 25 yards',TOR:'Accuracy while moving',
-  TAG:'Reach and success on two-hand touches',CTH:'Hanging on to interceptions',PBU:'Getting a hand on passes you can’t catch',JMP:'Height on your jumps'};
+  TAG:'Reach and success on two-hand touches',CTH:'Hanging on to interceptions',PBU:'Getting a hand on passes you can’t catch',JMP:'Height on your jumps',STA:'How long you can sprint before you tire'};
 const POSDEF={
-  QB:{n:'Quarterback',side:'O',role:'QB',d:'Run the offense. Every throw is yours.',attrs:['THP','SAC','MAC','DAC','TOR','SPD'],arch:{
-    gun:{n:'Gunslinger',d:'Deep-ball specialist. A cannon arm and elite deep accuracy · stand in and let it fly.',cap:{THP:99,DAC:99,MAC:93,SAC:85,TOR:83,SPD:76}},
-    gen:{n:'Field General',d:'Surgical from the pocket. Pinpoint short and intermediate timing throws.',cap:{SAC:99,MAC:99,DAC:90,THP:88,TOR:85,SPD:74}},
-    scr:{n:'Scrambler',d:'Fast and slippery. Buys time with his legs and throws well on the move.',cap:{SPD:97,TOR:97,SAC:91,MAC:87,THP:87,DAC:83}},
-    imp:{n:'Improviser',d:'Makes something out of nothing. Strong on the run with arm to spare.',cap:{TOR:99,THP:93,MAC:91,SAC:89,DAC:88,SPD:87}}}},
-  WR:{n:'Wide Receiver',side:'O',role:'X',d:'Run routes, get open, make the catch. The QB looks for you.',attrs:['SPD','RTE','CTH','CIT','JMP','ELU'],arch:{
-    deep:{n:'Deep Threat',d:'Pure speed. Takes the top off the defense and wins jump balls deep.',cap:{SPD:99,JMP:93,CTH:91,RTE:88,ELU:86,CIT:80}},
-    rr:{n:'Route Runner',d:'Separation artist. Crisp breaks and the surest hands on the field.',cap:{RTE:99,CTH:97,SPD:91,ELU:90,CIT:86,JMP:83}},
-    phys:{n:'Physical',d:'Big-bodied target. Wins contested catches and high-points the ball.',cap:{CIT:99,JMP:99,CTH:95,RTE:86,SPD:86,ELU:80}},
-    play:{n:'Playmaker',d:'Dangerous after the catch. Nobody tags him in space.',cap:{ELU:99,SPD:95,CTH:90,RTE:90,JMP:85,CIT:82}}}},
-  RB:{n:'Running Back',side:'O',role:'RB',d:'Swings, flats and checkdowns out of the backfield · then make people miss.',attrs:['SPD','ELU','CTH','RTE','CIT'],arch:{
-    rec:{n:'Receiving Back',d:'A receiver in the backfield. Soft hands and real routes.',cap:{CTH:99,RTE:97,SPD:90,ELU:90,CIT:86}},
-    elu:{n:'Elusive Back',d:'Jukes and cuts. Turns a checkdown into a long gain.',cap:{ELU:99,SPD:97,CTH:88,RTE:86,CIT:80}},
-    all:{n:'Do-It-All',d:'Reliable at everything: catches in traffic and gets the tough yards.',cap:{CIT:96,CTH:94,ELU:92,SPD:91,RTE:90}}}},
-  LB:{n:'Linebacker',side:'D',role:'MLB',d:'Quarterback of the defense in the middle of the field.',attrs:['TAG','SPD','PBU','CTH','JMP'],arch:{
-    cov:{n:'Pass Coverage',d:'Drops into the middle and takes away the seams and crossers.',cap:{PBU:99,SPD:93,CTH:90,TAG:90,JMP:86}},
-    enf:{n:'Enforcer',d:'Closes fast and never misses a tag. Nothing gets past him after the catch.',cap:{TAG:99,SPD:95,PBU:88,JMP:86,CTH:80}},
-    fg:{n:'Field General',d:'Reads the QB’s eyes and jumps routes in front of him.',cap:{CTH:96,PBU:96,TAG:93,SPD:88,JMP:84}}}},
-  CB:{n:'Cornerback',side:'D',role:'CB1',d:'Lock up the other team’s top receiver on the outside.',attrs:['SPD','PBU','CTH','JMP','TAG'],arch:{
-    man:{n:'Man to Man',d:'Mirrors his man everywhere. Elite speed and ball skills at the catch point.',cap:{SPD:99,PBU:99,JMP:92,CTH:86,TAG:85}},
-    zone:{n:'Zone',d:'Sits in his area, reads the quarterback and breaks on the throw.',cap:{PBU:97,CTH:95,SPD:92,TAG:88,JMP:86}},
-    hawk:{n:'Ball Hawk',d:'Lives for interceptions. Elite hands and leaping.',cap:{CTH:99,JMP:99,SPD:93,PBU:88,TAG:80}}}},
-  S:{n:'Safety',side:'D',role:'FS',d:'Last line of defense over the top.',attrs:['SPD','CTH','PBU','TAG','JMP'],arch:{
-    zone:{n:'Zone',d:'Center fielder. Covers ground deep and keeps everything in front.',cap:{SPD:97,PBU:96,CTH:93,JMP:88,TAG:85}},
-    hyb:{n:'Hybrid',d:'Does a little of everything, from deep help to tagging in space.',cap:{TAG:96,SPD:95,PBU:93,CTH:89,JMP:88}},
-    hawk:{n:'Ball Hawk',d:'Baits the throw and takes it away. Elite hands over the top.',cap:{CTH:99,JMP:97,SPD:93,PBU:90,TAG:81}}}}};
+  QB:{n:'Quarterback',side:'O',role:'QB',d:'Run the offense. Every throw is yours.',attrs:['THP','SAC','MAC','DAC','TOR','SPD','STA'],arch:{
+    gun:{n:'Gunslinger',d:'Deep-ball specialist. A cannon arm and elite deep accuracy · stand in and let it fly.',cap:{THP:99,DAC:99,MAC:93,SAC:85,TOR:83,SPD:76,STA:80}},
+    gen:{n:'Field General',d:'Surgical from the pocket. Pinpoint short and intermediate timing throws.',cap:{SAC:99,MAC:99,DAC:90,THP:88,TOR:85,SPD:74,STA:82}},
+    scr:{n:'Scrambler',d:'Fast and slippery. Buys time with his legs and throws well on the move.',cap:{SPD:97,TOR:97,SAC:91,MAC:87,THP:87,DAC:83,STA:92}},
+    imp:{n:'Improviser',d:'Makes something out of nothing. Strong on the run with arm to spare.',cap:{TOR:99,THP:93,MAC:91,SAC:89,DAC:88,SPD:87,STA:88}}}},
+  WR:{n:'Wide Receiver',side:'O',role:'X',d:'Run routes, get open, make the catch. The QB looks for you.',attrs:['SPD','RTE','CTH','CIT','JMP','ELU','STA'],arch:{
+    deep:{n:'Deep Threat',d:'Pure speed. Takes the top off the defense and wins jump balls deep.',cap:{SPD:99,JMP:93,CTH:91,RTE:88,ELU:86,CIT:80,STA:90}},
+    rr:{n:'Route Runner',d:'Separation artist. Crisp breaks and the surest hands on the field.',cap:{RTE:99,CTH:97,SPD:91,ELU:90,CIT:86,JMP:83,STA:94}},
+    phys:{n:'Physical',d:'Big-bodied target. Wins contested catches and high-points the ball.',cap:{CIT:99,JMP:99,CTH:95,RTE:86,SPD:86,ELU:80,STA:86}},
+    play:{n:'Playmaker',d:'Dangerous after the catch. Nobody tags him in space.',cap:{ELU:99,SPD:95,CTH:90,RTE:90,JMP:85,CIT:82,STA:92}}}},
+  RB:{n:'Running Back',side:'O',role:'RB',d:'Swings, flats and checkdowns out of the backfield · then make people miss.',attrs:['SPD','ELU','CTH','RTE','CIT','STA'],arch:{
+    rec:{n:'Receiving Back',d:'A receiver in the backfield. Soft hands and real routes.',cap:{CTH:99,RTE:97,SPD:90,ELU:90,CIT:86,STA:92}},
+    elu:{n:'Elusive Back',d:'Jukes and cuts. Turns a checkdown into a long gain.',cap:{ELU:99,SPD:97,CTH:88,RTE:86,CIT:80,STA:90}},
+    all:{n:'Do-It-All',d:'Reliable at everything: catches in traffic and gets the tough yards.',cap:{CIT:96,CTH:94,ELU:92,SPD:91,RTE:90,STA:95}}}},
+  LB:{n:'Linebacker',side:'D',role:'MLB',d:'Quarterback of the defense in the middle of the field.',attrs:['TAG','SPD','PBU','CTH','JMP','STA'],arch:{
+    cov:{n:'Pass Coverage',d:'Drops into the middle and takes away the seams and crossers.',cap:{PBU:99,SPD:93,CTH:90,TAG:90,JMP:86,STA:92}},
+    enf:{n:'Enforcer',d:'Closes fast and never misses a tag. Nothing gets past him after the catch.',cap:{TAG:99,SPD:95,PBU:88,JMP:86,CTH:80,STA:90}},
+    fg:{n:'Field General',d:'Reads the QB’s eyes and jumps routes in front of him.',cap:{CTH:96,PBU:96,TAG:93,SPD:88,JMP:84,STA:88}}}},
+  CB:{n:'Cornerback',side:'D',role:'CB1',d:'Lock up the other team’s top receiver on the outside.',attrs:['SPD','PBU','CTH','JMP','TAG','STA'],arch:{
+    man:{n:'Man to Man',d:'Mirrors his man everywhere. Elite speed and ball skills at the catch point.',cap:{SPD:99,PBU:99,JMP:92,CTH:86,TAG:85,STA:96}},
+    zone:{n:'Zone',d:'Sits in his area, reads the quarterback and breaks on the throw.',cap:{PBU:97,CTH:95,SPD:92,TAG:88,JMP:86,STA:92}},
+    hawk:{n:'Ball Hawk',d:'Lives for interceptions. Elite hands and leaping.',cap:{CTH:99,JMP:99,SPD:93,PBU:88,TAG:80,STA:90}}}},
+  S:{n:'Safety',side:'D',role:'FS',d:'Last line of defense over the top.',attrs:['SPD','CTH','PBU','TAG','JMP','STA'],arch:{
+    zone:{n:'Zone',d:'Center fielder. Covers ground deep and keeps everything in front.',cap:{SPD:97,PBU:96,CTH:93,JMP:88,TAG:85,STA:96}},
+    hyb:{n:'Hybrid',d:'Does a little of everything, from deep help to tagging in space.',cap:{TAG:96,SPD:95,PBU:93,CTH:89,JMP:88,STA:94}},
+    hawk:{n:'Ball Hawk',d:'Baits the throw and takes it away. Elite hands over the top.',cap:{CTH:99,JMP:97,SPD:93,PBU:90,TAG:81,STA:90}}}}};
 const SP_PER_LVL=5,BASEGAP=10;
 // body types: they shift your baseline ratings a few points and change your frame, weight, blocking and trucking
 const BODY={bal:{n:'Balanced',d:'No weak spots. The standard frame for your position.',mod:{},bulk:null,mass:1,blk:1,trk:1},
-  lean:{n:'Lean',d:'Light and quick. Faster and slipperier, but easier to move off the spot.',mod:{SPD:3,ELU:3,JMP:2,RTE:1,CIT:-3,TAG:-2,THP:-1},bulk:[0.93,1.01,0.93],mass:0.92,blk:0.85,trk:0.85},
-  musc:{n:'Muscular',d:'Built like a linebacker. Stronger through contact, a touch slower.',mod:{CIT:3,TAG:3,THP:3,JMP:1,SPD:-1,ELU:-1},bulk:[1.08,1,1.06],mass:1.06,blk:1.15,trk:1.15},
-  stocky:{n:'Stocky',d:'Low and heavy. Hard to bring down and hard to get past, but not a burner.',mod:{CIT:3,TAG:2,ELU:1,SPD:-3,JMP:-3},bulk:[1.13,0.96,1.12],mass:1.12,blk:1.25,trk:1.25},
-  tall:{n:'Tall',d:'Long frame and big reach. Wins up high, cuts a little slower.',mod:{JMP:4,CTH:2,PBU:2,DAC:1,ELU:-3,SPD:-1},bulk:[0.98,1.05,0.98],mass:1.02,blk:1,trk:0.95}};
+  lean:{n:'Lean',d:'Light and quick. Faster and slipperier, but easier to move off the spot.',mod:{SPD:3,ELU:3,JMP:2,RTE:1,STA:4,CIT:-3,TAG:-2,THP:-1},bulk:[0.93,1.01,0.93],mass:0.92,blk:0.85,trk:0.85},
+  musc:{n:'Muscular',d:'Built like a linebacker. Stronger through contact, a touch slower.',mod:{CIT:3,TAG:3,THP:3,JMP:1,SPD:-1,ELU:-1,STA:-2},bulk:[1.08,1,1.06],mass:1.06,blk:1.15,trk:1.15},
+  stocky:{n:'Stocky',d:'Low and heavy. Hard to bring down and hard to get past, but not a burner.',mod:{CIT:3,TAG:2,ELU:1,SPD:-3,JMP:-3,STA:-5},bulk:[1.13,0.96,1.12],mass:1.12,blk:1.25,trk:1.25},
+  tall:{n:'Tall',d:'Long frame and big reach. Wins up high, cuts a little slower.',mod:{JMP:4,CTH:2,PBU:2,DAC:1,ELU:-3,SPD:-1,STA:-1},bulk:[0.98,1.05,0.98],mass:1.02,blk:1,trk:0.95}};
 const bodyK=()=>(PROF.player?PROF.player.body:MPW.body)||'bal';
 function baseR(pos,arch,body){const c=POSDEF[pos].arch[arch].cap,m=(BODY[body]||BODY.bal).mod,r={};for(const k of POSDEF[pos].attrs)r[k]=clamp(c[k]-BASEGAP+(m[k]||0),40,99);return r}
 function fixPl(pl){if(!pl)return;pl.body=BODY[pl.body]?pl.body:'bal';pl.r=baseR(pl.pos,pl.arch,pl.body)}
@@ -10935,8 +10936,25 @@ const defOn=()=>!(NET.match&&NM.oneVone)&&!!PROF.player&&POSDEF[PROF.player.pos]
 const userRole=()=>PROF.player&&POSDEF[PROF.player.pos].side==='D'?POSDEF[PROF.player.pos].role:'MLB';
 function engK(){if(NET.match&&NET.client)return NM.engK??1;if(G.state!=='live')return 1;const u=(typeof ME!=='undefined'&&ME&&ME.eng)?ME:(USR&&USR.eng?USR:null);if(!u)return 1;const e=u.eng;
   if(e.d===u){const r=shedPow(u)/(blkPow(e.b)*(e.n>1?1.6:1));return clamp(0.45+r*0.25,0.45,0.8)}return 0.7}// you're the blocker: you move with your man
-const myTeam=()=>(NET.match&&NET.client&&NM.mine&&NM.mine.team)||MATCH.teams[mpMe()]||'red';const myDef=()=>NET.match&&NET.client?(myTeam()==='red')!==(G.poss==='home'):G.poss==='away';/* am I on defense (on any headset) */
-const spdMul=()=>engK()*(1+((myDef()?defR('SPD'):skillOn()?skR('SPD'):qbR('SPD'))-72)*0.009)*(skillOn()&&USR&&ball.carrier===USR?1+0.03*badge('yac'):1);// ratings you can feel: a 90-speed player is ~16% quicker than a 72
+const myTeam=()=>(NET.match&&NET.client&&NM.mine&&NM.mine.team)||MATCH.teams[mpMe()]||'red';/* stamina: sprinting (anything faster than a jog) drains it, slowing down or standing refills it, so back-to-back deep routes add up.
+   Your STA rating sets how many seconds of full sprint you get (about 7 at 70, 11 at 90). Below 30% your top speed drops, down to 80% when empty */
+const STAM={v:1,sp:0,lp:null,warn:false,dt:0};
+function stamR(){return(myDef()?defR('STA'):skillOn()?skR('STA'):qbR('STA'))??72}
+const stamDur=()=>5+(stamR()-60)*0.2,stamOn=()=>G.mode==='match'&&!S.demo&&!G.replay;
+function stamMul(){return stamOn()&&STAM.v<0.3?0.8+0.2*STAM.v/0.3:1}
+function stamTick(dt){if(!(dt>0))return;if(!stamOn()){STAM.v=1;STAM.lp=null;STAM.sp=0;stamDraw(dt);return}
+  const h=headPos();let v=0;if(STAM.lp){v=Math.hypot(h.x-STAM.lp.x,h.z-STAM.lp.z)/dt;if(v>12)v=0}/* a jump to your spot isn't running */STAM.lp=(STAM.lp||new THREE.Vector3()).copy(h);
+  STAM.sp=lerp(STAM.sp,v,Math.min(1,dt*6));const s_=STAM.sp,live=G.state==='live'||(NET.client&&!NM.pres);
+  if(s_>4)STAM.v-=clamp((s_-4)/3.4,0,1.2)/stamDur()*dt;else STAM.v+=(s_<1.5?0.08:0.04)*dt;/* about 12 s standing to fill up from empty: a long run still shows on the next snap */STAM.v=clamp(STAM.v,0,1);
+  if(STAM.v<0.04&&!STAM.warn){STAM.warn=true;tip('Gassed · ease off to get your legs back');buzz('both',0.4,120)}if(STAM.v>0.5)STAM.warn=false;
+  stamDraw(dt)}
+function stamDraw(dt){const on=stamOn(),v=STAM.v,col=v>0.5?'#3ddc84':v>0.3?'#f2c230':'#ff4b3a';
+  if(xrOn&&band.m){if(!STAM.bar){const g=new THREE.Group(),bg=new THREE.Mesh(new THREE.PlaneGeometry(0.17,0.014),new THREE.MeshBasicMaterial({color:0x0d1a12,toneMapped:false})),
+      fg=new THREE.Mesh(new THREE.PlaneGeometry(0.162,0.008),new THREE.MeshBasicMaterial({color:0x3ddc84,toneMapped:false}));fg.position.z=0.0005;fg.geometry.translate(0.081,0,0);fg.position.x=-0.081;g.add(bg,fg);g.position.set(0,0.0735,0.0005);band.m.add(g);STAM.bar={g,fg}}
+    STAM.bar.g.visible=on;if(on){STAM.bar.fg.scale.x=Math.max(0.001,v);STAM.bar.fg.material.color.set(col)}}
+  if((STAM.dt+=dt||0)<0.1)return;STAM.dt=0;const el=$('hSta');if(!el)return;el.classList.toggle('hide',!on||xrOn);if(on){const f=el.firstChild;f.style.width=(v*100).toFixed(0)+'%';f.style.background=col}}
+const myDef=()=>NET.match&&NET.client?(myTeam()==='red')!==(G.poss==='home'):G.poss==='away';/* am I on defense (on any headset) */
+const spdMul=()=>stamMul()*engK()*(1+((myDef()?defR('SPD'):skillOn()?skR('SPD'):qbR('SPD'))-72)*0.009)*(skillOn()&&USR&&ball.carrier===USR?1+0.03*badge('yac'):1);// ratings you can feel: a 90-speed player is ~16% quicker than a 72
 function thpMul(){return 1+(qbR('THP')-72)*0.006}
 function thpCap(){return 27+(qbR('THP')-72)*0.16}
 function accMul(vx,vy,vz){const vh=Math.hypot(vx,vz),tf=(vy+Math.sqrt(Math.max(0,vy*vy+2*9.81*1.4)))/9.81,air=vh*tf/YD,r=qbR(air<12?'SAC':air<25?'MAC':'DAC');return clamp(1-(r-72)*0.019,0.4,1.55)*(air>=25?1-0.08*badge('dime'):1)}
