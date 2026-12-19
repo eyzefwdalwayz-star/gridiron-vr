@@ -33,7 +33,7 @@ function seeMoment(){W().user.seenM++;C.save();draw()}
 /* ---------- player creation ---------- */
 function newMk(){const pos='QB';return{f:'',l:'',num:7,pos,style:C.STYLES[pos][0],ht:Math.round((C.HT[pos][0]+C.HT[pos][1])/2),wt:Math.round((C.WT[pos][0]+C.WT[pos][1])/2)-15,skin:2,country:'United States',st:'TX',town:''}}
 function createRows(){const m=U.mk||(U.mk=newMk()),pd=C.POS[m.pos],us=m.country==='United States',ci=(CITIES[m.st]||'').split(',').filter(Boolean);
-  const setPos=d=>{m.pos=cyc(C.PLIST,m.pos,d);m.style=C.STYLES[m.pos][0];m.ht=Math.round((C.HT[m.pos][0]+C.HT[m.pos][1])/2);m.wt=Math.round((C.WT[m.pos][0]+C.WT[m.pos][1])/2)-15};
+  const setPos=d=>{m.pos=cyc(C.PLIST.filter(k=>C.POS[k].g&&k!=='DE'),m.pos,d);m.style=C.STYLES[m.pos][0];m.ht=Math.round((C.HT[m.pos][0]+C.HT[m.pos][1])/2);m.wt=Math.round((C.WT[m.pos][0]+C.WT[m.pos][1])/2)-15};
   const rows=[{h:'Who you are'},
     {label:'First name',input:{v:m.f,ph:'First name',max:14,set:v=>{m.f=v}}},
     {label:'Last name',input:{v:m.l,ph:'Last name',max:14,set:v=>{m.l=v}}},
@@ -49,7 +49,6 @@ function createRows(){const m=U.mk||(U.mk=newMk()),pd=C.POS[m.pos],us=m.country=
     {label:'Playing style',btns:[{label:'‹',fn:()=>{m.style=cyc(C.STYLES[m.pos],m.style,-1)}},{label:m.style,mid:true},{label:'›',fn:()=>{m.style=cyc(C.STYLES[m.pos],m.style,1)}}]},
     {label:'Height',btns:[{label:'−',fn:()=>{m.ht=Math.max(C.HT[m.pos][0]-3,m.ht-1)}},{label:C.hgt(m.ht),mid:true},{label:'+',fn:()=>{m.ht=Math.min(C.HT[m.pos][1]+2,m.ht+1)}}]},
     {label:'Weight',btns:[{label:'−',fn:()=>{m.wt=Math.max(C.WT[m.pos][0]-45,m.wt-5)}},{label:m.wt+' lb',mid:true},{label:'+',fn:()=>{m.wt=Math.min(C.WT[m.pos][1]+20,m.wt+5)}}]},
-    pd.g?null:{info:'Games at this position are simulated.'},
     {label:'Start your career  ›',hero:true,fn:()=>{if(!m.f.trim()||!m.l.trim()){U.msg='Enter your first and last name';draw();return}
       C.create({f:m.f.trim(),l:m.l.trim(),num:m.num,pos:m.pos,style:m.style,ht:m.ht,wt:m.wt,look:{skin:m.skin},country:m.country,st:m.st,town:m.town.trim()});U.mk=null;U.stack=[];U.page='hub';draw()}}];
   return rows.filter(Boolean)}
