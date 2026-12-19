@@ -690,3 +690,5 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
 #curtain{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;color:#fff;text-align:center}
 #curtain .ldh{margin:8px 0 0;animation:curP 1.6s ease-in-out infinite}
 @keyframes curP{50%{opacity:.6}}
+.ldh .ldlogo{display:block;width:clamp(260px,62vw,620px);height:auto;color:#fff;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
+#curtain .ldlogo{width:clamp(240px,52vw,560px)}
