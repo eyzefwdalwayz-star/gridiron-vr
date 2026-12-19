@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g384';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g385';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Gridlock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=g384">
+<link rel="stylesheet" href="css/game.css?v=g385">
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -19,7 +19,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <div id="loading" class="ov"><div class="ldbg" aria-hidden="true"><i class="s0"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div><div class="ldv" aria-hidden="true"></div>
 <div class="ld2">
   <div class="ldtag">7-ON-7 FOOTBALL</div>
-  <h1 class="ldh">GRID<b>LOCK</b></h1>
+  <h1 class="ldh"><svg class="ldlogo" viewBox="0 0 581 100" role="img" aria-label="GRIDLOCK"><path fill="currentColor" fill-rule="evenodd" d="M14,0 L58,0 L72,14 L72,32 L50,32 L50,22 L22,22 L22,78 L50,78 L50,64 L38,64 L38,44 L72,44 L72,86 L58,100 L14,100 L0,86 L0,14 Z M81,0 L139,0 L153,14 L153,42 L144,51 L153,60 L153,100 L131,100 L131,62 L103,62 L103,100 L81,100 Z M103,22 L131,22 L131,41 L103,41 Z M162,0 L184,0 L184,100 L162,100 Z M193,0 L245,0 L265,20 L265,80 L245,100 L193,100 Z M215,22 L239,22 L243,26 L243,74 L239,78 L215,78 Z M274,0 L296,0 L296,78 L336,78 L336,100 L274,100 Z M359,0 L403,0 L417,14 L417,86 L403,100 L359,100 L345,86 L345,14 Z M381,21 Q408,50 381,79 Q354,50 381,21 Z M379.5,37 h3 v26 h-3 Z M375,41 h12 v3 h-12 Z M375,48.5 h12 v3 h-12 Z M375,56 h12 v3 h-12 Z M440,0 L484,0 L498,14 L498,32 L476,32 L476,22 L448,22 L448,78 L476,78 L476,68 L498,68 L498,86 L484,100 L440,100 L426,86 L426,14 Z M507,0 L529,0 L529,42 L554,0 L580,0 L550,50 L581,100 L555,100 L534,64 L529,70 L529,100 L507,100 Z"/></svg></h1>
   <div class="ldbar" role="progressbar" aria-label="Loading"><div class="fill" id="ldFill"></div><div class="mk" id="ldBall"></div></div>
   <div class="ldrow"><span id="ldStep">Loading…</span><span id="ldPct">0%</span></div>
   <div class="note" id="ldTip"></div>
@@ -346,6 +346,6 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <script type="application/json" id="ballMeta">{"nv": 17994, "nl": 72432, "nc": 35328, "mn": [-0.079986, -0.07011, -0.131268], "mx": [0.079986, 0.084794, 0.131268]}</script>
 <script type="text/plain" id="helmData" data-src="assets/helmData.56ecc9a5.txt"></script>
 <script src="js/photon.c837c3bb.js"></script>
-<script type="module" src="js/game.js?v=g384"></script>
+<script type="module" src="js/game.js?v=g385"></script>
 </body>
 </html>
