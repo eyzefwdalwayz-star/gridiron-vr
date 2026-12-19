@@ -434,7 +434,7 @@ function visorMat(c){return VISM[c]||(VISM[c]=new THREE.MeshPhysicalMaterial({co
 // smooth sculpted tube: rings [y, rx, rzFront, rzBack, cx, cz] are spline-interpolated, cross-sections are superellipses,
 // indexed with no seam so the normals stay smooth all the way round. colFn(angle,y) can paint stripes.
 let MLO0=QUEST?0.7:1;let MLO=MLO0;// players were 0.5 on the headset; their bodies now share vertices (about 4x fewer), so they can be smoother for less than before// detail level: baked sideline people use fewer segments
-function sculpt(rings,o={}){const seg=Math.max(10,Math.round((o.seg||36)*MLO/2)*2),st=MLO<1?2:(o.steps||3),n=o.n||2.2,e=2/n,N=rings.length,F=6,pts=[];
+function sculpt(rings,o={}){const seg=Math.max(MLO<0.25?8:10,Math.round((o.seg||36)*MLO/2)*2),st=MLO<0.25?1:MLO<1?2:(o.steps||3),n=o.n||2.2,e=2/n,N=rings.length,F=6,pts=[];
   const cr=(a,b,c,d,t)=>0.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
   for(let i=0;i<N-1;i++)for(let k=0;k<(i===N-2?st+1:st);k++){const t=k/st,r=[];const A=rings[Math.max(0,i-1)],B=rings[i],C=rings[i+1],D=rings[Math.min(N-1,i+2)];
     for(let f=0;f<F;f++)r.push(cr(A[f]??0,B[f]??0,C[f]??0,D[f]??0,t));pts.push(r)}
@@ -9804,7 +9804,7 @@ $('camBtn').onclick=()=>{demoCam=demoCam==='pov'?'tv':'pov';$('camBtn').textCont
 $('bDesk').onclick=()=>{if(xrOn){vruiClose();curtain(startGame);return}initAudio();xrOn=false;demoMode=false;curtain(()=>{startGame();$('cross').classList.add('hide');$('lock').classList.remove('hide')})};
 async function xrStart(then){
   initAudio();
-  try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?(QUEST?0.72:0.85):S.gfx==='high'?1:QUEST?0.9:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
+  try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?(QUEST?0.72:0.85):S.gfx==='high'?1:QUEST?0.85:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
     xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);if(QUEST&&S.gfx!=='high')try{if(s.frameRate>72&&s.updateTargetFrameRate)s.updateTargetFrameRate(72)}catch(e){}/* a steady 72 beats a 90 it can't hold */
     s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
