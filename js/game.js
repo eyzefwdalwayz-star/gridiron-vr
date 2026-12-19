@@ -973,6 +973,18 @@ function helmDecal(D,lo){const k=JSON.stringify(D)+(lo?1:0);if(HDEC[k]!==undefin
     if(sgs.length)grp.add(new THREE.Mesh(mergeGeometries(sgs),sm))}
   HDEC[k]=grp.children.length?grp:null;return HDEC[k]?grp.clone():null}
 const STARG=new THREE.PlaneGeometry(0.024,0.024);
+/* the team's shield on both sides of the helmet, like a real team: one small mesh per player, shared by everyone on the team */
+const HLOGO={};
+function helmLogo(o){if(!o||!o.tname||!o.helm||!helmRaw().hi||!helmRaw().hi.shell)return null;const k=o.tname+'|'+o.helm;let E=HLOGO[k];
+  if(E===undefined){E=HLOGO[k]=null;try{const R=helmRaw().hi.shell,sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(R.pos,3));sg.setIndex(new THREE.BufferAttribute(R.idx,1));
+    const sm=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),rc=new THREE.Raycaster(),ctr=new THREE.Vector3(HELMF.at[0]-MJ.neck[0],HELMF.at[1]-MJ.neck[1],HELMF.at[2]-MJ.neck[2]),gs=[];
+    for(const sx of[-1,1]){const o_=ctr.clone().add(new THREE.Vector3(sx*0.4,0.012,0.012));rc.set(o_,new THREE.Vector3(-sx,0,0));const h=rc.intersectObject(sm)[0];if(!h)continue;
+      const n=h.face.normal.clone().transformDirection(sm.matrixWorld);if(n.x*sx<0)n.negate();const ob=new THREE.Object3D();ob.position.copy(h.point).addScaledVector(n,0.003);ob.lookAt(ob.position.clone().add(n));ob.updateMatrix();
+      gs.push(new THREE.PlaneGeometry(0.075,0.075).applyMatrix4(ob.matrix))}
+    if(gs.length){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const dk=new THREE.Color(o.helm).multiplyScalar(0.55).getStyle();teamMark(x,64,64,58,o.tname,dk);
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+      E=HLOGO[k]={g:mergeGeometries(gs),m:new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.3,roughness:0.3,polygonOffset:true,polygonOffsetFactor:-3})}}}catch(e){console.warn('helm logo',e)}}
+  return E?new THREE.Mesh(E.g,E.m):null}
 function starTex(c){const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.beginPath();for(let i=0;i<10;i++){const r=i%2?12:29,a=-Math.PI/2+i*Math.PI/5;x[i?'lineTo':'moveTo'](32+r*Math.cos(a),33+r*Math.sin(a))}x.closePath();
   x.fillStyle=c;x.fill();x.lineWidth=3;x.strokeStyle='#111';x.stroke();const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
 // eye black with your number on it
@@ -1070,6 +1082,7 @@ function makeModelMann(o){const g=new THREE.Group(),root=new THREE.Group();g.add
   if(own){mk(P.head,head);if(P.hair){const hm=new THREE.Mesh(P.hair,HAIRM);hm.castShadow=true;head.add(hm)}mk(P.gl[0],elL);mk(P.gl[1],elR)}// your own body keeps them separate: the head hides from your eyes and the forearms are cut at the wrist
   if(!o.ref&&!o.coach&&!o.pom&&!o.noHelm){const lo=MLO<0.6,hc=o.helm||o.jersey||'#888',hm=new THREE.Mesh(helmGeoMann(hc,lo,o.maskC,o.cage),VCH);hm.castShadow=true;head.add(hm);
     if(o.hdec){const d=helmDecal(o.hdec,lo);if(d)head.add(d)}
+    if(!lo||!QUEST){const lg=helmLogo(o);if(lg)head.add(lg)}
     if(o.hvis){const v=new THREE.Mesh(VISG,visMat(o.hvis));v.renderOrder=2;head.add(v)}
     if(o.eyeb==='num'&&o.num!=null){const m=ebNumMesh(o.num);head.add(m)}}
   if(o.neck&&!o.ref&&!o.coach&&!o.pom){const nm=new THREE.Mesh(neckRollGeo(),neckMat(o.neck));nm.castShadow=true;body.add(nm)}
@@ -1477,7 +1490,7 @@ function drawBoard(){
   if(!boardCtx)return;const x=boardCtx;
   if(G.mode==='tut'||!BRD.mat||G.venue==='hs'){x.fillStyle='#0a0d12';x.fillRect(0,0,1024,512);if(G.mode!=='tut'&&G.venue==='hs')drawClassic(x);
     if(G.mode==='tut'){x.fillStyle='#1c2430';x.fillRect(0,0,1024,70);x.fillStyle='#f2c230';x.font='bold 46px Oswald, Impact, sans-serif';x.textAlign='center';x.fillText(`${S.home.toUpperCase()} FIELD · PRACTICE`,512,52);
-      x.fillStyle='#fff';x.font='bold 70px Oswald, Impact, sans-serif';x.fillText((TCUR()?.title||'').toUpperCase(),512,230);x.font='600 40px Barlow, Arial';x.fillStyle='#b9c6d6';x.fillText(`STEP ${TUT.step+1} OF ${TSTEPS.length}  ·  SPEED ${TUT.speed.toFixed(1)} m/s`,512,330)}
+      x.fillStyle='#fff';x.font='bold 70px Oswald, Impact, sans-serif';x.fillText((TCUR()?.title||'').toUpperCase(),512,230);x.font='600 40px Barlow, Arial';x.fillStyle='#b9c6d6';x.fillText(`STEP ${tutNum(TUT.step)} OF ${TUT.basic?tutBasicN():TSTEPS.length}  ·  SPEED ${TUT.speed.toFixed(1)} m/s`,512,330)}
     if(board?.material?.map)board.material.map.needsUpdate=true;return}
   const now=G.now||0,fx=BRD.fx&&now-BRD.fx.t0<BRD.fx.dur?BRD.fx:null;if(BRD.fx&&!fx)BRD.fx=null;
   x.clearRect(0,0,1024,512);
@@ -8270,51 +8283,51 @@ const TSTEPS=[
     setup(){beamAt(null)},done(){const d=new THREE.Vector3();camera.getWorldDirection(d);const to=board.position.clone().sub(headPos()).normalize();return d.dot(to)>0.93}},
   {cat:'Movement',title:'Run',vr:'Push the left stick to move, then pump your arms like a sprinter to go faster. Bigger, faster swings = more speed. Run to the glowing cone.',dk:'Push the joystick on the left to run the way you are looking. Run to the glowing cone.',
     setup(){resetOrigin();const p=fwdPos(16);addCone(p);beamAt(p);TUT.target=p},done(){return Math.hypot(QB.x-TUT.target.x,QB.z-TUT.target.z)<1.7}},
-  {cat:'Movement',title:'Sprint',vr:'Now pump your arms hard and fast. Hit 7 metres per second · your speed is on your left wrist and on this board.',dk:'Tap SPRINT, then push the joystick all the way forward. Hit 7 metres per second.',
+  {adv:1,cat:'Movement',title:'Sprint',vr:'Now pump your arms hard and fast. Hit 7 metres per second · your speed is on your left wrist and on this board.',dk:'Tap SPRINT, then push the joystick all the way forward. Hit 7 metres per second.',
     setup(){resetOrigin();const p=fwdPos(60);addCone(p);beamAt(p)},done(){return TUT.speed>=6.8},status(){return `Speed ${TUT.speed.toFixed(1)} / 7.0 m/s`}},
-  {cat:'Movement',title:'Jump',vr:'Press A on your RIGHT controller to jump. Jump over the hurdle.',dk:'Hold JUMP to crouch, let go to spring up. Jump over the hurdle.',
+  {adv:1,cat:'Movement',title:'Jump',vr:'Press A on your RIGHT controller to jump. Jump over the hurdle.',dk:'Hold JUMP to crouch, let go to spring up. Jump over the hurdle.',
     setup(){resetOrigin();const p=fwdPos(3.5);addHurdle(p);beamAt(p);TUT.target=p;TUT.cleared=false},
     done(){if(J.air&&J.y>0.2&&Math.hypot(QB.x-TUT.target.x,QB.z-TUT.target.z)<1.4)TUT.cleared=true;return TUT.cleared&&!J.air},status(){return J.air?`Height ${J.y.toFixed(2)} m`:''}},
   {cat:'Quarterback',title:'Grab the ball',vr:'Walk to the stand, reach for the ball and HOLD GRIP to pick it up. Keep holding grip to keep it ready to throw.',dk:'Walk up to the ball on the stand to pick it up.',
     setup(){resetOrigin();const p=fwdPos(1.8,0.4);addStand(p);ball.state='rest';ball.x=p.x;ball.y=1.06;ball.z=p.z;beamAt(p)},done(){return ball.state==='held'}},
   {cat:'Quarterback',rb:1,title:'Short pass',vr:'Throw through the ring. Bring the ball up by your ear, step and swing your arm forward, and let go of GRIP as your hand passes your head.',dk:'Aim the dot at the ring, hold THROW to power up, and let go to throw.',
     setup(){resetOrigin();addRing(fwdPos(9,0,1.9),0.75);beamAt(null);TUT.hit=false;},done(){return TUT.hit}},
-  {cat:'Quarterback',rb:1,title:'Deep ball',vr:'Air it out. Throw harder and release a little later so the ball arcs up and drops through the far ring.',dk:'Aim higher and hold THROW longer to drop it through the far ring.',
+  {adv:1,cat:'Quarterback',rb:1,title:'Deep ball',vr:'Air it out. Throw harder and release a little later so the ball arcs up and drops through the far ring.',dk:'Aim higher and hold THROW longer to drop it through the far ring.',
     setup(){resetOrigin();addRing(fwdPos(28,0,2.6),1.3);TUT.hit=false;},done(){return TUT.hit}},
   {cat:'Quarterback',rb:1,title:'Lead your receiver',vr:'Your receiver is set on the line to your right. Press A or the RIGHT TRIGGER to send him on a go route, then throw it ahead of him so he runs under it.',dk:'Tap SNAP to send your receiver on a go route, then throw ahead of him so he runs onto it.',
     setup(){resetOrigin();const r=tutActor(true,'WR',81,'Mercer');const p=fwdPos(1,7);r.x=p.x;r.z=p.z;r.hd=1;r.hs=7;r.rk='go';r.mode='set';r.t=0;r.mesh.userData.face=TUT.fyaw;TUT.rcv=r;TUT.caught=false;rcvShow(r)},
     done(){return TUT.caught&&TUT.ct>1.2},status(){const r=TUT.rcv;return r?r.mode==='set'?'Receiver ready · press A to send him':r.mode==='go'?'He is running · throw it!':'Resetting…':''}},
-  {cat:'Quarterback',title:'Read the defense',vr:'Before every snap, read the defenders. Hold your eyes on the cornerback, then on the deep safety · a read pops up over each one.',dk:'Before every snap, read the defenders. Look at the cornerback, then at the deep safety · a read pops up over each one.',
+  {adv:1,cat:'Quarterback',title:'Read the defense',vr:'Before every snap, read the defenders. Hold your eyes on the cornerback, then on the deep safety · a read pops up over each one.',dk:'Before every snap, read the defenders. Look at the cornerback, then at the deep safety · a read pops up over each one.',
     setup(){resetOrigin();beamAt(null);ball.state='none';const cb=tutActor(false,'CB',24,'Price'),sf=tutActor(false,'S',31,'Vance'),p=fwdPos(7,6),q=fwdPos(21,-2);cb.x=p.x;cb.z=p.z;sf.x=q.x;sf.z=q.z;TUT.rd={cb,sf,cbT:0,sfT:0}},
     done(){const r=TUT.rd;return r&&r.cbT>0.7&&r.sfT>0.7},status(){const r=TUT.rd;return r?`Corner ${r.cbT>0.7?'✓':'…'}    Safety ${r.sfT>0.7?'✓':'…'}`:''}},
-  {cat:'Quarterback',rb:1,title:'Look off the safety',vr:'Safeties chase your eyes. Stare at the LEFT cone until the safety slides over, then turn and throw through the RIGHT ring.',dk:'Safeties chase your eyes. Look at the LEFT cone until the safety slides over, then turn and throw through the RIGHT ring.',
+  {adv:1,cat:'Quarterback',rb:1,title:'Look off the safety',vr:'Safeties chase your eyes. Stare at the LEFT cone until the safety slides over, then turn and throw through the RIGHT ring.',dk:'Safeties chase your eyes. Look at the LEFT cone until the safety slides over, then turn and throw through the RIGHT ring.',
     setup(){resetOrigin();beamAt(null);const sf=tutActor(false,'S',31,'Vance'),q=fwdPos(22,0);sf.x=q.x;sf.z=q.z;TUT.lo={sf,off:0,ok:false};TUT.lo.cone=addCone(fwdPos(18,-9));addRing(fwdPos(16,8,2.1),1.0);TUT.hit=false},
     done(){const o=TUT.lo;if(TUT.hit&&!o.ok){if(o.off<-2.5)o.ok=true;else{TUT.hit=false;TUT.ring.m.material.color.set(0xf2c230);TUT.ring.m.material.emissive.set(0xf2c230);tip('He was waiting for it · look him off first!')}}return TUT.hit&&o.ok},
     status(){const o=TUT.lo;return o?(o.off<-2.5?'He bit on your eyes · throw it RIGHT!':'Stare at the left cone…'):''}},
-  {cat:'Quarterback',rb:1,title:'Pump fake',vr:'Make a full throwing motion but DO NOT let go of grip. The cornerback jumps at it. Then throw it over him through the ring.',dk:'Press F to pump fake · the cornerback jumps at it. Then throw it over him through the ring.',
+  {adv:1,cat:'Quarterback',rb:1,title:'Pump fake',vr:'Make a full throwing motion but DO NOT let go of grip. The cornerback jumps at it. Then throw it over him through the ring.',dk:'Press F to pump fake · the cornerback jumps at it. Then throw it over him through the ring.',
     setup(){resetOrigin();beamAt(null);const cb=tutActor(false,'CB',24,'Price'),p=fwdPos(8,1.5);cb.x=p.x;cb.z=p.z;TUT.pf={cb,home:p,bit:0,lunge:0};addRing(fwdPos(20,3,2.4),1.0);TUT.hit=false},
     done(){const f=TUT.pf;if(TUT.hit&&!f.bit){TUT.hit=false;TUT.ring.m.material.color.set(0xf2c230);TUT.ring.m.material.emissive.set(0xf2c230);tip('Pump fake first, then throw')}return f.bit>0&&TUT.hit},
     status(){return TUT.pf?(TUT.pf.bit?'He bit! Now throw it over him':'Pump fake first…'):''}},
   {cat:'Receiver',title:'High-point it',vr:'Now you are the receiver. The quarterback throws it high · hold X, spring up to JUMP, and catch it at the top with both hands, squeezing grip.',dk:'Now you are the receiver. He throws it high · hold JUMP, let go to spring up, and tap the action button as it reaches you.',
     setup(){resetOrigin();beamAt(null);ball.state='none';const q=tutActor(true,'QB',12,'Hollis'),p=fwdPos(13);q.x=p.x;q.z=p.z;q.vx=q.vz=0;TUT.thr=q;TUT.thrT=1.8;TUT.picks=0;TUT.swats=0;TUT.thrDone=true;TUT.high=true;TUT.hp=0},
     done(){return TUT.hp>=1},status(){return TUT.hp?'High-pointed it!':TUT.picks?'Caught it · now do it in the air!':TUT.swats?'Squeeze grip as it hits your hands':'Watch the quarterback…'}},
-  {cat:'Ball carrier',rb:1,title:'Stiff arm',vr:'Carry the ball (press B for one). A defender comes at you: when he gets close, shove your free hand straight out at his chest.',dk:'Carry the ball. When the defender gets close, tap the action button to stiff arm him.',
+  {adv:1,cat:'Ball carrier',rb:1,title:'Stiff arm',vr:'Carry the ball (press B for one). A defender comes at you: when he gets close, shove your free hand straight out at his chest.',dk:'Carry the ball. When the defender gets close, tap the action button to stiff arm him.',
     setup(){resetOrigin();beamAt(null);const d=tutActor(false,'CB',24,'Lane'),p=fwdPos(12,0.5);d.x=p.x;d.z=p.z;TUT.mv={d,kind:'sa',home:p,ok:false,reset:0,fails:0}},
     done(){return !!TUT.mv?.ok},status(){const m=TUT.mv;return !m?'':m.ok?'Stiff arm!':ball.state!=='held'?'Get a ball first':'Shove your free hand at him when he is close'}},
-  {cat:'Ball carrier',rb:1,title:'Truck',vr:'Run straight at the defender with the ball. Just before you hit him, dip your head and lower your shoulder into him.',dk:'Run at the defender and hold G as you hit him.',
+  {adv:1,cat:'Ball carrier',rb:1,title:'Truck',vr:'Run straight at the defender with the ball. Just before you hit him, dip your head and lower your shoulder into him.',dk:'Run at the defender and hold G as you hit him.',
     setup(){resetOrigin();beamAt(null);const d=tutActor(false,'LB',52,'Brandt'),p=fwdPos(14,0);d.x=p.x;d.z=p.z;d.spd=6.2;TUT.mv={d,kind:'trk',home:p,ok:false,reset:0,fails:0}},
     done(){return !!TUT.mv?.ok},status(){const m=TUT.mv;return !m?'':m.ok?'Trucked him!':ball.state!=='held'?'Get a ball first':'Run at him and dip your head at contact'}},
   {cat:'Defense',title:'Tag the bag',vr:'Put the ball down (let go of grip). Run at the bag and tag it with BOTH hands · two-hand touch, like 7-on-7.',dk:'Run up to the bag and tap TAG.',
     setup(){resetOrigin();ball.state='none';const p=fwdPos(8);addBag(p);beamAt(p);TUT.bagDown=false},done(){return TUT.bagDown&&TUT.bag.fall>=1}},
-  {cat:'Defense',title:'Live tackle',vr:'A ball carrier is cutting across the field. Take a good angle in front of him, close the gap, and tag him with both hands.',dk:'Cut the runner off, catch up to him and tap TACKLE.',
+  {adv:1,cat:'Defense',title:'Live tackle',vr:'A ball carrier is cutting across the field. Take a good angle in front of him, close the gap, and tag him with both hands.',dk:'Cut the runner off, catch up to him and tap TACKLE.',
     setup(){resetOrigin();beamAt(null);const r=tutActor(false,'RB',28,'Okafor');const p=fwdPos(14,-16);r.x=p.x;r.z=p.z;r.dir=1;r.t=0;TUT.run=r;TUT.tackled=false;TUT.tt=0},done(){return TUT.tackled&&TUT.tt>1.3}},
-  {cat:'Defense',title:'Pick it off',vr:'Now you are on defense. The quarterback will throw right at you. Reach out and SQUEEZE GRIP as the ball hits your hands to intercept it. An open hand only knocks it down.',dk:'Now you are on defense. The quarterback throws right at you: tap the action button just as the ball reaches you to pick it off.',
+  {adv:1,cat:'Defense',title:'Pick it off',vr:'Now you are on defense. The quarterback will throw right at you. Reach out and SQUEEZE GRIP as the ball hits your hands to intercept it. An open hand only knocks it down.',dk:'Now you are on defense. The quarterback throws right at you: tap the action button just as the ball reaches you to pick it off.',
     setup(){resetOrigin();beamAt(null);ball.state='none';const q=tutActor(false,'QB',7,'Hollis');const p=fwdPos(14);q.x=p.x;q.z=p.z;q.vx=q.vz=0;TUT.thr=q;TUT.thrT=1.8;TUT.picks=0;TUT.swats=0;TUT.thrDone=true},
     done(){return TUT.picks>=1},status(){return TUT.picks?'Picked off!':TUT.swats?`Knocked it down ×${TUT.swats} · now squeeze grip to catch it`:'Watch the quarterback…'}},
   {cat:'Rules',title:'7-on-7 rules',ack:1,vr:'Drives start at the 40, first downs at the 25 and the 10, three downs each. 8-second pass clock. The QB can run, but no throwing once past the line. Two-hand touch. TD = 7 (the extra point is automatic), interception = 3 points. Hot route: before the snap hold your OTHER trigger, point at a receiver and flick the stick. Press A when you are ready.',
     dk:'Drives start at the 40, first downs at the 25 and the 10, three downs each. 8-second pass clock. The QB can run, but no throwing once past the line. Two-hand touch. TD = 7 (the extra point is automatic), interception = 3 points. Hot route: look at a receiver and press R. Pump fake: F. Tap SNAP when you are ready.',
     setup(){resetOrigin();beamAt(null);ball.state='none';TUT.ack=false},done(){return TUT.ack},status(){return 'Press A / SNAP to continue'}},
-  {cat:'Done',title:'Tutorial complete!',vr:'You are ready for game day. Press A to head to the main menu · your next step is building your MyPlayer.',dk:'You are ready for game day. Tap SNAP to head to the main menu · your next step is building your MyPlayer.',
+  {cat:'Done',title:'Tutorial complete!',vr:'You are ready for game day. Press A for the main menu, then build your MyPlayer and play your first game. Moves like pump fakes and stiff arms are in the full Tutorial in the menu.',dk:'You are ready for game day. Tap SNAP for the main menu, then build your MyPlayer and play your first game. Moves like pump fakes and stiff arms are in the full Tutorial in the menu.',
     setup(){beamAt(null);try{localStorage.setItem('gvr_tut','1')}catch(e){}profTutDone()},done(){return false}}
 ];
 function ensureBall(){if(ball.state!=='held'){ball.state='held';ball.carrier=QB}}
@@ -8396,18 +8409,23 @@ function wbTick(dt){const me=mpMe();
 function ballSpawnOK(){return G.mode==='tut'&&!NET.on&&!MCH.on&&!TUT.locker&&!PLZ.game&&ball.state!=='held'&&ball.state!=='air'&&ball.state!=='carried'&&(TUT.practice||!!TCUR().rb)}
 function spawnBall(){ball.state='held';ball.carrier=QB;TUT.ret=0;TUT.hit=false;buzz('dom',0.4,40);thud(0.08,220)}
 function tutClear(){TUT.rline=null;TUT.mv=null;MV.sa=null;TUT.high=false;TUT.rd=null;TUT.lo=null;TUT.pf=null;if(RD.spr)RD.spr.visible=false;for(const o of TUT.objs)scene.remove(o);TUT.objs.length=0;TUT.actors.length=0;TUT.ring=null;TUT.bag=null;TUT.rcv=null;TUT.run=null;TUT.thr=null}
+/* first time ever: the basics only (look, run, throw, catch, tag, the rules) so you're playing in a few minutes; the advanced moves are
+   in the full tutorial, which you can run any time from the menu */
+function tutBasicN(){return TSTEPS.filter(s=>!s.adv).length}
+function tutNum(i){return TUT.basic?TSTEPS.slice(0,i+1).filter(s=>!s.adv).length:i+1}
 function tutGo(i){
+  if(TUT.basic)while(i<TSTEPS.length-1&&TSTEPS[i].adv)i++;
   tutClear();TUT.step=i;TUT.adv=0;TUT.bHint=false;const st=TSTEPS[i];st.setup();drawTut(false);
   const h=headPos();camera.getWorldDirection(_v);_v.y=0;_v.normalize();
   TUT.board.position.set(h.x+_v.x*3.6-_v.z*1.4,1.9,h.z+_v.z*3.6+_v.x*1.4);TUT.board.lookAt(h.x,1.9,h.z);TUT.tg1=false;TUT.tg2=false;TG.key='';
-  $('tT').textContent=st.title;$('tB').textContent=xrOn?st.vr:st.dk;$('tS').textContent=`Step ${i+1} of ${TSTEPS.length}`;
+  $('tT').textContent=st.title;$('tB').textContent=xrOn?st.vr:st.dk;$('tS').textContent=`Step ${tutNum(i)} of ${TUT.basic?tutBasicN():TSTEPS.length}`;
   say(i===TSTEPS.length-1?'Tutorial complete. Head to the main menu and build your player.':st.title+'. '+(xrOn?st.vr:st.dk).split('. ')[0]);
   $('tC').textContent=(st.cat||'').toUpperCase();$('tP').style.width=((i+1)/TSTEPS.length*100)+'%';$('tSkip').classList.toggle('hide',i>=TSTEPS.length-1);
 }
 function drawTut(ok){
   const x=TUT.ctx,st=TCUR();x.clearRect(0,0,1024,560);
   x.fillStyle='rgba(8,18,12,.9)';x.beginPath();x.roundRect(6,6,1012,548,30);x.fill();x.lineWidth=6;x.strokeStyle=ok?'#5ee38a':'#f2c230';x.stroke();
-  x.fillStyle='#b9c6bd';x.font='600 28px Barlow, Arial, sans-serif';x.textAlign='left';x.fillText(TUT.practice?'HOME FIELD · SUNSET':`STEP ${TUT.step+1} OF ${TSTEPS.length}`,48,66);
+  x.fillStyle='#b9c6bd';x.font='600 28px Barlow, Arial, sans-serif';x.textAlign='left';x.fillText(TUT.practice?'HOME FIELD · SUNSET':`STEP ${tutNum(TUT.step)} OF ${TUT.basic?tutBasicN():TSTEPS.length}`,48,66);
   x.textAlign='right';x.fillStyle='#3fd0ff';x.font='700 28px Oswald, Impact, sans-serif';x.fillText((st.cat||'').toUpperCase(),976,66);x.textAlign='left';
   if(!TUT.practice)for(let k=0;k<TSTEPS.length;k++){const w=(928-(TSTEPS.length-1)*6)/TSTEPS.length;x.fillStyle=k<TUT.step||(k===TUT.step&&ok)?'#5ee38a':k===TUT.step?'#f2c230':'rgba(255,255,255,.16)';x.fillRect(48+k*(w+6),84,w,8)}
   x.fillStyle=ok?'#5ee38a':'#f2c230';x.font='bold 62px Oswald, Impact, sans-serif';x.fillText(ok?'NICE! ✓':st.title.toUpperCase(),48,156);
@@ -8453,7 +8471,7 @@ function tgBuild(){const cv=document.createElement('canvas');cv.width=1024;cv.he
   TG.edge=new THREE.Mesh(new THREE.ShapeGeometry(es),new THREE.MeshBasicMaterial({color:0xf5c542,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));TG.edge.renderOrder=13}
 function tgDraw(){const st=TCUR(),g=TGUIDE[st.title];if(!g)return;const L=g.chk(),needB=!!st.rb&&ball.state!=='held'&&ball.state!=='air'&&ball.state!=='carried',key=TUT.step+'|'+L.map(l=>l[1]?1:0).join('')+'|'+(TUT.adv>0)+'|'+needB;if(key===TG.key)return;TG.key=key;
   const x=TG.x;x.clearRect(0,0,1024,360);x.fillStyle='rgba(12,14,17,.92)';x.beginPath();x.roundRect(0,0,1024,360,22);x.fill();x.fillStyle=TUT.adv>0?'#5ee38a':'#f5c542';x.fillRect(0,0,12,360);
-  x.textBaseline='alphabetic';x.textAlign='left';x.font='700 26px Barlow, Arial, sans-serif';x.fillStyle='#9aa1ab';x.fillText(`STEP ${TUT.step+1} OF ${TSTEPS.length}  ·  ${(st.cat||'').toUpperCase()}`,40,46);
+  x.textBaseline='alphabetic';x.textAlign='left';x.font='700 26px Barlow, Arial, sans-serif';x.fillStyle='#9aa1ab';x.fillText(`STEP ${tutNum(TUT.step)} OF ${TUT.basic?tutBasicN():TSTEPS.length}  ·  ${(st.cat||'').toUpperCase()}`,40,46);
   for(let k=0;k<TSTEPS.length;k++){const w=(944-(TSTEPS.length-1)*5)/TSTEPS.length;x.fillStyle=k<TUT.step||(k===TUT.step&&TUT.adv>0)?'#5ee38a':k===TUT.step?'#f5c542':'rgba(255,255,255,.15)';x.fillRect(40+k*(w+5),60,w,6)}
   const bt=g.btn;x.font='700 24px Barlow, Arial, sans-serif';const bw=Math.min(440,x.measureText(bt).width+36);x.fillStyle='#f5c542';x.beginPath();x.roundRect(1024-40-bw,88,bw,44,10);x.fill();x.fillStyle='#121417';x.textAlign='center';x.fillText(bt,1024-40-bw/2,118,bw-20);x.textAlign='left';
   x.font='700 54px Oswald, Impact, sans-serif';x.fillStyle=TUT.adv>0?'#5ee38a':'#ffffff';x.fillText(TUT.adv>0?'NICE! ✓':st.title.toUpperCase(),40,128,1024-120-bw);
@@ -9446,6 +9464,7 @@ Object.assign(XPG,{
     return rows}});
 
 function startTutorial(prac){
+  TUT.basic=prac!==true&&isNewPlayer();
   TUT.plaza=!!TUT.wantPlaza&&prac===true;TUT.field=!TUT.plaza&&!!TUT.wantField&&prac===true;TUT.wantPlaza=TUT.wantField=false;PLZ.game=null;
   {const kind=TUT.plaza?'plaza':TUT.field?'field':'';if(PZ.c&&PZ.kind!==kind)pzLeave();PZ.kind=kind}
   if(/^lk-/.test(NET.venue||''))NET.venue='practice';TUT.practice=prac===true;TUT.locker=false;TUT.lkStyle=null;if(TUT.locker)stopAmbience();else startAmbience();setTimeout(initPost,50);
