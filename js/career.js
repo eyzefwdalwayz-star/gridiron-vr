@@ -233,7 +233,7 @@ function statScore(p,s){return(s.pyd||0)/25+(s.ptd||0)*4-(s.int||0)*3+(s.ryd||0)
 function recruitRank(){// juniors and seniors get rankings and stars; everyone gets a score
   const hs=W.P.filter(p=>p.lvl==='hs');for(const p of hs)p.rs=recScore(p);
   for(const yr of[1,2,3,4]){const c=hs.filter(p=>p.yr===yr).sort((a,b)=>b.rs-a.rs),n=c.length;c.forEach((p,k)=>{const q=k/n,old=p.stars;p.stars=q<0.03?5:q<0.14?4:q<0.42?3:q<0.78?2:1;p.nr=k+1;
-    if(W.user&&p.i===W.user.pid&&old&&p.stars!==old){if(p.stars>old)moment('star',`${p.stars}-STAR RECRUIT`,`You moved up to a ${p.stars}-star ${POS[p.pos].n.toLowerCase()} · No. ${k+1} in the ${classYear(p)} class`);news(`${nm(p)} ${p.stars>old?'rises':'falls'} to a ${p.stars}-star prospect`,'hs','rec',true)}
+    if(W.user&&p.i===W.user.pid&&old&&p.stars!==old){const u=W.user;if(p.stars>(u.bestStars||old)){u.bestStars=p.stars;moment('star',`${p.stars}-STAR RECRUIT`,`You moved up to a ${p.stars}-star ${POS[p.pos].n.toLowerCase()} · No. ${k+1} in the ${classYear(p)} class`)}news(`${nm(p)} ${p.stars>old?'rises':'falls'} to a ${p.stars}-star prospect`,'hs','rec',true)}
     else if(old&&p.stars===5&&old<5&&yr>=3)news(`${nm(p)} (${p.pos}, ${W.T[p.tm]?.name}) rises to a five-star prospect`,'hs','rec')})}
   W.recRank=hs.filter(p=>p.yr===4).sort((a,b)=>b.rs-a.rs).slice(0,100).map(p=>p.i);W.recRank3=hs.filter(p=>p.yr===3).sort((a,b)=>b.rs-a.rs).slice(0,100).map(p=>p.i)}
 const classYear=p=>W.year+(4-p.yr)+1;
@@ -288,14 +288,19 @@ const FOCUS={speed:{n:'Speed and quickness',a:['SPD','ACC','AGI']},strength:{n:'
   film:{n:'Study the playbook',a:['AWR','DEC','VIS','ZCV','PKT','CMP']},cond:{n:'Conditioning',a:['STA']}};
 C.FOCUS=FOCUS;
 function focusAttrs(p,f){const d=POS[p.pos];if(f==='skill')return Object.keys(d.w).filter(k=>d.w[k]>=1.4);if(f==='weak')return d.a.slice().sort((a,b)=>p.a[a]-p.a[b]).slice(0,3);return FOCUS[f].a.filter(k=>p.a[k]!=null)}
-C.train=function(f){const u=U(),p=UP();if(u.trained||!FOCUS[f])return null;const t=W.T[p.tm],co=W.Co[t.co];const before=p.ovr,ks=focusAttrs(p,f),pre={};for(const k of ks)pre[k]=p.a[k];
-  grow(p,false,0.05,ks,co?co.ab:50);u.trained=true;u.focus=f;
+const INT={light:{g:0.6,perf:-6,inj:0},normal:{g:1,perf:0,inj:0.006},hard:{g:1.4,perf:6,inj:0.015}};C.INT=INT;
+C.train=function(f,int){const u=U(),p=UP();if(u.trained||!FOCUS[f]||p.inj>0||!W.T[p.tm])return null;const I=INT[int]||INT.normal,t=W.T[p.tm],co=W.Co[t.co];const before=p.ovr,ks=focusAttrs(p,f),pre={};for(const k of ks)pre[k]=p.a[k];
+  const keep={};for(const k of Object.keys(p.a))keep[k]=p.a[k];grow(p,false,0.05,ks,co?co.ab:50);for(const k of Object.keys(p.a))p.a[k]=Math.round((keep[k]+(p.a[k]-keep[k])*I.g)*10)/10;p.ovr=ovrOf(p);u.trained=true;u.focus=f;
   // practice: how you look to the coaches this week
-  const perf=cl(50+(p.ovr-avg(starters(t,p.pos).map(q=>q.ovr)))*2+gs()*14+(f==='film'?8:0),0,100);u.perf=Math.round(perf);p.trust=cl(p.trust+(perf-50)/9,0,100);
+  const perf=cl(50+(p.ovr-avg(starters(t,p.pos).map(q=>q.ovr)))*2+gs()*14+(f==='film'?8:0)+I.perf+(u.met?4:0),0,100);let hurt=0;if(rnd()<I.inj){p.inj=ri(1,2);hurt=p.inj;moment('inj','HURT IN PRACTICE',`You'll miss about ${p.inj} week${p.inj>1?'s':''}.`);news(`${nm(p)} hurt in practice`,t.lvl,'inj',true)}u.perf=Math.round(perf);p.trust=cl(p.trust+(perf-50)/9,0,100);
   const old=t.dc[p.pos].indexOf(p.i);depth(t);const now=t.dc[p.pos].indexOf(p.i);
-  if(now<STARTERS[p.pos]&&old>=STARTERS[p.pos]){moment('starter','YOU WON THE JOB',`Coach ${co.n} names you the starting ${POS[p.pos].n.toLowerCase()}.`);news(`${nm(p)} wins the starting ${p.pos} job at ${t.name}`,t.lvl,'user',true)}
+  u.wasSt=now<STARTERS[p.pos];u.wasTm=t.i;
+  if(now<STARTERS[p.pos]&&old>=STARTERS[p.pos]){if(u.wonAt!==t.i)moment('starter','YOU WON THE JOB',`Coach ${co.n} names you the starting ${POS[p.pos].n.toLowerCase()}.`);news(`${nm(p)} wins the starting ${p.pos} job at ${t.name}`,t.lvl,'user',true);u.wonAt=t.i}
   else if(now>=STARTERS[p.pos]&&old<STARTERS[p.pos])news(`${nm(p)} loses the starting ${p.pos} job at ${t.name}`,t.lvl,'user',true);
-  save();return{gain:ks.map(k=>[k,Math.round((p.a[k]-pre[k])*10)/10]),perf:u.perf,ovr:[before,p.ovr],depth:now+1}};
+  save();return{gain:ks.map(k=>[k,Math.round((p.a[k]-pre[k])*10)/10]),perf:u.perf,ovr:[before,p.ovr],depth:now+1,hurt}};
+C.meeting=function(){const u=U(),p=UP();if(u.met||!C.userTeam())return null;u.met=true;const t=C.userTeam(),co=W.Co[t.co];p.trust=cl(p.trust+1.5+rnd(),0,100);
+  for(const k of['AWR','DEC','VIS','ZCV','PKT'])if(p.a[k]!=null)p.a[k]=cl(Math.round((p.a[k]+0.15+rnd()*0.2)*10)/10,20,99);p.ovr=ovrOf(p);save();
+  return`Coach ${co?.n||''} goes over the game plan: ${co?.off||'the'} offense, ${co?.def||'the'} defense. Coach trust ${Math.round(p.trust)}/100.`};
 
 /* ---------- this week's game for the user ---------- */
 function userGame(){const t=C.userTeam();if(!t)return null;const lvl=t.lvl,wk=W.wk;if(wk<1||wk>17)return null;
@@ -330,14 +335,19 @@ function finishWeek(){// play every other game of the week, then move the calend
   if(phaseKey()==='games')for(const lvl of['hs','col','pro']){const{g,po}=weekGames(lvl,wk);for(const x of g){if(x.hs==null)simGame(x,lvl,{ko:po,neutral:po&&lvl!=='hs'});applyResult(x,lvl,po)}playoffs(lvl,wk)}
   weekly();advance()}
 function weekly(){// injuries, recovery, form, recruiting
-  for(const p of W.P){if(p.lvl==='gone'||p.lvl==='ret')continue;if(p.inj>0)p.inj--;else if(phaseKey()==='games'&&p.tm>=0&&rnd()<0.0045){p.inj=ri(1,6);const t=W.T[p.tm];if(p.user)moment('inj','INJURED',`You'll miss about ${p.inj} week${p.inj>1?'s':''}.`);
+  for(const p of W.P){if(p.lvl==='gone'||p.lvl==='ret')continue;if(p.inj>0){p.inj--;if(p.user&&!p.inj&&W.T[p.tm]){depth(W.T[p.tm]);news(`${nm(p)} is back from injury`,W.T[p.tm].lvl,'inj',true)}}else if(phaseKey()==='games'&&p.tm>=0&&rnd()<0.0045){p.inj=ri(1,6);const t=W.T[p.tm];if(p.user){moment('inj','INJURED',`You'll miss about ${p.inj} week${p.inj>1?'s':''}.`);depth(t)}
       if(p.user||(p.ovr>=80&&t&&t.lvl!=='hs'))news(`${t.name} ${p.pos} ${nm(p)} out ${p.inj} week${p.inj>1?'s':''} with an injury`,t.lvl,'inj',!!p.user)}
     if(phaseKey()==='games'&&!p.user)p.form=cl((p.form||0)*0.7+gs()*0.5,-3,3)}
   if(phaseKey()==='games'){if(W.wk%2===0)for(const t of W.T)depth(t);recruitRank();if(W.wk>=2&&W.wk<=12)collegeOffers();if(W.wk>=4)aiCommits(false);poll();hsRank();
     // a big week gets its own headline
     const u=W.user&&UP();if(u&&U().lastGame&&U().lastGame.me){const s=U().lastGame.me,sc=statScore(u,s);if(sc>=26)news(`${nm(u)} dominates: ${statLine(u.pos,s)} vs ${U().lastGame.opp}`,C.userTeam()?.lvl,'user',true)}}
-  const u=W.user;if(u){u.trained=false}}
-function advance(){if(phaseKey()==='signing')signingDay();W.wk++;const k=phaseKey();
+  const u=W.user;if(u){u.trained=false;u.met=false}}
+function starterCheck(){const u=W.user;if(!u||u.retired)return;const t=C.userTeam(),p=UP();if(!t||!t.dc[p.pos])return;const s=t.dc[p.pos].indexOf(p.i)<STARTERS[p.pos];
+  if(u.wasSt!=null&&u.wasTm===t.i){if(s&&!u.wasSt){if(u.wonAt!==t.i)moment('starter','YOU WON THE JOB',`Coach ${W.Co[t.co]?.n||''} names you the starting ${POS[p.pos].n.toLowerCase()}.`);news(`${nm(p)} wins the starting ${p.pos} job at ${t.name}`,t.lvl,'user',true)}
+    else if(!s&&u.wasSt&&!(p.inj>0))news(`${nm(p)} loses the starting ${p.pos} job at ${t.name}`,t.lvl,'user',true)}if(s)u.wonAt=t.i;u.wasSt=s;u.wasTm=t.i}
+C.starterCheck=starterCheck;
+function advance(){advance0();starterCheck()}
+function advance0(){if(phaseKey()==='signing')signingDay();W.wk++;const k=phaseKey();
   if(k==='awards')awards();else if(k==='signing')aiCommits(true);else if(k==='portal')portal();else if(k==='combine')combine();else if(k==='draft')draft();else if(k==='fa')freeAgency();else if(k==='off')offseason();
   else if(W.wk>24)newYear()}
 C.advance=function(){const k=phaseKey();if(k==='games'){C.simUserGame();return}if(k==='camp'){camp();advance();save();return}if(W.user.stage==='hs'&&k==='signing'&&UP().yr===4&&UP().cm==null&&!W.user.retired){return}
@@ -379,8 +389,8 @@ function awards(){const out=[];const best=(lvl,f,filt)=>W.P.filter(p=>p.lvl===lv
   give('pro','GFL MVP',best('pro',val));give('pro','Offensive Player of the Year',best('pro',val,p=>POS[p.pos].s==='O'));give('pro','Defensive Player of the Year',best('pro',val,p=>POS[p.pos].s==='D'));
   give('pro','Offensive Rookie of the Year',best('pro',val,p=>POS[p.pos].s==='O'&&p.yr===1));give('pro','Defensive Rookie of the Year',best('pro',val,p=>POS[p.pos].s==='D'&&p.yr===1));
   // All-Americans / All-GFL: the best at each position
-  for(const lvl of['col','pro'])for(const pos of PLIST){const n=STARTERS[pos];const top=W.P.filter(p=>p.lvl===lvl&&p.pos===pos&&p.cs&&p.cs.gp>=4).sort((a,b)=>val(b)-val(a)).slice(0,n);
-    for(const p of top){const nn=lvl==='col'?'All-American':'All-GFL';p.aw.push([W.year,nn]);if(p.user){moment('award',nn.toUpperCase(),`You were named ${nn} at ${pos} (${W.year}).`);news(`${nm(p)} named ${nn}`,lvl,'award',true)}}
+  for(const lvl of['col','pro']){for(const pos of PLIST){const n=STARTERS[pos];const top=W.P.filter(p=>p.lvl===lvl&&p.pos===pos&&p.cs&&p.cs.gp>=4).sort((a,b)=>val(b)-val(a)).slice(0,n);
+    for(const p of top){const nn=lvl==='col'?'All-American':'All-GFL';p.aw.push([W.year,nn]);if(p.user){moment('award',nn.toUpperCase(),`You were named ${nn} at ${pos} (${W.year}).`);news(`${nm(p)} named ${nn}`,lvl,'award',true)}}}
     const pb=W.P.filter(p=>p.lvl===lvl&&p.cs&&p.cs.gp>=4).sort((a,b)=>val(b)-val(a)).slice(0,lvl==='pro'?60:0);for(const p of pb){p.aw.push([W.year,'All-Star Game']);if(p.user)moment('award','ALL-STAR GAME','You were picked for the GFL All-Star Game.')}}
   W.hist.aw.push({y:W.year,list:out});
   // season stats go into career totals; records checked
@@ -423,6 +433,13 @@ function combine(){const ps=prospects();for(const p of ps){const a=p.a;const for
   news(`Combine: ${W.board.slice(0,3).map(i=>`${W.P[i].pos} ${nm(W.P[i])}`).join(', ')} lead the draft boards`,'pro','draft')}
 function projRound(p){const r=W.board.indexOf(p.i);return r<0?'undrafted':r<8?'top-ten pick':r<24?'1st round':r<48?'2nd round':r<96?`round ${3+Math.floor((r-48)/24)}`:r<168?'late rounds':'undrafted'}
 C.projRound=()=>projRound(UP());
+C.scout=function(){const p=UP(),d=POS[p.pos],ks=d.a.slice().sort((a,b)=>p.a[b]-p.a[a]);
+  const pros=W.P.filter(q=>q.lvl==='pro'&&q.pos===p.pos&&!q.user&&!q.stub);let comp=null,best=1e9;for(const q of pros){let dd=0;for(const k of d.a)dd+=Math.abs((q.a[k]||50)-(p.a[k]||50));if(q.ovr>=p.ovr&&dd<best){best=dd;comp=q}}
+  const g=p.ovr+(p.pot-p.ovr)*0.5;const ceil=g>=88?'Future star':g>=82?'Starter':g>=74?'Solid contributor':'Depth player';
+  return{str:ks.slice(0,3).map(k=>AN[k]||k),weak:ks.slice(-2).map(k=>AN[k]||k),ceil,comp:comp?`${nm(comp)} (${W.T[comp.tm]?.name||'free agent'})`:null,proj:p.lvl==='hs'?(p.stars?`${p.stars}-star prospect`:'Unranked'):p.lvl==='col'?(W.board.length?projRound(p):p.ovr>=80?'Early-round talent':p.ovr>=72?'Mid-round talent':'Late-round talent'):`OVR ${p.ovr}`}};
+C.mock=function(){if(!W.board.length)return[];const order=proStand().reverse().map(t=>t.i);const champ=W.hist.pro.find(h=>h.y===W.year);if(champ){const k=order.indexOf(champ.ch);order.splice(k,1);order.push(champ.ch)}
+  const pool=[...W.board],out=[];for(let k=0;k<Math.min(32,order.length*2);k++){const t=W.T[order[k%order.length]];let bi=0,bv=-1e9;for(let j=0;j<Math.min(pool.length,8);j++){const q=W.P[pool[j]],need=Math.max(0,ROSTER[q.pos]-t.ros.filter(i=>W.P[i].pos===q.pos&&W.P[i].ovr>=60).length);const v=-j+need*0.8;if(v>bv){bv=v;bi=j}}
+    out.push({n:k+1,t:t.i,p:pool.splice(bi,1)[0]})}return out};
 function draft(){const u0=W.user,userIn=u0.stage==='col'&&(u0.declared||UP().yr===4);const order=proStand().reverse().map(t=>t.i);// worst record picks first
   const champ=W.hist.pro.find(h=>h.y===W.year);if(champ){const k=order.indexOf(champ.ch);order.splice(k,1);order.push(champ.ch)}
   const pool=[...W.board],picks=[];
@@ -430,13 +447,13 @@ function draft(){const u0=W.user,userIn=u0.stage==='col'&&(u0.declared||UP().yr=
     let bi=-1,bv=-1e9;for(let j=0;j<Math.min(pool.length,30);j++){const p=W.P[pool[j]],v=draftValue(p)+need(p.pos)*3-j*0.4+gs()*2;if(v>bv){bv=v;bi=j}}if(bi<0)break;
     const p=W.P[pool.splice(bi,1)[0]],no=r*order.length+k+1;picks.push({n:no,r:r+1,t:t.i,p:p.i});
     // make room: the weakest at the position is cut
-    const same=t.ros.filter(i=>W.P[i].pos===p.pos).sort((a,b)=>W.P[a].ovr-W.P[b].ovr);if(same.length>=ROSTER[p.pos]+1){const cut=W.P[same[0]];t.ros=t.ros.filter(i=>i!==cut.i);cut.tm=-1;cut.lvl='fa'}
+    const same=t.ros.filter(i=>W.P[i].pos===p.pos&&!picks.some(x=>x.p===i)&&!(W.P[i].user&&W.P[i].ovr>=68)).sort((a,b)=>W.P[a].ovr-W.P[b].ovr);if(same.length>=ROSTER[p.pos]+1){const cut=W.P[same[0]];t.ros=t.ros.filter(i=>i!==cut.i);cut.tm=-1;cut.lvl='fa';if(cut.user){if(cut.ct)cut.ct.yrs=0;moment('cut','RELEASED',`The ${t.name} released you to make room for a draft pick. You're a free agent.`);news(`${t.name} release ${cut.pos} ${nm(cut)}`,'pro','fa',true)}}
     const old=W.T[p.tm];if(old)old.ros=old.ros.filter(i=>i!==p.i);p.tm=-1;joinTeam(p,t);p.lvl='pro';p.yr=1;p.dpick=no;contract(p,no);
     if(no<=3||p.user)news(`Pick ${no}: ${t.name} select ${p.pos} ${nm(p)} (${W.T[(p.hist[p.hist.length-2]||[])[2]]?.name||'college'})`,'pro','draft',p.user)}
   W.hist.draft.push({y:W.year,picks});W.lastDraft=picks;
   // undrafted seniors: free agents
   for(const i of pool){const p=W.P[i];if(p.yr===4||p.user){const old=W.T[p.tm];if(old)old.ros=old.ros.filter(x=>x!==p.i);p.tm=-1;p.lvl='fa';p.yr=0}}
-  const u=W.user;if(userIn){const p=UP(),pk=picks.find(x=>x.p===p.i);u.stage='pro';u.drafted=true;
+  const u=W.user;if(userIn){const p=UP(),pk=picks.find(x=>x.p===p.i);u.stage='pro';u.drafted=true;u.dshow=W.year;
     if(pk){u.pick=pk;u.pro=pk.t;moment('draft',`ROUND ${pk.r}, PICK ${pk.n}`,`With pick No. ${pk.n}, the ${W.T[pk.t].name} select ${nm(p)}. Rookie deal: ${p.ct.yrs} years, $${p.ct.sal}M a year.`)}
     else{// undrafted: a training camp invite
       const t=proStand().reverse()[0];joinTeam(p,t);p.lvl='pro';p.yr=1;contract(p,250);u.pro=t.i;moment('draft','UNDRAFTED',`Your name wasn't called, but the ${t.name} signed you as an undrafted free agent.`);news(`${nm(p)} goes undrafted, signs with ${t.name}`,'pro','draft',true)}}}
@@ -456,9 +473,21 @@ function freeAgency(){const pros=W.T.filter(t=>t.lvl==='pro');
   // nobody signed you: your playing days are over
   for(const p of W.P)if(p.lvl==='fa'&&!p.user&&!p.stub){p.faY=(p.faY||0)+1;if(p.faY>=2||p.ovr<58)p.lvl='gone'}
   for(const t of pros)while(t.ros.length<44){let p=null;for(const pos of PLIST)if(t.ros.filter(i=>W.P[i].pos===pos).length<ROSTER[pos]){p=newPlayer(pos,'pro',0.2,ri(22,25));break}if(!p)break;p.tm=-1;joinTeam(p,t);contract(p,null)}
+  // the user can be traded: on request, or when the team moves on
+  {const u=W.user,p=UP();if(u.stage==='pro'&&p.ct&&p.ct.yrs>0&&(u.tradeReq||(rnd()<0.06&&p.age>=24))){const old=W.T[p.tm],to=pros.filter(t=>t!==old&&t.ros.filter(i=>W.P[i].pos===p.pos&&W.P[i].ovr>p.ovr).length<STARTERS[p.pos]).sort((a,b)=>b.pres-a.pres)[0];
+    if(to){const back=to.ros.map(i=>W.P[i]).filter(q=>!q.user&&q.pos!==p.pos&&Math.abs(q.ovr-p.ovr)<=6).sort((a,b)=>b.ovr-a.ovr)[0];joinTeam(p,to);if(back&&old)joinTeam(back,old);u.pro=to.i;
+      moment('trade','TRADED',`${old?old.name:'Your team'} traded you to the ${to.name}${back?` for ${back.pos} ${nm(back)}`:''}.`);news(`Trade: ${old?.name} send ${p.pos} ${nm(p)} to ${to.name}${back?` for ${back.pos} ${nm(back)}`:''}`,'pro','trade',true)}u.tradeReq=false}}
   // the user's own contract
-  const u=W.user,p=UP();if(u.stage==='pro'&&p.ct&&p.ct.yrs<=0){u.faOffers=pros.filter(t=>t.ros.filter(i=>W.P[i].pos===p.pos&&W.P[i].ovr>p.ovr).length<STARTERS[p.pos]+1||rnd()<0.2).sort((a,b)=>b.pres-a.pres).slice(0,4).map(t=>{const c={};contract(Object.assign({},p,{ct:null}),null);return{t:t.i,sal:Math.round(Math.max(0.8,Math.pow(Math.max(0,p.ovr-55)/40,2.3)*42*POSVAL[p.pos]*(0.85+rnd()*0.3))*10)/10,yrs:ri(2,5)}});
-    moment('fa','FREE AGENT',`Your contract is up. ${u.faOffers.length} teams made offers.`)}}
+  const u=W.user,p=UP();if(u.stage==='pro'&&(p.tm<0||(p.ct&&p.ct.yrs<=0))){u.faOffers=pros.filter(t=>t.ros.filter(i=>W.P[i].pos===p.pos&&W.P[i].ovr>p.ovr).length<STARTERS[p.pos]+1||rnd()<0.2).sort((a,b)=>b.pres-a.pres).slice(0,4).map(t=>{const c={};contract(Object.assign({},p,{ct:null}),null);return{t:t.i,sal:Math.round(Math.max(0.8,Math.pow(Math.max(0,p.ovr-55)/40,2.3)*42*POSVAL[p.pos]*(0.85+rnd()*0.3))*10)/10,yrs:ri(2,5)}});
+    if(!u.faOffers.length){const t=pros.slice().sort((a,b)=>a.pres-b.pres)[0];u.faOffers=[{t:t.i,sal:0.9,yrs:1}]}
+    moment('fa','FREE AGENT',p.tm<0?`${u.faOffers.length} team${u.faOffers.length>1?'s':''} made offers.`:`Your contract is up. ${u.faOffers.length} team${u.faOffers.length>1?'s':''} made offers.`)}}
+C.negotiate=function(k,kind){const u=W.user,p=UP(),o=(u.faOffers||[])[k];if(!o)return'';if(o.max==null)o.max=Math.round(o.sal*(1.04+rnd()*0.26)*10)/10;
+  if(o.firm&&u.faOffers.length===1)return`This is ${W.T[o.t].name}'s final offer: $${o.sal}M a year for ${o.yrs} years.`;
+  if(o.firm){u.faOffers.splice(k,1);news(`${W.T[o.t].name} pull their offer to ${nm(p)}`,'pro','fa',true);save();return`${W.T[o.t].name} pulled their offer.`}
+  if(kind==='years'){if(p.age<=29&&o.yrs<5&&rnd()<0.6){o.yrs++;save();return`${W.T[o.t].name} agree to ${o.yrs} years.`}o.firm=true;save();return`${W.T[o.t].name} won't add years. Ask again and they may walk away.`}
+  const ask=Math.round(o.sal*1.1*10)/10;if(ask<=o.max){o.sal=ask;save();return`${W.T[o.t].name} raise their offer to $${ask}M a year.`}
+  if(rnd()<0.5){o.sal=o.max;o.firm=true;save();return`Final offer from ${W.T[o.t].name}: $${o.max}M a year.`}o.firm=true;save();return`${W.T[o.t].name} won't go higher. Ask again and they may walk away.`};
+C.requestTrade=function(){const u=W.user;if(u.stage!=='pro')return;u.tradeReq=!u.tradeReq;if(u.tradeReq)news(`${nm(UP())} requests a trade`,'pro','trade',true);save()};
 C.signFA=function(k){const u=W.user,p=UP(),o=(u.faOffers||[])[k];if(!o)return;p.ct={sal:o.sal,yrs:o.yrs,bonus:Math.round(o.sal*0.4*10)/10};if(p.tm!==o.t)joinTeam(p,W.T[o.t]);u.pro=o.t;u.faOffers=null;
   news(`${nm(p)} signs with ${W.T[o.t].name}: ${o.yrs} years, $${o.sal}M a year`,'pro','fa',true);moment('contract','CONTRACT SIGNED',`${o.yrs} years, $${o.sal}M a year with the ${W.T[o.t].name}.`);save()};
 
@@ -496,7 +525,7 @@ function newYear(){W.year++;W.wk=0;for(const t of W.T){t.w=t.l=t.pf=t.pa=t.cw=t.
 C.retire=function(){const u=W.user,p=UP();u.retired=true;u.stage='retired';const t=W.T[p.tm];if(t)t.ros=t.ros.filter(i=>i!==p.i);p.lvl='ret';p.tm=-1;moment('retire','A CAREER TO REMEMBER',`${nm(p)} retires at ${p.age}.`);news(`${nm(p)} announces retirement`,'pro','retire',true);save()};
 
 /* ---------- user decisions in recruiting ---------- */
-C.commit=function(tid){const p=UP();if(!(p.off||[]).includes(tid))return;if(p.cm!=null&&p.cm!==tid){const o=W.T[p.cm];o.commits=(o.commits||[]).filter(i=>i!==p.i);news(`${nm(p)} decommits from ${o.name}`,'hs','commit',true)}
+C.commit=function(tid){const p=UP();if(!(p.off||[]).includes(tid)||p.cm===tid)return;if(p.cm!=null&&p.cm!==tid){const o=W.T[p.cm];o.commits=(o.commits||[]).filter(i=>i!==p.i);news(`${nm(p)} decommits from ${o.name}`,'hs','commit',true)}
   p.cm=tid;const t=W.T[tid];(t.commits=t.commits||[]).push(p.i);moment('commit',`COMMITTED TO ${t.name.toUpperCase()}`,`You gave your verbal commitment to ${t.name}. You can still change your mind before Signing Day.`);news(`${p.stars}-star ${p.pos} ${nm(p)} commits to ${t.name}`,'hs','commit',true);save()};
 C.visit=function(tid){const u=W.user,p=UP();if((u.visits||[]).length>=5||u.visits.includes(tid)||!(p.off||[]).includes(tid))return;u.visits.push(tid);const t=W.T[tid];
   news(`${nm(p)} takes an official visit to ${t.name}`,'hs','visit',true);save();return`${t.name}: ${t.fac>=80?'Elite':t.fac>=60?'Strong':'Modest'} facilities · Coach ${W.Co[t.co]?.n} runs a ${W.Co[t.co]?.off} offense · ${t.ros.filter(i=>W.P[i].pos===p.pos&&W.P[i].yr<4).length} returning ${p.pos}s`};
