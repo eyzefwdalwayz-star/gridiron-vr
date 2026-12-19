@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g371';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g372';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -6064,7 +6064,12 @@ function engUpdate(dt){
 
 // ---------- flags
 const flagMeshes=[];
-function dropFlag(p){const f=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.05,0.25),mat('#ffd400'));f.position.set(p.x+rnd()-0.5,0.03,p.z+rnd()-0.5);scene.add(f);flagMeshes.push(f);cheer(0.2,1)}
+function dropFlag(p){const f=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.05,0.25),mat('#ffd400'));const tx=p.x+rnd()-0.5,tz=p.z+rnd()-0.5;
+  let r=null,rd=90;for(const q of REFS){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<rd){rd=d;r=q}}
+  if(r){f.userData.fl={t:0,dur:clamp(rd/14,0.45,1.1),x0:r.x,z0:r.z,x1:tx,z1:tz};f.position.set(r.x,1.9,r.z)}else f.position.set(tx,0.03,tz);
+  scene.add(f);flagMeshes.push(f);cheer(0.2,1)}
+function flagTick(dt){for(const f of flagMeshes){const a=f.userData.fl;if(!a)continue;a.t+=dt;const k=Math.min(1,a.t/a.dur);
+  f.position.set(lerp(a.x0,a.x1,k),lerp(1.9,0.03,k)+Math.sin(k*Math.PI)*2.2,lerp(a.z0,a.z1,k));f.rotation.x+=dt*9;f.rotation.z+=dt*6;if(k>=1){f.rotation.set(0,rnd()*6,0);f.userData.fl=null}}}
 
 // ---------- throwing
 function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbHasBall()){endPlay({type:'qbrun'});return}
@@ -6646,6 +6651,9 @@ function endPlay(res){
     const pen=los-10<1?Math.floor(los/2):10;
     if(score==='td'||gained>-pen){title=`FLAG · Holding, #${hold.who.num}`;sub=`${pen} yards, replay the down${score==='td'?' · touchdown wiped out':''}`;score=null;newLos=los-pen;downs=false;first=false;clockStop=true}
   }
+  // facemask: now and then a computer tackler grabs the mask (never called on a real player's tackle, or in flag football)
+  if(res.type==='tackle'&&res.d&&!res.d.isUser&&!res.d.net&&res.d!==QB&&!res.flag&&!FLG.on&&!score&&!turn&&!G.pat&&!title.startsWith('FLAG')&&G.mode==='match'&&rnd()<0.025){
+    const pen=Math.min(15,Math.floor((100-newLos)/2));newLos+=pen;first=true;downs=false;clockStop=true;title=`FLAG · Facemask, #${res.d.num}`;sub=`${pen} yards and an automatic first down`;dropFlag(res.d)}
   G.result={title,sub};
   let grade=ti&&ti.grade?`Read grade ${ti.grade} · ${ti.why} · ${COVN[G.call]}`:'';
   if(pl.t==='run')grade=`Defense was in ${COVN[G.call]}`;
@@ -7452,7 +7460,7 @@ function tick(dt){
   if(!(NET.match&&(NM.float||QB.net))&&((G.poss==='away'&&!S.demo)||(G.poss==='home'&&(skillOn()&&USR||defOn()))))aiQB(dt);
   if(routeMesh)routeMesh.visible=G.state==='presnap'||(G.state==='live'&&ball.state!=='air'&&ball.state!=='carried');
   if(G.poss==='away'&&G.state==='presnap'&&G.down>=3&&!S.demo){G.chT=(G.chT||0)-dt;if(G.chT<=0){G.chT=1.44;if(!BRD.fx||G.now-BRD.fx.t0>BRD.fx.dur-0.2)boardFx((G.chF=!G.chF)?'noise':'defense',4.3);if(!crowdShot('chant',0.8,1)){clap(true);setTimeout(()=>clap(false),620)}cheer(0.32,1.5)}}
-  updateConfetti(dt);
+  updateConfetti(dt);flagTick(dt);
   const crowdK=Math.min(1,dt*2);if(crowdHold>0)crowdHold-=dt;else crowdTgt=lerp(crowdTgt,0.1,dt*0.5);crowdLvl=lerp(crowdLvl,crowdTgt,crowdK);
   if(crowdG)crowdG.gain.setTargetAtTime(S.crowdSndOff?0:(CRW.vs||1),AC.currentTime,0.3);crowdMix(dt);cheerTick(dt);
   if(G.state==='live'&&ball.state==='air'&&G.poss==='home'){if(CRW.airT==null)CRW.airT=G.now;crowdTgt=Math.max(crowdTgt,0.14+Math.min(0.32,(G.now-CRW.airT)*0.16));crowdHold=Math.max(crowdHold,0.3)}else CRW.airT=null;// the stadium rises while your pass hangs in the air
@@ -7472,7 +7480,7 @@ function tick(dt){
     G.pc-=dt;if(G.clockRun)G.clock-=dt;if(!G.cadT&&G.pc<21.5&&PLAYS[G.pi].t!=='fg'&&PLAYS[G.pi].t!=='punt'){G.cadT=1;cadence('call')}
     for(const p of ALL){if(p.ghost){netGhost(p);continue}if(p.net&&NET.match){netDrive(p,dt);p.x+=p.vx*dt;p.z+=p.vz*dt;continue}const s=(p.team==='O'?G.sO:G.sD)[p.role];if(!s)continue;steer(p,s.x,s.z,dt,0.5);p.x+=p.vx*dt;p.z+=p.vz*dt}/* real players aren't dragged to their spot on the room maker's game (they were, until the snap) */
     if(G.clock<=0&&G.clockRun){G.clock=0;G.clockRun=false;G.state='wait';G.next=G.poss;G.wait={t:0,dur:1.5,then:advance};flash('Time expires','')}
-    if(G.pc<=0){whistle();delayOfGame();dropFlag(P.C);G.next=G.poss;G.state='wait';G.wait={t:0,dur:3.2,then:advance};updateHud()}
+    if(presnapFouls(dt)){}else if(G.pc<=0){whistle();delayOfGame();dropFlag(P.C);G.next=G.poss;G.state='wait';G.wait={t:0,dur:3.2,then:advance};updateHud()}
     // ball resting at C (in a Private Arena match it floats at the QB spot until someone grabs it)
     if(NET.match&&NM.float){netFloat(dt)}else{const u=P.C.mesh?.userData;if(u&&u.elR){_co.set(-0.055,-0.15,-0.065);u.elR.localToWorld(_co);ballMesh.position.set(_co.x,0.15,_co.z)}else ballMesh.position.set(P.C.x,0.15,P.C.z-0.25);ballMesh.rotation.set(0,0,0)}// under the center's hand
   }else if(G.state==='live'){
@@ -7504,6 +7512,22 @@ function tick(dt){
   bandT-=dt;if(bandT<=0&&xrOn){drawBand();bandT=0.5}
   if(!xrOn&&G.state!=='menu')updateHud();
 }
+/* real players jumping the snap: anyone in a headset (you, or a player online) who crosses the line of scrimmage before the snap.
+   Offense: false start, 5 yards back. Defense: offside, 5 yards up. A short grace stops a lean or a stumble from being called */
+function presnapFouls(dt){if(G.mode!=='match'||S.demo||G.pc>23.2||(NET.match&&(NET.client||NM.float)))return false;
+  const z0=zOf(G.los),M=1.0,L=[];
+  if(!xrOn);/* on a screen your view can be a TV camera anywhere: only a headset's real position counts */else if(G.poss==='home'&&(USR||!QB.ai)&&!(NET.match&&QB.net&&!USR))L.push({p:USR||QB,o:true,z:headPos().z});
+  else if(G.poss==='away'&&defOn())L.push({p:ME,o:false,z:headPos().z});
+  if(NET.match){for(const p of ALL)if(p.net&&!p.ghost&&!(p.down>0))L.push({p,o:p.team==='O',z:p.z});if(QB.net)L.push({p:QB,o:true,z:QB.z})}
+  for(const h of L){const over=h.o?h.z<z0-M:h.z>z0+M;h.p._jump=over?(h.p._jump||0)+dt:0;if(h.p._jump<0.4)continue;
+    for(const q of L)q.p._jump=0;whistle();dropFlag(h.p);const num=h.p.num!=null?`, #${h.p.num}`:'';
+    if(h.o){const lo_=FS.k==='full'?1:FS.y0+15,pen=FS.k==='full'?(G.los-5<1?Math.floor(G.los/2):5):Math.max(0,Math.min(5,G.los-lo_));G.los-=pen;
+      G.result={title:'FLAG · False start'+num,sub:`${pen} yards, replay the down`};G.lastMsg='False start · '+pen+' yards';G.clockRun=false;G.refSig='flag';
+      flash('FLAG · False start'+num,`${pen} yards, replay the down`,'');youTip(h.p,'False start · you crossed the line before the snap',0.6);
+      G.next=G.poss;G.state='wait';G.wait={t:0,dur:3.2,then:advance};updateHud()}
+    else{youTip(h.p,'Offside · you crossed the line before the snap',0.6);G.state='live';endPlay({type:'offside'})}
+    return true}
+  return false}
 function delayOfGame(){
   const lo_=FS.k==='full'?1:FS.y0+15,pen=FS.k==='full'?(G.los-5<1?Math.floor(G.los/2):5):Math.max(0,Math.min(5,G.los-lo_));G.los-=pen;// short fields: never back past where the field is built
   G.result={title:'FLAG · Delay of game',sub:`${pen} yards, replay the down`};
