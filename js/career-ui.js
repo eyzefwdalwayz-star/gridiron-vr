@@ -44,19 +44,18 @@ function createRows(){const m=U.mk||(U.mk=newMk()),pd=C.POS[m.pos],us=m.country=
     ...(us?[{label:'Home state',btns:[{label:'‹',fn:()=>{m.st=cyc(C.USST.map(s=>s.a),m.st,-1);m.town=''}},{label:C.stN(m.st),mid:true},{label:'›',fn:()=>{m.st=cyc(C.USST.map(s=>s.a),m.st,1);m.town=''}}]}]:[]),
     {label:'Hometown',input:{v:m.town,ph:us?'Your city or town':'Your city',max:14,set:v=>{m.town=v}}},
     ...(us&&ci.length?[{label:'Pick a city',btns:[{label:'‹',fn:()=>{m.town=cyc(ci,m.town,-1)}},{label:ci.includes(m.town)?m.town:'Cities in '+m.st,mid:true},{label:'›',fn:()=>{m.town=cyc(ci,m.town,1)}}]}]:[]),
-    {info:us?`Your three high school offers will come from ${C.stN(m.st)}.`:`International player: you'll move to the US, and your offers come from one of the big football states.`},
     {h:'Your game'},
     {label:'Position',btns:[{label:'‹',fn:()=>setPos(-1)},{label:`${m.pos} · ${pd.n}`,mid:true},{label:'›',fn:()=>setPos(1)}]},
     {label:'Playing style',btns:[{label:'‹',fn:()=>{m.style=cyc(C.STYLES[m.pos],m.style,-1)}},{label:m.style,mid:true},{label:'›',fn:()=>{m.style=cyc(C.STYLES[m.pos],m.style,1)}}]},
     {label:'Height',btns:[{label:'−',fn:()=>{m.ht=Math.max(C.HT[m.pos][0]-3,m.ht-1)}},{label:C.hgt(m.ht),mid:true},{label:'+',fn:()=>{m.ht=Math.min(C.HT[m.pos][1]+2,m.ht+1)}}]},
     {label:'Weight',btns:[{label:'−',fn:()=>{m.wt=Math.max(C.WT[m.pos][0]-45,m.wt-5)}},{label:m.wt+' lb',mid:true},{label:'+',fn:()=>{m.wt=Math.min(C.WT[m.pos][1]+20,m.wt+5)}}]},
-    {info:pd.g?`On the field you'll play as ${pd.g==='LB'?'a linebacker':pd.g==='S'?'a safety':pd.g==='CB'?'a cornerback':pd.g==='RB'?'a running back':pd.g==='WR'?'a receiver':'the quarterback'} in your real games.`:`${pd.n}s can't be played on the field yet: your games are simulated from your ratings, and your career works the same way.`},
+    pd.g?null:{info:'Games at this position are simulated.'},
     {label:'Start your career  ›',hero:true,fn:()=>{if(!m.f.trim()||!m.l.trim()){U.msg='Enter your first and last name';draw();return}
       C.create({f:m.f.trim(),l:m.l.trim(),num:m.num,pos:m.pos,style:m.style,ht:m.ht,wt:m.wt,look:{skin:m.skin},country:m.country,st:m.st,town:m.town.trim()});U.mk=null;U.stack=[];U.page='hub';draw()}}];
-  return rows}
+  return rows.filter(Boolean)}
 
 /* ---------- the three high school offers ---------- */
-function offersRows(){const u=Us(),p=P();const rows=[{info:`Three schools from ${C.stN(p.st)} want you. Bigger programs mean more exposure to college scouts, but a harder fight for playing time.`}];
+function offersRows(){const u=Us(),p=P();const rows=[];
   for(const i of u.offersHS){const t=T(i),co=W().Co[t.co],at=(t.dc[p.pos]||[]).map(j=>W().P[j]),better=at.filter(q=>q.ovr>p.ovr).length,stN=C.STARTERS[p.pos];
     rows.push({h:`${t.name} ${t.masc}`},{info:`${tierOf(t)} · prestige ${t.pres} · facilities ${t.fac}`},
       {info:`Coach ${co.n} · ${co.off} offense, ${co.def} defense · ${t.titles?`${t.titles} state titles`:'no state titles yet'}`},
@@ -151,7 +150,7 @@ function histRows(){const w=W(),p=P(),u=Us(),rows=[{info:`${p.f} ${p.l} · ${C.P
 function portalRows(){const p=P(),o=C.portalOffers();const rows=[{info:'Schools that would give you a shot at starting. Transferring resets the coach\'s trust.'}];
   if(!o.length)rows.push({info:'No schools are interested right now.'});for(const i of o){const t=T(i);rows.push({info:`${t.name} · ${C.CONFS[t.conf]} · ${tierOf(t)} · ${rec(t)}`},{label:`Transfer to ${t.name}`,fn:()=>{C.transfer(i);U.stack=[];U.page='hub';draw()}})}return rows}
 function faRows(){const u=Us(),rows=[{info:'Your contract is up. Pick an offer.'}];(u.faOffers||[]).forEach((o,k)=>{const t=T(o.t);rows.push({info:`${t.name} · ${rec(t)} last year`,val:`${o.yrs} yrs · $${o.sal}M/yr`},{label:`Sign with ${t.name}`,fn:()=>{C.signFA(k);U.stack=[];U.page='hub';draw()}})});return rows}
-function slotsRows(){const rows=[{info:'Three career saves. Your career is separate from your MyPlayer build: nothing here changes your online overall or stats.'}];
+function slotsRows(){const rows=[];
   [0,1,2].forEach(k=>{const m=U.slotMeta[k];if(!m){rows.push({label:`Slot ${k+1}  ·  New career  ›`,fn:()=>{C.slot=k;U.mk=newMk();U.stack=[['slots',null]];U.page='create';draw()}});return}
     rows.push({info:`Slot ${k+1}${C.loaded()&&C.slot===k?'  ✓':''} · ${m.name} · ${m.pos} · ${lvlN[m.stage]||m.stage}`,val:`${m.team} · ${m.year} · OVR ${m.ovr}`},
       {btns:[{label:'Continue',fn:()=>{C.load(k).then(ok=>{if(ok){U.stack=[];U.page='hub';draw()}})}},{label:U.del===k?'Tap again to delete':'Delete',fn:()=>{if(U.del!==k){U.del=k;draw();return}U.del=null;C.del(k).then(()=>C.slots()).then(m=>{U.slotMeta=m;if(C.slot===k)C.close();draw()})}}]})});

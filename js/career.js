@@ -272,8 +272,8 @@ C.create=function(spec){const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>
   W.user={pid:p.i,stage:'hs',hs:-1,col:-1,pro:-1,focus:null,trained:false,practiced:false,offersHS:[],visits:[],history:[],lastGame:null,ready:true,decl:false,pick:null,retired:false,rsYear:false};
   // exactly three high school offers: a powerhouse, a regional contender, a small school, from the home state
   const hs=W.T.filter(t=>t.lvl==='hs'&&t.st===st).sort((a,b)=>b.pres-a.pres);W.user.offersHS=[hs[0].i,hs[Math.floor(hs.length/2)-1].i,hs[hs.length-1].i];
-  moment('start','YOUR CAREER BEGINS',us?`${nm(p)}, ${POS[pos].n} from ${town?town+', ':''}${stN(st)}. Three ${stN(st)} high schools want you.`:`${nm(p)}, ${POS[pos].n} from ${p.town?p.town+', ':''}${p.country}. You moved to the US to play football: three ${stN(st)} high schools want you.`);
-  news(us?`${nm(p)}, an unknown freshman ${POS[pos].n.toLowerCase()} from ${town||stN(st)}, weighs three high school offers`:`International prospect ${nm(p)} (${p.country}) arrives in ${stN(st)} with three high school offers`,'hs','user',true);save();return W};
+  moment('start','YOUR CAREER BEGINS',`${nm(p)}, ${POS[pos].n} from ${p.town?p.town+', ':''}${us?stN(st):p.country}.`);
+  news(`${nm(p)}, an unknown freshman ${POS[pos].n.toLowerCase()}, weighs three high school offers`,'hs','user',true);save();return W};
 
 function joinTeam(p,t){const old=W.T[p.tm];if(old)old.ros=old.ros.filter(i=>i!==p.i);p.tm=t.i;t.ros.push(p.i);p.lvl=t.lvl;p.hist.push([W.year,t.lvl,t.i]);depth(t)}
 C.chooseHS=function(tid){const u=U(),p=UP(),t=W.T[tid];if(!u.offersHS.includes(tid))return;

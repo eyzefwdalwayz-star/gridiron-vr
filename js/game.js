@@ -9511,7 +9511,7 @@ function carRecord(){const st=G.st,ds=G.dst||{},g=CARG.sp.pos,me={};
   if(['LB','CB','S'].includes(g))Object.assign(me,{tkl:ds.tk|0,sk:ds.sk|0,dint:ds.int|0,pd:ds.pbu|0});
   try{GCAR.gameResult({us:G.home,them:G.away,me})}catch(e){console.warn('career result',e)}
   PROF.player=CARG.real;CARG.done=true;let line='';try{line=GCAR.statLine(GCAR.UP().pos,me)}catch(e){}
-  return`Career game saved${line?' · '+line:''} · your MyPlayer build and online stats are unchanged`}
+  return`Career game saved${line?' · '+line:''}`}
 function carEnd(open){const c=CARG;CARG=null;if(c&&!c.done)PROF.player=c.real;stopAmbience();G.paused=false;G.state='menu';panel.visible=false;$('final').classList.add('hide');$('pause').classList.add('hide');document.exitPointerLock?.();
   curtain(()=>{if(G.mode!=='lobby'){try{startLobby()}catch(e){console.warn(e)}}if(open&&window.CUI){const U=window.CUI;if(c&&c.done){U.stack=[];U.page='result'}setTimeout(carOpen,xrOn?400:0)}})}
 window.GBR={play:carPlay,vr:()=>xrOn&&VM.open&&VM.page==='x:car',redraw:()=>{if(VM.open&&VM.page==='x:car')vmDraw()},closed:()=>{if(xrOn&&VM.open&&VM.page==='x:car')vmBack();else{try{showHub()}catch(e){}}},snd:k=>uiSnd(k)};// the black GRIDLOCK screen covers the change
