@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g378';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g380';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -3608,6 +3608,11 @@ function freeBall(dt){
 }
 // ---------- the ball rides in the carrier's actual arm: tucked along the forearm, or in the hands while a catch is being secured
 const _cq=new THREE.Quaternion(),_co=new THREE.Vector3(),_cRot=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);
+/* the back's own hand on the ball, with grip squeezed (or squeezed a moment ago) */
+function hoAdj(h){if(!G.hoOut||!P.RB)return h;const dx=P.RB.x-QB.x,dz=P.RB.z-QB.z,l=Math.hypot(dx,dz)||1,k=clamp(G.hoOut,0,1);// the CPU quarterback holds it out to you at belly height
+  h.set(lerp(h.x,QB.x+dx/l*0.5,k),lerp(h.y,1.02,k),lerp(h.z,QB.z+dz/l*0.5,k));return h}
+function rbTake(){const b=ballMesh.position;if(P.RB.isUser){for(const s of ctrls){if(!s.src)continue;palmPos(s,_co);if(_co.distanceTo(b)<0.34&&(s.cur.grip||G.now-(s.gripT??-9)<0.3)){buzz(s,0.6,60);return true}}return false}
+  const H=netHd(P.RB.net);if(!H)return false;for(const h of H.h)if(h.grip&&Math.hypot(h.x-b.x,h.y-b.y,h.z-b.z)<0.4)return true;return false}
 function placeCarried(c){if(c&&c.isUser&&xrOn){const s=ctrls.find(s=>s.src&&s.cur&&s.cur.grip)||domCtrl();if(s){const ix=s.hand==='left'?1:-1;s.g.localToWorld(_co.set(ix*GLV.BALLC[0],GLV.BALLC[1],GLV.BALLC[2]));s.g.getWorldQuaternion(_cq);ballMesh.position.copy(_co);ballMesh.quaternion.copy(_cq);ball.x=_co.x;ball.y=_co.y;ball.z=_co.z;return}}
   if(c&&c.isUser&&!xrOn){camera.localToWorld(_co.set(0.16,-0.36,-0.38));ballMesh.position.copy(_co);camera.getWorldQuaternion(_cq);ballMesh.quaternion.copy(_cq);ball.x=_co.x;ball.y=_co.y;ball.z=_co.z;return}
   const u=c&&c.mesh&&c.mesh.userData;
@@ -3619,7 +3624,7 @@ function placeCarried(c){if(c&&c.isUser&&xrOn){const s=ctrls.find(s=>s.src&&s.cu
 // runs after this frame's animation so the ball is glued to where the arm IS, not where it was a frame ago (8 m/s sprint = 11 cm lag at 72 Hz)
 function ballToHands(){
   if(ball.state==='carried'&&ball.carrier&&(ball.carrier.mesh||ball.carrier.isUser)){ball.carrier.mesh?.updateMatrixWorld(true);placeCarried(ball.carrier)}
-  else if(ball.state==='held'&&QB.mesh&&(QB.ai||S.demo&&!xrOn)){QB.mesh.updateMatrixWorld(true);const h=handPos();ball.x=h.x;ball.y=h.y;ball.z=h.z;ballMesh.position.copy(h);ballMesh.quaternion.copy(handQuat())}}
+  else if(ball.state==='held'&&QB.mesh&&(QB.ai||S.demo&&!xrOn)){QB.mesh.updateMatrixWorld(true);const h=hoAdj(handPos());ball.x=h.x;ball.y=h.y;ball.z=h.z;ballMesh.position.copy(h);ballMesh.quaternion.copy(handQuat())}}
 // you can't walk through players, the bag or your receiver
 // invisible walls: you can't walk off into the stands or through the walls round the field
 function wallsIn(){if(!worldBuilt||G.mode==='lobby'||G.mode==='rview'||WOPT.arena||WOPT.locker)return;const h=headPos();let dx=0,dz=0;
@@ -5830,7 +5835,7 @@ function snap(){
   const pl=PLAYS[G.pi];REC.list=recList();REC.fr=[];
   cadence('hut');
   if(rnd()<0.012){G.state='live';endPlay({type:'offside'});return}
-  defAssign();if(G.poss==='away'){ME.a={type:'user'}}G.state='live';G.t=0;G.clockRun=true;G.runPlay=false;G.bitePA=false;G.p4=0;G.pitched=false;G.qbRun=false;G.aiRun=null;G.aiLate=0;
+  defAssign();if(G.poss==='away'){ME.a={type:'user'}}G.state='live';G.t=0;G.clockRun=true;G.runPlay=false;G.hoOut=0;G.hoTip=false;G.bitePA=false;G.p4=0;G.pitched=false;G.qbRun=false;G.aiRun=null;G.aiLate=0;
   for(const d of D){d.job=d.a.type;d.readT=99;d.breakT=null;d.biteT=0;d.bitN=0}
   assignJobs(pl);
   if((G.jmp?.[G.poss]||0)>=2&&!G.pat&&pl.t!=='run'&&rnd()<0.45){const c=[P.X,P.Z,P.H,P.TE].filter(q=>q&&!q.isUser&&!q.net&&q.route&&q.route.pts?.length&&['out','curl','hitch','slant','out5','comeback'].includes(G.hot?.[q.role]||pl.r?.[q.role]));
@@ -5888,7 +5893,7 @@ function offAI(p,dt){
     case 'pb':passBlock(p,dt);break;
     case 'rblk':runBlock(p,dt);break;
     case 'route':runRoute(p,dt);break;
-    case 'check':{const thr=G.t<1.3&&D.find(d=>d.a?.type==='rush'&&!d.eng&&dist(d,QB)<5.5&&!O.some(o=>o.blk===d&&o!==p));
+    case 'check':{const thr=G.t<1.3&&D.find(d=>(d.a?.type==='rush'||d.net||d.isUser)&&!d.eng&&dist(d,QB)<5.5&&!O.some(o=>o.blk===d&&o!==p));
       if(thr){p.blk=thr;blockTo(p,thr,QB,dt)}else if(G.t>=0.9){p.job='route';p.blk=null}else steer(p,p.x,p.z,dt);break}
     case 'fake':if(G.t<0.9)steer(p,QB.x+1.4*YD,QB.z-0.6,dt);else{p.job='pb'}break;
     case 'rbrun':rbRun(p,dt);break;
@@ -5906,7 +5911,7 @@ function blockTo(b,d,goal,dt){
 function passBlock(p,dt){
   if(p.blk&&(p.blk.down>0||p.blk.stun>0))p.blk=null;
   if(!p.blk||p.blk.eng&&p.blk.eng.b!==p){
-    let best=null,bd=4.5;for(const d of D){if(d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser)continue;const dd=dist(d,p);if(dd<bd&&(!d.eng||d.eng.n<2)&&dist(d,QB)<9){bd=dd;best=d}}
+    let best=null,bd=4.5;for(const d of D){if(d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!(d.net&&dist(d,QB)<7))continue;const dd=dist(d,p);if(dd<bd&&(!d.eng||d.eng.n<2)&&dist(d,QB)<9){bd=dd;best=d}}
     if(best){p.blk=best}else{const lz=zOf(G.los);steer(p,p.x,Math.max(p.z,lz+1.4*YD),dt,0.6);return}
   }
   blockTo(p,p.blk,c0(),dt);
@@ -6020,14 +6025,18 @@ function manAI(d,t,dt){
   const px=L.x+L.vx*delay*0.7,pz=L.z+L.vz*delay*0.7,inside=Math.sign(G.xBall*YD-px)*0.5,deep=yOf(t.z)-G.los>10?-1.9:-1.0;
   steer(d,clamp(px+inside,(-HW+0.8)*YD,(HW-0.8)*YD),pz+deep,dt);
 }
+/* a receiver whose man-to-man defender is a real teammate (online, or you) who has wandered off him: the zone players pick him up */
+function openMan(r){for(const q of D){if(!q||!(q.net||q.isUser||q===ME)||q.a?.type!=='man'||q.a.tgt!==r)continue;const hp=q===ME&&!q.net?headPos():q;return Math.hypot(hp.x-r.x,hp.z-r.z)>4.5*YD}return false}
 function zoneAI(d,a,dt){
   const lx=a.lx*YD,lz=zOf(G.los+a.ly),wid=a.w*YD;let tx=lx,tz=lz;
   if(G.t<0.5){tz=lerp(d.z,lz,0.4)}
   let thr=null,best=1e9;
-  for(const r of[P.X,P.Z,P.H,P.TE,P.RB]){if(r.job!=='route'&&r.job!=='target')continue;const L=lagPos(r,0.3-0.15*d.cov);
-    const ry=yOf(L.z)-G.los;
-    if(a.deep){if(Math.abs(L.x-lx)<wid+2*YD&&ry>6){const s=-ry;if(s<best){best=s;thr=L}}}
-    else{const dd=Math.hypot(L.x-lx,L.z-lz);if(dd<wid+3*YD&&ry<a.ly+6){if(dd<best){best=dd;thr=L}}}}
+  for(const r of O){if(!r||r===QB||r.ghost||r.down>0)continue;const hum=!!(r.net||r.isUser);// every eligible, the center too; a real player is a threat wherever he goes
+    if(!hum&&r.job!=='route'&&r.job!=='target')continue;const L=lagPos(r,0.3-0.15*d.cov);
+    const ry=yOf(L.z)-G.los;if(hum&&ry<0.5)continue;
+    const loose=G.t>0.8&&openMan(r)?(a.deep?6:3*YD):0;// his man is a teammate who's left him: help out
+    if(a.deep){if(Math.abs(L.x-lx)<wid+2*YD+(loose?4*YD:0)&&ry>6){const s=-ry-loose;if(s<best){best=s;thr=L}}}
+    else{const dd=Math.hypot(L.x-lx,L.z-lz);if(dd<wid+3*YD+loose&&ry<a.ly+6){if(dd-loose<best){best=dd-loose;thr=L}}}}
   // read the quarterback's eyes: drift toward the man he's staring at if he's near your area
   const eyes=QB.readR&&qbHasBall()?QB.readR:null;
   if(eyes&&!a.deep&&Math.hypot(eyes.x-lx,eyes.z-lz)<wid+5*YD){const k=0.12+0.22*clamp(d.cov,0,1);thr={x:lerp(thr?thr.x:eyes.x,eyes.x,k),z:lerp(thr?thr.z:eyes.z,eyes.z,k)}}
@@ -6586,8 +6595,18 @@ function liveUpdate(dt){
     const h=handPos(),hv=HOF.v,near=QB.net?netHandNear(QB.net,P.RB):xrOn&&!QB.ai&&!S.autoHand?(Math.hypot(h.x-P.RB.x,h.z-P.RB.z)<0.5&&h.y>0.72&&h.y<1.45):Math.hypot(h.x-P.RB.x,h.z-P.RB.z)<0.75;
     // a real handoff: put the ball into his stomach. Jam it in too hard and it's on the ground
     if(near&&!QB.ai&&!QB.net&&xrOn&&!S.autoHand&&hv>4.2){ball.state='loose';ball.carrier=null;ball.ph=null;ball.x=h.x;ball.y=h.y;ball.z=h.z;ball.vx=(rnd()-0.5)*2.5;ball.vy=1.2;ball.vz=(rnd()-0.5)*2.5;padSnd({x:h.x,y:h.y,z:h.z},0.8);buzz('both',0.8,90);tip('Fumbled the handoff · too hard');return}
-    if((near&&!QB.ai)||((S.autoHand||!xrOn||QB.ai)&&G.t>(P.RB.isUser?0.25:0.55)&&dist(QB,P.RB)<(P.RB.isUser?2.4:1.7))){ball.state='carried';ball.carrier=P.RB;ballSnd('handoff',{x:P.RB.x,y:1.1,z:P.RB.z});P.RB.job='carrier';G.handT=G.t;(G.poss==='home'?G.st:G.ost).ra++;
+    /* a back in a headset (you, or a friend online) takes it himself: the quarterback holds it out, you reach in and squeeze grip.
+       A quarterback in a headset has to hold it out to the back. Nothing jumps into anyone's hands. */
+    const rbVR=P.RB.isUser?xrOn:!!(P.RB.net&&netHd(P.RB.net)),qbVR=!QB.ai&&!QB.net&&xrOn,qbOut=QB.net?near:qbVR?near:true;
+    if(rbVR&&QB.ai&&!QB.net)G.hoOut=clamp((G.hoOut||0)+(dist(QB,P.RB)<2.4?0.08:-0.08),0,1);else G.hoOut=0;
+    let give=false;
+    if(rbVR){if(qbOut&&rbTake())give=true;else if(dist(QB,P.RB)<1.6&&!G.hoTip){G.hoTip=true;if(P.RB.isUser)tip('Reach for the ball · squeeze grip to take it');else mpSend({t:'tip',to:P.RB.net,s:'Reach for the ball · squeeze grip to take it',bz:0.3})}}
+    else if(qbVR||QB.net)give=near;
+    else give=G.t>(P.RB.isUser?0.25:0.55)&&dist(QB,P.RB)<(P.RB.isUser?2.4:1.7);
+    if(give){G.hoOut=0;ball.state='carried';ball.carrier=P.RB;ballSnd('handoff',{x:P.RB.x,y:1.1,z:P.RB.z});P.RB.job='carrier';G.handT=G.t;(G.poss==='home'?G.st:G.ost).ra++;
       for(const d of D)d.readT=G.t+0.2+0.4*(1-clamp(d.cov||0.5,0,1));thud(0.15,200)}}
+  // a real back who never took the handoff: the CPU quarterback tosses it to him (still a catch: hands and grip)
+  if(pl.t==='run'&&QB.ai&&!QB.net&&(P.RB.isUser||P.RB.net)&&qbHasBall()&&!G.pitched&&G.t>=3.6&&!(P.RB.down>0)){G.pitched=true;G.hoOut=0;QB.pick=P.RB;demoRelease()}
   // you're the back and you got out ahead of the handoff: the QB pitches it to you instead (catch it like any ball)
   if(pl.t==='run'&&P.RB.isUser&&QB.ai&&qbHasBall()&&!G.pitched&&G.t<1.8){const d=dist(QB,P.RB);if(d>=2.4&&d<9){G.pitched=true;QB.pick=P.RB;demoRelease()}}
   if(pl.t==='pa'&&G.t<0.9&&qbHasBall()&&dist(QB,P.RB)<1.2)G.bitePA=true;
@@ -7538,7 +7557,7 @@ function tick(dt){
         else{p.helpT+=dt;if(!p.five&&p.helpT>0.7&&t.down>0.35){t.down=0.35;t.helped=true}}}{const dk=Math.exp(-dt*(p.help?5.5:p.down>0&&p.fallT>0.35?4.2:2.4));p.vx*=dk;p.vz*=dk}p.x+=p.vx*dt;p.z+=p.vz*dt;for(const k of['down','stun'])if(p[k]>0)p[k]-=dt*0.5;if(p.stagT>0)p.stagT-=dt}
     celTick();cpuAir(dt);
     if(ball.state==='air'||ball.state==='loose'||ball.state==='ground'||ball.state==='bounce'){freeBall(dt);bodyBounce()}else if(ball.state==='kick')kickTick(dt);
-    else if(ball.state==='carried'&&ball.carrier&&(ball.carrier.mesh||ball.carrier.isUser))placeCarried(ball.carrier);else if(ball.state==='held'&&QB.mesh&&(QB.ai||!xrOn&&S.demo)){const h=handPos();ball.x=h.x;ball.y=h.y;ball.z=h.z;ballMesh.position.copy(h);ballMesh.quaternion.copy(handQuat())}// after the whistle the ball stays in the tackled player's arms
+    else if(ball.state==='carried'&&ball.carrier&&(ball.carrier.mesh||ball.carrier.isUser))placeCarried(ball.carrier);else if(ball.state==='held'&&QB.mesh&&(QB.ai||!xrOn&&S.demo)){const h=hoAdj(handPos());ball.x=h.x;ball.y=h.y;ball.z=h.z;ballMesh.position.copy(h);ballMesh.quaternion.copy(handQuat())}// after the whistle the ball stays in the tackled player's arms
     if(G.wait.clockRun!==false&&G.clockRun)G.clock=Math.max(0,G.clock-dt);
     if(G.wait.t>=G.wait.dur){const f=G.wait.then;G.wait=null;f()}
   }
