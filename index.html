@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g376';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g377';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2070,7 +2070,12 @@ function plyShade(m,rim=0.2){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexSha
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWNy;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(0.66,1.0,smoothstep(-0.75,0.55,gl_FrontFacing?vWNy:-vWNy));')
     .replace('#include <opaque_fragment>','outgoingLight+=vec3(0.6,0.68,0.82)*pow(1.0-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.0,1.0),3.0)*'+rim.toFixed(2)+';\n#include <opaque_fragment>')};
   m.customProgramCacheKey=()=>'ply'+rim;return m}
-const MANNM=plyShade(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,side:THREE.DoubleSide})),HAIRM=plyShade(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.8,metalness:0,side:THREE.DoubleSide}),0.12);// hair is matte
+const SWU={value:0};// sweat: 0 fresh, rises over a game's live play
+function sweaty(m){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.uSw=SWU;
+  sh.fragmentShader='uniform float uSw;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+{vec3 c=diffuseColor.rgb;float rr=max(c.r,1e-3),gr=c.g/rr,br=c.b/rr;float sk=step(0.28,gr)*step(gr,0.8)*step(0.04,br)*step(br,0.6)*step(c.b,c.g)*step(0.015,c.r);roughnessFactor=mix(roughnessFactor,0.3,uSw*sk);}`)};
+  const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|sw';return m}
+const MANNM=sweaty(plyShade(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,side:THREE.DoubleSide}))),HAIRM=plyShade(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.8,metalness:0,side:THREE.DoubleSide}),0.12);// hair is matte
 // ---------- tattoos: drawn designs on a thin see-through skin over the bare arms (forearms, and the upper arms for the bigger pieces)
 const TATM={};
 // ink that looks healed into the skin: a soft blue-black with a slight bleed at the edges, solid blacks plus grey-wash shading
@@ -2396,6 +2401,24 @@ function divot(x,z,pw){if(!worldBuilt||isHome())return;divotMake();
   if(DIV.m.parent!==scene){scene.add(DIV.m);DIV.life.fill(0);DIV.aA.array.fill(0)}const i=DIV.i;DIV.i=(i+1)%DIV.N;const sz=0.16+0.16*Math.min(1.6,pw),M=new THREE.Matrix4().compose(new THREE.Vector3(x+(rnd()-0.5)*0.2,0.012,z+(rnd()-0.5)*0.2),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),rnd()*6.283),new THREE.Vector3(sz*(0.7+rnd()*0.3),1,sz*(1+rnd()*0.6)));
   DIV.m.setMatrixAt(i,M);DIV.m.instanceMatrix.needsUpdate=true;DIV.life[i]=14;DIV.aA.array[i]=S.prec==='snow'?0.5:0.8;DIV.aA.needsUpdate=true}
 function divotTick(dt){if(!DIV.m||!DIV.m.parent)return;let ch=false;for(let i=0;i<DIV.N;i++)if(DIV.life[i]>0){DIV.life[i]-=dt;const a=Math.min(S.prec==='snow'?0.5:0.8,Math.max(0,DIV.life[i]/4)*0.8);if(Math.abs(DIV.aA.array[i]-a)>0.004){DIV.aA.array[i]=a;ch=true}}if(ch)DIV.aA.needsUpdate=true}
+/* soft contact shadows: a dark pool under every player's feet and under the ball, so bodies sit on the turf instead of
+   hovering, and you can judge a ball's height from its shadow. One instanced draw; real shadows still do the rest. */
+const CSH={m:null,N:40,a:null,play:0};
+function cshMake(){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);CSH.a=new THREE.InstancedBufferAttribute(new Float32Array(CSH.N),1);CSH.a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aA',CSH.a);
+  const m=new THREE.MeshBasicMaterial({color:0,map:aoTexK('round'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  m.onBeforeCompile=sh=>{sh.vertexShader='attribute float aA;varying float vA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=aA;');sh.fragmentShader='varying float vA;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=vA;')};m.customProgramCacheKey=()=>'csh';
+  CSH.m=new THREE.InstancedMesh(g,m,CSH.N);CSH.m.frustumCulled=false;CSH.m.renderOrder=1;CSH.m.userData.noSnow=true}
+const _cshM=new THREE.Matrix4(),_cshQ=new THREE.Quaternion(),_cshV=new THREE.Vector3(),_cshS=new THREE.Vector3();
+function cshTick(dt){if(!worldBuilt||isHome()||WOPT.locker){if(CSH.m&&CSH.m.parent)CSH.m.parent.remove(CSH.m);return}
+  if(!CSH.m)cshMake();if(CSH.m.parent!==scene){scene.add(CSH.m);CSH.play=0}
+  if(G.state==='live')CSH.play+=dt;SWU.value=Math.min(0.85,CSH.play/480);
+  const B_=NET.client&&NM.list?NM.list:ALL,L=QB.mesh&&!B_.includes(QB)?[...B_,QB]:B_,op=S.wx==='night'?0.3:0.4;let n=0;
+  const put=(x,z,sz,a)=>{if(n>=CSH.N)return;_cshV.set(x,0.014,z);_cshS.set(sz,1,sz);_cshM.compose(_cshV,_cshQ,_cshS);CSH.m.setMatrixAt(n,_cshM);CSH.a.array[n]=a;n++};
+  for(const p of L){const g=p===QB?QB.mesh:p.mesh;if(p.isUser&&xrOn){const h=headPos();put(h.x,h.z,0.85,op);continue}
+    if(!g||!g.visible||!g.parent)continue;const dn=(p.down||0)>0||!!p.cDown;put(g.position.x,g.position.z,dn?1.5:0.95,op*(dn?0.8:1))}
+  if(typeof ballMesh!=='undefined'&&ballMesh.visible&&ballMesh.parent&&ball.state!=='carried'&&ball.state!=='held'){const h=Math.max(0,ballMesh.position.y);
+    if(h<14)put(ballMesh.position.x,ballMesh.position.z,0.32+h*0.06,op*1.2*Math.max(0,1-h/14))}
+  for(let i=n;i<CSH.N;i++)CSH.a.array[i]=0;CSH.m.count=Math.max(n,1);CSH.m.instanceMatrix.needsUpdate=true;CSH.a.needsUpdate=true}
 // ---------- venue extras: small touches that make the newer maps feel alive (looks only)
 const VEN={fx:[]},CITYTOPS=[];
 function venTick(dt){for(const f of VEN.fx)f(dt)}
@@ -3636,6 +3659,12 @@ const GRASSD=(()=>{const R=QUEST?256:512,t=canvasTex(R,R,(x)=>{x.fillStyle='rgb(
     x.lineWidth=(0.8+rnd()*0.9)*k;x.beginPath();const a=(rnd()-0.5)*1.2,L=(3+rnd()*7)*k;x.moveTo(px,py);x.lineTo(px+Math.sin(a)*L,py-Math.cos(a)*L);x.stroke()}
   for(let i=0;i<60;i++){x.fillStyle=rnd()<0.5?'rgba(255,255,230,.06)':'rgba(0,20,0,.07)';x.beginPath();x.arc(rnd()*R,rnd()*R,(10+rnd()*30)*k,0,7);x.fill()}});
   t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t})();
+function puddles(m){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+float pdl;{vec2 q=vGW;float n=sin(q.x*0.23+sin(q.y*0.17)*2.1)*cos(q.y*0.19+sin(q.x*0.13)*1.7)+0.45*sin(q.x*0.61+q.y*0.47)+0.25*sin(q.y*1.3-q.x*0.9);
+ pdl=smoothstep(0.78,1.02,n)*smoothstep(26.0,10.0,abs(q.x));diffuseColor.rgb*=1.0-0.5*pdl;roughnessFactor=mix(roughnessFactor,0.04,pdl);}`)
+    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,pdl));')};
+  const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|pdl';return m}
 function grassDetail(m,amt=1,tex=GRASSD){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.grD={value:tex};
   sh.vertexShader='varying vec2 vGW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGW=(modelMatrix*vec4(transformed,1.0)).xz;');
   sh.fragmentShader='varying vec2 vGW;uniform sampler2D grD;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -4180,7 +4209,7 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
   if(!['roof','beach','cage'].includes(v)){const gr=new THREE.Mesh(patchyPlane(800,800,QUEST?48:120),grassMat(hs?'#e2f2c8':snow?'#f1f4f6':wet?'#a9c29f':'#c4dcae',400,true));gr.position.y=-0.03;gr.receiveShadow=true;scene.add(gr)}if(!hs)add7v7Cones();
   const ft=fieldTexture(hs);ft.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const fg_=new THREE.PlaneGeometry(2*HW*YD,(110-FS.y0)*YD);{const u=fg_.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)>0.5?1:(FS.y0+10)/120)}fg_.translate(0,((FS.y0+10)/2)*YD,0);
-  const fm=new THREE.Mesh(fg_,S.venue==='beach'&&!hs?grassDetail(new THREE.MeshStandardMaterial({map:ft,roughness:1}),0.9,sandTex()):grassDetail(new THREE.MeshStandardMaterial({map:ft,roughness:wet?0.55:0.9,bumpMap:GRASSB,bumpScale:1.6}),1));fm.rotation.x=-Math.PI/2;fm.receiveShadow=true;fm.userData.noSnow=true;scene.add(fm);scene.add(fieldLines(hs));snowTrailsBuild(hs);
+  const fm=new THREE.Mesh(fg_,S.venue==='beach'&&!hs?grassDetail(new THREE.MeshStandardMaterial({map:ft,roughness:1}),0.9,sandTex()):(m_=>wet?puddles(m_):m_)(grassDetail(new THREE.MeshStandardMaterial({map:ft,roughness:wet?0.55:0.9,bumpMap:GRASSB,bumpScale:1.6,envMapIntensity:wet?2.2:1}),1)));fm.rotation.x=-Math.PI/2;fm.receiveShadow=true;fm.userData.noSnow=true;scene.add(fm);scene.add(fieldLines(hs));snowTrailsBuild(hs);
   if(FS.y0<=-10)goalpost(-10);if(v!=='backyard')goalpost(110);if(!['backyard','beach','cage','roof'].includes(v))try{fieldEdgeAO()}catch(e){}
   pylonsBuild();
   const preStad=new Set(scene.children);const dens=S.gfx==='perf'?(QUEST?0.045:0.18):S.gfx==='high'?(QUEST?0.2:0.75):QUEST?0.09:(xrOn||MOBILE)?0.3:0.75;
@@ -7230,7 +7259,7 @@ function loopBody(t,frame){HKA.last=performance.now();
   if(G.state&&G.state!=='menu'){
     audioListener();inputFrame(dt);hofTick(dt);fpBodyTick(dt);
     if(xrOn)movesTick(dt);
-    if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);try{stamTick(dt*ts)}catch(e){}PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
+    if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);try{stamTick(dt*ts)}catch(e){}PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);cshTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
   }
   rcdTick(dt);hlTick(dt);if(RV.on)rvTick(dt);if(!NET.client)try{humanPoseTick(dt)}catch(e){}try{nmTick()}catch(e){}if(NET.client)try{humanPoseTick(dt)}catch(e){}try{ringTick()}catch(e){}try{if(xrOn)camTick(dt);else if(CAMH.on)camToggle(false)}catch(e){console.warn(e)}comfortTick(dt);voiceTick(dt);gsTick(dt);crowdSwell();
   touchUI();if(TOUCH&&!xrOn)$('cross').classList.toggle('hide',!touchActive()||S.demo);
