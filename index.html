@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g381';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g382';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2403,7 +2403,7 @@ function divot(x,z,pw){if(!worldBuilt||isHome())return;divotMake();
 function divotTick(dt){if(!DIV.m||!DIV.m.parent)return;let ch=false;for(let i=0;i<DIV.N;i++)if(DIV.life[i]>0){DIV.life[i]-=dt;const a=Math.min(S.prec==='snow'?0.5:0.8,Math.max(0,DIV.life[i]/4)*0.8);if(Math.abs(DIV.aA.array[i]-a)>0.004){DIV.aA.array[i]=a;ch=true}}if(ch)DIV.aA.needsUpdate=true}
 /* soft contact shadows: a dark pool under every player's feet and under the ball, so bodies sit on the turf instead of
    hovering, and you can judge a ball's height from its shadow. One instanced draw; real shadows still do the rest. */
-const CSH={m:null,N:2,a:null,play:0};
+const CSH={m:null,N:3,a:null,play:0};
 function cshMake(){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);CSH.a=new THREE.InstancedBufferAttribute(new Float32Array(CSH.N),1);CSH.a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aA',CSH.a);
   const m=new THREE.MeshBasicMaterial({color:0,map:aoTexK('round'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   m.onBeforeCompile=sh=>{sh.vertexShader='attribute float aA;varying float vA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=aA;');sh.fragmentShader='varying float vA;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=vA;')};m.customProgramCacheKey=()=>'csh';
@@ -2411,9 +2411,10 @@ function cshMake(){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);CS
 const _cshM=new THREE.Matrix4(),_cshQ=new THREE.Quaternion(),_cshV=new THREE.Vector3(),_cshS=new THREE.Vector3();
 function cshTick(dt){if(!worldBuilt||isHome()||WOPT.locker){if(CSH.m&&CSH.m.parent)CSH.m.parent.remove(CSH.m);return}
   if(!CSH.m)cshMake();if(CSH.m.parent!==scene){scene.add(CSH.m);CSH.play=0}
-  if(G.state==='live')CSH.play+=dt;SWU.value=Math.min(0.85,CSH.play/480);
+  if(G.state==='live')CSH.play+=dt;SWU.value=Math.min(0.85,CSH.play/480);if(sun&&!sun.shadow.camera.layers.isEnabled(VRB_L))sun.shadow.camera.layers.enable(VRB_L);
   const op=S.wx==='night'?0.3:0.4;let n=0;
   const put=(x,z,sz,a)=>{if(n>=CSH.N)return;_cshV.set(x,0.014,z);_cshS.set(sz,1,sz);_cshM.compose(_cshV,_cshQ,_cshS);CSH.m.setMatrixAt(n,_cshM);CSH.a.array[n]=a;n++};
+  if(xrOn&&VRB.m&&VRB.m.visible&&VRB.m.parent){const h=headPos();put(h.x,h.z,shadowsOn&&sun?.castShadow?0.8:1,shadowsOn&&sun?.castShadow?0.16:0.3)}// your own feet get the same soft pool as everyone else's
   if(typeof ballMesh!=='undefined'&&ballMesh.visible&&ballMesh.parent&&ball.state!=='carried'&&ball.state!=='held'){const h=Math.max(0,ballMesh.position.y);
     if(h<14)put(ballMesh.position.x,ballMesh.position.z,0.32+h*0.06,op*1.2*Math.max(0,1-h/14))}
   for(let i=n;i<CSH.N;i++)CSH.a.array[i]=0;CSH.m.count=Math.max(n,1);CSH.m.instanceMatrix.needsUpdate=true;CSH.a.needsUpdate=true}
@@ -11465,9 +11466,11 @@ function vrbKa(k){return CAL.span?clamp((CAL.span/2-0.2387*k-0.132)/(0.555*k)*0.
 function vrbBuild(){if(VRB.m)VRB.m.parent?.remove(VRB.m);const ml=MLO;MLO=1;VRB.ka0=vrbKa(vrbK());const m=makeModel(Object.assign({},VRB.o,{vrb:true,armK:clamp(1.14/VRB.ka0,1,1.6)}));MLO=ml;const u=m.userData;
   u.blob.visible=false;u.head.visible=false;// eyes, hair and headgear stay out of your face
   const nk=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.057,0.08,16),new THREE.MeshStandardMaterial({color:VRB.o.skin||'#c68b5f',roughness:0.7}));nk.position.set(0,0.585,-0.085);u.body.add(nk);// short neck so the collar isn't an open hole
-  VRB.matL=VRB.matL||MANNM.clone();VRB.matR=VRB.matR||MANNM.clone();VRB.matL.clippingPlanes=[VRB.plL];VRB.matR.clippingPlanes=[VRB.plR];
+  VRB.matL=VRB.matL||MANNM.clone();VRB.matR=VRB.matR||MANNM.clone();VRB.matL.clippingPlanes=[VRB.plL];VRB.matR.clippingPlanes=[VRB.plR];VRB.matL.clipShadows=VRB.matR.clipShadows=true;// your gloves cast the hands' shadow
   for(const[j,mt,pl]of[[u.elL,VRB.matL,VRB.plL],[u.elR,VRB.matR,VRB.plR]])for(const c of j.children)if(c.isMesh){if(c.userData.tat){c.material=c.material.clone();c.material.clippingPlanes=[pl]}else c.material=mt}// tattoos keep their own ink, clipped at the wrist too
-  m.traverse(c=>{c.layers.set(VRB_L);c.frustumCulled=false;if(c.isMesh)c.castShadow=false});scene.add(m);VRB.m=m;VRB.dirty=false}
+  /* your whole body casts a shadow on the turf (the head too, through an invisible stand-in, since the real one is hidden from your eyes); it never shades itself */
+  const hs=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));hs.scale.set(0.95,1.12,1.08);hs.position.set(0,0.75,-0.07);u.body.add(hs);
+  m.traverse(c=>{c.layers.set(VRB_L);c.frustumCulled=false;if(c.isMesh){c.castShadow=true;c.receiveShadow=false}});scene.add(m);VRB.m=m;VRB.dirty=false}
 function vrbArm(u,side,k,ka){
   const sh=side<0?u.shL:u.shR,el=side<0?u.elL:u.elR,pl=side<0?VRB.plL:VRB.plR,st=ctrls.find(s=>s.src&&s.hand===(side<0?'left':'right'));
   if(!st){sh.scale.setScalar(ka);sh.quaternion.setFromEuler(new THREE.Euler(0.06,0,side*0.1));el.rotation.set(0.3,0,0);pl.set(_vb[0].set(0,1,0),1e3);return}
