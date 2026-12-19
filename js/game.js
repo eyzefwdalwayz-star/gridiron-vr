@@ -7552,7 +7552,7 @@ function nmTex(name,team,info,nf){return canvasTex(512,160,x=>{x.clearRect(0,0,5
   x.textBaseline='middle';nameDraw(x,name,cx,Y+43,54,nf,508-56-ow,'left');x.textAlign='left';
   if(info){x.fillStyle='#9aa1ab';x.font='700 34px Barlow, Arial, sans-serif';x.fillText(String(info.o),Math.min(cx+nw,l+w-28-ow+18)+18,Y+45)}})}
 function nmSprite(nr,team){let s=NMP.spr.get(nr);const name=mpName(nr),pf=gmPf(nr),pl=pf&&pf.player;let info=null;if(pl){let o=60;try{o=ovrPl(pl)}catch(e){}const T=tierXp(pl.xp);info={t:T.n,c:T.c,T,o,rk:pf.rg>0?pf.rk|0:0}}
-  const nf=pf&&typeof pf.nf==='string'?pf.nf:null,key=name+'|'+(team||'')+'|'+(info?info.t+info.o+tierFont()+'r'+info.rk:'')+(nf||'');if(s&&s.userData.key===key)return s;
+  const nf=pf&&typeof pf.nf==='string'?pf.nf:null,key=name+'|'+(team||'')+'|'+(info?info.t+info.o+tierFont()+'r'+info.rk:'')+(nf||'')+'|f'+FONTGEN;if(s&&s.userData.key===key)return s;
   if(!s){s=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));s.scale.set(0.72,0.225,1);s.renderOrder=6;NMP.spr.set(nr,s)}
   s.material.map?.dispose();s.material.map=nmTex(name,team,info,nf);s.material.needsUpdate=true;s.userData.key=key;return s}
 function nmHideAll(){for(const s of NMP.spr.values())s.visible=false}
@@ -9776,9 +9776,15 @@ const TRAILS=[{id:'tr_classic',n:'Classic white',c:['#ffffff']},{id:'tr_team',n:
   {id:'tr_plasma',n:'Plasma',c:['#ffe0ff','#ff4fd8','#7a3dff'],price:1500,lvl:6,fx:'plasma',add:1},{id:'tr_comet',n:'Comet',c:['#ffffff','#cfe3ff','#5b6cff'],w:1.6,price:1800,lvl:8,fx:'comet',add:1},
   {id:'tr_magma',n:'Magma',c:['#ffd27a','#ff5a10','#3a0904'],w:1.45,price:2000,lvl:9,fx:'magma'},
   {id:'tr_gold',n:'Gold',c:['#fffbe0','#f5c542','#b07d16'],price:2200,lvl:10,fx:'gold'},{id:'tr_rainbow',n:'Rainbow',rainbow:1,price:3000,lvl:15,fx:'rainbow'}];
+// fonts drawn into canvases (menus, name tags, boards) only load when asked, so they're fetched before anything is drawn; one that
+// arrives late bumps FONTGEN, and the name tags and the menu redraw with it
+let FONTGEN=0;const FONTL=['500 40px Oswald','600 40px Oswald','700 40px Oswald','400 40px Barlow','500 40px Barlow','600 40px Barlow','700 40px Barlow','700 40px "Dancing Script"','700 40px "Courier Prime"','italic 700 40px "Noto Serif"'];
+function fontsReady(){if(!document.fonts||!document.fonts.load)return Promise.resolve();
+  try{document.fonts.addEventListener('loadingdone',()=>{FONTGEN++;try{mpMyName.last=null}catch(e){}try{if(VM.open)vmDraw()}catch(e){}})}catch(e){}
+  return Promise.race([Promise.all(FONTL.map(f=>document.fonts.load(f).catch(()=>{}))),new Promise(r=>setTimeout(r,5000))])}
 const NFONTS=[{id:'nf_classic',n:'Classic',f:'700 {s}px Barlow, Arial, sans-serif'},{id:'nf_block',n:'Block',f:'800 {s}px Oswald, Impact, sans-serif',up:1},
-  {id:'nf_serif',n:'Serif',f:'italic 700 {s}px Georgia, "Noto Serif", serif',price:500},{id:'nf_mono',n:'Typewriter',f:'700 {s}px "Courier New", "Droid Sans Mono", monospace',price:400},
-  {id:'nf_varsity',n:'Varsity',f:'800 {s}px Oswald, Impact, sans-serif',up:1,stroke:'#f5c542',price:800},{id:'nf_script',n:'Script',f:'italic 700 {s}px "Dancing Script", cursive',price:900,lvl:4},
+  {id:'nf_serif',n:'Serif',f:'italic 700 {s}px "Noto Serif", Georgia, serif',price:500},{id:'nf_mono',n:'Typewriter',f:'700 {s}px "Courier Prime", "Courier New", monospace',price:400},
+  {id:'nf_varsity',n:'Varsity',f:'800 {s}px Oswald, Impact, sans-serif',up:1,stroke:'#f5c542',price:800},{id:'nf_script',n:'Script',f:'700 {s}px "Dancing Script", cursive',price:900,lvl:4},
   {id:'nf_neon',n:'Neon',f:'700 {s}px Oswald, Impact, sans-serif',glow:'#39ff88',fill:'#eafff2',price:1200,lvl:8},{id:'nf_fire',n:'Fire',f:'800 {s}px Oswald, Impact, sans-serif',up:1,grad:['#fff2a8','#ff9a2e','#e0301e'],price:1500,lvl:10},
   {id:'nf_chrome',n:'Chrome',f:'800 {s}px Oswald, Impact, sans-serif',up:1,grad:['#ffffff','#9aa3ad','#e9edf2','#6b737c'],price:1800,lvl:12}];
 // draws a name in one of the name styles (MyPlayer card, the name tag over your head online, the Name Studio)
@@ -10563,6 +10569,7 @@ const tipTimer=0;
 function ldSet(p,t){$('ldFill').style.width=p+'%';$('ldBall').style.left=p+'%';$('ldPct').textContent=Math.round(p)+'%';if(t)$('ldStep').textContent=t}
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
+  ldSet(10,'Loading fonts…');await fontsReady();
   ldSet(15,'Lighting the stadium…');await nap(60);
   readSettings();newGame();G.state='menu';buildWorld();
   ldSet(55,'Suiting up the players…');await nap(60);
