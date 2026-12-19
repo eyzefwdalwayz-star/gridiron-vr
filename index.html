@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g380';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g381';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2305,7 +2305,7 @@ function makeModelMann(o){const g=new THREE.Group(),root=new THREE.Group();g.add
   g.userData={root,body,head,shL,shR,elL,elR,hipL,hipR,kneeL,kneeR,blob,ph:rnd()*6,face:0,visor:vm,tw:g.userData.tw,lod:loM?{hi:hiM,mid:midM,lo:loM,far:false,lv:0}:null};
   return g}
 // far-away players switch to their light mesh (Quest: past 12 m, otherwise 18 m), with a metre of slack so they don't flicker at the edge
-function bodyLodTick(){if(!PLOD.size)return;camera.getWorldPosition(_lodC);const D_=QUEST?9:xrOn?12:18,M_=QUEST?4.5:xrOn?6:8;
+function bodyLodTick(){if(!PLOD.size)return;camera.getWorldPosition(_lodC);const D_=QUEST&&S.gfx!=='high'?5.5:QUEST?9:xrOn?12:18,M_=QUEST?4.5:xrOn?6:8;
   for(const g of PLOD){const L=g.userData.lod;if(!L||!g.parent){PLOD.delete(g);continue}const d=Math.hypot(g.position.x-_lodC.x,g.position.z-_lodC.z),lv0=L.lv||0;
     let lv=d>(lv0===2?D_-0.8:D_+0.8)?2:L.mid&&d>(lv0>=1?M_-0.6:M_+0.6)?1:0;if(lv===1&&!L.mid)lv=0;
     if(lv!==lv0){L.lv=lv;L.far=lv===2;L.hi.visible=lv===0;if(L.mid)L.mid.visible=lv===1;L.lo.visible=lv===2}}}
@@ -2985,7 +2985,7 @@ function clusterSimplify(g,cell){const P=g.attributes.position,C=g.attributes.co
   const m=cnt.length,pos=new Float32Array(m*3),col=new Float32Array(m*3);for(let j=0;j<m;j++){const c=cnt[j];pos.set([sum[j*6]/c,sum[j*6+1]/c,sum[j*6+2]/c],j*3);col.set([sum[j*6+3]/c,sum[j*6+4]/c,sum[j*6+5]/c],j*3)}
   const T=I?I.length:n,idx=[];for(let t=0;t<T;t+=3){const a=rep[I?I[t]:t],b=rep[I?I[t+1]:t+1],c=rep[I?I[t+2]:t+2];if(a!==b&&b!==c&&a!==c)idx.push(a,b,c)}
   const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.BufferAttribute(pos,3));if(C)o.setAttribute('color',new THREE.BufferAttribute(col,3));o.setIndex(idx);return o}
-function bakedMesh(list){if(!list.length)return new THREE.Mesh(new THREE.BufferGeometry(),BAKEM);let g=mergeGeometries(list);g=mergeVertices(g,1e-4);if(QUEST)g=clusterSimplify(g,0.034);g.computeVertexNormals();const m=new THREE.Mesh(g,BAKEM);m.castShadow=!QUEST;m.receiveShadow=true;return m}// one batch spans the whole sideline, so on the headset it stays out of the shadow pass
+function bakedMesh(list){if(!list.length)return new THREE.Mesh(new THREE.BufferGeometry(),BAKEM);let g=mergeGeometries(list);g=mergeVertices(g,1e-4);if(QUEST)g=clusterSimplify(g,0.048);g.computeVertexNormals();const m=new THREE.Mesh(g,BAKEM);m.castShadow=!QUEST;m.receiveShadow=true;return m}// one batch spans the whole sideline, so on the headset it stays out of the shadow pass
 // look -> player-model colours
 function boyLook(l){const pads=!!l.pads;return{coach:!pads||!l.helmet,jersey:l.shirt,sleeve:l.shirt,trim:pads?'#ffffff':l.shirt,pants:l.pants,sock:l.sock||l.pants,cleat:l.shoe||'#151515',sole:'#111',skin:l.skin,glove:l.glove||l.skin,
   hair:l.hair||HAIR[0],hstyle:l.hstyle||(l.cap?'short':['short','fade','buzz','curly','bald'][(Math.abs((l.skin||'').charCodeAt(2)*7+(l.shirt||'').length*3))%5]),beard:!!l.beard,helm:l.helmetC||l.shirt,stripe:'#ffffff',letter:S.home[0].toUpperCase(),cap:l.cap,num:0,name:''}}
@@ -4185,7 +4185,7 @@ function buildRoof(){const pre_=new Set(scene.children),W_=vWall('roof'),X=W_.x,
 function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=null;GD.fy=0;{const hs_=!!opt.empty,v_=hs_?'hs':(S.venue||'pro');gdLayout(v_)}
   CHEER=null;const hs=!!opt.empty,v=hs?'hs':(S.venue||'pro'),dome=INDOORV(v),roofV=v==='roof';setFieldSize(v);G.venue=v;CRW.vs={pro:1,dome:1.2,college:1.05,hs:0.5,indoor:0.001,roof:0.001}[v]||1;
   const night=!hs&&!dome&&S.wx==='night',wet=!hs&&!dome&&S.prec==='rain',dusk=!hs&&!dome&&S.wx==='dusk',snow=!hs&&!dome&&S.prec==='snow';VC.roughness=wet?0.42:0.62;BOYM.roughness=wet?0.45:0.72;FLASH=null;
-  shadowsOn=S.gfx==='high'||(S.gfx==='auto'&&(QUEST||xrOn||!MOBILE));SHL.key=null;
+  shadowsOn=S.gfx==='high'||(S.gfx==='auto'&&!QUEST&&(xrOn||!MOBILE))/* standalone headsets: no real-time shadow pass on Regular (every player drawn twice); the soft pools under them stay */;SHL.key=null;
   gpuDrop(scene);scene.clear();VEN.fx.length=0;CITYTOPS.length=0;scene.add(rig);crowdMeshes=[];chainCrew=null;skycam=null;ribbon=null;FLAG=null;
   scene.background=null;
   if(opt.arena){buildArena();worldTail(true);return}
@@ -10694,7 +10694,7 @@ async function xrStart(then){
   initAudio();
   try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?(QUEST?0.72:0.85):S.gfx==='high'?1:QUEST?0.9:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
-    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);
+    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);if(QUEST&&S.gfx!=='high')try{if(s.frameRate>72&&s.updateTargetFrameRate)s.updateTargetFrameRate(72)}catch(e){}/* a steady 72 beats a 90 it can't hold */
     s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
     if(isNewPlayer()&&then!==startTutorial)then=startTutorial;// first time ever: straight into the tutorial
     then();if(!CAL.eye||!CAL.hand)setTimeout(()=>{if(xrOn&&!CALF.on&&!NET.on)calStart()},2600);
