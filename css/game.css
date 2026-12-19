@@ -1,3 +1,5 @@
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.17/500.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.17/700.css');
 :root{--turf:#14361c;--chalk:#f4f1e8;--gold:#f2c230;--ink:#0b1410}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--chalk);font:15px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
@@ -96,8 +98,6 @@ canvas{touch-action:none}
 
 
 /* ---------- main menu hub ---------- */
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.17/500.css');
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.17/700.css');
 :root{--hb-acc:#ffc531;--hb-acc2:#ff7a1a;--hb-ink:#f4f6fb;--hb-dim:rgba(232,238,250,.62);--hb-line:rgba(255,255,255,.14);--hb-glass:rgba(12,16,26,.92);--hb-fd:'Oswald','Arial Narrow','Impact',system-ui,sans-serif}
 #hub,.hb-panel{position:fixed;inset:0;z-index:6;color:var(--hb-ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden}
 #hub.hide,.hb-panel.hide{display:none}
