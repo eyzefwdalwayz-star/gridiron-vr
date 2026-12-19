@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g377';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g378';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -2403,7 +2403,7 @@ function divot(x,z,pw){if(!worldBuilt||isHome())return;divotMake();
 function divotTick(dt){if(!DIV.m||!DIV.m.parent)return;let ch=false;for(let i=0;i<DIV.N;i++)if(DIV.life[i]>0){DIV.life[i]-=dt;const a=Math.min(S.prec==='snow'?0.5:0.8,Math.max(0,DIV.life[i]/4)*0.8);if(Math.abs(DIV.aA.array[i]-a)>0.004){DIV.aA.array[i]=a;ch=true}}if(ch)DIV.aA.needsUpdate=true}
 /* soft contact shadows: a dark pool under every player's feet and under the ball, so bodies sit on the turf instead of
    hovering, and you can judge a ball's height from its shadow. One instanced draw; real shadows still do the rest. */
-const CSH={m:null,N:40,a:null,play:0};
+const CSH={m:null,N:2,a:null,play:0};
 function cshMake(){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);CSH.a=new THREE.InstancedBufferAttribute(new Float32Array(CSH.N),1);CSH.a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aA',CSH.a);
   const m=new THREE.MeshBasicMaterial({color:0,map:aoTexK('round'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   m.onBeforeCompile=sh=>{sh.vertexShader='attribute float aA;varying float vA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=aA;');sh.fragmentShader='varying float vA;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=vA;')};m.customProgramCacheKey=()=>'csh';
@@ -2412,10 +2412,8 @@ const _cshM=new THREE.Matrix4(),_cshQ=new THREE.Quaternion(),_cshV=new THREE.Vec
 function cshTick(dt){if(!worldBuilt||isHome()||WOPT.locker){if(CSH.m&&CSH.m.parent)CSH.m.parent.remove(CSH.m);return}
   if(!CSH.m)cshMake();if(CSH.m.parent!==scene){scene.add(CSH.m);CSH.play=0}
   if(G.state==='live')CSH.play+=dt;SWU.value=Math.min(0.85,CSH.play/480);
-  const B_=NET.client&&NM.list?NM.list:ALL,L=QB.mesh&&!B_.includes(QB)?[...B_,QB]:B_,op=S.wx==='night'?0.3:0.4;let n=0;
+  const op=S.wx==='night'?0.3:0.4;let n=0;
   const put=(x,z,sz,a)=>{if(n>=CSH.N)return;_cshV.set(x,0.014,z);_cshS.set(sz,1,sz);_cshM.compose(_cshV,_cshQ,_cshS);CSH.m.setMatrixAt(n,_cshM);CSH.a.array[n]=a;n++};
-  for(const p of L){const g=p===QB?QB.mesh:p.mesh;if(p.isUser&&xrOn){const h=headPos();put(h.x,h.z,0.85,op);continue}
-    if(!g||!g.visible||!g.parent)continue;const dn=(p.down||0)>0||!!p.cDown;put(g.position.x,g.position.z,dn?1.5:0.95,op*(dn?0.8:1))}
   if(typeof ballMesh!=='undefined'&&ballMesh.visible&&ballMesh.parent&&ball.state!=='carried'&&ball.state!=='held'){const h=Math.max(0,ballMesh.position.y);
     if(h<14)put(ballMesh.position.x,ballMesh.position.z,0.32+h*0.06,op*1.2*Math.max(0,1-h/14))}
   for(let i=n;i<CSH.N;i++)CSH.a.array[i]=0;CSH.m.count=Math.max(n,1);CSH.m.instanceMatrix.needsUpdate=true;CSH.a.needsUpdate=true}
@@ -4838,10 +4836,9 @@ function vrSwat(){
 function meBallPlay(){
   // you can undercut a throw: in VR get a hand on it (squeeze grip to catch), on a phone tap the button as it arrives
   if(ME.tried||ball.state!=='air'||G.poss!=='away')return false;
-  if(xrOn&&vrSwat())return true;
   let near=false,grab=false;
   let swat=0;const rad=0.46+0.04*badge('hawk');
-  if(xrOn){const w=vrCatchWin(rad);if(w){if(!w.done)return false;near=true;grab=w.grab;const h=w.hand;swat=h?.g.hasLinearVelocity?h.g.linearVelocity.length():(h?.wv||0);cwEnd()}
+  if(xrOn){const w=vrCatchWin(rad);if(!w&&vrSwat())return true;if(w){if(!w.done)return false;near=true;grab=w.grab;const h=w.hand;swat=h?.g.hasLinearVelocity?h.g.linearVelocity.length():(h?.wv||0);cwEnd()}
     if(!near){const hp=headPos();if(Math.hypot(hp.x-ball.x,hp.z-ball.z)<0.42&&ball.y>0.7&&ball.y<hp.y+0.12&&ball.vy<=2){ME.tried=true;// got your body in the way
       if(rnd()<0.55+0.1*badge('jump')){buzz('both',0.6,60);tipBall();G.pbu=ME;G.dst.pbu++;ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},1);cheer(0.4,2);tip('Got a body on it!');return true}return false}}}
   else{const hp=headPos();near=Math.hypot(hp.x-ball.x,hp.z-ball.z)<1.0&&ball.y>0.6&&ball.y<2.5;grab=G.tkT>0}
@@ -6258,11 +6255,17 @@ function netCatchCheck(){if(!NET.match||NET.client||ball.state!=='air')return fa
     if(!t||!Array.isArray(t.hd)||now-(t.at||0)>1000)continue;const rw=clamp((pingOf(p.net)||80)+100,80,450),A=ballHistAt(now-rw-34),B_=ballHistAt(now-rw);if(!A||!B_)continue;
     let hands=0,grab=false,hi=-9;for(let k=0;k<2;k++){const q=k*3,y=t.hd[q+1];if(!(y>0))continue;_ctH.set(t.hd[q],y,t.hd[q+2]);
       if(segDist(_ctH,A.x,A.y,A.z,B_.x,B_.y,B_.z)<0.3){hands++;hi=Math.max(hi,y);if((t.gp&&t.gp[k])||now-((t.gT&&t.gT[k])||-9e9)<250)grab=true}}
-    if(!hands)continue;p.tried=true;const sp=Math.hypot(ball.vx,ball.vy,ball.vz);let cont=99,cq=null;for(const q of(p.team==='O'?D:O)){if(!q)continue;const dq=dist(q,p);if(dq<cont){cont=dq;cq=q}}
+    if(!hands&&p.ncw&&p.ncw.rel===ball.relT&&now-p.ncw.t0<300){const H=t.hd;for(let k=0;k<2;k++){const y=H[k*3+1];if(!(y>0))continue;_ctH.set(H[k*3],y,H[k*3+2]);
+        if(_ctH.distanceTo(ball)<0.75){hands=Math.max(1,p.ncw.hands);hi=Math.max(hi,y);if((t.gp&&t.gp[k])||now-((t.gT&&t.gT[k])||-9e9)<300)grab=true}}}
+    if(!hands)continue;
+    if(!grab){if(!p.ncw||p.ncw.rel!==ball.relT){p.ncw={rel:ball.relT,t0:now,hands};ball.vx*=0.12;ball.vy*=0.12;ball.vz*=0.12}// it hits their hands: give them a moment to squeeze
+      p.ncw.hands=Math.max(p.ncw.hands,hands);if(now-p.ncw.t0<260){for(let k=0;k<2;k++){const y=t.hd[k*3+1];if(y>0){ball.x+=(t.hd[k*3]-ball.x)*0.35;ball.y+=(y-ball.y)*0.35;ball.z+=(t.hd[k*3+2]-ball.z)*0.35;break}}continue}}
+    if(p.ncw&&p.ncw.rel===ball.relT)hands=Math.max(hands,p.ncw.hands);p.ncw=null;
+    p.tried=true;const sp=Math.hypot(ball.vx,ball.vy,ball.vz);let cont=99,cq=null;for(const q of(p.team==='O'?D:O)){if(!q)continue;const dq=dist(q,p);if(dq<cont){cont=dq;cq=q}}
     const away=cq&&cont<1.8&&((ball.x-p.x)*(cq.x-p.x)+(ball.z-p.z)*(cq.z-p.z))<-0.05,cpen=(cont<1.2?0.3:cont<2?0.1:0)*(away?0.35:1)*(hi>(t.y||1.6)+0.05||(t.jy||0)>0.1?0.5:1);
     if(p.team==='O'){if(grab){const pc=0.9+(prR(p,'CTH')-72)*0.004-(1-(ball.q??0.9))*0.08-Math.max(0,sp-24)*0.01-cpen*0.45+(hands>=2?0.05:0);if(rnd()<clamp(pc,0.08,0.99)){caught(p);mpSend({t:'tip',to:p.net,s:hands>=2?'Two hands · secure':'Got it!',bz:0.6});return true}}
       ball.vx*=-0.25;ball.vz*=-0.25;ball.vy=Math.abs(ball.vy)*0.3+1;G.dropBy=p;ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},0.85);mpSend({t:'tip',to:p.net,s:grab?'Dropped it!':'Squeeze grip to catch!',bz:0.4});return true}
-    else{if(grab){const pi=clamp((hands>=2?0.7:0.42)-(1-(ball.q??0.9))*-0.15-cpen*0.4,0.1,0.85);if(rnd()<pi){intercepted(p);mpSend({t:'tip',to:p.net,s:'Picked off!',bz:0.8});return true}}
+    else{if(grab){const pi=clamp(0.75+(prR(p,'CTH')-72)*0.011+(hands>=2?0.06:-0.08)-cpen*0.4,0.25,0.97);if(rnd()<pi){intercepted(p);mpSend({t:'tip',to:p.net,s:'Picked off!',bz:0.8});return true}}
       tipBall();G.pbu=p;ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},1);mpSend({t:'tip',to:p.net,s:'Knocked it away',bz:0.5});return true}}
   return false}
 function catchCheck(dt){
@@ -7160,7 +7163,7 @@ function gpuCollect(root,G_,T_,S_){if(!root)return;const tex=v=>{if(v&&v.isTextu
   tex(root.background);tex(root.environment)}
 function gpuDrop(o){GPUF.prune=true;try{gpuCollect(o,GPUF.g,GPUF.t,GPUF.s)}catch(e){}}// call with whatever is being taken out of the scene
 function gpuFree(){if(!GPUF.g.size&&!GPUF.t.size&&!GPUF.s.size&&!GPUF.prune)return 0;GPUF.prune=false;const g=new Set(),t=new Set(),sk=new Set();gpuCollect(scene,g,t,sk);
-  for(const a of[QB,...(ALL||[]),...(REFS||[])])if(a?.mesh)gpuCollect(a.mesh,g,t,sk);// players about to be put back stay
+  for(const a of[QB,...(ALL||[]),...(REFS||[]),...(typeof TEAMS!=='undefined'?[...(TEAMS.HO||[]),...(TEAMS.HD||[]),...(TEAMS.AO||[]),...(TEAMS.AD||[])]:[])]){if(a?.mesh)gpuCollect(a.mesh,g,t,sk);if(a?.cpuMesh)gpuCollect(a.cpuMesh,g,t,sk)}// players about to be put back stay
   let n=0;for(const x of GPUF.g)if(!g.has(x)){x.dispose();n++}for(const x of GPUF.t)if(!t.has(x)&&!x.isRenderTargetTexture){x.dispose();n++}for(const x of GPUF.s)if(!sk.has(x))x.dispose();
   GPUF.g.clear();GPUF.t.clear();GPUF.s.clear();GPUF.n+=n;
   // the body-detail and towel lists held old players for good (their parts still had a parent: the old model), keeping each model's data alive
@@ -8683,7 +8686,7 @@ function netAddPlayer(nr){if(!NET.match||NET.client||!NET.lbc||MATCH.teams[nr]==
   if(cnt(t)>=MATCH.ppt)t=t==='red'?'blue':'red';if(cnt(t)>=MATCH.ppt){mpSend({t:'tip',to:nr,s:'Both teams are full: you can watch from the sideline'});mpSend({t:'mstart',to:nr,v:NET.venue,m:MATCH,asg:NM.asg||{},one:false,join:1});return}/* they still need the match to watch it */
   MATCH.teams[nr]=t;const R=netRoles(t),off=t==='red'?TEAMS.HO:TEAMS.AO,def=t==='red'?TEAMS.HD:TEAMS.AD;
   const free=(L,roles)=>{for(const r of[...(back&&back.team===t?[back.o,back.d]:[]),...roles,'C']){const p=L.find(q=>q.role===r);if(p&&!p.net&&!p.isUser&&p!==ME)return p}return null};
-  const po=free(off,R.o),pd=free(def,R.d);if(!po||!pd){mpSend({t:'mstart',to:nr,v:NET.venue,m:MATCH,asg:NM.asg||{},one:false,join:1});return}for(const p of[po,pd]){p.net=nr;netPr(p,nr);p.ghost=false;NM.ghosts=(NM.ghosts||[]).filter(q=>q!==p)}
+  const po=free(off,R.o),pd=free(def,R.d);if(!po||!pd){mpSend({t:'mstart',to:nr,v:NET.venue,m:MATCH,asg:NM.asg||{},one:false,join:1});return}for(const p of[po,pd]){p.net=nr;netPr(p,nr);p.ghost=false;NM.ghosts=(NM.ghosts||[]).filter(q=>q!==p);if(p.mesh&&(O.includes(p)||D.includes(p)))p.mesh.visible=true}/* their spot was hidden while empty: show it again now, not at the next change of possession */
   NM.asg=NM.asg||{};NM.asg[nr]={team:t,o:po.role,d:pd.role};try{netDressHost(nr)}catch(e){}mpSend({t:'mstart',to:nr,v:NET.venue,m:MATCH,asg:NM.asg,one:false,join:1});mpSend({t:'asg',asg:NM.asg});setTimeout(()=>{try{netLookSend(nr);const L=netList(),ix=[];L.forEach((q,i)=>{if(q===po||q===pd)ix.push(i)});netLookSend(0,ix)}catch(e){}},1500);mpSend({t:'cfg',m:MATCH});
   setTimeout(()=>{const onO=(t==='red')===(G.poss==='home'),q=onO?po:pd,sp=(onO?G.sO:G.sD)[q.role]||{x:0,z:zOf(G.los)};mpSend({t:'spot',to:nr,x:sp.x+(rnd()-0.5)*2,z:sp.z,f:onO?0:Math.PI})},1800);
   if(G.state!=='live')NM.ps='';tip(back?`${mpName(nr)} is back`:`${mpName(nr)} joined the ${mTeam(t).n}`)}
