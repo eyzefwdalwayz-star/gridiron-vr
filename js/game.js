@@ -4946,6 +4946,8 @@ function flagTick(dt){for(const f of flagMeshes){const a=f.userData.fl;if(!a)con
 
 // ---------- throwing
 function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbHasBall()){endPlay({type:'qbrun'});return}
+  // online match: the room maker works out whose throw this is and tells every headset which trail to draw (the thrower's own)
+  if(NET.match&&mpMaster()){let tr=null;try{tr=QB.net?(gmPf(QB.net)?.tr||null):(!QB.ai?PROF.trail||null:null)}catch(e){}G.trl=tr;try{mpSend({t:'trl',id:tr||''})}catch(e){}}
   const pl=PLAYS[G.pi];let accK=1;if(!QB.ai){const k=thpMul();vx*=k;vy*=k;vz*=k;accK=accMul(vx,vy,vz)}// MyPlayer throw power and accuracy by distance
   const cap=QB.ai?27:thpCap();let sp=Math.hypot(vx,vy,vz);if(sp>cap){const k=cap/sp;vx*=k;vy*=k;vz*=k;sp=cap}
   let near=99;for(const d of D)if(!d.eng&&d.down<=0)near=Math.min(near,dist(d,QB));
@@ -7465,7 +7467,7 @@ function netRoles(team){const off=team==='red'?TEAMS.HO:TEAMS.AO,def=team==='red
 const NMP={spr:new Map()};
 const namesOn=()=>$('sNames')?.checked!==false;
 function mpMyName(){try{NET.lbc.myActor().setCustomProperty('nm',String(PROF.name||'Rookie').slice(0,14))}catch(e){}
-  try{const pl=PROF.player,st=PROF.stats||{},so=soc(),js=JSON.stringify({id:lbId(),fl:Object.keys(so.fol).slice(0,60),fr:Object.keys(so.fr).slice(0,60),n:String(PROF.name||'Rookie').slice(0,14),nf:PROF.nfont||'nf_classic',num:PROF.num??12,look:PROF.look,equip:PROF.equip,
+  try{const pl=PROF.player,st=PROF.stats||{},so=soc(),js=JSON.stringify({id:lbId(),fl:Object.keys(so.fol).slice(0,60),fr:Object.keys(so.fr).slice(0,60),n:String(PROF.name||'Rookie').slice(0,14),nf:PROF.nfont||'nf_classic',num:PROF.num??12,look:PROF.look,equip:PROF.equip,tr:PROF.trail||'',
     rk:PROF.rank?.r||1000,rg:PROF.rank?.g|0,player:pl?{pos:pl.pos,arch:pl.arch,body:pl.body,xp:pl.xp||0}:null,st:{wins:st.wins|0,losses:st.losses|0,ties:st.ties|0,games:st.games|0,td:st.td|0,tk:st.tk|0}});if(js!==mpMyName.last){mpMyName.last=js;NET.lbc.myActor().setCustomProperty('pf',js)}}catch(e){}}
 function mpName(nr){try{const a=NET.lbc.myRoomActorsArray().find(a=>a.actorNr===nr),n=a&&a.getCustomProperty&&a.getCustomProperty('nm');if(n)return String(n).slice(0,14)}catch(e){}return'Player '+nr}
 function nmTex(name,team,info,nf){return canvasTex(512,160,x=>{x.clearRect(0,0,512,160);const Y=48;
@@ -7520,9 +7522,10 @@ function humanPoseTick(dt){if(!NET.match||G.mode!=='match'||!worldBuilt)return;c
       let i=gr&&!gl?14:gl&&!gr?7:(Math.hypot(R[7]-b.x,R[8]-b.y,R[9]-b.z)<Math.hypot(R[14]-b.x,R[15]-b.y,R[16]-b.z)?7:14);
       if(Math.hypot(R[i]-b.x,R[i+2]-b.z)<1.5)b.set(R[i],R[i+1],R[i+2])}}}}
 function netList(){const L=[...TEAMS.HO,...TEAMS.AD,...TEAMS.AO,...TEAMS.HD,{mesh:TEAMS.qbH},{mesh:TEAMS.qbA},...REFS];return L}
-function netMatchStart(){if(!mpMaster()||NET.kind==='practice')return;try{mpMasterRed()}catch(e){}uiSnd('confirm');{const ks=Object.keys(OPPS),a=ks[(Math.random()*ks.length)|0];let b=a;while(b===a)b=ks[(Math.random()*ks.length)|0];MATCH.tn=[a,b]}/* Red plays as one real team, Blue as another */MATCH.flag=FLAGON;NM.gen=(NM.gen||0)+1;if(NET.pub){const r=rnd();MATCH.tm=r<0.45?0:r<0.7?1:2;const w=rnd();MATCH.pr=w<0.6?0:w<0.8?1:2}/* public games: a different sky every time */NET.match=true;NET.client=false;NM.in={};NM.pubPlaced=false;
+function netMatchStart(){if(!mpMaster()||NET.kind==='practice')return;curtain(netMatchStart0,1)}
+function netMatchStart0(){if(!mpMaster()||NET.kind==='practice')return;try{mpMasterRed()}catch(e){}uiSnd('confirm');{const ks=Object.keys(OPPS),a=ks[(Math.random()*ks.length)|0];let b=a;while(b===a)b=ks[(Math.random()*ks.length)|0];MATCH.tn=[a,b]}/* Red plays as one real team, Blue as another */MATCH.flag=FLAGON;NM.gen=(NM.gen||0)+1;if(NET.pub){const r=rnd();MATCH.tm=r<0.45?0:r<0.7?1:2;const w=rnd();MATCH.pr=w<0.6?0:w<0.8?1:2}/* public games: a different sky every time */NET.match=true;NET.client=false;NM.in={};NM.pubPlaced=false;
   {const ids0=NET.lbc.myRoomActorsArray().map(a=>a.actorNr),red=ids0.filter(n=>(MATCH.teams[n]||'red')==='red').length,blue=ids0.filter(n=>MATCH.teams[n]==='blue').length;NM.oneVone=!NET.pub&&!MATCH.ai&&red===1&&blue===1}
-  curtain(()=>{startGame();G.toB=3},1);
+  startGame();G.toB=3;
   {const C=NM.carry;NM.carry=null;if(C&&Date.now()-C.at<30000){try{Object.assign(G,{home:C.home|0,away:C.away|0,qtr:C.qtr||1,clock:C.clock??G.clock,down:C.down||1,los:C.los??G.los,firstY:C.firstY??G.firstY});
     if(C.poss&&C.poss!==G.poss)G.poss=C.poss;setupPlay()}catch(e){console.warn('carry',e)}}}
   // hand out roster spots: every real player gets one offensive and one defensive spot on their team
@@ -7736,7 +7739,9 @@ function netClientMoves(dt){if(dt<=0)return;const h=headPos();NMV.jcd-=dt;NMV.sc
     if(NMV.scd<=0&&!c.cur?.grip&&hs>2.2&&ext>0.4&&rad>1.8&&_mvH.y>h.y-0.62){NMV.scd=1.2;mpSend({t:'mv',k:'stiff',h:H,v:V})}
     if(NMV.wcd<=0&&Math.hypot(vx,vy,vz)>3.6){NMV.wcd=0.25;mpSend({t:'mv',k:'swing',h:H,v:V})}})}
 // on a client: build the same field, then just draw what the room maker sends
-function netClientStart(d){NET.match=true;NET.client=true;NM.pubPlaced=false;/* left over from hosting a public game, it stopped this headset from being placed */NM.gen=(NM.gen||0)+1;try{NM.hostNr=NET.lbc.myRoomMasterActorNr()}catch(e){}NM.waitT=false;NM.engK=1;NM.iCarry=false;NM.oneVone=!!d.one;Object.assign(MATCH,d.m||{});NET.venue=d.v||NET.venue;NM.asg=d.asg||{};NM.mine=NM.asg[mpMe()]||null;NM.last=NM.prev=null;NM.buf=null;NM.off=null;curtain(()=>{startGame();NM.fAt=Math.max(G.now,0.001)},1);/* no frame within a few seconds and the room maker gone: back to the room */
+// the whole start waits behind the black screen, after anything already queued there (a lobby load must not undo it)
+function netClientStart(d){curtain(()=>netClientStart0(d),1)}
+function netClientStart0(d){NET.match=true;NET.client=true;NM.pubPlaced=false;/* left over from hosting a public game, it stopped this headset from being placed */NM.gen=(NM.gen||0)+1;try{NM.hostNr=NET.lbc.myRoomMasterActorNr()}catch(e){}NM.waitT=false;NM.engK=1;NM.iCarry=false;NM.oneVone=!!d.one;Object.assign(MATCH,d.m||{});NET.venue=d.v||NET.venue;NM.asg=d.asg||{};NM.mine=NM.asg[mpMe()]||null;NM.last=NM.prev=null;NM.buf=null;NM.off=null;startGame();NM.fAt=Math.max(G.now,0.001);/* no frame within a few seconds and the room maker gone: back to the room */
   NM.list=netList();for(const p of NM.list)if(!p.mesh){p.mesh=makeModel({...teamKit(true),num:12,name:'',skin:SKIN[2],hair:'#222',hstyle:'short'});scene.add(p.mesh);NM.extra.push(p.mesh)}
   G.state='net';ball.state='net';frStat(NET.spec?'Watching the match':'Match on!');NM.lookN=0;
   {const Q=NM.lookQ||[];NM.lookQ=[];for(const q of Q)try{mpRecv(q,NM.hostNr)}catch(e){}}
@@ -7927,8 +7932,8 @@ function mpGive(){// the room master hands a dead ball to whoever is closest to 
   let best=mpMe(),bd=Math.hypot(headPos().x-ball.x,headPos().z-ball.z);for(const[nr,p]of MP.peers){if(!p.rx)continue;const d=Math.hypot(p.rx[0]-ball.x,p.rx[2]-ball.z);if(d<bd){bd=d;best=nr}}
   mpRecv({t:'held',by:best,id:MP.tid,give:1},mpMe());mpSend({t:'held',by:best,id:MP.tid,give:1})}
 function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t)){const me_=mpMe();if(d.t==='kick'){if(d.tg===me_&&from===NET.lbc?.myRoomMasterActorNr())kickedOut(d.why)}else if(d.t==='vk'){if(!VK.tg&&d.tg)vkOpen(d.tg,from)}else if(d.t==='vkv'&&d.tg===VK.tg&&from!==VK.tg){(d.y?VK.yes:VK.no).add(from);(d.y?VK.no:VK.yes).delete(from);vkCheck();try{gmDrawR()}catch(e){}frMatch()}return}
-  if(['mstart','f','spot','mend','cfg','tip','fl','dn','hl','eng','rt','look','qb','sx','sync','asg','qv','pbx','rmgo'].includes(d.t)&&NET.lbc&&from!==NET.lbc.myRoomMasterActorNr?.()&&from!==mpMe())return;
-  if(!isPractice()&&!['mstart','f','in','spot','mend','cfg','team','grab','hike','throw','qb','mv','tip','hf','gs','vote','qv','pbx','sreq','sacc','sdec','scan','sunf','sfol','rmv','rmgo','spec','fl','dn','hl','eng','rt','pc','to','hu','pf','hot','mot','sx','look','dp','lreq','asg'].includes(d.t))return;const me=mpMe();
+  if(['mstart','trl','f','spot','mend','cfg','tip','fl','dn','hl','eng','rt','look','qb','sx','sync','asg','qv','pbx','rmgo'].includes(d.t)&&NET.lbc&&from!==NET.lbc.myRoomMasterActorNr?.()&&from!==mpMe())return;
+  if(!isPractice()&&!['mstart','trl','f','in','spot','mend','cfg','team','grab','hike','throw','qb','mv','tip','hf','gs','vote','qv','pbx','sreq','sacc','sdec','scan','sunf','sfol','rmv','rmgo','spec','fl','dn','hl','eng','rt','pc','to','hu','pf','hot','mot','sx','look','dp','lreq','asg'].includes(d.t))return;const me=mpMe();
   if(d.t==='s'){const pe=mpAvatar(from);pe.rx=d.p;pe.rxAt=G.now;const B=pe.buf||(pe.buf=[]);B.push({t:performance.now()/1000,p:d.p});if(B.length>10)B.shift()}
   else if(d.t==='fl'){if(NET.match&&NET.client&&Array.isArray(d.a))flash(d.a[0],d.a[1],d.a[2])}
   else if(d.t==='gs'){gsShow(from,d.g)}
@@ -7969,6 +7974,7 @@ function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t))
   else if(d.t==='pc'){if(mpMaster()&&NET.match&&G.state==='presnap'&&netTeamOf(from)===(G.poss==='home'?'red':'blue'))netChangePlay(d.d>0?1:-1)}
   else if(d.t==='to'){if(mpMaster()&&NET.match)netTimeout(netTeamOf(from),from)}
   else if(d.t==='hu'){if(mpMaster()&&NET.match&&netTeamOf(from)===(G.poss==='home'?'red':'blue'))netHurry()}
+  else if(d.t==='trl'){if(NET.match&&!mpMaster())G.trl=typeof d.id==='string'&&d.id?d.id.slice(0,24):null}
   else if(d.t==='pf'){if(mpMaster()&&NET.match&&QB.net===from&&qbHasBall()){G._pfNet=1;try{pumpFake(+d.x||0,+d.z||-1)}finally{G._pfNet=0}}}
   else if(d.t==='hot'){if(mpMaster()&&NET.match&&QB.net===from&&G.state==='presnap'){const p=O.find(q=>q.role===d.r);if(p&&HOTR.includes(d.rt))hotSet(p,G.hot?.[p.role]===d.rt?null:d.rt)}}
   else if(d.t==='mot'){if(mpMaster()&&NET.match&&QB.net===from&&G.state==='presnap'){const p=O.find(q=>q.role===d.r);if(p&&p!==P.RB){if(G.motion&&G.motion.p===p)G.motion=null;else{const bx=G.xBall*YD,side=Math.sign(p.x-bx)||1;G.motion={p,tx:bx-side*2.2}}}}}
@@ -10135,7 +10141,8 @@ function readHintTick(){if(!RH.g){const m=new THREE.MeshBasicMaterial({color:0xf
 // ball trail: a soft white ribbon behind a pass or kick in flight, always turned to face you, thin and fading toward the tail
 const TRL={N:22,pts:[],mesh:null,a:0,_c:new THREE.Vector3(),_d:new THREE.Vector3(),_s:new THREE.Vector3()};
 // your ball trail (bought at the Trail Lab) shows on your own throws: practice, the Plaza, and passes you throw in a match
-function trailDef(){const id=PROF.trail;if(!id||id==='tr_classic')return null;const mine=G.mode==='tut'||(QB.isUser&&!QB.ai&&G.poss==='home');return mine?TRAILS.find(t=>t.id===id)||null:null}
+function trailDef(){if(NET.match){const t=G.trl;return t&&t!=='tr_classic'?TRAILS.find(x=>x.id===t)||null:null}// online: the thrower's trail, as the room maker said
+  const id=PROF.trail;if(!id||id==='tr_classic')return null;const mine=G.mode==='tut'||(QB.isUser&&!QB.ai&&G.poss==='home');return mine?TRAILS.find(t=>t.id===id)||null:null}
 const _tc=new THREE.Color(),_tc2=new THREE.Color();
 function trailCol(T,f){const t=G.now;
   if(T.fx==='magma'){const n=Math.sin(f*38-t*7)*Math.sin(f*15+t*2.6)+0.35*Math.sin(f*71-t*11),hot=clamp((n-0.15)/0.6,0,1)*(1-f*0.55)+(f<0.12?1-f/0.12:0);
