@@ -434,7 +434,7 @@ function visorMat(c){return VISM[c]||(VISM[c]=new THREE.MeshPhysicalMaterial({co
 // smooth sculpted tube: rings [y, rx, rzFront, rzBack, cx, cz] are spline-interpolated, cross-sections are superellipses,
 // indexed with no seam so the normals stay smooth all the way round. colFn(angle,y) can paint stripes.
 let MLO0=QUEST?0.7:1;let MLO=MLO0;// players were 0.5 on the headset; their bodies now share vertices (about 4x fewer), so they can be smoother for less than before// detail level: baked sideline people use fewer segments
-function sculpt(rings,o={}){const seg=Math.max(10,Math.round((o.seg||36)*MLO/2)*2),st=MLO<1?2:(o.steps||3),n=o.n||2.2,e=2/n,N=rings.length,F=6,pts=[];
+function sculpt(rings,o={}){const seg=Math.max(MLO<0.25?8:10,Math.round((o.seg||36)*MLO/2)*2),st=MLO<0.25?1:MLO<1?2:(o.steps||3),n=o.n||2.2,e=2/n,N=rings.length,F=6,pts=[];
   const cr=(a,b,c,d,t)=>0.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
   for(let i=0;i<N-1;i++)for(let k=0;k<(i===N-2?st+1:st);k++){const t=k/st,r=[];const A=rings[Math.max(0,i-1)],B=rings[i],C=rings[i+1],D=rings[Math.min(N-1,i+2)];
     for(let f=0;f<F;f++)r.push(cr(A[f]??0,B[f]??0,C[f]??0,D[f]??0,t));pts.push(r)}
@@ -1100,7 +1100,7 @@ function makeModelMann(o){const g=new THREE.Group(),root=new THREE.Group();g.add
   if(o.tat&&!o.ref&&!o.coach&&!o.pom)addTattoos(o,shL,shR,elL,elR);
   const hiM=skinParts(g,SK);let loM=null,midM=null;
   if(hiM&&!own&&!o.noLod&&MLO>0.3){const sv=MLO;let PL=null;MLO=0.2;try{PL=mannParts(o)}catch(e){}finally{MLO=sv}// the same player at far-away detail, on the same bones
-    if(PL){loM=skinParts(g,[[PL.root,root],[PL.body,body],[PL.sl[0],shL],[PL.sl[1],shR],[PL.th[0],hipL],[PL.th[1],hipR],[PL.sh[0],kneeL],[PL.sh[1],kneeR],[PL.head,head],[PL.gl[0],elL],[PL.gl[1],elR],...(o.noHelm||o.ref||o.coach||o.pom?[[PL.hair,head]]:[])]);/* far away, hair under a helmet isn't drawn at all */if(loM){loM.visible=false;loM.castShadow=false;PLOD.add(g)}}}
+    if(PL){loM=skinParts(g,[[PL.root,root],[PL.body,body],[PL.sl[0],shL],[PL.sl[1],shR],[PL.th[0],hipL],[PL.th[1],hipR],[PL.sh[0],kneeL],[PL.sh[1],kneeR],[PL.head,head],[PL.gl[0],elL],[PL.gl[1],elR],...(o.noHelm||o.ref||o.coach||o.pom?[[PL.hair,head]]:[])]);/* far away, hair under a helmet isn't drawn at all */if(loM){loM.visible=false;loM.castShadow=true;PLOD.add(g)}}}
   g.userData={root,body,head,shL,shR,elL,elR,hipL,hipR,kneeL,kneeR,blob,ph:rnd()*6,face:0,visor:vm,tw:g.userData.tw,lod:loM?{hi:hiM,mid:midM,lo:loM,far:false,lv:0}:null};
   return g}
 // far-away players switch to their light mesh (Quest: past 12 m, otherwise 18 m), with a metre of slack so they don't flicker at the edge
@@ -1740,8 +1740,9 @@ function buildBowl(dens,cfg={}){
    scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:night?S.homeColor:'#5b6470',side:THREE.DoubleSide,toneMapped:false})))}
   const painted=QUEST||dens<0.4,st=painted?crowdSeatTexture(S.homeColor,Math.max(0.88,0.8-dens)):seatTexture(S.homeColor);st.wrapS=THREE.RepeatWrapping;if(painted)st.repeat.x=1/8;
   const sj=m=>painted?rowJitter(m):m;
-  scene.add(new THREE.Mesh(mergeGeometries(seatsL),sj(new THREE.MeshStandardMaterial({map:st,roughness:0.6}))));
-  if(seatsU.length)scene.add(new THREE.Mesh(mergeGeometries(seatsU),sj(new THREE.MeshStandardMaterial({map:st,roughness:0.7,color:0xb8b8b8}))));
+  const lit=painted?{emissive:0xffffff,emissiveMap:st,emissiveIntensity:night?0.5:0.38}:{};// the painted crowd isn't left in the stand's shadow: it reads as people, not a dark smudge
+  scene.add(new THREE.Mesh(mergeGeometries(seatsL),sj(new THREE.MeshStandardMaterial({map:st,roughness:0.6,...lit}))));
+  if(seatsU.length)scene.add(new THREE.Mesh(mergeGeometries(seatsU),sj(new THREE.MeshStandardMaterial({map:st,roughness:0.7,color:painted?0xd8d8d8:0xb8b8b8,...(painted?{emissive:0xffffff,emissiveMap:st,emissiveIntensity:night?0.42:0.3}:{})}))));
   const wt=canvasTex(512,64,(x)=>{x.fillStyle='#0d1626';x.fillRect(0,0,512,64);for(let i=0;i<16;i++){x.fillStyle=rnd()<0.75?`rgba(255,${200+rnd()*40|0},${140+rnd()*60|0},${0.5+rnd()*0.4})`:'#1a2433';x.fillRect(i*32+3,8,26,44)}
     x.fillStyle='#8a9098';for(let i=0;i<=16;i++)x.fillRect(i*32,0,3,64);x.fillRect(0,0,512,4);x.fillRect(0,60,512,4)});wt.wrapS=THREE.RepeatWrapping;
   if(suites.length)scene.add(new THREE.Mesh(stripGeo(suites,0,16),new THREE.MeshStandardMaterial({map:wt,emissive:0xffffff,emissiveMap:wt,emissiveIntensity:night?0.7:0.45,roughness:0.15,metalness:0.4})));
@@ -3032,7 +3033,7 @@ function buildRoof(){const pre_=new Set(scene.children),W_=vWall('roof'),X=W_.x,
 function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=null;GD.fy=0;{const hs_=!!opt.empty,v_=hs_?'hs':(S.venue||'pro');gdLayout(v_)}
   CHEER=null;const hs=!!opt.empty,v=hs?'hs':(S.venue||'pro'),dome=INDOORV(v),roofV=v==='roof';setFieldSize(v);G.venue=v;CRW.vs={pro:1,dome:1.2,college:1.05,hs:0.5,indoor:0.001,roof:0.001}[v]||1;
   const night=!hs&&!dome&&S.wx==='night',wet=!hs&&!dome&&S.prec==='rain',dusk=!hs&&!dome&&S.wx==='dusk',snow=!hs&&!dome&&S.prec==='snow';VC.roughness=wet?0.42:0.62;BOYM.roughness=wet?0.45:0.72;FLASH=null;
-  shadowsOn=S.gfx==='high'||(S.gfx==='auto'&&!QUEST&&(xrOn||!MOBILE))/* standalone headsets: no real-time shadow pass on Regular (every player drawn twice); the soft pools under them stay */;SHL.key=null;
+  shadowsOn=S.gfx==='high'||(S.gfx==='auto'&&(QUEST||xrOn||!MOBILE))/* standalone headsets: no real-time shadow pass on Regular (every player drawn twice); the soft pools under them stay */;SHL.key=null;
   gpuDrop(scene);scene.clear();VEN.fx.length=0;CITYTOPS.length=0;scene.add(rig);crowdMeshes=[];chainCrew=null;skycam=null;ribbon=null;FLAG=null;
   scene.background=null;
   if(opt.arena){buildArena();worldTail(true);return}
@@ -3048,7 +3049,7 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
   if(night||dome)for(let i=0;i<8;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(10,2,1),new THREE.MeshBasicMaterial({color:0xffffff}));const a=i/8*6.283;l.position.set(Math.cos(a)*38,26,Math.sin(a)*38);l.lookAt(0,0,0);es.add(l)}
   envRT?.dispose();envRT=pmrem.fromScene(es,0.02);scene.environment=envRT.texture;
   renderer.toneMappingExposure=hs?1.0:dome?1.0:night?1.05:wet?1.0:0.95;
-  scene.add(HEMI=new THREE.HemisphereLight(hs?0xc4d6ff:dome?0xeef2f8:night?0x9fb2ff:dusk?0xffcfa8:0xdbe9ff,hs?0x5a4a2a:dome?0x56624e:0x2f4a24,hs?0.55:dome?0.9:night?0.55:0.45));
+  scene.add(HEMI=new THREE.HemisphereLight(hs?0xc4d6ff:dome?0xeef2f8:night?0x9fb2ff:dusk?0xffcfa8:0xdbe9ff,hs?0x5a4a2a:dome?0x56624e:0x2f4a24,hs?0.6:dome?0.95:night?0.6:0.6));
   sun=new THREE.DirectionalLight(hs?0xffd2a0:night?0xfff4e0:dusk?0xffa45e:0xfff1dc,hs?2.6:dome?2.1:night?2.4:dusk?2.5:snow?1.25:wet?1.4:3.0);SUNOFF=hs?new THREE.Vector3(-60,19,-42):dome?new THREE.Vector3(-8,80,12):dusk?new THREE.Vector3(-78,15,28):new THREE.Vector3(-30,70,25);
   sun.position.copy(SUNOFF);scene.add(sun);scene.add(sun.target);
   if(sky.userData.photo&&sky.material.userData.su!=null)sky.rotation.y=(sky.material.userData.su-0.5)*Math.PI*2-Math.atan2(SUNOFF.z,SUNOFF.x);
@@ -9765,8 +9766,8 @@ async function initPost(){
     c.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),0.3,0.45,0.98));c.addPass(new OutputPass());c.setSize(innerWidth,innerHeight);composer=c;
   }catch(e){composer=null;console.warn('post-processing unavailable',e)}
 }
-let SHF=0;const AQ={ema:13.9,last:0,hi:0,lo:0,n:2};
-function draw(cam){if(CUR.scene&&CUR.a>=0.999){curDraw();return}if(renderer.xr.isPresenting&&renderer.shadowMap.enabled&&cam===camera){const now=performance.now(),d=now-AQ.last;AQ.last=now;if(d>0&&d<100){AQ.ema+=(d-AQ.ema)*0.05;if(AQ.ema>15.5){AQ.hi+=d;AQ.lo=0;if(AQ.hi>3000&&AQ.n<4){AQ.n++;AQ.hi=0}}else if(AQ.ema<13){AQ.lo+=d;AQ.hi=0;if(AQ.lo>8000&&AQ.n>2){AQ.n--;AQ.lo=0}}}
+let SHF=0;const AQ={ema:13.9,last:0,hi:0,lo:0,n:QUEST?3:2};
+function draw(cam){if(CUR.scene&&CUR.a>=0.999){curDraw();return}if(renderer.xr.isPresenting&&renderer.shadowMap.enabled&&cam===camera){const now=performance.now(),d=now-AQ.last;AQ.last=now;if(d>0&&d<100){AQ.ema+=(d-AQ.ema)*0.05;if(AQ.ema>15.5){AQ.hi+=d;AQ.lo=0;if(AQ.hi>3000&&AQ.n<4){AQ.n++;AQ.hi=0}}else if(AQ.ema<13){AQ.lo+=d;AQ.hi=0;if(AQ.lo>8000&&AQ.n>(QUEST?3:2)){AQ.n--;AQ.lo=0}}}
     renderer.shadowMap.autoUpdate=false;SHF=(SHF+1)%AQ.n;if(SHF===0)renderer.shadowMap.needsUpdate=true}// headset: the shadow pass runs every other frame, about half its cost
   if(composer&&!renderer.xr.isPresenting){rpass.camera=cam;composer.render()}else renderer.render(scene,cam)}
 
@@ -9804,7 +9805,7 @@ $('camBtn').onclick=()=>{demoCam=demoCam==='pov'?'tv':'pov';$('camBtn').textCont
 $('bDesk').onclick=()=>{if(xrOn){vruiClose();curtain(startGame);return}initAudio();xrOn=false;demoMode=false;curtain(()=>{startGame();$('cross').classList.add('hide');$('lock').classList.remove('hide')})};
 async function xrStart(then){
   initAudio();
-  try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?(QUEST?0.72:0.85):S.gfx==='high'?1:QUEST?0.9:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
+  try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?(QUEST?0.72:0.85):S.gfx==='high'?1:QUEST?0.85:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
     xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);if(QUEST&&S.gfx!=='high')try{if(s.frameRate>72&&s.updateTargetFrameRate)s.updateTargetFrameRate(72)}catch(e){}/* a steady 72 beats a 90 it can't hold */
     s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
