@@ -7409,12 +7409,12 @@ function gpuFree(){if(!GPUF.g.size&&!GPUF.t.size&&!GPUF.s.size&&!GPUF.prune)retu
   return n}
 function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if((st==='menu'||st==='presnap'||st==='wait'||st==='final'||st==='net'||st==='tutorial'||G.paused)&&worldBuilt)try{gpuFree()}catch(e){}if(st==='menu'||st==='presnap'||st==='wait'||st==='final'||G.paused)warmShaders()}
 /* the quality steps. Every step only hides things or moves numbers, never anything that needs a new shader (turning shadows off used to rebuild every
-   shader mid-play), so going down or back up costs nothing. 1: player shadows go back to soft spots. 2: half the standing fans, no clouds, thinner rain, slightly
-   fewer pixels. 3: painted crowd only, fewer pixels. 4: venue animations stop and the headset runs at 72, a last resort */
-function perfSet(l){l=clamp(l,0,4);const ch=l!==PERF.lvl;PERF.lvl=l;if(ch&&xrOn)try{localStorage.setItem('gl_perf',l)}catch(e){}
+   shader mid-play), so going down or back up costs nothing. 1: player shadows go back to soft spots. 2: half the standing fans, no clouds, thinner
+   rain. 3: painted crowd only, very slightly fewer pixels. 4: venue animations stop and the headset runs at 72, a last resort */
+function perfSet(l){l=clamp(l,0,4);const ch=l!==PERF.lvl;PERF.lvl=l;
   for(const m of crowdMeshes){const off=l>=3||(l>=2&&m.userData.ph===1);if(off!==!!m.userData.off){m.userData.off=off;m.visible=!off&&!S.crowdOff&&!(S.perfMode&&!WOPT.arena)}}
   if(sky?.userData.clouds)sky.userData.clouds.visible=l<2;if(ch&&rain?.userData.n)rain.geometry.setDrawRange(0,Math.round(rain.userData.n*(l>=3?0.45:l>=2?0.7:1)));
-  if(!xrOn)return;PERF.vs=l>=3?0.75:l>=2?0.87:1;
+  if(!xrOn)return;PERF.vs=l>=4?0.85:l>=3?0.94:1;/* a soft picture hurts your eyes more than a dropped frame, so sharpness is the last thing to go */
   const se=renderer.xr.getSession?.(),hz=l>=4?72:perfHz(se);if(se&&hz&&se.updateTargetFrameRate&&se.frameRate&&Math.abs(se.frameRate-hz)>1&&PERF.ask!==hz){PERF.ask=hz;try{se.updateTargetFrameRate(hz)?.catch?.(()=>{})}catch(e){}}}
 // 90 a second when the headset can do it (120 would halve the time for each picture)
 function perfHz(se){let b=0;for(const r of se?.supportedFrameRates||[])if(r<91&&r>b)b=r;return b||se?.frameRate||0}
@@ -11495,9 +11495,9 @@ $('camBtn').onclick=()=>{demoCam=demoCam==='pov'?'tv':'pov';$('camBtn').textCont
 $('bDesk').onclick=()=>{if(xrOn){vruiClose();curtain(startGame);return}initAudio();xrOn=false;demoMode=false;curtain(()=>{startGame();$('cross').classList.add('hide');$('lock').classList.remove('hide')})};
 async function xrStart(then){
   initAudio();
-  try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?(QUEST?0.72:0.85):S.gfx==='high'?1:QUEST?0.85:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
+  try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?0.88:S.gfx==='high'&&QUEST?1.12:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
-    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);PERF.ask=0;PERF.vs=1;Object.assign(PFM,{cool:6,ok:0,vs:1,hold:20,up:-99});if(!PERF.got){PERF.got=1;try{const l=localStorage.getItem('gl_perf');if(l!=null)PERF.lvl=clamp(l|0,0,3)}catch(e){}}/* start at the level this headset settled on last time instead of lagging until it's found again */perfSet(PERF.lvl);/* asks the headset for 90 */
+    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.2:S.gfx==='perf'?0.8:0.45);PERF.ask=0;PERF.vs=1;Object.assign(PFM,{cool:6,ok:0,vs:1,hold:20,up:-99});perfSet(PERF.lvl);/* asks the headset for 90 */
     s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
     if(isNewPlayer()&&then!==startTutorial)then=()=>menusFirst();// first time ever: pick a position and play
     then();
