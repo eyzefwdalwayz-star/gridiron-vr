@@ -4,9 +4,22 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g418** on GitHub Pages (`main`).
+Build **g419** on GitHub Pages (`main`).
 
-## In build g418 (this release)
+## In build g419 (this release)
+
+| Work | State |
+| --- | --- |
+| Clouds and the skyline | A second ring of soft clouds drifts in front of the buildings and fades them (`cloudMesh(k,true)`, `cityClouds`); one draw. The buildings themselves are unchanged |
+| High school | Real games have no track: tall packed bleachers right behind the sidelines, a student section in white, marching band behind the far end zone, snack bar with a line, tents, gate with a painted arch, strings of bulbs, warm light on the grass (`hsNight`, `buildHS`). The tutorial keeps the open field with the track |
+| College | "<team> University" on the board, white student section, striped stands, 65-piece band in the stands, big team flags (`collegeExtras`, `marchBand`, `bigFlags`) |
+| Dome | Dark roof with team-colour light strips, a big four-sided board over midfield showing the live game (`BRD.b3`), light beams that sweep faster when the crowd is loud (`domeBeams`) |
+| Practice Facility | Weight area at one end, tackling rings, hurdles and a ladder at the other, three wall paintings, lettering on the pads (`indoorGym`) |
+| Crowds | Fans fill their seats, sections share a colour (`secMode`), waving towels and signs (`fanTowels`, `fanSigns`). Meshes with `userData.still` don't bob with the crowd |
+| Fields | Each stadium has its own midfield logo and end zones (`fieldPaint`), worn grass is easier to see |
+| Cost | Draw calls and triangles stay about level with g418 on every stadium, measured with the lighter far-away players on |
+
+## In build g418
 
 | Work | State |
 | --- | --- |
@@ -46,12 +59,12 @@ Build **g418** on GitHub Pages (`main`).
 - A corner who leaves his man alone still gives up long catches (over half go 20+ yards).
 - The headset Learn page says "Twelve short drills"; the "With friends" page is still titled "Private Arena".
 - Runs average about 7 to 9 yards when the owner plays cornerback. Tune with `BLKT` and the `freeT` beside it.
-- The skyline stays as it is (owner's choice).
+- The skyline's buildings stay as they are (owner's choice); only the clouds in front of them were asked for.
 - Nothing here has been measured on a real headset by the developer. Frame rate and feel need the owner's check.
 
 ## Next
 
-1. Owner plays g418 on the headset; fix what they report first.
+1. Owner plays g419 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -63,6 +76,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
+- **g419:** stadiums, crowds, clouds in front of the skyline.
 - **g418:** new clouds.
 - **g417:** see the table above.
 - **g416:** smoother frames, catch feel, coverage feedback, defender habits, day streak, game nights.
