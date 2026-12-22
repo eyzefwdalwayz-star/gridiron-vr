@@ -4,9 +4,16 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g428** on GitHub Pages (`main`).
+Build **g429** on GitHub Pages (`main`).
 
-## In build g428 (this release)
+## In build g429 (this release)
+
+- **Computer quarterback.** He looks at his first read on the drop (`QB.eyeR`), then turns his feet and shoulders to each man he reads (`qbSet`, `faceTarget`), takes a small step that way, and whips his body round as the arm comes up. (Do not make him wait to turn: a 0.16 s pause cut computer scoring drives by half.) Head aim now counts the hips (`root.rotation.y`): it used to point about 40 degrees off for anybody standing side on.
+- **Computer stiff arm.** `saTick`/`SAT`: load at the shoulder, punch to the chest, hold the man at arm's length for a few steps, push off. Only with the free arm, at a man on that side. The defender turns to him and grabs at the arm. Real players are never moved by it. On returns the timer never ran down, so the arm stayed out for good: fixed.
+- **Your own body in the headset.** It no longer casts a real shadow: those are only redrawn every third or fourth frame, so it stuttered round your feet. A soft pool follows you every frame instead. Elbow and shoulder jumps while pumping your arms are down to about a third and a fifth. Without calibration your body no longer grows and shrinks as your head bobs (`VRBE`). In the headset the game's clock follows the display's frame times, so running is steadier.
+- Test note: `ctrl.g` has `matrixAutoUpdate` off. A script that moves the hands must call `g.updateMatrix()`, or they stay still.
+
+## In build g428
 
 - **Sharper picture.** The owner said g427 looked so soft it hurt their eyes. The headset draws at full resolution by default (was 85%), high quality at 112% (was 100%), low at 88% (was 72%), and the edges are blurred much less (foveation 0.45, was 1).
   When the game lags it now thins the crowd, clouds and shadows first; resolution only drops to 94% at step 3 and 85% at step 4 (was 87% and 75%). The settled level is no longer remembered between sessions, because it could leave a headset blurry for good.
@@ -133,7 +140,7 @@ Next: casual clothes for the street venues and the Plaza.
 
 ## Next
 
-1. Owner plays g428 on the headset; fix what they report first.
+1. Owner plays g429 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -150,6 +157,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 - **g426:** shop no longer stutters; new football.
 - **g427:** frame rate pass; steady first-person body.
 - **g428:** full resolution in the headset.
+- **g429:** quarterback reads with his body, new stiff arm, steadier first-person body.
 - **g423:** bug hunt, "5th down" fixed.
 - **g422:** adapting defense, jams, bait, fakes, flattening blocks, more tackles, player noises removed.
 - **g421:** people removed from the sidelines.
