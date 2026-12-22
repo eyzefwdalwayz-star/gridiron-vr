@@ -4,9 +4,16 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g438** on GitHub Pages (`main`).
+Build **g439** on GitHub Pages (`main`).
 
-## In build g438 (this release)
+## In build g439 (this release)
+
+- **Throwing.** The same arm swing now gives the same throw. `vrRelease` works out the moment your hand is fastest from the whole top of the swing instead of from one frame, which cuts the random up-and-down from about 5 degrees to 1 or 2 (simulated swings). `relReady` keeps the ball with your hand until the swing has topped out, at most 46 ms, so letting go slightly early no longer sails it; letting go well early still lofts it. Friends' headsets use the same code.
+- Aim help (`aimAssist`, `aimAhead`) follows a receiver round the corner of his route, prefers the man you are looking at, adds up to 10% speed to a throw that would come up a little short, and fades out toward its edge. The random miss added to a real player's throw is smaller.
+@@HITS@@
+@@MATES@@
+
+## In build g438
 
 - **Fixed:** the high school crowd disappeared when the headset lagged, and switching Crowd off and on did not bring it back. `perfSet` hides the 3D fans at step 3, which is fine where painted fans sit behind them, but the high school bleachers have none. Its crowd meshes now carry `userData.keep` and are thinned instead (75%, 55%, 40% at steps 2, 3, 4), never hidden.
 - The performance graphics setting uses the same light fans there, about 60% as many.

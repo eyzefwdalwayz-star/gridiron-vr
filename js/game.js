@@ -5955,9 +5955,9 @@ function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbH
   const cap=QB.ai?27:thpCap();let sp=Math.hypot(vx,vy,vz);if(sp>cap){const k=cap/sp;vx*=k;vy*=k;vz*=k;sp=cap}
   let near=99;for(const d of D)if(!d.eng&&d.down<=0)near=Math.min(near,dist(d,QB));
   const press=clamp(1-near/3.5,0,1),qs=Math.hypot(QB.vx,QB.vz),moving=clamp(qs/6,0,1);
-  const sig=(0.7+press*2.6+moving*1.1*(QB.ai?1:torMul()))*ACC[S.diff]*accK*Math.PI/180;
+  const sig=((QB.ai?0.7:0.4)/* your own arm already misses enough */+press*2.6+moving*1.1*(QB.ai?1:torMul()))*ACC[S.diff]*accK*Math.PI/180;
   const hitK=near<1.0?clamp((1.0-near)/0.6,0.3,1):0;/* a rusher on you as you let go: the throw comes out wobbling, off line and short */
-  const h=Math.hypot(vx,vz),yawA=Math.atan2(vx,vz)+gauss()*sig+gauss()*0.1*hitK,pit=Math.atan2(vy,h)+gauss()*sig*0.8+gauss()*0.05*hitK-0.05*hitK,s2=sp*(1+gauss()*0.03)*(1-0.25*hitK);
+  const h=Math.hypot(vx,vz),yawA=Math.atan2(vx,vz)+gauss()*sig+gauss()*0.1*hitK,pit=Math.atan2(vy,h)+gauss()*sig*0.8+gauss()*0.05*hitK-0.05*hitK,s2=sp*(1+gauss()*(QB.ai?0.03:0.015))*(1-0.25*hitK);
   vx=Math.sin(yawA)*Math.cos(pit)*s2;vz=Math.cos(yawA)*Math.cos(pit)*s2;vy=Math.sin(pit)*s2;
   ball.state='air';ball.x=fromX;ball.y=fromY;ball.z=fromZ;ball.vx=vx;ball.vy=vy;ball.vz=vz;ball.carrier=null;ball.spin=0;ball.yaw=null;ball.av=0;ball.tum=0;ball.tip=false;ball.relT=G.now;
   QB.relT=G.t;ball.q=QB.ai?0.78+rnd()*0.2:clamp((G.relQ??0.9)-press*0.15,0.35,1);
@@ -7870,10 +7870,9 @@ function inputFrame(dt){
     if(dom){dom.g.getWorldPosition(_h);const lv=dom.g.hasLinearVelocity?_rv.copy(dom.g.linearVelocity).applyQuaternion(rig.quaternion):null;
       qbHist.push({t:G.now,x:_h.x,y:_h.y,z:_h.z,v:lv?[lv.x,lv.y,lv.z]:null,w:dom.g.hasAngularVelocity?dom.g.angularVelocity.length():0});cockTick(_h);while(qbHist.length>24||(qbHist.length>12&&G.now-qbHist[0].t>0.26))qbHist.shift();// keep about a quarter second at any refresh rate
       if(isTut()&&dom.pr.grip&&ball.state==='rest'&&_h.distanceTo(_v.set(ball.x,ball.y,ball.z))<0.38){ball.state='held';ball.carrier=QB;catchSnd(_h.clone(),'B',0.5);buzz('dom',0.4,35)}
-      // release window: the ball stays in the hand up to 3 frames after you let go, so the throw uses your true peak hand speed
-      if(dom.rl.hold&&ball.state==='held'&&!QB.ai&&!(NET.match&&NET.client))QB.relPend={n:-1};/* other headsets throw through their own release code */
-      if(QB.relPend){if(ball.state!=='held')QB.relPend=null;else{QB.relPend.n++;const m=qbHist.length,Lh=qbHist[m-1],Ph=qbHist[m-2],sl=Lh?.v?Math.hypot(...Lh.v):0,sp0=Ph?.v?Math.hypot(...Ph.v):0;
-        if(QB.relPend.n>=3||!Lh?.v||sl<sp0){QB.relPend=null;vrRelease()}}}
+      // release window: the ball stays in the hand for an instant after you let go (relReady), so the throw uses your true peak hand speed
+      if(dom.rl.hold&&ball.state==='held'&&!QB.ai&&!(NET.match&&NET.client))QB.relPend={t:performance.now()};/* other headsets throw through their own release code */
+      if(QB.relPend){if(ball.state!=='held')QB.relPend=null;else if(relReady(QB.relPend)){QB.relPend=null;vrRelease()}}
       else if(ball.state==='held'&&!QB.ai&&!(NET.match&&NET.client)&&dom.cur.grip&&((G.state==='live'&&G.poss==='home')||(G.mode==='tut'&&TUT.pf)))pumpDetect()}
   }else if(S.demo){demoAI(dt)}else{
     rig.rotation.y=yaw;camera.rotation.set(pitch,0,0);
@@ -7898,20 +7897,28 @@ const _rv=new THREE.Vector3();
 const AIMK=[[0.85,15],[0.6,11],[0.35,7],[0,0]];// per difficulty: [strength, cone in degrees]
 function flightTo(v,pit,h0,dist,k){let vx=v*Math.cos(pit),vy=v*Math.sin(pit),x=0,y=h0,t=0;const dt=0.01;
   while(t<6){const sp=Math.hypot(vx,vy);vx-=vx*k*sp*dt;vy-=(9.81+vy*k*sp)*dt;x+=vx*dt;y+=vy*dt;t+=dt;if(x>=dist)return{y,t};if(vy<0&&y<0)return null}return null}
+/* where a receiver will be in T seconds: along his route, round the corners, not just straight on */
+function aimAhead(r,T){let x=r.x,z=r.z;const v=Math.hypot(r.vx||0,r.vz||0),pts=r.job==='route'&&r.route?.pts&&!r.settled&&r.wi!=null?r.route.pts:null;/* out of a cut he's soon back near full speed */let left=(pts?lerp(v,topSpd(r)*0.86,clamp(T/1.6,0,0.6)):v)*T;
+  if(pts&&left>0.1)for(let i=r.wi;i<pts.length;i++){const dx=pts[i].x-x,dz=pts[i].z-z,l=Math.hypot(dx,dz);if(l>=left)return{x:x+dx/l*left,z:z+dz/l*left};left-=l;x=pts[i].x;z=pts[i].z;if(i===pts.length-1){if(r.route.s||!(l>0.3))return{x,z};return{x:x+dx/l*left,z:z+dz/l*left}}}
+  return{x:x+(r.vx||0)*T,z:z+(r.vz||0)*T}}
+/* a near miss is steered toward a receiver. The one you're looking at counts as closer,
+   a throw that would come up a little short gets a little more on it, and the help fades out toward the edge instead of stopping dead */
 function aimAssist(vx,vy,vz,x0,y0,z0){
-  const[str,cone]=AIMK[isTut()?0:S.diff]||AIMK[1];if(!str)return[vx,vy,vz];
-  const sp=Math.hypot(vx,vy,vz),h=Math.hypot(vx,vz),yaw=Math.atan2(vx,vz),pit=Math.atan2(vy,h),k=0.004*1.12;
+  const[str,cone0]=AIMK[isTut()?0:S.diff]||AIMK[1];if(!str)return[vx,vy,vz];
+  const sp=Math.hypot(vx,vy,vz),h=Math.hypot(vx,vz),yaw=Math.atan2(vx,vz),pit=Math.atan2(vy,h),k=0.004*1.12,cone=(cone0+2)*Math.PI/180,eye=!isTut()&&!QB.ai&&EYE.t>0.15?EYE.c:null;
   const cand=isTut()?(TUT.rcv?[TUT.rcv]:[]):O.filter(p=>!p.down&&!p.eng&&(p.job==='route'||p.job==='check'||p.job==='target'));
-  let best=null,bd=cone*Math.PI/180;
-  for(const r of cand){let tx=r.x,tz=r.z,T=0,np=null;
-    for(let it=0;it<3;it++){tx=r.x+(r.vx||0)*T;tz=r.z+(r.vz||0)*T;const d=Math.hypot(tx-x0,tz-z0);
-      let lo=-0.2,hi=0.8,ok=null;for(let j=0;j<22;j++){const m=(lo+hi)/2,f=flightTo(sp,m,y0,d,k);if(!f||f.y<1.3)lo=m;else{hi=m;ok={m,t:f.t}}}
-      if(!ok)break;np=ok.m;T=ok.t}
-    if(np==null)continue;const ty=Math.atan2(tx-x0,tz-z0),dy=Math.abs(angD(ty,yaw)),dp=Math.abs(np-pit);
-    if(dy<bd&&dp<0.24){bd=dy;best={ty,np}}}
+  let best=null,bs=9;
+  for(const r of cand){if(Math.abs(angD(Math.atan2(r.x-x0,r.z-z0),yaw))>cone+0.6)continue;
+    {let got=null;for(const b of[1,1.05,1.1]){let q=aimAhead(r,0.8),np=null;
+        for(let it=0;it<3;it++){const d=Math.hypot(q.x-x0,q.z-z0);let lo=-0.2,hi=0.8,ok=null;
+          for(let n=0;n<16;n++){const m=(lo+hi)/2,f=flightTo(sp*b,m,y0,d,k);if(f&&f.y>=1.3){hi=m;ok={m,t:f.t}}else lo=m}
+          if(!ok){np=null;break}np=ok.m;q=aimAhead(r,ok.t)}
+        if(np!=null){got={np,b,ty:Math.atan2(q.x-x0,q.z-z0)};break}}
+      if(!got)continue;const c_=r===eye?cone*1.25:cone,a=Math.abs(angD(got.ty,yaw))/c_,e=Math.abs(got.np-pit)/0.34;if(a>=1||e>=1)continue;
+      const sc=a+e*0.5-(r===eye?0.45:0);if(sc<bs){bs=sc;best={...got,a,e}}}}
   if(!best)return[vx,vy,vz];
-  const ny=yaw+angD(best.ty,yaw)*str,npit=pit+(best.np-pit)*str;
-  return[Math.sin(ny)*Math.cos(npit)*sp,Math.sin(npit)*sp,Math.cos(ny)*Math.cos(npit)*sp];
+  const ny=yaw+angD(best.ty,yaw)*str*(1-0.35*best.a**4),npit=pit+(best.np-pit)*str*(1-0.35*best.e**4),s2=sp*(1+(best.b-1)*Math.min(1,str*1.4));
+  return[Math.sin(ny)*Math.cos(npit)*s2,Math.sin(npit)*s2,Math.cos(ny)*Math.cos(npit)*s2];
 }
 // ---------- QB eyes: defenders read where you're looking. Stare at a receiver and the zone players and safeties drift to him
 const EYE={c:null,t:0,long:null};
@@ -8016,17 +8023,23 @@ function cockTick(h){if(ball.state!=='held'||QB.ai||!(domCtrl()?.cur?.grip)){THF
 /* what your throw did, told once as it's caught: fit between defenders, led him, or dropped it in from deep */
 function throwTold(p){if(QB.ai||QB.net||p.isUser||G.poss!=='home'||G.pat)return;let n=9;for(const d of D)if(!(d.down>0)&&!d.ghost)n=Math.min(n,dist(d,p));const air=G.catchY-G.los,t=n<1.3?'Dime · right through the coverage':p.placeK==='stride'&&air>=8?'Perfect lead · caught in stride':air>=25?`Bomb · ${Math.round(air)} yards in the air`:'';
   buzz('dom',t?0.6:0.3,t?90:45);if(t){cheer(0.6,2);funLater(0.5,()=>funTell(t))}}
+/* fingers open a touch before or after the hand is at its fastest. The ball stays with the hand until the swing has clearly topped out (at most 0.046 s),
+   so letting go a little early doesn't sail it over everybody; well early still lofts it. q.t is when you let go */
+function relReady(q){const m=qbHist.length,s_=i=>{const h=qbHist[m-1-i];return h&&h.v?Math.hypot(...h.v):null},a=s_(0),b=s_(1),c=s_(2);if(a==null||b==null||c==null||performance.now()-q.t>46)return true;return a<b&&b<c}
 function vrRelease(){
   const n=qbHist.length;if(n<3)return;const a=qbHist[n-1];let vx,vy,vz;
   // 1) peak: the fastest controller sample in the last ~150 ms (the true release), lightly smoothed with its neighbours
   // 2) path: a straight-line fit through the hand positions around that peak. Your hand moves on an arc, so the instant
   //    velocity at the peak already points downward; the fitted path is the line you were actually throwing along.
   // Direction blends the two, speed comes from the peak, so throws go where you swing instead of into the turf.
-  const recent=qbHist.filter(h=>h.v&&a.t-h.t<0.18);
+  const recent=qbHist.filter(h=>h.v&&a.t-h.t<0.21);
   if(recent.length>=2){let bi=0,bs=0;recent.forEach((h,i)=>{const s_=Math.hypot(...h.v);if(s_>bs){bs=s_;bi=i}});
-    const W=[[bi-1,0.25],[bi,0.5],[bi+1,0.25]].filter(([i])=>recent[i]);const ws=W.reduce((t,[,w])=>t+w,0);
-    vx=vy=vz=0;for(const[i,w]of W){vx+=recent[i].v[0]*w/ws;vy+=recent[i].v[1]*w/ws;vz+=recent[i].v[2]*w/ws}vx+=rigV.x;vz+=rigV.z;
-    const tp=recent[bi].t,fit=qbHist.filter(h=>h.t>=tp-0.06&&h.t<=tp+0.025);
+    /* the exact moment of the peak falls between two frames, and near it the hand turns ten degrees a frame. So the moment is worked out from the whole top
+       of the swing and the samples round it are blended: the same swing gives the same throw, whichever frame you let go on */
+    let tp=recent[bi].t;{let a=0,b=0;for(const h of recent){const w_=Math.max(0,Math.hypot(...h.v)/bs-0.8)**2;a+=w_;b+=w_*h.t}if(a>0)tp=b/a}
+    let wt=0;vx=vy=vz=0;for(const h of recent){const w_=Math.exp(-(((h.t-tp)/0.016)**2));wt+=w_;vx+=h.v[0]*w_;vy+=h.v[1]*w_;vz+=h.v[2]*w_}vx/=wt;vy/=wt;vz/=wt;
+    {const l=Math.hypot(vx,vy,vz)||1,k=bs*0.99/l;vx*=k;vy*=k;vz*=k}vx+=rigV.x;vz+=rigV.z;
+    const fit=qbHist.filter(h=>h.t>=tp-0.062&&h.t<=tp+0.03);
     if(fit.length>=4){let mt=0,mx=0,my=0,mz=0;for(const h of fit){mt+=h.t;mx+=h.x;my+=h.y;mz+=h.z}const m=fit.length;mt/=m;mx/=m;my/=m;mz/=m;
       let st=0,sx=0,sy=0,sz=0;for(const h of fit){const d=h.t-mt;st+=d*d;sx+=d*(h.x-mx);sy+=d*(h.y-my);sz+=d*(h.z-mz)}
       if(st>1e-7){const fx=sx/st,fy=sy/st,fz=sz/st,fs=Math.hypot(fx,fy,fz),ps=Math.hypot(vx,vy,vz);
@@ -9829,10 +9842,11 @@ function netClientHands(dt,g_){if(G.paused||NET.spec)return;const me=mpMe(),c=do
   if(myQB&&pres&&tp){mpSend({t:'hike'});buzz('dom',0.4,40)}
   // holding the snap: the ball sits in your hand; let go of grip with some speed to throw it
   if(myQB&&held&&!NM.thrown){if(grip)try{pumpDetect()}catch(e){}NM.hist.push({t:performance.now(),x:_ch.x,y:_ch.y,z:_ch.z});if(NM.hist.length>8)NM.hist.shift();ballMesh.position.copy(_ch);ballMesh.visible=true;NM.bk=3;
-    if(NM.hadGrip&&!grip&&typeof qbHist!=='undefined'&&qbHist.length>=3&&G.now-qbHist[qbHist.length-1].t<0.15){try{vrRelease()}catch(e){console.warn(e)}}
+    if(NM.hadGrip&&!grip&&typeof qbHist!=='undefined'&&qbHist.length>=3&&G.now-qbHist[qbHist.length-1].t<0.15)NM.rp={t:performance.now()};
+    if(NM.rp){if(grip)NM.rp=null;else if(relReady(NM.rp)){NM.rp=null;try{vrRelease()}catch(e){console.warn(e)}}}
     else if(NM.hadGrip&&!grip&&NM.hist.length>=4){const a=NM.hist[0],b=NM.hist[NM.hist.length-1],dtt=Math.max(0.016,(b.t-a.t)/1000),v=[(b.x-a.x)/dtt*1.15,(b.y-a.y)/dtt*1.15+1.2,(b.z-a.z)/dtt*1.15];
       if(Math.hypot(...v)>4){NM.thrown=true;mpSend({t:'throw',p:[_ch.x,_ch.y,_ch.z],v});netPredNew(_ch.x,_ch.y,_ch.z,v[0],v[1],v[2],0.9);buzz('both',0.5,40)}}NM.hadGrip=grip}
-  else{NM.hist=[];if(!held)NM.thrown=false;NM.hadGrip=false}}
+  else{NM.hist=[];NM.rp=null;if(!held)NM.thrown=false;NM.hadGrip=false}}
 /* the real players' and teams' bodies arrive in one go: build them one at a time over a couple of seconds, all at once froze the headset */
 function netLookTick(){const Q=NM.lookB;if(!Q||!Q.length||!NM.list)return;const now=performance.now();if(now<(NM.lookAt||0))return;const t0=now,[i,o]=Q.shift(),h=NM.list[i];if(h)try{netSwapMesh(h,makeModel(o))}catch(e){}
   NM.lookAt=performance.now()+Math.min(120,30+(performance.now()-t0))}
