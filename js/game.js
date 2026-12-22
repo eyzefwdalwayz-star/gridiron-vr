@@ -7934,6 +7934,7 @@ function sxOut(k,a){if(!NET.match||NET.client||G.mode!=='match')return;const now
 // player and tells the others through the same relay as the game sounds; everything here is looks, coins and noise, never ratings.
 const FUN={g:null,q:[],h:new Map(),hot:new Map(),imp:new Map(),man:new Map(),goal:null,heat:0,paid:0,poss:null,over:true,snap:null,say:null,caps:null,cl:0,beat:0,tk:0,sgn:0,worst:0,ballHot:false,ballS:'',acc:0,fsrc:{x:0,y:0,z:0,vx:0,vy:0,vz:0,acc:0},last:{},okT:-9,said:0,meAt:{x:0,z:0},side:[{x:0,z:0,q:null},{x:0,z:0,q:null}],w:null};
 const _funV=new THREE.Vector3(),_funM=new THREE.Matrix4(),_funQ=new THREE.Quaternion(),_funE=new THREE.Euler(),_funS=new THREE.Vector3(1.5,1.5,1.5);
+const FUNC0=[1,0.8,0.35,1],FUNC1=[1,0.22,0,0];
 const funMe=()=>NET.match?mpMe():0,funOn=()=>G.mode==='match'&&!S.demo,funSide=()=>NET.match&&NET.client&&myTeam()==='blue'?-1:1;
 const funLate=()=>funOn()&&G.qtr>=(G.np||2)&&Math.abs(G.home-G.away)<=8;
 function funReset(){FUN.g=G.st;FUN.q.length=0;FUN.h.clear();FUN.hot.clear();FUN.imp.clear();FUN.man.clear();FUN.goal=null;FUN.heat=0;FUN.paid=0;FUN.poss=null;FUN.over=true;FUN.snap=null;FUN.cl=0;FUN.beat=0;FUN.tk=0;FUN.sgn=Math.sign(G.home-G.away);FUN.worst=0;FUN.ballHot=false;FUN.okT=-9;FUN.said=0;FUN.w=null;FUN.gw=null;FUN.potg=null;if(FUN.say)FUN.say.s.visible=false;funCapsOff();funHud()}
@@ -7958,7 +7959,7 @@ function funPre(){if(!funOn()||NET.client||G.pat)return;if(FUN.g!==G.st)funReset
   for(const[k,h]of FUN.h)if(h.goal){h.goal=null;funTo(k,'funGoal',['',0,0,0,0])}
   const id=FUN.dr=(FUN.dr|0)+1,go=()=>{if(FUN.over||FUN.dr!==id||CARG)return;if(G.state!=='presnap'){funLater(0.5,go);return}for(const{p,k}of funHum()){const h=funRec(k);if(h.goal||h.lastG&&Math.random()<0.35)continue;// not on every drive, so it stays worth reading
       const set=FUNG[p===QB?'QB':p.team==='D'?'D':p.pos==='RB'?'RB':'WR'].filter(g=>g.id!==h.lastG),g=set[(Math.random()*set.length)|0];h.goal={...g,have:0,who:new Set()};h.lastG=g.id;h.mv=0;funTo(k,'funGoal',[g.t,0,g.n,g.c,1])}};funLater(1.6,go)}
-function funStep(k,h,add,reset){const g=h.goal;if(!g)return;if(reset)g.have=0;if(add>0)g.have=Math.min(g.n,g.have+add);const done=g.have>=g.n;if(done)h.goal=null;if(add>0||reset)funTo(k,'funGoal',[g.t,Math.round(g.have),g.n,g.c,done?2:0])}
+function funStep(k,h,add,reset,quiet){const g=h.goal;if(!g)return;if(reset)g.have=0;if(add>0)g.have=Math.min(g.n,g.have+add);const done=g.have>=g.n;if(done)h.goal=null;if(add>0||reset)funTo(k,'funGoal',[g.t,Math.round(g.have),g.n,g.c,done?2:quiet?3:0])}
 function funMove(c){try{if(!c||NET.client||!funOn())return;const x=funHum().find(o=>o.p===c);if(!x)return;const h=funRec(x.k);h.mv++;if(h.goal&&h.goal.id==='move')funStep(x.k,h,1)}catch(e){}}
 function funPay(n){if(!COINS||CARG)return 0;n=Math.max(0,Math.min(100,n|0,500-FUN.paid));if(!n)return 0;FUN.paid+=n;PROF.coins+=n;profSave();setTimeout(()=>sxCoins(n),250);return n}
 // ---------- what one play was worth to each real player: 2 = a big one, 1 = good, 0 = nothing, -1 = the other side won it
@@ -7978,17 +7979,17 @@ function funPlay(res,o){if(!funOn()||NET.client)return;if(FUN.g!==G.st)funReset(
     if(res.type==='int'&&c)funImp(c,df,'int',1,6);if(res.six&&c)funImp(c,df,'td',1,6);if(res.d&&!turn){funImp(res.d,df,'tk',1,1);if(G.sackNow||res.type==='sack')funImp(res.d,df,'sk',1,3)}if(G.pbu&&res.type==='inc')funImp(G.pbu,df,'pb',1,2)}
   if(td||res.six)FUN.gw={n:c?(c.isUser||(c===QB&&!QB.ai&&!QB.net)?gmName():c.net?mpName(c.net):`#${c.num} ${c.name||''}`):'',clk:G.clock,q:G.qtr,tm:td?off:df};
   let bub=null;const bb=(p,k,pr,ch=1)=>{if(p&&(!bub||pr>bub.pr)&&Math.random()<ch)bub={p,k,pr}};
-  for(const{p,k}of kr?[]:funHum()){const h=funRec(k),g=h.goal,was=h.heat,[pt,why]=funScore(p,x,h),onO=p.team==='O'||p===QB;
+  for(const{p,k}of kr?[]:funHum()){const h=funRec(k),g=h.goal,was=h.heat,[pt,why]=funScore(p,x,h),onO=p.team==='O'||p===QB;let done=false;
     if(g&&!x.flag){const mine=c===p&&!turn;let a=0,rs=false;
       if(g.id==='cmp'){if(x.ti){if(c&&c!==QB&&G.catchY!=null&&!turn)a=1;else rs=g.have>0}}else if(g.id==='spread'){if(x.ti&&c&&c!==QB&&G.catchY!=null&&!turn&&!g.who.has(c.role)){g.who.add(c.role);a=1}}
       else if(g.id==='deep')a=x.ti&&c!==QB&&G.catchY!=null&&!turn&&gained>=20?1:0;else if(g.id==='ptd')a=td&&x.ti&&c!==QB?1:0;else if(g.id==='rec')a=mine&&G.catchY!=null?1:0;else if(g.id==='big')a=mine&&gained>=(p.pos==='RB'?10:15)?1:0;
       else if(g.id==='yds')a=mine?Math.max(0,gained):0;else if(g.id==='td')a=mine&&td?1:0;else if(g.id==='tk')a=res.d===p&&!turn?1:0;else if(g.id==='ball')a=G.pbu===p||G.jarBy===p||(res.type==='int'&&c===p)?1:0;
       else if(g.id==='short')a=res.d===p&&!turn&&gained<=3?1:0;else if(g.id==='stop')a=over&&!td&&score!=='td'?1:0;
-      if(a||rs)funLater(1.7,()=>funStep(k,h,a,rs))}
+      if(a||rs){done=g.have+a>=g.n;funLater(1.7,()=>funStep(k,h,a,rs,h.heat>=3&&was<3))}}
     if(!x.flag&&td&&(c===p||(p===QB&&x.ti)))if(++h.td===3)funLater(2.6,()=>{SXO.funCaps(k);sxOut('funCaps',[k])});
     if(pt>0){h.run++;h.heat=Math.min(6,h.heat+pt)}else if(pt<0){h.run=0;h.heat=pt<=-2||was<3?0:Math.max(0,h.heat+pt)}
     const hotNow=h.heat>=3,hotWas=was>=3;
-    if(hotNow&&!hotWas)h.on=0;if(hotNow&&!hotWas)funLater(2.7,()=>{SXO.funHeat(k,h.heat,why,1);sxOut('funHeat',[k,h.heat,why,1])});else if(hotNow&&pt>0&&++h.on%2===0){const n=h.run;funLater(2.7,()=>{SXO.funHeat(k,h.heat,`${n} straight`,2);sxOut('funHeat',[k,h.heat,`${n} straight`,2])})}
+    if(hotNow&&!hotWas)h.on=0;if(hotNow&&!hotWas)funLater(done?4.4:2.7,()=>{SXO.funHeat(k,h.heat,why,1);sxOut('funHeat',[k,h.heat,why,1])});else if(hotNow&&pt>0&&++h.on%2===0&&h.run>1){const n=h.run;funLater(2.7,()=>{SXO.funHeat(k,h.heat,`${n} straight`,2);sxOut('funHeat',[k,h.heat,`${n} straight`,2])})}
     else if(hotWas&&!hotNow){SXO.funHeat(k,0,'',3);sxOut('funHeat',[k,0,'',3])}else if(pt>0&&h.heat===2&&was<2&&h.warm<2){h.warm++;funLater(2.7,()=>funTo(k,'funHeat',[h.heat,'',4]))}
     // who has something to say about it: the man across from you, or your own side
     const m=FUN.man.get(p),op=onO?(res.d||G.pbu||m):(G.target||m),ai=q=>q&&!q.net&&!q.isUser&&!q.ghost&&q!==QB,mate=(onO?O:D).filter(q=>q!==p&&ai(q)&&!(q.down>0)).sort((a,b)=>dist(a,p)-dist(b,p));
@@ -8015,11 +8016,11 @@ function funBub(s,num){let B=FUN.say;if(!B){const cv=document.createElement('can
 SXO.funTalk=(i,s,num)=>{const p=netList()[i|0];if(!p||!p.mesh||!p.mesh.visible)return;const B=funBub(String(s).slice(0,44),num);B.m=p.mesh;B.t=2.9;if(B.s.parent!==scene)scene.add(B.s);B.s.visible=true;B.s.material.opacity=0};
 // goal: st 1 = new, 2 = done, 0 = progress (no text = the drive is over)
 SXO.funGoal=(k,t,have,n,c,st)=>{if(k!==funMe()||!funOn())return;if(!t){FUN.goal=null;funHud();return}t=String(t).slice(0,48);if(st===2){FUN.goal=null;const got=funPay(c);funTell(`Goal done!${got?` +${got} coins`:''}`);sxChal();buzz('both',0.5,120);cheer(0.35,1.5)}
-  else{FUN.goal={t,have:have|0,n:n|0};if(st===1){funTell(`Drive goal · ${t}`);uiSnd('open',0.7)}else if(have>0&&n>1&&n<10)funTell(`${t} · ${have} of ${n}`)}funHud()};
+  else{FUN.goal={t,have:have|0,n:n|0};if(st===1){funTell(`Drive goal · ${t}`);uiSnd('open',0.7)}else if(st!==3&&have>0&&n>1&&n<10)funTell(`${t} · ${have} of ${n}`)}funHud()};
 SXO.funSay=(k,t,cr)=>{if(k!==funMe())return;funTell(String(t).slice(0,40));if(cr===1)ooh();else cheer(0.4,1.5)};
 // heat: st 1 = just caught fire, 2 = another one while on fire, 3 = it went out, 4 = heating up (told to you only)
 SXO.funHeat=(k,h,why,st)=>{if(!funOn())return;const me=k===funMe();if(me)FUN.heat=h;if(h>=3)FUN.hot.set(k,h);else FUN.hot.delete(k);const nm=me?String(PROF.name||'You'):mpName(k);
-  if(st===1){const at=funAt(k);if(at){celFx('flame',{x:at.x,z:at.z});funRoar({x:at.x,y:1,z:at.z})}boardFx(`${nm.toUpperCase()} IS ON FIRE`,3.6);cheer(0.7,3);if(me){if(xrOn)tdCallout(null,why?String(why).toUpperCase():'','ON FIRE!','#ff9a2e');else funTell(`ON FIRE · ${why}`);buzz('both',0.9,260)}else funTell(`${nm} is on fire`)}
+  if(st===1){const at=funAt(k);if(at){celFx(me?'ring':'flame',{x:at.x,z:at.z});funRoar({x:at.x,y:1,z:at.z})}boardFx(`${nm.toUpperCase()} IS ON FIRE`,3.6);cheer(0.7,3);if(me){if(xrOn)tdCallout(null,why?String(why).toUpperCase():'','ON FIRE!','#ff9a2e');else funTell(`ON FIRE · ${why}`);buzz('both',0.9,260)}else funTell(`${nm} is on fire`)}
   else if(st===2&&me){const got=funPay(10);funTell(`Still on fire · ${why}${got?` · +${got} coins`:''}`);sxHit(h);buzz('both',0.45,110)}
   else if(st===3&&me){funTell('The fire’s out');if(AC)bsNoise(AC.currentTime,0.7,'highpass',2600,0.6,0.05,AC.destination)}
   else if(st===4&&me){funTell('Heating up');sxHit(2);buzz('both',0.3,90)}funHud()};
@@ -8050,8 +8051,8 @@ function funTick(dt){if(!funOn()){if(FUN.g){FUN.g=null;FUN.q.length=0;FUN.hot.cl
     if(G.state==='live'&&ball.state==='carried'&&ball.carrier)G.funC=ball.carrier;
     if(ball.state!==FUN.ballS){FUN.ballS=ball.state;if(ball.state==='air'){const f=!G.kick&&funBallHot();if(f!==FUN.ballHot){FUN.ballHot=f;sxOut('funBall',[f?1:0])}}}}
   if(FUN.hot.size&&G.state!=='menu')for(const k of FUN.hot.keys()){const p=funAt(k);if(!p||Math.hypot(p.x-h.x,p.z-h.z)>45)continue;const me=k===funMe();
-    for(let i=0;i<2;i++){const a=rnd()*6.283,r=me?0.4:0.24,o=FUN.fsrc;o.x=p.x+Math.cos(a)*r;o.y=0.07;o.z=p.z+Math.sin(a)*r;tfxFor('tr_fire',dt*(me?0.45:0.6),o)}
-    if(me&&xrOn){FUN.acc+=dt;if(FUN.acc>0.08){FUN.acc=0;for(const c of ctrls){if(!c.src)continue;c.g.getWorldPosition(_funV);PFX.emit(_funV.x+(rnd()-0.5)*0.07,_funV.y+0.02,_funV.z+(rnd()-0.5)*0.07,0,0.45+rnd()*0.4,0,1,0.45+rnd()*0.35,0.1,0.6,0.02+rnd()*0.02,0.25+rnd()*0.2,2)}}}}// low flames round your cleats and a few embers off the gloves: nothing in front of your eyes
+    for(let i=0;i<2;i++){const a=rnd()*6.283,r=me?0.5:0.24,o=FUN.fsrc;o.x=p.x+Math.cos(a)*r;o.y=0.07;o.z=p.z+Math.sin(a)*r;tfxFor('tr_fire',dt*(me?0.5:1),o);if(!me&&rnd()<dt*22)PFX.emit(o.x,0.05,o.z,0,0.7+rnd()*0.9,0,1,0.3+rnd()*0.4,0.05,0.9,0.05+rnd()*0.05,0.3+rnd()*0.2,2)}
+    if(me&&xrOn){FUN.acc+=dt;if(FUN.acc>0.08){FUN.acc=0;for(const c of ctrls){if(!c.src)continue;c.g.getWorldPosition(_funV);tfxInit();tfxAdd(TFX.pools.g,_funV.x+(rnd()-0.5)*0.08,_funV.y+0.02,_funV.z+(rnd()-0.5)*0.08,(rnd()-0.5)*0.2,0.4+rnd()*0.4,(rnd()-0.5)*0.2,0.35+rnd()*0.25,FUNC0,FUNC1,0.03,0.015)}}}}// low flames round your cleats and a few embers off the gloves: nothing in front of your eyes
   // the last minute of a one-score game: the stands don't sit down, a slow heartbeat before the snap that quickens as the clock runs out
   const sd=funSide(),sg=Math.sign(G.home-G.away)*sd,pre=NET.client?!!NM.pres:G.state==='presnap',lt=funLate();FUN.worst=Math.min(FUN.worst,(G.home-G.away)*sd);
   if(sg!==FUN.sgn){const w=FUN.sgn;FUN.sgn=sg;if(G.qtr>=(G.np||2)&&G.clock<=120&&G.state!=='final'&&G.home+G.away>0){funLater(2.2,()=>{if(sg>0){funTell(`You take the lead · ${clk(G.clock)} left`);boardFx('LEAD CHANGE!',3.2)}else funTell(sg<0?`They take the lead · ${clk(G.clock)} left`:`Tied up · ${clk(G.clock)} left`)})}}
