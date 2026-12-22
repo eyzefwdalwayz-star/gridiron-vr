@@ -1658,7 +1658,7 @@ function styleCity(k0,base=0,o={}){let sd=o.seed||77;const r=()=>(sd=(sd*16807)%
 function styleCityTint(k){const m=STYC.m,K=STYSKY[k];if(!m||!m.parent||!K)return;const L=m.userData.lay,C=m.geometry.attributes.color,h=new THREE.Color(K.hz),A=K.city.map(c=>new THREE.Color(c)),c=new THREE.Color();
   for(let i=0;i<C.count;i++){c.copy(h).lerp(A[L[i*2]],0.35+0.65*Math.min(1,L[i*2+1]*1.6));C.setXYZ(i,c.r,c.g,c.b)}C.needsUpdate=true}
 // performance mode: hide the whole stadium (stands, crowd, boards, sidelines, towers) and keep the field and the sky. Only on this headset.
-function applyPerf(){const off=!!S.perfMode&&!WOPT.arena;for(const o of STAD)o.visible=!off;const noCrowd=off||!!S.crowdOff;try{if(FLASH)FLASH.visible=!noCrowd}catch(e){}for(const m of crowdMeshes)if(noCrowd)m.visible=false;else if(!m.userData.off&&!m.userData.kind)m.visible=true;if(typeof CHEER!=='undefined'&&CHEER&&CHEER.g)CHEER.g.visible=!off}
+function applyPerf(){const off=!!S.perfMode&&!WOPT.arena;for(const o of STAD)o.visible=!off;const noCrowd=off||!!S.crowdOff;try{if(FLASH)FLASH.visible=!noCrowd}catch(e){}for(const m of crowdMeshes)if(noCrowd)m.visible=false;else if(!m.userData.off&&!m.userData.kind)m.visible=true;}
 // time of day, only for you: swaps the sky and the light; 'match' keeps what the match was set to
 const TODP={day:{k:'day',sun:3.0,c:0xfff1dc,h:0.6,e:0.95},afternoon:{k:'clear',sun:2.6,c:0xffd2a0,h:0.55,e:1.0},sunset:{k:'dusk',sun:3.0,c:0xffc08a,h:1.25,e:1.2},night:{k:'night',sun:1.5,c:0xdfe6ff,h:0.5,e:1.05}};
 function applyTod(){if(!sky||!sun||!HEMI||WOPT.arena||INDOORV(G.venue))return;
@@ -2266,28 +2266,6 @@ function bakedMesh(list){if(!list.length)return new THREE.Mesh(new THREE.BufferG
 // look -> player-model colours
 function boyLook(l){const pads=!!l.pads;return{coach:!pads||!l.helmet,jersey:l.shirt,sleeve:l.shirt,trim:pads?'#ffffff':l.shirt,pants:l.pants,sock:l.sock||l.pants,cleat:l.shoe||'#151515',sole:'#111',skin:l.skin,glove:l.glove||l.skin,
   hair:l.hair||HAIR[0],hstyle:l.hstyle||(l.cap?'short':['short','fade','buzz','curly','bald'][(Math.abs((l.skin||'').charCodeAt(2)*7+(l.shirt||'').length*3))%5]),beard:!!l.beard,helm:l.helmetC||l.shirt,stripe:'#ffffff',letter:S.home[0].toUpperCase(),cap:l.cap,num:0,name:''}}
-// ---------- cheerleaders: an animated squad with pom-poms, routines that get bigger the louder the stadium gets
-let CHEER=null;
-function buildCheer(spots,yaw){CHEER={list:[],t:0,mv:0};const pmC=new THREE.MeshStandardMaterial({color:S.homeColor,roughness:1}),pmW=new THREE.MeshStandardMaterial({color:0xf4f4f4,roughness:1}),pg=new THREE.IcosahedronGeometry(0.12,1);
-  spots.forEach(([x,z],i)=>{const sk=SKIN[(rnd()*5)|0],hair=HAIR[(rnd()*HAIR.length)|0];
-    const m=makeModelMann({pom:true,coach:true,jersey:S.homeColor,sleeve:S.homeColor,trim:'#ffffff',pants:'#f4f4f4',sock:'#f4f4f4',cleat:'#f4f4f4',sole:'#ddd',skin:sk,glove:sk,hair,num:0,name:''}),u=m.userData;
-    m.scale.setScalar(0.94);const pt=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),padMat(hair));pt.position.set(0,0.2,0.1);pt.scale.set(1,1.6,1);u.head.add(pt);// ponytail
-    const bow=new THREE.Mesh(BOX,padMat(S.homeColor));bow.scale.set(0.09,0.04,0.02);bow.position.set(0,0.24,0.07);u.head.add(bow);
-    for(const[el,s]of[[u.elL,1],[u.elR,-1]]){const p=new THREE.Mesh(pg,i%2?pmW:pmC);p.position.set(s*0.02,-0.33,-0.04);p.scale.set(1,1.15,1);el.add(p)}
-    m.position.set(x,0,z);m.rotation.y=yaw;scene.add(m);CHEER.list.push({m,u,ph:i*0.12,x,z,yaw})})}
-function cheerTick(dt){if(!CHEER)return;const C=CHEER,c=crowdLvl;C.t+=dt;
-  if(C.t>(C.next||0)){C.next=C.t+(c>0.45?2.4:3.6);C.mv=c>0.5?[3,4,5][(rnd()*3)|0]:[0,1,2][(rnd()*3)|0]}// 0 sway, 1 clap, 2 high-V, 3 kick line, 4 jumps, 5 punches
-  const beat=C.t*(c>0.45?2.6:1.7)*Math.PI;
-  const T=C._T||(C._T={});for(const d of C.list){const u=d.u,b=beat-d.ph*6,s=Math.sin(b),a=Math.abs(s);T.shL=0.1;T.shR=0.1;T.shLz=0;T.shRz=0;T.elL=0.3;T.elR=0.3;T.hipLx=0;T.hipRx=0;T.kneeL=-0.05;T.kneeR=-0.05;T.ry=0;T.lean=0;T.twist=0;
-    switch(C.mv){case 0:Object.assign(T,{shLz:0.5,shRz:-0.5,elL:1.6,elR:1.6,shL:0.2,shR:0.2,twist:s*0.18,kneeL:-0.1-0.15*a,kneeR:-0.1-0.15*(1-a)});break;// pom-poms on the hips, swaying
-      case 1:Object.assign(T,{shL:1.25,shR:1.25,elL:0.9+0.5*a,elR:0.9+0.5*a,shLz:-0.3*a,shRz:0.3*a});break;// clapping
-      case 2:Object.assign(T,{shL:2.75,shR:2.75,shLz:-0.45-0.15*a,shRz:0.45+0.15*a,elL:0.05,elR:0.05,ry:0.05*a});break;// high V
-      case 3:{const k=Math.max(0,s);Object.assign(T,{hipRx:k*1.9,kneeR:-0.05,shL:1.5,shR:1.5,shLz:-1.2,shRz:1.2,elL:0.1,elR:0.1,lean:-0.1*k});break}// kick line
-      case 4:{const j=Math.max(0,s);Object.assign(T,{ry:j*0.42,hipLx:j*0.9,hipRx:j*0.9,kneeL:-j*1.6,kneeR:-j*1.6,shL:2.8,shR:2.8,shLz:-0.6*j,shRz:0.6*j,elL:0.05,elR:0.05});break}// toe-touch jumps
-      case 5:Object.assign(T,s>0?{shR:2.9,elR:0.05,shRz:0.25,shL:0.4,shLz:0.5,elL:1.5}:{shL:2.9,elL:0.05,shLz:-0.25,shR:0.4,shRz:-0.5,elR:1.5});break}// punches
-    const k=Math.min(1,dt*12);u.shL.rotation.x=lerp(u.shL.rotation.x,T.shL,k);u.shR.rotation.x=lerp(u.shR.rotation.x,T.shR,k);u.shL.rotation.z=lerp(u.shL.rotation.z,T.shLz,k);u.shR.rotation.z=lerp(u.shR.rotation.z,T.shRz,k);
-    u.elL.rotation.x=lerp(u.elL.rotation.x,T.elL,k);u.elR.rotation.x=lerp(u.elR.rotation.x,T.elR,k);u.hipL.rotation.x=lerp(u.hipL.rotation.x,T.hipLx,k);u.hipR.rotation.x=lerp(u.hipR.rotation.x,T.hipRx,k);
-    u.kneeL.rotation.x=lerp(u.kneeL.rotation.x,T.kneeL,k);u.kneeR.rotation.x=lerp(u.kneeR.rotation.x,T.kneeR,k);u.root.position.y=lerp(u.root.position.y,T.ry,k);u.body.rotation.x=lerp(u.body.rotation.x,T.lean,k);u.body.rotation.y=lerp(u.body.rotation.y,T.twist,k)}}
 // ---------- controller rumble
 function buzz(which,amp,ms){if(!xrOn||G.ffw)return;const d=domCtrl(),list=which==='both'?ctrls:which==='dom'?[d]:which==='off'?ctrls.filter(s=>s!==d):[which];
   for(const s of list)try{const g=s?.src?.gamepad;if(g?.hapticActuators?.[0]?.pulse)g.hapticActuators[0].pulse(Math.min(1,amp),ms);else g?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:amp,weakMagnitude:amp})}catch(e){}}
@@ -2322,15 +2300,10 @@ function fieldEdgeAO(){const e=HW*YD,zf=zOf(110),zn=zOf(FS.y0),L=zn-zf,zc=(zn+zf
   const m=groundAO([[-o,zc,11,L+30],[o,zc,11,L+30],[0,zf-9,2*o+11,11],[0,zn+9,2*o+11,11]],'rect',0.3);if(m)m.material.map=aoTexK('rect')}
 // the two benches of players and coaches are one baked model per pair of team colours: kept, so the next game with the same
 // teams (a rematch, the lobby again) doesn't sculpt all ~200 of them over again
-// each team's bench is kept by its colours (and the camera crew once), so a new opponent only builds their half
-const SLC=new Map();
-function slGet(k){const m=SLC.get(k);if(m){SLC.delete(k);SLC.set(k,m)}return m}
-function slPut(k,m){SLC.set(k,m);while(SLC.size>(QUEST?5:8))SLC.delete(SLC.keys().next().value)}
+// benches, coolers, tents and the chains. No people stand here: frozen figures looked wrong up close and cost time to build and draw
 function buildSidelinesPro(){
-  const slb=[QUEST,HW,YD].join('|'),parts=[];let baked=[],slHit=false;
-  const bucket=k=>{const h=slGet(slb+'|'+k);slHit=!!h;baked=[];parts.push({k:slb+'|'+k,h,list:baked})};
-  const props=[],people=[],e=HW*YD,bk=(l,M)=>{if(!slHit){LKPH=l.pads?0.05+rnd()*0.95:0;bakePerson(boyLook(l),l.pose,M,baked,l.hold||(l.pose==='helmet'?'helmet':l.pose==='board'?'board':null));LKPH=0}};
-  for(const side of[-1,1]){bucket(side<0?'H'+S.homeColor:'A'+AWAY.color);
+  const props=[],e=HW*YD;
+  for(const side of[-1,1]){
     const home=side<0,col=home?S.homeColor:AWAY.color,face=side<0?-Math.PI/2:Math.PI/2,x0=side*(e+5.0),yw=side<0?Math.PI:0;
     for(const zz of[-9,0,9])propParts(props,'bench',x0,zz,yw,col);groundAO([[x0,0,2.4,26]],'rect',0.45);
     propParts(props,'cooler',side*(e+5.6),-15.5,yw);propParts(props,'cups',side*(e+5.6),14.5,yw);propParts(props,'bottles',side*(e+3.2),-6,yw);propParts(props,'bottles',side*(e+3.2),7,yw);
@@ -2340,16 +2313,8 @@ function buildSidelinesPro(){
     if(home){for(const zz of[26,30])props.push([CYL,'#2b2f36',M4(-(e+5.2),1.4,zz,0.04,2.8,0.04)]);props.push([CYL,'#2b2f36',M4(-(e+5.2),2.8,28,0.04,4,0.04,Math.PI/2,0,0)]);
       const nt=canvasTex(64,64,(x)=>{x.strokeStyle='rgba(20,20,20,.9)';x.lineWidth=2;for(let i=0;i<64;i+=8){x.strokeRect(i,0,1,64);x.strokeRect(0,i,64,1)}});nt.wrapS=nt.wrapT=THREE.RepeatWrapping;nt.repeat.set(8,5);
       const net=new THREE.Mesh(new THREE.PlaneGeometry(4,2.8),new THREE.MeshBasicMaterial({map:nt,transparent:true,alphaTest:0.3,side:THREE.DoubleSide}));net.position.set(-(e+5.2),1.4,28);net.rotation.y=Math.PI/2;scene.add(net)}
-    const look=(o)=>Object.assign({skin:SKIN[(rnd()*SKIN.length)|0],hair:HAIR[(rnd()*HAIR.length)|0],beard:rnd()<0.4},o);
-    const nSL=QUEST?6:22;for(let i=0;i<nSL;i++){const zz=-12+i*(25.3/nSL)+(rnd()-0.5)*0.4,xx=side*(e+3.1+rnd()*1.6),hold=rnd()<0.3;
-      bk(look({pads:true,shirt:home?S.homeColor:'#f4f4f4',pants:home?'#ebe6d8':'#d3d3d3',sock:col,shoe:'#f0f0f0',glove:home?'#f0f0f0':'#151515',
-        helmet:hold?null:col,helmetC:col,pose:hold?'helmet':rnd()<0.3?'crossed':rnd()<0.3?'hips':'stand'}),placeM(xx,zz,face+(rnd()-0.5)*0.6))}
-    for(let i=0;i<(QUEST?2:4);i++)bk(look({shirt:col,pants:'#cbb894',shoe:'#1a1a1a',cap:col,headset:true,pose:i===0?'board':rnd()<0.5?'crossed':'stand'}),placeM(side*(e+1.9+rnd()*0.6),-6+i*4,face+(rnd()-0.5)*0.5));
-    for(let i=0;i<3;i++)bk(look({shirt:'#2b2f36',pants:'#1d1d1d',shoe:'#1a1a1a',cap:'#2b2f36',pose:'stand'}),placeM(side*(e+4.8),-19+i*1.2,face));
-    bk(look({shirt:'#3a3f46',pants:'#1d1d1d',shoe:'#1a1a1a',cap:'#111',headset:true,pose:'pole'}),placeM(side*(e+2.4),home?14.9:-14.9,face));
   }
-  bucket('cam');for(const z of[-1,1])for(const xx of(QUEST?[-10,10]:[-14,-7,7,14]))bk({skin:SKIN[(rnd()*SKIN.length)|0],shirt:'#c9b98f',pants:'#2b2f36',shoe:'#1a1a1a',cap:'#111',pose:'kneel',hold:'cam'},placeM(xx,z*(60*YD+3.5),z>0?0:Math.PI));
-  scene.add(Object.assign(new THREE.Mesh(merged(props),VC),{castShadow:!QUEST,receiveShadow:true}));if(people.length)peopleMesh(people);for(const P of parts){const bm=P.h||(P.list.length?bakedMesh(P.list):null);if(bm){scene.add(bm);if(!P.h)slPut(P.k,bm)}}
+  scene.add(Object.assign(new THREE.Mesh(merged(props),VC),{castShadow:!QUEST,receiveShadow:true}));
   // team-area lines
   const lm=new THREE.MeshBasicMaterial({color:0xf4f4f4});for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.PlaneGeometry(0.1,46),lm);l.rotation.x=-Math.PI/2;l.position.set(s*(HW*YD+1.8),0.004,0);scene.add(l)}
   // chain crew (moves every play)
@@ -2358,8 +2323,6 @@ function buildSidelinesPro(){
   for(const t of[rear,front]){const top=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.3,0.06),std('#ff6a13',0.5));top.position.y=2.25;t.add(top)}
   const cv=document.createElement('canvas');cv.width=64;cv.height=64;const dtex=new THREE.CanvasTexture(cv);dtex.colorSpace=THREE.SRGBColorSpace;
   const dbox=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.32,0.32),new THREE.MeshBasicMaterial({map:dtex}));dbox.position.y=2.3;box.add(dbox);
-  const crew=s=>{if(false){const m=new THREE.Mesh(merged(personParts({skin:SKIN[0],shirt:'#f2c230',pants:'#1d1d1d',shoe:'#111',cap:'#111',pose:'pole'},MT(0.45,0,0,0,Math.PI/2,0))),VC);return m}const L=[];bakePerson(boyLook({skin:SKIN[(rnd()*SKIN.length)|0],shirt:'#f2c230',pants:'#1d1d1d',shoe:'#111',cap:'#111'}),'pole',MT(0.45,0,0,0,Math.PI/2,0),L);const m=bakedMesh(L);m.castShadow=true;return m};
-  rear.add(crew());front.add(crew());box.add(crew());
   const chainLine=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.02,1),std('#c0c0c0',0.4,0.8));chainLine.position.y=0.6;g.add(rear,front,box,chainLine);
   g.position.x=HW*YD+1.4;scene.add(g);chainCrew={g,rear,front,box,chainLine,cv,dtex};
   // sky camera on cables
@@ -2628,7 +2591,7 @@ function buildHSScenery(r2,hz){
   const path=trackShape(r2+4.5,hz).getSpacedPoints(70);path.forEach(p=>{if(rnd()<0.55&&!(Math.abs(p.x)>40&&Math.abs(p.y)<56))groups.shrub.push([p.x,-p.y,0.6+rnd()*0.6])});
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),E=new THREE.Euler(),tint=new THREE.Color(),mat=QUEST?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95});
   const leafMat=(QUEST?new THREE.MeshLambertMaterial({map:LEAFTEX,alphaTest:0.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:LEAFTEX,alphaTest:0.45,side:THREE.DoubleSide,roughness:0.85}));
-  for(const k in groups){const list=groups[k];if(!list.length)continue;const im=new THREE.InstancedMesh(TREEGEO[k],mat,list.length),lc=TREECARDS[k]?new THREE.InstancedMesh(TREECARDS[k],leafMat,list.length):null;
+  for(const k in groups){const list=groups[k];if(!list.length)continue;const im=new THREE.InstancedMesh(treeFar(k),mat,list.length),lc=TREECARDS[k]?new THREE.InstancedMesh(TREECARDS[k],leafMat,list.length):null;
     list.forEach(([x,z,s],i)=>{q.setFromEuler(E.set(0,rnd()*6.28,0));m.compose(new THREE.Vector3(x,0,z),q,new THREE.Vector3(s*(0.9+rnd()*0.2),s,s*(0.9+rnd()*0.2)));im.setMatrixAt(i,m);
       const yel=rnd()<0.12;tint.setHSL(yel?0.16+rnd()*0.04:0.24+(rnd()-0.5)*0.06,0.25+rnd()*0.25,0.78+rnd()*0.22);im.setColorAt(i,tint);if(lc){lc.setMatrixAt(i,m);lc.setColorAt(i,tint)}});
     im.castShadow=k==='shrub';im.userData.cut=1;if(lc)lc.userData.cut=1;scene.add(im);if(lc)scene.add(lc)}
@@ -2823,6 +2786,8 @@ const TREEGEO=(()=>{
   const poplar=mergeGeometries([trunk(1.8,0.22),blob(1.05,2,24,'#4c7a33',M4(0,4.6,0,1,3.1,1)),blob(0.8,2,25,'#548439',M4(0.2,7.6,0.1,1,1.6,1))]);
   return{oak,round,pine:pineG,shrub,birch,poplar};
 })();
+// the same trees with far fewer triangles, for the woods 70 m and more from the field (headset only; bushes stand close, so they keep theirs)
+const TREEFAR={};function treeFar(k){if(!QUEST||k==='shrub')return TREEGEO[k];if(!TREEFAR[k]){let g=TREEGEO[k];for(let c=0.6;c<1.3;c+=0.15){g=clusterSimplify(TREEGEO[k],c);if(g.index.count<1050)break}g.computeVertexNormals();TREEFAR[k]=g}return TREEFAR[k]}
 function buildTrees(r2,hz,avoid){
   const mat=QUEST?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95}),groups={oak:[],round:[],pine:[],shrub:[]};
   for(let i=0;i<(QUEST?140:230);i++){/* Quest: fewer trees in the ring, simpler lighting */const a=rnd()*Math.PI*2,r=92+rnd()*85,x=Math.cos(a)*r*0.8,z=Math.sin(a)*r;if(avoid?avoid(x,z):(z>84&&Math.abs(x)<108))continue;
@@ -2830,7 +2795,7 @@ function buildTrees(r2,hz,avoid){
   const path=r2?trackShape(r2+4.5,hz).getSpacedPoints(70):[];path.forEach((p,i)=>{if(rnd()<0.55&&!(Math.abs(p.x)>40&&Math.abs(p.y)<56))groups.shrub.push([p.x*1.0,-p.y,0.6+rnd()*0.6])});
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),E=new THREE.Euler(),tint=new THREE.Color();
   const leafMat=(QUEST?new THREE.MeshLambertMaterial({map:LEAFTEX,alphaTest:0.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:LEAFTEX,alphaTest:0.45,side:THREE.DoubleSide,roughness:0.85}));
-  for(const k in groups){const list=groups[k];if(!list.length)continue;const im=new THREE.InstancedMesh(TREEGEO[k],mat,list.length),lc=TREECARDS[k]?new THREE.InstancedMesh(TREECARDS[k],leafMat,list.length):null;
+  for(const k in groups){const list=groups[k];if(!list.length)continue;const im=new THREE.InstancedMesh(treeFar(k),mat,list.length),lc=TREECARDS[k]?new THREE.InstancedMesh(TREECARDS[k],leafMat,list.length):null;
     list.forEach(([x,z,s],i)=>{q.setFromEuler(E.set(0,rnd()*6.28,0));m.compose(new THREE.Vector3(x,0,z),q,new THREE.Vector3(s*(0.9+rnd()*0.2),s,s*(0.9+rnd()*0.2)));im.setMatrixAt(i,m);
       tint.setHSL(0.25+(rnd()-0.5)*0.05,0.25+rnd()*0.2,0.82+rnd()*0.18);im.setColorAt(i,tint);if(lc){lc.setMatrixAt(i,m);lc.setColorAt(i,tint)}});
     im.castShadow=k==='shrub';im.userData.cut=1;if(lc)lc.userData.cut=1;scene.add(im);if(lc)scene.add(lc)}
@@ -3521,7 +3486,7 @@ function buildRoof(){const pre_=new Set(scene.children),W_=vWall('roof'),X=W_.x,
     const a=-0.6+i*0.55+(i>2?2.2:0),d=X+62+i%2*18,m=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:tx,toneMapped:!night}));m.position.set(Math.sin(a)*d*1.1,-8-rnd()*18+(i%3)*9,-Math.cos(a)*d*1.4);m.lookAt(0,m.position.y,0);scene.add(m)});
   for(const o of scene.children)if(!pre_.has(o))o.position.z+=ZC}
 function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=null;GD.fy=0;{const hs_=!!opt.empty,v_=hs_?'hs':(S.venue||'pro');gdLayout(v_)}
-  CHEER=null;const hs=!!opt.empty,v=hs?'hs':(S.venue||'pro'),dome=INDOORV(v),roofV=v==='roof';setFieldSize(v);G.venue=v;CRW.vs={pro:1,dome:1.2,college:1.05,hs:0.5,indoor:0.001,roof:0.001}[v]||1;
+  const hs=!!opt.empty,v=hs?'hs':(S.venue||'pro'),dome=INDOORV(v),roofV=v==='roof';setFieldSize(v);G.venue=v;CRW.vs={pro:1,dome:1.2,college:1.05,hs:0.5,indoor:0.001,roof:0.001}[v]||1;
   const night=!hs&&!dome&&S.wx==='night',wet=!hs&&!dome&&S.prec==='rain',dusk=!hs&&!dome&&S.wx==='dusk',snow=!hs&&!dome&&S.prec==='snow';VC.roughness=wet?0.42:0.62;BOYM.roughness=wet?0.45:0.72;FLASH=null;
   shadowsOn=S.gfx==='high'||(S.gfx==='auto'&&(QUEST||xrOn||!MOBILE))/* standalone headsets: no real-time shadow pass on Regular (every player drawn twice); the soft pools under them stay */;SHL.key=null;
   gpuDrop(scene);scene.clear();VEN.fx.length=0;CITYTOPS.length=0;scene.add(rig);crowdMeshes=[];chainCrew=null;skycam=null;ribbon=null;FLAG=null;
@@ -3555,7 +3520,7 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
   if(FS.y0<=-10)goalpost(-10);if(v!=='backyard')goalpost(110);if(!['backyard','beach','cage','roof'].includes(v))try{fieldEdgeAO()}catch(e){}
   pylonsBuild();try{jcCartsBuild()}catch(e){console.warn('carts',e)}
   const preStad=new Set(scene.children);const dens=S.gfx==='perf'?(QUEST?0.045:0.18):S.gfx==='high'?(QUEST?0.2:0.75):QUEST?0.09:(xrOn||MOBILE)?0.3:0.75;
-  if(v==='hs'){buildHS(hs,dens*0.75);if(!hs){buildSidelinesPro();buildCheer([...Array(8)].map((_,i)=>[-(HW*YD+8.7),-10.5+i*3]),-Math.PI/2);if(skycam)skycam.anchors=[[-58,25,-36],[58,25,-36],[-58,25,36],[58,25,36]]}}
+  if(v==='hs'){buildHS(hs,dens*0.75);if(!hs){buildSidelinesPro();if(skycam)skycam.anchors=[[-58,25,-36],[58,25,-36],[-58,25,36],[58,25,36]]}}
   else{
     const apron=grassMat(snow?'#e9eef1':wet?'#a9c29f':'#cfe5bc',3,false);
     if(FS.k==='full')for(const s of[-1,1]){const a=new THREE.Mesh(new THREE.PlaneGeometry(6.4,124*YD),apron);a.rotation.x=-Math.PI/2;a.position.set(s*(HW*YD+3.2),-0.01,0);a.receiveShadow=true;scene.add(a)}
@@ -3564,7 +3529,7 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
     for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(0.3,1.1,116),std('#2a2f36'));w.position.set(s*(HW*YD+6.6),0.55,0);scene.add(w);
       const ad=new THREE.Mesh(adGeo(114,1.0),adM);ad.position.set(s*(HW*YD+6.44),0.55,0);ad.rotation.y=-s*Math.PI/2;scene.add(ad)}
     for(const z of[-1,1])for(const[a,b]of[[-23,23]]){const ad=new THREE.Mesh(adGeo(b-a,1.0),adM);ad.position.set((a+b)/2,0.55,z*(60*YD+7.9));ad.rotation.y=z>0?Math.PI:0;scene.add(ad)}
-    buildSidelinesPro();{const e=HW*YD,sp=[];for(const sz of[-1,1])for(let i=0;i<4;i++)sp.push([-(e+4.3),sz*(32.5+i*3.1)]);buildCheer(sp,-Math.PI/2)}}
+    buildSidelinesPro();}
     if(NOCROWD(v)){}
     else if(v==='dome'){buildBowl(dens,{dome:true});buildBoards();buildDome();buildSkyline();if(skycam)skycam.anchors=[[-40,44,-80],[40,44,-80],[-40,44,80],[40,44,80]]}
     else if(v==='college'){buildBowl(dens*0.85,{rows:34,rise:0.5,upper:false,roof:false,farEnd:false,college:true});buildBoards({ends:[-1],z:e=>e*(BOWL.Z0+12)});const an=buildTowers(night||dusk);if(skycam)skycam.anchors=an;buildCampus()}
@@ -7681,7 +7646,7 @@ function tick(dt){
   if(G.poss==='away'&&G.state==='presnap'&&G.down>=3&&!S.demo){G.chT=(G.chT||0)-dt;if(G.chT<=0){G.chT=1.44;if(!BRD.fx||G.now-BRD.fx.t0>BRD.fx.dur-0.2)boardFx((G.chF=!G.chF)?'noise':'defense',4.3);if(!crowdShot('chant',0.8,1)){clap(true);setTimeout(()=>clap(false),620)}cheer(0.32,1.5)}}
   updateConfetti(dt);flagTick(dt);
   const crowdK=Math.min(1,dt*2);if(crowdHold>0)crowdHold-=dt;else crowdTgt=lerp(crowdTgt,0.1,dt*0.5);crowdLvl=lerp(crowdLvl,crowdTgt,crowdK);
-  if(crowdG)crowdG.gain.setTargetAtTime(S.crowdSndOff?0:(CRW.vs||1)*JC.g.hush,AC.currentTime,0.3);crowdMix(dt);cheerTick(dt);
+  if(crowdG)crowdG.gain.setTargetAtTime(S.crowdSndOff?0:(CRW.vs||1)*JC.g.hush,AC.currentTime,0.3);crowdMix(dt);
   if(G.state==='live'&&ball.state==='air'&&G.poss==='home'){if(CRW.airT==null)CRW.airT=G.now;crowdTgt=Math.max(crowdTgt,0.14+Math.min(0.32,(G.now-CRW.airT)*0.16));crowdHold=Math.max(crowdHold,0.3)}else CRW.airT=null;// the stadium rises while your pass hangs in the air
   if(G.state==='live'&&ball.state==='carried'&&ball.carrier&&ball.carrier.team==='O'){const c=ball.carrier,togo=100-yOf(c.z),sp=Math.hypot(c.vx,c.vz);
     if(togo<30&&sp>3.5){const k=(30-togo)/30;crowdTgt=Math.max(crowdTgt,(G.poss==='home'?0.28:0.18)+k*(G.poss==='home'?0.5:0.22));crowdHold=Math.max(crowdHold,0.4)}}// the stadium rises as he closes on the end zone
@@ -9238,7 +9203,7 @@ function netClientAmb(dt){const g=NM.last&&NM.last.g,live=!!(g&&g[8]),pres=!!(g&
   updateConfetti(dt);flagTick(dt);if(NM.toR!=null){G.timeouts=NM.toR;G.toB=NM.toB}
   if(pres&&!NM.ambP){for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;if(TEE.m)TEE.m.visible=false}NM.ambP=pres;if(live&&TEE.m)TEE.m.visible=false;
   if(crowdHold>0)crowdHold-=dt;else crowdTgt=lerp(crowdTgt,0.1,dt*0.5);crowdLvl=lerp(crowdLvl,crowdTgt,Math.min(1,dt*2));
-  if(crowdG)crowdG.gain.setTargetAtTime(S.crowdSndOff?0:(CRW.vs||1),AC.currentTime,0.3);crowdMix(dt);cheerTick(dt);
+  if(crowdG)crowdG.gain.setTargetAtTime(S.crowdSndOff?0:(CRW.vs||1),AC.currentTime,0.3);crowdMix(dt);
   if(live&&st===1){if(CRW.airT==null)CRW.airT=G.now;crowdTgt=Math.max(crowdTgt,0.14+Math.min(0.32,(G.now-CRW.airT)*0.16));crowdHold=Math.max(crowdHold,0.3)}else CRW.airT=null;
   if(live&&st===3){const b=ballMesh.position,togo=100-yOf(b.z);if(togo<30&&NM.ambZ!=null&&Math.abs(b.z-NM.ambZ)>3*dt){crowdTgt=Math.max(crowdTgt,0.2+(30-togo)/30*0.45);crowdHold=Math.max(crowdHold,0.4)}NM.ambZ=b.z}
   const cb=clamp((crowdLvl-0.15)*3,0,1);CRWU.t.value=G.now;CRWU.k.value=cb;if(FLASH){const u=FLASH.material.uniforms;u.t.value=G.now;u.k.value=cb;u.sc.value=PFX.pts.material.uniforms.sc.value}
