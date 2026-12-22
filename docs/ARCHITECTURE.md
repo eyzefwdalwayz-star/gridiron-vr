@@ -67,3 +67,7 @@ The profile is saved by `profSave()`. Never drop or rename saved fields; convert
 ## Drawing other real players (`peerPose`)
 
 `peerFilt` smooths the head in field coordinates and each hand as an offset from the head. `peerPose` then plays the running animation (`animModel`), keeps those arms in `p.aq`, bends for a real crouch only when the player is not running (`p.mv`, `p.low`), and aims the arms at the real hands with `armIK`. `p.w7` / `p.w14` fade each arm between the real hand and the running swing. `R[7..9]` and `R[14..16]` end up as the drawn hand positions, which is also where a carried ball is put.
+
+## Street wear
+
+`makeModel(o)` runs `street(o)` when `streetOn()` is true (a street venue in a match, or the Plaza). It returns a new look with `o.cz` = {top, bot, hat, chain, shoe, sock, sk, tb}. `o.cas` (set in `applyProf`) holds a real player's picks; without it the outfit is worked out from the number and looks. A look that already has `cz` is left alone, so looks sent by the room maker arrive unchanged. `mannParts0` builds the shapes (`CZ`), `streetShoe` the footwear, `streetTop` the print. The player's own headset body (`vrbBuild`) and lobby bodies (`peerModel`) rebuild when `streetOn()` changes. Below `MLO` 0.95 (players on the field) shoes use fewer slices than in the shop.

@@ -15,6 +15,14 @@ How other real players look when they run online (owner: "it looked like a Narut
 - When a player runs with the stick and just lets their hands rest, the arms pump with the stride. Reaching, lifting, gripping or swinging a hand makes it their real hand again.
 - Running one way while looking another (back for the ball) keeps the hips and shoulders on the run; only the head looks back.
 
+Street wear at the Backyard, Beach, Street Cage, Rooftop and Plaza (the stadiums stay in full uniform):
+
+- Shop group "Street wear": tops, shorts and joggers, shoes (sneakers, slides, strap sandals, foam clogs), socks, hats, chains. Tops, bottoms, shoes, socks and most hats come in any of 16 colours, picked with the colour buttons before or after buying (`SHOPCOL`, saved as `PROF.equip.<category>C`, sent to other players with the rest of `equip`).
+- Sides are told apart by a team-colour band on both arms, and by the computer's players wearing dark tops on one side and light tops on the other. Clothes themselves are not locked to team colours (owner's decision).
+- Computer players' socks are black or white everywhere, uniforms included. Real players can pick any colour.
+- Shoes are their own models (`streetShoe`), not cleats without studs.
+- Cost: about 12% more triangles per near player than a uniform, same number of draw calls; these venues draw no crowd.
+
 ## In build g422
 
 | Work | State |
@@ -113,7 +121,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
-- **g424:** how real players look running online.
+- **g424:** how real players look running online; street wear.
 - **g423:** bug hunt, "5th down" fixed.
 - **g422:** adapting defense, jams, bait, fakes, flattening blocks, more tackles, player noises removed.
 - **g421:** people removed from the sidelines.
