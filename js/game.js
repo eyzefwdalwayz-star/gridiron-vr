@@ -3555,7 +3555,7 @@ function cpxTick(dt){celFxTick(dt);for(let i=CPX.length-1;i>=0;i--){const f=CPX[
   if(HITP.t>0){HITP.t-=dt;vig.visible=true;vig.material.opacity=Math.max(0,HITP.t/0.28)*0.55;if(HITP.t<=0){vig.material.opacity=0;vig.visible=false}}}
 function tdCelebrate(sc){if(G.ffw)return;const cols=[S.homeColor,'#ffffff',G.poss==='home'?S.homeColor:AWAY.color,'#ffd84a'],ez=Math.sign(sc&&sc.mesh?sc.mesh.position.z:-1)||-1,hs=S.venue==='hs'||NOCROWD(S.venue),R=hs?38:62,H=hs?22:40;
   for(let i=0;i<(PLO()?5:9);i++){const x=(rnd()*2-1)*R*0.8,z=ez*(R*0.9+rnd()*12),from=new THREE.Vector3(x,hs?2:H*0.55,z),to=new THREE.Vector3(x*0.7,H+rnd()*12,z*0.82);rocket(from,to,[cols[i%cols.length],cols[(i+1)%cols.length],'#ffffff'],0.15+i*0.32+rnd()*0.2)}
-  const c=sc&&sc.mesh?sc.mesh.position:new THREE.Vector3(0,0,ez*40);
+  const c=sc&&sc.mesh?sc.mesh.position:new THREE.Vector3(0,0,ez*40);if(sc){const tc=G.poss==='home'?S.homeColor:AWAY.color;styleBurst(c.x,1.4,c.z,tc,1.7);setTimeout(()=>{if(worldBuilt&&G.state!=='menu')styleRing(c.x,0.05,c.z,tc,0.4,8,1,1)},160)}
   setTimeout(()=>{if(G.state==='menu')return;for(let k=0;k<(PLO()?2:4);k++)burst({pos:new THREE.Vector3(c.x+(rnd()*2-1)*6,14+rnd()*4,c.z+(rnd()*2-1)*6),n:PLO()?110:200,cols,spd:3,life:6,size:0.09,grav:0.55,drag:0.985,flut:true,up:0.5})},250)}
 /* sacks, picks, fumbles and long gains get their own moment: the call-out, a ring off the turf, confetti in the team's colours,
    the man who made it celebrating, flames behind the end line for the biggest ones */
@@ -3564,15 +3564,25 @@ function flameJets(sd,n=6){if(G.ffw)return;const z=zOf(sd>0?112.5:-12.5),xs=[-0.
   if(!PFX.pts.parent)scene.add(PFX.pts);f();thud(0.5,70,{x:0,y:2,z})}
 function hypeCall(word,p,team,k){if(G.ffw||!p||!worldBuilt)return;const home=team==='home',c=home?S.homeColor:AWAY.color,me=p.isUser||(p===QB&&!QB.ai),at=me?headPos():{x:p.x,z:p.z};
   tdCallout(p,me?'BY YOU':`#${p.num} ${p.name||''}`,word,home?'#ffd84a':'#ffffff');
-  setTimeout(()=>{if(!worldBuilt||G.state==='menu')return;celFx('ring',at);if(home||me)burst({pos:new THREE.Vector3(at.x,2.6,at.z),n:PLO()?70:150,cols:[c,'#ffffff',c],spd:4.4,life:3,size:0.06,grav:1.6,drag:0.975,flut:true,up:2.4});if(k>1)flameJets(at.z<0?1:-1,3)},120);
+  setTimeout(()=>{if(!worldBuilt||G.state==='menu')return;celFx('ring',at);styleBurst(at.x,1.3,at.z,c,k>1?1.25:1);if(home||me)burst({pos:new THREE.Vector3(at.x,2.6,at.z),n:PLO()?70:150,cols:[c,'#ffffff',c],spd:4.4,life:3,size:0.06,grav:1.6,drag:0.975,flut:true,up:2.4});if(k>1)flameJets(at.z<0?1:-1,3)},120);
   if(!p.isUser&&!(p.down>0)){p.act='celebrate';p.celT=0;p.celeb=[4,0,5,1][(rnd()*4)|0]}
   if(home||me){cheer(0.75,3);if(me)buzz('both',0.8,220)}}
 // ---------- your touchdown effect (TD Effects shop): plays round whoever scored when it's your touchdown. Particles only, no lights,
 // nothing in front of your eyes: everything starts at your feet or above your head and moves away from you.
 const CFXL=[];
+// glow pictures shared by every burst: a star of soft streaks, and a ring of light
+const STYFX={};function styleFxTex(k){return STYFX[k]||(STYFX[k]=canvasTex(128,128,x=>{const R=(r,st)=>{const g=x.createRadialGradient(64,64,0,64,64,r);for(const[o,a]of st)g.addColorStop(o,`rgba(255,255,255,${a})`);x.fillStyle=g;x.fillRect(0,0,128,128)};
+  if(k==='ring')R(64,[[0,0],[0.62,0.02],[0.8,0.3],[0.865,1],[0.9,1],[0.94,0.35],[1,0]]);
+  else{R(60,[[0,1],[0.14,0.85],[0.3,0.28],[0.7,0.06],[1,0]]);x.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const a=i/14*Math.PI*2+(i%3)*0.13,l=i%2?62:40,w=i%2?3.4:2.4;x.save();x.translate(64,64);x.rotate(a);const g=x.createLinearGradient(0,0,l,0);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(0.5,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.moveTo(0,-w);x.lineTo(l,0);x.lineTo(0,w);x.fill();x.restore()}}}))}
+// a big moment lights up where it happened: a coloured star of light, a white ring closing round it and sparks. k: size. A few draws for half a second
+function styleBurst(x,y,z,col,k=1){if(G.ffw||!worldBuilt)return;const h=headPos(),nr=Math.hypot(h.x-x,h.z-z)<1.6;// never a flash in your own eyes
+  if(!nr)for(const[c,s,d]of[[col,2.6*k,0.42],['#fff6e0',1.2*k,0.24]]){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:styleFxTex('star'),color:c,transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,toneMapped:false,rotation:Math.random()*3}));m.position.set(x,y,z);m.renderOrder=6;scene.add(m);CFX.push({m,t:0,d,s,fl:1})}
+  styleRing(x,nr?0.06:y-0.25,z,nr?'#ffffff':'#fff2dc',0.25,1.7*k,0.5,1);
+  burst({pos:new THREE.Vector3(x,nr?0.3:y,z),n:Math.round((PLO()?34:60)*k),cols:['#ffffff',col,col,'#ffe9a8'],spd:4.6*k,life:0.8,size:0.1,grav:5,drag:0.95,add:true,day:false,up:1.4})}
+let STYRG=null;function styleRing(x,y,z,c,r0,r1,dur,op){if(!STYRG){STYRG=new THREE.PlaneGeometry(2.26,2.26);STYRG.dispose=()=>{}}const m=new THREE.Mesh(STYRG,new THREE.MeshBasicMaterial({map:styleFxTex('ring'),color:c,transparent:true,opacity:op,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.scale.setScalar(r0);m.renderOrder=5;scene.add(m);CFXL.push({m,t:0,dur,r0,r1,op})}
 function celFx(kind,at){if(!kind||!worldBuilt)return;if(!PFX.pts.parent)scene.add(PFX.pts);const x=at.x,z=at.z,tc=S.homeColor,col=c=>new THREE.Color(c),lo=PLO();
-  const ring=(c,r0,r1,dur,y=0.04,op=0.85)=>{const m=new THREE.Mesh(new THREE.RingGeometry(0.78,1,64),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));
-    m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.scale.setScalar(r0);scene.add(m);CFXL.push({m,t:0,dur,r0,r1,op})};
+  const ring=(c,r0,r1,dur,y=0.04,op=0.85)=>styleRing(x,y,z,c,r0,r1,dur,Math.min(1,op*1.15));
   if(kind==='conf'){burst({pos:new THREE.Vector3(x,2.3,z),n:lo?140:240,cols:[tc,'#ffffff',tc,'#d8d8d8'],spd:4.2,life:3.6,size:0.06,grav:1.6,drag:0.975,flut:true,up:2.6});thud(0.2,300,{x,y:1,z})}
   else if(kind==='smoke'){const c=col(tc),g=col('#a7adb5');for(let i=0;i<(lo?34:56);i++){const a=rnd()*6.283,r=0.35+rnd()*0.5,cc=i%3?c:g;
       PFX.emit(x+Math.cos(a)*r,0.15+rnd()*0.3,z+Math.sin(a)*r,Math.cos(a)*(0.6+rnd()*0.9),0.5+rnd()*1.1,Math.sin(a)*(0.6+rnd()*0.9),cc.r,cc.g,cc.b,0.55,0.3+rnd()*0.25,2.2+rnd()*1.4,2)}thud(0.3,90,{x,y:0.3,z})}
@@ -3593,7 +3603,7 @@ function myTdFx(c){const it=eqC('cfx');if(!it.kind||!c)return;const p=c.mesh?c.m
 function celPreview(){const it=eqC('cfx');if(!it.kind||!worldBuilt)return;const h=headPos();camera.getWorldDirection(_v);_v.y=0;if(_v.lengthSq()<1e-6)_v.set(0,0,-1);_v.normalize();celFx(it.kind,{x:h.x+_v.x*2.6,z:h.z+_v.z*2.6})}
 // a big collision: turf kicked up where they met, the crowd reacts, and if it involved you, a quick dark pulse at the edge of your view and a hard buzz (no camera shake)
 const HITP={t:0};
-function bigHit(pos,me){PFX.turf(pos.x,pos.z,PLO()?16:30,1.6);
+function bigHit(pos,me){PFX.turf(pos.x,pos.z,PLO()?16:30,1.6);styleBurst(pos.x,1.15,pos.z,'#ff9a3a',0.62);
   thud(0.55,70,{x:pos.x,y:1,z:pos.z});cheer(0.6,1.6);if(me&&xrOn){HITP.t=0.28;buzz('both',1,120)}}
 // ---------- touchdown call-out: a big retro banner low in the middle of your view ("TOUCHDOWN" / who scored), and the word floating over the scorer's head
 function txDraw(x,text,cx,top,maxW,maxH,col,left){let sz=Math.floor(maxH*0.8);x.font=`800 ${sz}px ${SPA}`;const w=x.measureText(text).width;if(w>maxW){sz=Math.floor(sz*maxW/w);x.font=`800 ${sz}px ${SPA}`}
@@ -10656,6 +10666,7 @@ for(const[k,list]of Object.entries({
 const TRAILS=[{id:'tr_classic',n:'Classic white',c:['#ffffff']},{id:'tr_team',n:'Team colour',team:1,price:500,fx:'team'},{id:'tr_fire',n:'Fire',c:['#fff2a8','#ff9a2e','#e0301e'],price:900,fx:'fire',w:1.5,add:1},
   {id:'tr_ice',n:'Ice',c:['#ffffff','#9fe6ff','#2f8fff'],price:900,fx:'ice'},{id:'tr_neon',n:'Neon',c:['#d9ffe9','#39ff88','#13c26b'],price:1100,lvl:3,fx:'neon',add:1},
   {id:'tr_plasma',n:'Plasma',c:['#ffe0ff','#ff4fd8','#7a3dff'],price:1500,lvl:6,fx:'plasma',add:1},{id:'tr_comet',n:'Comet',c:['#ffffff','#cfe3ff','#5b6cff'],w:1.6,price:1800,lvl:8,fx:'comet',add:1},
+  {id:'tr_chain',n:'Gold chain',c:['#fff3b8','#ffc83a','#e0862a'],w:0.7,price:1900,lvl:8,fx:'chain',add:1},
   {id:'tr_magma',n:'Magma',c:['#ffd27a','#ff5a10','#3a0904'],w:1.45,price:2000,lvl:9,fx:'magma'},
   {id:'tr_gold',n:'Gold',c:['#fffbe0','#f5c542','#b07d16'],price:2200,lvl:10,fx:'gold'},{id:'tr_rainbow',n:'Rainbow',rainbow:1,price:3000,lvl:15,fx:'rainbow'}];
 // fonts drawn into canvases (menus, name tags, boards) only load when asked, so they're fetched before anything is drawn; one that
@@ -11543,16 +11554,27 @@ function trailCol(T,f){const t=G.now;
   if(T.fx==='plasma'){const c=T.c;return _tc.set(c[1]).lerp(_tc2.set(c[2]),0.5+0.5*Math.sin(f*12-t*9)).lerp(_tc2.set(c[0]),f<0.1?1-f/0.1:0)}
   if(T.rainbow)return _tc.setHSL((f*0.85+G.now*0.25)%1,1,0.6);if(T.team)return _tc.set(S.homeColor||'#c8102e').lerp(_tc2.set('#ffffff'),Math.max(0,0.5-f));
   const c=T.c,u=f*(c.length-1),i=Math.min(c.length-2,Math.floor(u));if(c.length<2)return _tc.set(c[0]);return _tc.set(c[i]).lerp(_tc2.set(c[i+1]),u-i)}
+// the chain trail: gold links hung along the ball's path. They stay where the ball left them, turned a quarter each, and shrink toward the tail
+const STYCH={m:null,N:26,q:new THREE.Quaternion(),r:new THREE.Quaternion(),M:new THREE.Matrix4(),p:new THREE.Vector3(),s:new THREE.Vector3(),d:new THREE.Vector3(),z:new THREE.Vector3(0,0,1)};
+function styleChain(on){const C=STYCH;if(!on){if(C.m)C.m.visible=false;return}
+  if(!C.m){const g=new THREE.TorusGeometry(0.075,0.022,5,12);g.scale(0.72,1.32,1);g.rotateX(Math.PI/2);const c=new THREE.Color(),n=g.attributes.normal,a=new Float32Array(n.count*3);// long link along z; the light is painted on
+    for(let i=0;i<n.count;i++){const t=clamp(n.getY(i)*0.5+0.5+n.getX(i)*0.2,0,1);c.set('#d9731c').lerp(_tc2.set('#ffd23f'),clamp(t*1.7,0,1)).lerp(_tc2.set('#fff9d0'),clamp((t-0.78)*4,0,1));a.set([c.r,c.g,c.b],i*3)}
+    g.setAttribute('color',new THREE.BufferAttribute(a,3));C.m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}),C.N);C.m.frustumCulled=false}
+  if(C.m.parent!==scene)scene.add(C.m);const P=TRL.pts,ST=0.172;let i=0,k=0,acc=0,next=(((P[0].d||0)%ST)+ST)%ST;// links sit at fixed distances along the whole flight, so they don't slide
+  while(i<P.length-1&&k<C.N){const a=P[i],b=P[i+1],l=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);if(l<1e-5||acc+l<next){acc+=l;i++;continue}
+    const t=(next-acc)/l,f=k/C.N,s=TRL.a*(f<0.55?1:Math.max(0,1-(f-0.55)/0.45))*(k===0?0.8:1);C.p.set(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);C.d.set(a.x-b.x,a.y-b.y,a.z-b.z).divideScalar(l);
+    C.q.setFromUnitVectors(C.z,C.d);if(Math.round(((P[0].d||0)-next)/ST)&1)C.q.multiply(C.r.setFromAxisAngle(C.z,Math.PI/2));C.M.compose(C.p,C.q,C.s.setScalar(Math.max(s,1e-4)*1.15));C.m.setMatrixAt(k++,C.M);next+=ST}
+  C.m.count=k;C.m.visible=k>0;C.m.instanceMatrix.needsUpdate=true}
 function trailTick(dt){try{tfxTick(dt)}catch(e){}
   if(!TRL.mesh){const g=new THREE.BufferGeometry(),N=TRL.N;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*2*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*2*4),4));
     const idx=[];for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);
     TRL.mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide}));TRL.mesh.frustumCulled=false;TRL.mesh.renderOrder=3}
   if(TRL.mesh.parent!==scene)scene.add(TRL.mesh);
   const fly=(ball.state==='air'||ball.state==='kick')&&S.trail!==false&&!RV.on&&G.mode!=='rview';
-  if(fly){const p=TRL.pts,last=p[0];if(!last||Math.hypot(ball.x-last.x,ball.y-last.y,ball.z-last.z)>0.12){const qv=ball.q??0.85,amp=qv<0.78?(0.78-qv)*0.42:0;p.unshift({x:ball.x,y:ball.y,z:ball.z,w:Math.sin(G.now*19)*amp+Math.sin(G.now*7.3)*amp*0.5});if(p.length>TRL.N)p.length=TRL.N}else{last.x=ball.x;last.y=ball.y;last.z=ball.z}TRL.a=Math.min(1,TRL.a+dt*8);
+  if(fly){const p=TRL.pts,last=p[0];if(!last||Math.hypot(ball.x-last.x,ball.y-last.y,ball.z-last.z)>0.12){const qv=ball.q??0.85,amp=qv<0.78?(0.78-qv)*0.42:0;p.unshift({d:last?(last.d||0)+Math.hypot(ball.x-last.x,ball.y-last.y,ball.z-last.z):0,x:ball.x,y:ball.y,z:ball.z,w:Math.sin(G.now*19)*amp+Math.sin(G.now*7.3)*amp*0.5});if(p.length>TRL.N)p.length=TRL.N}else{last.d=(last.d||0)+Math.hypot(ball.x-last.x,ball.y-last.y,ball.z-last.z);last.x=ball.x;last.y=ball.y;last.z=ball.z}TRL.a=Math.min(1,TRL.a+dt*8);
     const TD0=trailDef();if(TD0&&TD0.fx)try{tfxEmit(TD0,dt)}catch(e){}}
   else{TRL.a-=dt*3;if(TRL.a<=0){TRL.a=0;TRL.pts.length=0}}
-  const p=TRL.pts,n=p.length;TRL.mesh.visible=n>1&&TRL.a>0;if(!TRL.mesh.visible)return;
+  const p=TRL.pts,n=p.length;TRL.mesh.visible=n>1&&TRL.a>0;if(!TRL.mesh.visible){styleChain(false);return}{const T0=trailDef();styleChain(!!T0&&T0.fx==='chain')}
   camera.getWorldPosition(TRL._c);const P=TRL.mesh.geometry.attributes.position,C=TRL.mesh.geometry.attributes.color;
   // a tight spiral leaves a bright, clean, slightly wider trail; a wobbly throw leaves a dim, shaky one
   const qv=ball.q??0.85,qk=clamp((qv-0.55)/0.35,0,1),wK=0.8+0.45*qk,aK=0.55+0.6*qk,tr=1-0.12*qk,tg=1-0.03*qk;
@@ -11560,7 +11582,7 @@ function trailTick(dt){try{tfxTick(dt)}catch(e){}
   for(let i=0;i<TRL.N;i++){const q=p[Math.min(i,n-1)],r=p[Math.min(i+1,n-1)],o=p[Math.min(Math.max(i-1,0),n-1)];
     TRL._d.set(o.x-r.x,o.y-r.y,o.z-r.z);if(TRL._d.lengthSq()<1e-8)TRL._d.set(0,0,1);
     TRL._s.set(q.x-TRL._c.x,q.y-TRL._c.y,q.z-TRL._c.z).cross(TRL._d).normalize();
-    const f=i/(TRL.N-1),w=(0.085*(1-f)+0.006)*wK*wM,al=Math.min(1,(i<n?(1-f)*(1-f*0.6):0)*0.85*TRL.a*aK),o2=q.w||0,cx=q.x+TRL._s.x*o2,cy=q.y+TRL._s.y*o2+o2*0.4,cz=q.z+TRL._s.z*o2;
+    const f=i/(TRL.N-1),w=0.1*Math.pow(1-f,0.8)*wK*wM,al=Math.min(1,(i<n?1-f*f:0)*0.8*TRL.a*aK),o2=q.w||0,cx=q.x+TRL._s.x*o2,cy=q.y+TRL._s.y*o2+o2*0.4,cz=q.z+TRL._s.z*o2;
     P.setXYZ(i*2,cx+TRL._s.x*w,cy+TRL._s.y*w,cz+TRL._s.z*w);P.setXYZ(i*2+1,cx-TRL._s.x*w,cy-TRL._s.y*w,cz-TRL._s.z*w);
     if(TD){const c=trailCol(TD,f);C.setXYZW(i*2,c.r,c.g,c.b,Math.min(1,al*1.25));C.setXYZW(i*2+1,c.r,c.g,c.b,Math.min(1,al*1.25))}else{C.setXYZW(i*2,tr,tg,1,al);C.setXYZW(i*2+1,tr,tg,1,al)}}
   P.needsUpdate=true;C.needsUpdate=true}
@@ -11608,13 +11630,15 @@ function tfxEmit(T,dt,src=ball){tfxInit();const P=TFX.pools,bx=src.x,by=src.y,bz
       case 'comet':{// glowing dust that hangs in the air, a few stars in it
         tfxAdd(P.g,x+R_(0.15),y+R_(0.15),z+R_(0.15),R_(0.15),R_(0.15),R_(0.15),1.1+Math.random()*0.6,[0.85,0.9,1,0.35],[0.35,0.42,1,0],0.14,0.38,0,0.6);
         if(Math.random()<0.15)tfxAdd(P.g,x+R_(0.2),y+R_(0.2),z+R_(0.2),0,0,0,0.9,[1,1,1,1],[0.6,0.7,1,0],0.07,0.03,0,0,1,10);break}
+      case 'chain':{// sparks shaken off the links
+        if(Math.random()<0.4)tfxAdd(P.g,x+R_(0.2),y+R_(0.2),z+R_(0.2),R_(1.4),R_(1.4),R_(1.4),0.45+Math.random()*0.4,[1,0.95,0.7,1],[1,0.6,0.1,0],0.09,0.03,-1.5,1,1,14);break}
       case 'gold':{// glitter flakes that twinkle as they drift down
         if(Math.random()<0.6)tfxAdd(P.g,x+R_(0.14),y+R_(0.14),z+R_(0.14),R_(0.6),0.2+R_(0.4),R_(0.6),1+Math.random()*0.8,[1,0.92,0.55,1],[0.85,0.55,0.1,0],0.06,0.04,-1.2,1.2,1,18);break}
       case 'rainbow':case 'team':{// star sparkles, every colour of the rainbow or your team's
         if(Math.random()<0.55){if(T.fx==='team')_tfc.set(S.homeColor||'#c8102e').lerp(_tfc2.set('#ffffff'),Math.random()*0.4);else _tfc.setHSL(Math.random(),1,0.62);
           tfxAdd(P.g,x+R_(0.14),y+R_(0.14),z+R_(0.14),R_(0.7),R_(0.7),R_(0.7),0.6+Math.random()*0.5,[_tfc.r,_tfc.g,_tfc.b,1],[_tfc.r,_tfc.g,_tfc.b,0],0.07,0.03,-0.6,1,1,16)}break}}}
   // a glow round the ball itself for the trails that burn or shine
-  const gl=TFX.glow,gc={fire:'#ffb040',magma:'#ff5a10',plasma:'#ff6ae8',comet:'#cfe0ff',neon:'#5bff9e'}[T.fx];
+  const gl=TFX.glow,gc={chain:'#ffc040',fire:'#ffb040',magma:'#ff5a10',plasma:'#ff6ae8',comet:'#cfe0ff',neon:'#5bff9e'}[T.fx];
   if(gc){if(gl.parent!==scene)scene.add(gl);gl.visible=true;gl.material.color.set(gc);gl.position.set(bx,by,bz);const s=(T.fx==='magma'?0.55:0.5)*(0.92+0.08*Math.sin(G.now*30));gl.scale.set(s,s,1);TFX.glowT=G.now}}
 function tfxTick(dt){if(!TFX.pools)return;if(TFX.glow.visible&&G.now-(TFX.glowT||0)>0.05)TFX.glow.visible=false;
   const H=xrOn?1700:renderer.domElement.height;
@@ -11631,10 +11655,10 @@ function tfxTick(dt){if(!TFX.pools)return;if(TFX.glow.visible&&G.now-(TFX.glowT|
     if(live){if(P.pts.parent!==scene)scene.add(P.pts);P.pts.visible=true;P.pts.material.uniforms.uH.value=H;pos.needsUpdate=true;C.needsUpdate=true;Sz.needsUpdate=true}else P.pts.visible=false}}
 // catch impact: a ring of light bursts out from your hands (two rings and gold on a contested or high-pointed grab), with a harder buzz
 const CFX=[];let CFXG=null,CFXT=null;
-function catchFx(pos,big){if(!CFXG)CFXG=new THREE.RingGeometry(0.86,1,40);
-  for(let k=0;k<(big?2:1);k++){const m=new THREE.Mesh(CFXG,new THREE.MeshBasicMaterial({color:big?0xffd45a:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));
+function catchFx(pos,big){if(!CFXG)CFXG=new THREE.PlaneGeometry(2.3,2.3);
+  for(let k=0;k<(big?2:1);k++){const m=new THREE.Mesh(CFXG,new THREE.MeshBasicMaterial({map:styleFxTex('ring'),color:big?0xffd45a:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));
     m.position.copy(pos);m.renderOrder=6;scene.add(m);CFX.push({m,t:-k*0.09,d:big?0.42:0.32,s:big?0.2:0.14})}
-  const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:CFXT||(CFXT=canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.3,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)})),color:big?0xffe08a:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));fl.position.copy(pos);fl.renderOrder=6;scene.add(fl);CFX.push({m:fl,t:0,d:0.18,s:big?0.2:0.14,fl:1});
+  const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:styleFxTex('star'),toneMapped:false,color:big?0xffc24a:0xbfe8ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));fl.position.copy(pos);fl.renderOrder=6;scene.add(fl);CFX.push({m:fl,t:0,d:big?0.3:0.2,s:big?0.5:0.26,fl:1});
   buzz('both',big?0.95:0.75,big?110:80)}
 function catchFxTick(dt){if(!CFX.length)return;camera.getWorldPosition(_bfv);for(let i=CFX.length-1;i>=0;i--){const f=CFX[i];f.t+=dt;const u=f.t/f.d;
   if(u>=1){scene.remove(f.m);f.m.material.dispose();CFX.splice(i,1);continue}if(u<0){f.m.visible=false;continue}f.m.visible=true;
