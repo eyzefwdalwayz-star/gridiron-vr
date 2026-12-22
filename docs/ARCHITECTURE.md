@@ -11,7 +11,7 @@ A static web page with no build step. three.js r160 (from a CDN import map) draw
 | `js/career.js`, `js/career-ui.js` | career mode. Complete code, hidden from players |
 | `js/photon.*.js` | Photon client library for online play |
 | `css/game.css` | flat-screen menus and HUD. Also holds the menu pictures (`hb-i-*`, `lv-*`, `mp-a-*` classes) that the headset menu reads with `cssImg()` |
-| `assets/` | audio, skies, pictures, helmet model, ball model, fonts |
+| `assets/` | audio, skies, pictures, helmet model, ready-made shop pictures, fonts |
 | `tools/testing/` | test tools (see TESTING.md) |
 
 `js/game.js` is divided by comments that start with `// ----------`. List them with `grep -n "^// ----------" js/game.js`.
