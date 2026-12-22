@@ -4,15 +4,19 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g427** on GitHub Pages (`main`).
+Build **g428** on GitHub Pages (`main`).
 
-## In build g427 (this release)
+## In build g428 (this release)
+
+- **Sharper picture.** The owner said g427 looked so soft it hurt their eyes. The headset draws at full resolution by default (was 85%), high quality at 112% (was 100%), low at 88% (was 72%), and the edges are blurred much less (foveation 0.45, was 1).
+  When the game lags it now thins the crowd, clouds and shadows first; resolution only drops to 94% at step 3 and 85% at step 4 (was 87% and 75%). The settled level is no longer remembered between sessions, because it could leave a headset blurry for good.
+
+## In build g427
 
 - **Frame rate pass (goal: 90 on a headset; not measured on a real one).** Triangles in view fell about 13-45% and draws 15-25% (cage 217k to 169k, backyard 404k to 270k, stadium 231k to 196k).
   Near players use detail 0.41 on the headset (`MLO0`; looks the same as 0.7), far copies are thinned by `thinGeo`, full helmets only within 6 m (`FAR2`).
   The shadow pass uses plain helmets and skips towels, plates and prints. Goalposts and cones are one mesh each (`oneMesh`), pylons are instanced (`PYM`, `pylonPut`).
   Trees away from the fence are lighter (`treeMid`). While you wait on defense the line-up runs 3 steps a frame instead of 4.
-  The quality level a headset settles on is remembered (`gl_perf` in localStorage), so a session no longer starts out lagging.
 - **Your own body in the headset.** Head bob used to go straight into the hips and knees (1 cm of bob swung the thighs about 10 degrees), and footsteps locked to the grass made the knees jump at a run. Now only a real crouch folds you, the chest hangs steady under your head, and moving legs follow one continuous swing (`vrbStride`). Feet lock to the grass only when you stand. Other players' animation is unchanged.
 
 ## In build g426
@@ -129,7 +133,7 @@ Next: casual clothes for the street venues and the Plaza.
 
 ## Next
 
-1. Owner plays g427 on the headset; fix what they report first.
+1. Owner plays g428 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -145,6 +149,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 - **g425:** standing players no longer drawn sitting; jorts, cargos, plain tees and more.
 - **g426:** shop no longer stutters; new football.
 - **g427:** frame rate pass; steady first-person body.
+- **g428:** full resolution in the headset.
 - **g423:** bug hunt, "5th down" fixed.
 - **g422:** adapting defense, jams, bait, fakes, flattening blocks, more tackles, player noises removed.
 - **g421:** people removed from the sidelines.
