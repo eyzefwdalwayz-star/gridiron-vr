@@ -1,0 +1,23 @@
+# Online play
+
+Rooms run on Photon. A small server (its address is `LB_URL` in `js/game.js`) keeps leaderboards, connections and friends; its source is not in this repository.
+
+## Who decides what
+
+- The Photon master client is the **host**. `mpMaster()` tells you if that is you. The host runs the whole simulation: plays, clock, computer players, referee.
+- Everyone else (`NET.client`) receives frames of every body and the ball, draws them smoothly between frames, and sends their head and hands. The host moves that player's body and judges catches, tags and picks.
+- If the host leaves, another player takes over with the score kept.
+
+## State
+
+- `NET`: connection, room code, kind (`game`, `practice`), `NET.match` when a match is running, `NET.spec` for spectators
+- `MATCH`: room settings and teams (`red`/`blue`), sent with `mpSetCfg()` as message `cfg`. `MATCH.du` = route battle
+- `NM`: frames received, the local player's assignment (`NM.mine`), each guest's input (`NM.in`)
+- Messages are small objects with a type `t`, sent by `mpSend()`; search for `d.t==='name'` to find where one is handled
+- The plaza has its own room (`PZ.c`) and sender (`pzSend`)
+
+## What has gone wrong before
+
+- Players nobody could see, or nobody could tag, usually came from a flag left on a body (`ghost`, `down`, `tkCd`, `stun`) or a hand that is not tracked.
+- Anything decorative added to a match must also work, or stay quiet, for guests: they do not run the simulation.
+- Test with two linked pages and added delay (TESTING.md), as host and as guest.

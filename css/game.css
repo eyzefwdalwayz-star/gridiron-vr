@@ -1,5 +1,6 @@
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.17/500.css');
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.17/700.css');
+@font-face{font-family:'Lilita One';src:url('../assets/lilita-one.woff2') format('woff2');font-weight:400 900;font-display:swap}
 :root{--turf:#14361c;--chalk:#f4f1e8;--gold:#f2c230;--ink:#0b1410}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--chalk);font:15px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
@@ -313,16 +314,16 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
 @keyframes rotPhone{0%,15%{transform:rotate(0)}45%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait) and (hover:none) and (pointer:coarse){#rotate{display:flex}}
 
-.lv-pro{background-image:url(../assets/img-f246bcd3.webp)}
-.lv-indoor{background-image:url(../assets/img-dcb14ebf.webp)}
-.lv-cage{background-image:url(../assets/img-44bcd122.webp)}
-.lv-backyard{background-image:url(../assets/img-ca0eb769.jpg)}
-.lv-beach{background-image:url(../assets/img-f2811ee6.jpg)}
-.lv-dome{background-image:url(../assets/img-b8a4efc0.webp)}
-.lv-college{background-image:url(../assets/img-bf570234.webp)}
-.lv-plaza{background-image:url(../assets/img-80edbc8d.webp)}
-.lv-roof{background-image:url(../assets/img-081818f9.webp)}
-.lv-hs{background-image:url(../assets/img-e5a92f3e.jpg)}
+.lv-pro{background-image:url(../assets/map-pro.webp)}
+.lv-indoor{background-image:url(../assets/map-indoor.webp)}
+.lv-cage{background-image:url(../assets/map-cage.webp)}
+.lv-backyard{background-image:url(../assets/map-backyard.webp)}
+.lv-beach{background-image:url(../assets/map-beach.webp)}
+.lv-dome{background-image:url(../assets/map-dome.webp)}
+.lv-college{background-image:url(../assets/map-college.webp)}
+.lv-plaza{background-image:url(../assets/map-plaza.webp)}
+.lv-roof{background-image:url(../assets/map-roof.webp)}
+.lv-hs{background-image:url(../assets/map-hs.webp)}
 .lv-practice{background-image:inherit}
 .lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:6px 0 4px}
 .lb-card{position:relative;border-radius:14px;overflow:hidden;background:#0d1117;border:1px solid rgba(255,255,255,.1);cursor:pointer;text-align:left;padding:0;color:#fff;font:inherit;transition:transform .15s,border-color .15s}
@@ -341,9 +342,9 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
 .lb-vens{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .lb-ven{border-radius:10px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:#0d1117;padding:0;color:#fff;font:inherit}.lb-ven.on{border-color:#f2c230}
 .lb-ven .pic{height:70px;background-size:cover;background-position:center}.lb-ven div:last-child{padding:5px 8px;font-size:13px;font-weight:700}
-.hb-i-arena{background-image:url(../assets/img-1e67bf27.webp)}.hb-i-park{background-image:url(../assets/img-3de7f757.webp)}
+.hb-i-arena{background-image:url(../assets/card-arena.webp)}.hb-i-park{background-image:url(../assets/card-park.webp)}
 .hb-card.soon{cursor:default}.hb-card.soon .img{filter:grayscale(.85) brightness(.55)}.hb-card.soon .tagx{background:#5a6270;color:#fff}
-.hb-i-play{background-image:url(../assets/img-4334fc37.webp)}.hb-i-mp{background-image:url(../assets/img-ed5c4762.webp)}.hb-i-learn{background-image:url(../assets/img-6a970425.webp)}.hb-i-credits,.hb-i-bg{background-image:url(../assets/img-afa28ab6.webp)}
+.hb-i-play{background-image:url(../assets/card-play.webp)}.hb-i-mp{background-image:url(../assets/card-player.webp)}.hb-i-learn{background-image:url(../assets/card-learn.webp)}.hb-i-credits,.hb-i-bg{background-image:url(../assets/card-bg.webp)}
 
 /* =====================================================================
    GRIDLOCK UI SYSTEM
@@ -734,7 +735,7 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
 /* ===== end shop ===== */
 
 /* ---------- main menu: one big play card, everything else beside it ---------- */
-.mp-a-QB,.mp-a-HERO{background-image:url(../assets/pos-qb.webp)}.mp-a-WR{background-image:url(../assets/pos-wr.webp)}.mp-a-RB{background-image:url(../assets/pos-rb.webp)}.mp-a-LB{background-image:url(../assets/pos-lb.webp)}.mp-a-CB{background-image:url(../assets/pos-cb.webp)}.mp-a-S{background-image:url(../assets/pos-s.webp)}
+.mp-a-QB,.mp-a-HERO{background-image:url(../assets/play-qb.webp)}.mp-a-WR{background-image:url(../assets/play-wr.webp)}.mp-a-RB{background-image:url(../assets/play-rb.webp)}.mp-a-LB{background-image:url(../assets/play-lb.webp)}.mp-a-CB{background-image:url(../assets/play-cb.webp)}.mp-a-S{background-image:url(../assets/play-s.webp)}
 .mh-main{flex:1;display:grid;grid-template-columns:1.25fr 1.6fr;gap:12px;min-height:0}
 .mh-hero{position:relative;display:flex;min-height:300px}.mh-hero .hb-card{flex:1;min-height:0;border-color:var(--ui-gold)}
 .mh-hero .hb-card .img{filter:none;animation:mhDrift 16s ease-in-out infinite alternate}
@@ -745,7 +746,8 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
 .mh-cards{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;min-height:0}
 .mh-cards .hb-card{min-height:150px}.mh-cards .hb-card .txt{padding:16px 18px}.mh-cards h3{font-size:clamp(20px,1.8vw,28px)}.mh-cards p{margin-top:5px}
 .mh-main .txt::before,.mf-pick .txt::before{content:none}
-.mh-bar{display:grid;grid-template-columns:minmax(280px,1.25fr) 1.6fr;gap:12px}
+.mh-bar{display:grid;grid-template-columns:minmax(260px,1.2fr) 1.4fr auto auto;gap:12px}
+.mh-x{min-height:72px;padding:0 18px;border-radius:var(--ui-r2);border:1px solid var(--ui-line2);background:rgba(11,14,19,.86);color:var(--ui-ink);font:700 15px/1.2 var(--ui-fd);cursor:pointer}.mh-x:hover{border-color:var(--ui-line3)}
 .mh-me,.mh-tasks{display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 18px;border-radius:var(--ui-r2);border:1px solid var(--ui-line2);background:rgba(11,14,19,.86);color:var(--ui-ink);font:500 14px/1.3 var(--ui-fb);text-align:left;cursor:pointer}
 .mh-me:hover,.mh-tasks:hover{border-color:var(--ui-line3)}
 .mh-me>b{font:700 38px/1 var(--ui-fd);min-width:46px}.mh-me>span{flex:1;min-width:0}.mh-me strong{font:700 17px/1.1 var(--ui-fd)}.mh-me strong i{font-style:normal;color:var(--ui-ink2)}.mh-me strong,.mh-me small{display:block}.mh-me small{color:var(--ui-ink2);font-size:13px}
