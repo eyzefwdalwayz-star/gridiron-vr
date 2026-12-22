@@ -7329,7 +7329,58 @@ function shkWrap(p,u,T){const c=p.hug;if(!c||!u.body)return;SHK.u=null;const R=p
   u.body.localToWorld(_shV.set(0,0.4,0));let dx=_shW.x-_shV.x,dz=_shW.z-_shV.z,dy=_shW.y-_shV.y,l=Math.hypot(dx,dz,dy)||1;w*=clamp((1.15-l)/0.3,0,1);const h=Math.hypot(dx,dz)||1;dx/=h;dz/=h;const g=low?0.1:0.17,f=low?0.05:0.15,x=_shW.x+dx*f,y=Math.max(0.09,_shW.y),z=_shW.z+dz*f,x2=low&&cu?_shX.x+dx*f:x,z2=low&&cu?_shX.z+dz*f:z;
     shkReach(u,T,true,x2-dz*g,y,z2+dx*g,w);shkReach(u,T,false,x+dz*g,y+0.05,z-dx*g,w)}
 let AMF=0;
-function animModel(p,dt){
+/* ---------- arms never go through a body. After a player is posed, points down each arm (above the elbow, elbow, forearm, wrist, hand) are tested against
+   his own chest, hips, thighs, head and other arm, and against anybody he is touching, and the shoulder and elbow turn just enough to bring them out.
+   The sizes are measured once from the real shapes, so a big man in a hoodie and a lean one in a tank top each get their own */
+const ARMC={fit:new WeakMap(),on:true,n:0};
+const _acM=[...Array(6)].map(()=>new THREE.Matrix4()),_acV=new THREE.Vector3(),_acQ=new THREE.Quaternion(),_acQ2=new THREE.Quaternion(),_acE=new THREE.Euler(),_acI=new THREE.Matrix4();
+function armFit(g){let F=ARMC.fit.get(g);if(F!==undefined)return F;F=null;const u=g.userData;let m=u.lod&&u.lod.hi;if(!m)g.traverse(c=>{if(!m&&c.isSkinnedMesh)m=c});
+  if(m&&m.isSkinnedMesh&&u.shR&&u.elR){const P=m.geometry.attributes.position,I=m.geometry.attributes.skinIndex,W=m.geometry.attributes.skinWeight,B=m.skeleton.bones,V=m.skeleton.boneInverses,v=_acV,N=16,mk=(y0,y1)=>({y0,y1,s:(y1-y0)/N,a:new Float32Array(N),f:new Float32Array(N).fill(9),b:new Float32Array(N).fill(-9)});
+    const bd=mk(-0.12,0.62),rt=mk(0.72,1.06),up=new Float32Array(8),fo=new Float32Array(10),th=[0,0,0];let hx=0,hy0=9,hy1=-9;
+    for(let i=0;i<P.count;i++){if(W.getX(i)<0.75)continue;const k=I.getX(i),b=B[k];const pr=b===u.body?bd:b===u.root?rt:null,arm=b===u.shR?up:b===u.elR?fo:null,tg=b===u.hipR,hd=b===u.head;if(!pr&&!arm&&!tg&&!hd)continue;v.fromBufferAttribute(P,i).applyMatrix4(V[k]);
+      if(pr){const j=Math.floor((v.y-pr.y0)/pr.s);if(j<0||j>=N)continue;pr.a[j]=Math.max(pr.a[j],Math.abs(v.x));pr.f[j]=Math.min(pr.f[j],v.z);pr.b[j]=Math.max(pr.b[j],v.z)}
+      else if(arm){const j=Math.floor(-v.y/0.05);if(j>=0&&j<arm.length)arm[j]=Math.max(arm[j],Math.hypot(v.x,v.z))}
+      else if(tg){const j=Math.floor(-v.y/0.15);if(j>=0&&j<3)th[j]=Math.max(th[j],Math.abs(v.x))}
+      else{hx=Math.max(hx,Math.abs(v.x));hy0=Math.min(hy0,v.y);hy1=Math.max(hy1,v.y)}}
+    for(const pr of[bd,rt])for(let j=0;j<N;j++)if(!(pr.a[j]>0)){const q=j&&pr.a[j-1]>0?j-1:-1;if(q>=0&&pr===bd&&j<N-2){pr.a[j]=pr.a[q];pr.f[j]=pr.f[q];pr.b[j]=pr.b[q]}else{pr.a[j]=0}}
+    const r=(A,j,d)=>clamp(A[j]>0?A[j]:d,0.028,0.11);F={bd,rt,
+      /* how far down the upper arm or forearm each point is, and how thick the arm is there. Near the armpit an arm rests against the ribs, so it may press in a little */
+      P:[[0,0.2,r(up,4,0.055)*0.45],[0,0.3,r(up,5,0.05)*0.72],[1,0.11,r(fo,2,0.05)*0.92],[1,0.21,r(fo,4,0.042)*0.95],[1,0.31,0.042],[1,0.36,0.036]],th:clamp(th[1]||0.08,0.06,0.14)*0.95,hr:clamp((hx||0.11)*0.97,0.09,0.14),hy:hy1>hy0?(hy0+hy1)/2:0.1}}
+  ARMC.fit.set(g,F);return F}
+/* how deep a point with this much arm round it sits in a cross-section that changes with height */
+function armProf(pr,x,y,z,r){const q=(y-pr.y0)/pr.s-0.5,j=Math.floor(q);if(j<-1||j>=pr.a.length)return 0;const N=pr.a.length-1,i0=j<0?0:j,i1=j+1>N?N:j+1,t=q-j,a=pr.a[i0]*(1-t)+pr.a[i1]*t;if(a<0.03||!(pr.a[i0]>0)||!(pr.a[i1]>0))return 0;
+  const f=pr.f[i0]*(1-t)+pr.f[i1]*t,b=pr.b[i0]*(1-t)+pr.b[i1]*t,cz=(f+b)/2,A=a+r,C=(b-f)/2+r,dx=Math.abs(x)/A,dz=Math.abs(z-cz)/C;if(dx>=1||dz>=1)return 0;const h=Math.pow(Math.pow(dx,2.6)+Math.pow(dz,2.6),1/2.6);if(h>=1)return 0;
+  const l=Math.hypot(x,z-cz);return h<0.15?Math.min(A,C)*(1-h):Math.min(l*(1/h-1),Math.min(A,C))}
+function armSeg(x,y,z,c,r){const dx=c[3]-c[0],dy=c[4]-c[1],dz=c[5]-c[2],l=dx*dx+dy*dy+dz*dz,t=l>1e-9?clamp(((x-c[0])*dx+(y-c[1])*dy+(z-c[2])*dz)/l,0,1):0,d=Math.hypot(c[0]+dx*t-x,c[1]+dy*t-y,c[2]+dz*t-z);return Math.max(0,c[6]+r-d)}
+const ARMW={tol:0.003,pr:[],sg:[],o:null,q:new Float64Array(4),e:0,free:false,pt:new Float64Array(18),d:[0,0,0]};
+/* where the points of an arm are, in the space of the chest */
+function armFK(sh,F){const q=ARMW.q,p0=sh.position;let ux,uy,uz,fx,fy,fz;const e=q[2],ce=Math.cos(e),se=Math.sin(e);
+  if(ARMW.free){_acQ2.setFromEuler(_acE.set(q[0],q[3],q[1])).multiply(_acQ);_acV.set(0,-1,0).applyQuaternion(_acQ2);ux=_acV.x;uy=_acV.y;uz=_acV.z;_acV.set(0,-ce,-se).applyQuaternion(_acQ2);fx=_acV.x;fy=_acV.y;fz=_acV.z}
+  else{const cx=Math.cos(q[0]),sx=Math.sin(q[0]),cz=Math.cos(q[1]),sz=Math.sin(q[1]);ux=sz;uy=-cz*cx;uz=-cz*sx;fx=sz*ce;fy=-cz*ce*cx+se*sx;fz=-cz*ce*sx-se*cx}
+  for(let i=0;i<6;i++){const P=F.P[i],w=P[0],l=P[1],a=w?0.3:l;ARMW.pt[i*3]=p0.x+ux*a+(w?fx*l:0);ARMW.pt[i*3+1]=p0.y+uy*a+(w?fy*l:0);ARMW.pt[i*3+2]=p0.z+uz*a+(w?fz*l:0)}}
+function armPen(i,F){const x=ARMW.pt[i*3],y=ARMW.pt[i*3+1],z=ARMW.pt[i*3+2],r=F.P[i][2];let d=armProf(F.bd,x,y,z,r);
+  for(const c of ARMW.pr){if(!c.on||c.lo>i)continue;const e=c.m.elements,X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];d=Math.max(d,armProf(c.pr,X,Y,Z,r))}
+  for(const c of ARMW.sg)if(i>=c[7])d=Math.max(d,armSeg(x,y,z,c,r));return d}
+function armOut(sh,el,sd,F){const q=ARMW.q,N=ARMW.free?4:3;if(ARMW.free){_acQ.copy(sh.quaternion);q[0]=q[1]=q[3]=0}else{q[0]=sh.rotation.x;q[1]=sh.rotation.z;q[3]=0}q[2]=el.rotation.x;let hit=false;
+  for(let it=0;it<9;it++){armFK(sh,F);let w=ARMW.tol,wi=-1;for(let i=0;i<6;i++){const d=armPen(i,F);if(d>w){w=d;wi=i}}if(wi<0)break;hit=true;
+    for(let pass=0;pass<2;pass++){const d0=pass?armPen(wi,F):w;if(d0<0.002)break;const G=[0,0,0,0];let n=0;for(let k=0;k<N;k++){if(k===2&&!F.P[wi][0])continue;const h=0.02,o=q[k];q[k]=o+h;armFK(sh,F);const a=armPen(wi,F);q[k]=o-h;armFK(sh,F);const b=armPen(wi,F);q[k]=o;G[k]=(b-a)/(2*h);n+=G[k]*G[k]}
+      if(n<1e-5){q[1]+=sd*0.2;armFK(sh,F);break}/* dead centre: straight out to the side */const st=(d0+0.002)/(n+0.004);for(let k=0;k<N;k++)q[k]+=clamp(st*G[k],-0.3,0.3);q[2]=clamp(q[2],0.02,2.5);if(!ARMW.free)q[1]=sd>0?clamp(q[1],-1.1,2.7):clamp(q[1],-2.7,1.1);armFK(sh,F)}}
+  if(hit){if(ARMW.free){sh.quaternion.copy(_acQ2.setFromEuler(_acE.set(q[0],q[3],q[1])).multiply(_acQ))}else{sh.rotation.x=q[0];sh.rotation.z=q[1]}el.rotation.x=q[2];ARMC.n++}
+  armFK(sh,F);return hit}
+const _acS=[[0,0,0,0,0,0,0,2],[0,0,0,0,0,0,0,2],[0,0,0,0,0,0,0,3],[0,0,0,0,0,0,0,2]],_acP=[...Array(4)].map((_,i)=>({on:false,pr:null,m:_acM[i],lo:0}));
+function armClear(p,free){const g=p.mesh,u=g&&g.userData;if(!ARMC.on||!u||!u.shR||!u.elR||!g.visible||!u.body)return;const F=armFit(g);if(!F)return;
+  const h=_lodC,far=Math.hypot(p.x-h.x,p.z-h.z)>26;ARMW.free=!!free;const d2=(p.x-h.x)**2+(p.z-h.z)**2;ARMW.tol=d2>625?0.02:d2>196?0.011:0.003;/* nobody can see a centimetre from across the field */ARMW.pr=_acP;for(const c of _acP)c.on=false;ARMW.sg.length=0;
+  u.body.updateMatrix();if(!far||p.down>0){const R_=_acP[0];R_.on=true;R_.pr=F.rt;R_.m.copy(u.body.matrix);R_.lo=2;/* the hips turn separately from the chest */
+    _acI.copy(u.body.matrix).invert();let i=0;for(const[hp,kn]of[[u.hipL,u.kneeL],[u.hipR,u.kneeR]]){hp.updateMatrix();const s_=_acS[i++];_acV.set(0,-0.06,0).applyMatrix4(hp.matrix).applyMatrix4(_acI);s_[0]=_acV.x;s_[1]=_acV.y;s_[2]=_acV.z;_acV.copy(kn.position).applyMatrix4(hp.matrix).applyMatrix4(_acI);s_[3]=_acV.x;s_[4]=_acV.y;s_[5]=_acV.z;s_[6]=F.th;ARMW.sg.push(s_)}
+    {const hd=u.head,sc=hd.scale.x,s_=_acS[2],hr=F.hr*sc*(u.hp&&u.hp[0]&&u.hp[0].visible?1.12:1);_acV.set(0,F.hy*hd.scale.y,0).applyQuaternion(hd.quaternion).add(hd.position);s_[0]=s_[3]=_acV.x;s_[1]=s_[4]=_acV.y;s_[2]=s_[5]=_acV.z;s_[6]=hr;ARMW.sg.push(s_)}
+    /* anybody he is up against */
+    if(!far&&!p.fig&&G.mode==='match'&&!G.replay){let n=1,inv=false;const L=NET.client&&NM.list?NM.list:ALL;for(let j=0;j<=L.length&&n<4;j++){const o=j<L.length?L[j]:QB,m=o&&o.mesh;if(!m||m===g||!m.visible||o.isUser&&xrOn||(m===QB.mesh&&j<L.length))continue;const dx=m.position.x-g.position.x,dz=m.position.z-g.position.z;if(dx*dx+dz*dz>1.7)continue;const f=armFit(m),b=m.userData.body;if(!f||!b)continue;
+        if(!inv){inv=true;u.body.updateWorldMatrix(true,false)}b.updateWorldMatrix(true,false);const c=_acP[n];c.m.copy(b.matrixWorld).invert().multiply(u.body.matrixWorld);/* two men already inside each other in a pile: no way out for an arm, leave it */const e=c.m.elements,sy=0.5;if(armProf(f.bd,e[4]*sy+e[12],e[5]*sy+e[13],e[6]*sy+e[14],0.02)>0.05)continue;c.pr=f.bd;c.lo=2;c.on=true;n++}}}
+  const wr=!(p.isUser&&xrOn);if(!wr)return;armOut(u.shL,u.elL,-1,F);const t=ARMW.pt,s_=_acS[3];s_[0]=t[3];s_[1]=t[4];s_[2]=t[5];s_[3]=t[12];s_[4]=t[13];s_[5]=t[14];s_[6]=F.P[3][2]*0.9;if(!far)ARMW.sg.push(s_);armOut(u.shR,u.elR,1,F)}
+/* a figure standing in a menu or the shop */
+function figClear(m){try{armClear({mesh:m,x:_lodC.x,z:_lodC.z,fig:1},false)}catch(e){}return m}
+function animModel(p,dt){animPose(p,dt);if(!p.live&&dt>0&&!G.ffw)try{armClear(p,false)}catch(e){if(!ARMC.err){ARMC.err=1;console.error(e)}}}
+function animPose(p,dt){
   const g=p.mesh,u=g.userData;g.position.set(p.x,p.jy||0,p.z);if(dt<=0||G.ffw)return;
   if(u.gsOff&&u.root)u.root.position.y-=u.gsOff;
   const vx=p.vx,vz=p.vz,s=Math.hypot(vx,vz);
@@ -9948,7 +9999,8 @@ function peerPose(p,R_,dt,noLegs){const m=p.m,u=m.userData,px=p.px;const R=peerF
     const V=p.hv||(p.hv={}),pv=V[i]||(V[i]=[rx,ry_,rz,0]);if(dt>0){const v=Math.min(6,Math.hypot(rx-pv[0],ry_-pv[1],rz-pv[2])/dt);pv[3]+=(v-pv[3])*Math.min(1,dt*(v>pv[3]?14:2.5));pv[0]=rx;pv[1]=ry_;pv[2]=rz}
     const busy=gr||p.upT>0||jl>0.03?1:Math.max(clamp((ry_+0.42)/0.12,0,1),clamp((Math.hypot(rx,rz)-0.5)/0.12,0,1),clamp((pv[3]-0.7)/0.7,0,1)),wt=noLegs?0:clamp((sp-1.2)/1.8,0,1)*(1-busy),wk='w'+i;p[wk]=(p[wk]||0)+(wt-(p[wk]||0))*Math.min(1,dt*(wt<(p[wk]||0)?16:5));
     R[i]=hx+rx+ox;R[i+1]=hy+ry_+lift;R[i+2]=hz+rz+oz;_pvB.set(R[i],R[i+1],R[i+2]).sub(_pvA);
-    const inv=_pvQ2.copy(sh.parent.getWorldQuaternion(_pvQ2)).invert();_pvB.applyQuaternion(inv).multiplyScalar(ks);armIK(sh,el,_pvB,sd);if(p[wk]>0.01&&p.aq){sh.quaternion.slerp(p.aq[ai],p[wk]);el.quaternion.slerp(p.aq[ai+1],p[wk])}}}
+    const inv=_pvQ2.copy(sh.parent.getWorldQuaternion(_pvQ2)).invert();_pvB.applyQuaternion(inv).multiplyScalar(ks);armIK(sh,el,_pvB,sd);if(p[wk]>0.01&&p.aq){sh.quaternion.slerp(p.aq[ai],p[wk]);el.quaternion.slerp(p.aq[ai+1],p[wk])}}
+  if(!noLegs){px.mesh=px.mesh||m;const l=px.isUser;px.isUser=false;try{armClear(px,true)}catch(e){if(!ARMC.err){ARMC.err=1;console.error(e)}}px.isUser=l}}
 /* a real two-joint arm: the elbow bends exactly enough for the hand to land on the controller, and it points out and down like a real elbow
    (the old reach aimed the whole arm at the hand and then bent the elbow on top, so the hand missed and the arm folded oddly) */
 const _ikT=new THREE.Vector3(),_ikP=new THREE.Vector3(),_ikU=new THREE.Vector3(),_ikF=new THREE.Vector3(),_ikX=new THREE.Vector3(),_ikY=new THREE.Vector3(),_ikZ=new THREE.Vector3(),_ikM=new THREE.Matrix4();
@@ -10671,7 +10723,7 @@ function lobbyModel0(){const creating=!PROF.player,key=JSON.stringify([PROF.nfon
   if(LOBBY.m&&LOBBY.m.parent===scene&&key===LOBBY.key)return;LOBBY.key=key;if(LOBBY.m)scene.remove(LOBBY.m);
   const o=applyProf({jersey:S.homeColor,trim:'#ffffff',outline:'#0b0b0b',tname:S.home,helm:S.homeColor,pants:'#25282e',pstripe:S.homeColor,legging:'#1b1c20',cleat:'#f4f4f4',sole:S.homeColor,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num:12,name:''},true);
   const pos=creating?MPW.pos:PROF.player.pos;if(creating)o.num=MPW.num;o.bulk=myBulk(pos);
-  const m=makeModelMann(o),u=m.userData;u.shL.rotation.set(0.08,0,-0.12);u.shR.rotation.set(0.08,0,0.12);u.elL.rotation.x=0.28;u.elR.rotation.x=0.32;if(u.blob)u.blob.visible=true;
+  const m=makeModelMann(o),u=m.userData;u.shL.rotation.set(0.08,0,-0.12);u.shR.rotation.set(0.08,0,0.12);u.elL.rotation.x=0.28;u.elR.rotation.x=0.32;figClear(m);if(u.blob)u.blob.visible=true;
   // name tag floating above: your name, overall and position
   {const cv=document.createElement('canvas');cv.width=768;cv.height=300;const x=cv.getContext('2d'),nm=((creating?MPW.name:PROF.name)||'Rookie').toUpperCase().slice(0,16),
      ovr=creating?'-':String(ovrPl(PROF.player)),pn=(POSDEF[pos]?.n||pos).toUpperCase();
@@ -12017,7 +12069,7 @@ const shopOwn=m=>{m.userData.own=1;return m};
 // how each worn thing is framed on the small picture: [height you look at, how much you see, turn, sideways]
 const SHOPF={csock:[0.36,0.7,0.75,0],ctop:[1.3,0.92,0.4,0],cbot:[0.72,1.05,0.5,0],cshoe:[0.2,0.42,0.95,0.05],hat:[1.78,0.56,0.55,0],chain:[1.5,0.5,0.18,0],sleeve:[1.2,0.86,-1.0,-0.02],tape:[1.0,0.42,-1.2,-0.02],band:[1.12,0.7,-1.1,-0.02],elbow:[1.2,0.46,-1.45,0],wc:[1.1,0.5,0.35,-0.24],tat:[1.18,0.72,-1.2,-0.02],legs:[0.42,0.92,0.5,0],visor:[1.73,0.42,0.42,0],head:[1.76,0.46,0.5,0],eyeb:[1.71,0.32,0.2,0],mouth:[1.68,0.26,0.25,0],
   neck:[1.62,0.62,2.5,0],kit:[1.42,1.05,0.35,0],jfit:[1.22,0.95,0.35,0],jslv:[1.38,0.6,0.75,-0.05],back:[1.12,0.8,Math.PI-0.35,0],towel:[0.9,0.55,0.35,0.05]};
-function shopPose(u,a=0,h=0){u.shL.rotation.set(0.1+a*2.7+h*0.35,0,-0.14-a*0.35-h*0.12);u.shR.rotation.set(0.1+a*2.7+h*0.35,0,0.14+a*0.35+h*0.12);u.elL.rotation.x=0.32+a*0.25+h*1.35;u.elR.rotation.x=0.32+a*0.25+h*1.35}// a: arms up, h: forearms out in front
+function shopPose(u,a=0,h=0){u.shL.rotation.set(0.1+a*2.7+h*0.35,0,-0.14-a*0.35-h*0.12);u.shR.rotation.set(0.1+a*2.7+h*0.35,0,0.14+a*0.35+h*0.12);u.elL.rotation.x=0.32+a*0.25+h*1.35;u.elR.rotation.x=0.32+a*0.25+h*1.35;if(u.root.parent)figClear(u.root.parent)}// a: arms up, h: forearms out in front
 const SHOPHANDS=['glove','tape','band'];
 function shopThing(k,it){const g=new THREE.Group(),q=QUEST?0.41:0.6,eq=shopEq(k,it),C=c=>new THREE.Color(c);let f=[0,0.4,0.4,0,0];
   if(k==='glove'){const o=shopWith(eq,()=>applyProf(shopBase(),true));for(const s of[1,-1]){const h=handForArm(s,1.05,0,0,0);if(o.gloveD)h.setAttribute('color',gloveCols(o.gloveD));const cf=sculpt([[0.035,0.026,0.03,0.03,0,0],[0.028,0.031,0.036,0.036,0,0],[0,0.0325,0.038,0.038,0,0],[-0.012,0.03,0.036,0.036,0,0]],{seg:22,n:2});
@@ -12624,7 +12676,7 @@ function slotPic0(b){const key=JSON.stringify([b.look,b.equip,b.num,b.player.pos
       const cam=new THREE.PerspectiveCamera(24,360/460,0.1,20);cam.position.set(0,1.38,3.3);cam.lookAt(0,1.3,0);PRT.sc=sc;PRT.cam=cam}
     readSettings();const keep=bSnap();bLoad(b);
     const o=applyProf({jersey:S.homeColor,trim:'#ffffff',helm:S.homeColor,pants:'#25282e',pstripe:S.homeColor,legging:'#1b1c20',cleat:'#f4f4f4',sole:S.homeColor,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num:b.num,name:''},true);bLoad(keep);
-    const m=makeModelMann(o),u=m.userData;u.shL.rotation.set(0.06,0,-0.12);u.shR.rotation.set(0.06,0,0.12);u.elL.rotation.x=0.25;u.elR.rotation.x=0.25;if(u.blob)u.blob.visible=false;m.rotation.y=Math.PI+0.28;u.head.rotation.y=-0.12;
+    const m=makeModelMann(o),u=m.userData;u.shL.rotation.set(0.06,0,-0.12);u.shR.rotation.set(0.06,0,0.12);u.elL.rotation.x=0.25;u.elR.rotation.x=0.25;figClear(m);if(u.blob)u.blob.visible=false;m.rotation.y=Math.PI+0.28;u.head.rotation.y=-0.12;
     PRT.sc.add(m);if(PRT.r)PRT.r.render(PRT.sc,PRT.cam);else shareRender(PRT.sc,PRT.cam,360,460,PRT.cv);PRT.sc.remove(m);return PRT.cache[key]=PRT.cv.toDataURL('image/png')}catch(e){console.warn('portrait',e);return null}}
 function pickSlot(i){if(PROF.player)PROF.builds[PROF.slot]=bSnap();PROF.slot=i;bLoad(PROF.builds[i]);
   if(!PROF.player)Object.assign(MPW,{step:0,name:'',num:12,pos:'QB',arch:'gun',hand:PROF.hand||'right',body:'bal'});
@@ -12640,7 +12692,7 @@ function mpModel(){COSPV=true;try{return mpModel0()}finally{COSPV=false}}
 function mpModel0(){if(!MPV)return;if(MPV.m){MPV.sc.remove(MPV.m)}readSettings();
   const o=applyProf({jersey:S.homeColor,trim:'#ffffff',helm:S.homeColor,pants:'#25282e',pstripe:S.homeColor,legging:'#1b1c20',cleat:'#f4f4f4',sole:S.homeColor,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num:12,name:''},true);
   const creating=!PROF.player,pos=creating?MPW.pos:PROF.player.pos;if(creating)o.num=MPW.num;o.bulk=myBulk(pos);
-  const m=makeModelMann(o),u=m.userData;u.shL.rotation.set(0.08,0,-0.1);u.shR.rotation.set(0.08,0,0.1);u.elL.rotation.x=0.3;u.elR.rotation.x=0.3;if(u.blob)u.blob.visible=false;
+  const m=makeModelMann(o),u=m.userData;u.shL.rotation.set(0.08,0,-0.1);u.shR.rotation.set(0.08,0,0.1);u.elL.rotation.x=0.3;u.elR.rotation.x=0.3;figClear(m);if(u.blob)u.blob.visible=false;
   m.rotation.y=MPV.a;MPV.sc.add(m);MPV.m=m;MPV.dirty=true}
 // one renderer for everything on a headset: the small 3D previews (MyPlayer, build cards) are drawn by the game's own renderer into an
 // offscreen target and copied into a plain 2D canvas, instead of each opening its own WebGL context (too many of those can crash a Quest tab)
@@ -13013,7 +13065,7 @@ function calTick(dt){calCardTick(dt);
 // It sits on a layer only your own eyes render, so the TV camera and video board keep showing the stand-in body instead.
 const VRB_L=4;camera.layers.enable(VRB_L);
 const _vbh=[...Array(6)].map(()=>new THREE.Vector3()),_vbn=new THREE.Matrix4();
-const VRB={dr:0,mv:false,mw:0,fo:1,la:0,sph:0,tw:[0,0],sw:[0,0],dn:[0,0],ts:[0,0],dt:0,p:{mesh:null},vx:0,vz:0,T:{hipLx:0,hipRx:0,hipLz:-0.03,hipRz:0.03,kneeL:0,kneeR:0,ry:0},m:null,o:null,dirty:false,by:0,ph:0,sp:0,pn:null};
+const VRB={xs:[0,0],yd:[0,0],fit:null,fs:[0,0,0,0,0,0,0.036,0],fsOn:false,dr:0,mv:false,mw:0,fo:1,la:0,sph:0,tw:[0,0],sw:[0,0],dn:[0,0],ts:[0,0],dt:0,p:{mesh:null},vx:0,vz:0,T:{hipLx:0,hipRx:0,hipLz:-0.03,hipRz:0.03,kneeL:0,kneeR:0,ry:0},m:null,o:null,dirty:false,by:0,ph:0,sp:0,pn:null};
 const _vb=[...Array(12)].map(()=>new THREE.Vector3()),_vbq=new THREE.Quaternion(),_vbq2=new THREE.Quaternion(),_vbm=new THREE.Matrix4();
 /* not calibrated: your height is a slow guess from your headset, and a bobbing head moved it all the time, so your body kept growing and shrinking. It holds still until the guess is clearly off */
 let VRBE=0;function vrbK(){let e=CAL.eye;if(!e){e=J.stand>1.2?J.stand+CAL.dy:1.65;if(!VRBE||e>VRBE+0.05||e<VRBE-0.22)VRBE=e;e=VRBE}return clamp(e/1.72,0.72,1.22)}
@@ -13023,6 +13075,17 @@ function vrbBuild(){VRB.str=streetOn();if(VRB.m)VRB.m.parent?.remove(VRB.m);cons
   const nk=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.057,0.08,16),new THREE.MeshStandardMaterial({color:VRB.o.skin||'#c68b5f',roughness:0.7}));nk.position.set(0,0.585,-0.085);u.body.add(nk);// short neck so the collar isn't an open hole
   /* no cast shadow: the headset only redraws shadows every third or fourth frame, so your own one stuttered round your feet as you ran. The soft pool under you (cshTick) moves with you every frame */
   m.traverse(c=>{c.layers.set(VRB_L);c.frustumCulled=false;if(c.isMesh)c.castShadow=c.receiveShadow=false});scene.add(m);VRB.m=m;VRB.dirty=false}
+const _vwP=new THREE.Vector3(),_vwE=new THREE.Vector3(),_vwC=new THREE.Vector3(),_vwT=new THREE.Vector3(),_vwM=new THREE.Matrix4();
+function vrbDeep(v,r){_vwT.copy(v).applyMatrix4(_vwM);return armProf(VRB.fit.bd,_vwT.x,_vwT.y,_vwT.z,r)}
+function vrbSwing(side,S_,D,P,a,h,dist,L1){const i=side<0?0:1;let want=0;const F=VRB.fit;if(F){_vwC.copy(S_).addScaledVector(D,dist);let bd=1e9;
+    for(let n=0;n<=14;n++){const s=(n&1?1:-1)*((n+1)>>1)*0.2;_vwP.copy(P).applyAxisAngle(D,-side*s);_vwE.copy(S_).addScaledVector(D,a).addScaledVector(_vwP,h);let m=vrbDeep(_vwE,0.045);
+      for(const t of[0.3,0.6])m=Math.max(m,vrbDeep(_vwP.copy(_vwE).lerp(_vwC,t),0.04));m=Math.max(m,vrbDeep(_vwP.copy(S_).lerp(_vwE,0.72),0.045));if(side>0&&VRB.fsOn)for(const t of[0.1,0.35,0.6,0.85]){_vwP.copy(_vwE).lerp(_vwC,t);m=Math.max(m,armSeg(_vwP.x,_vwP.y,_vwP.z,VRB.fs,0.036))}/* and round the other forearm */const sc=m+Math.abs(s)*0.004;if(sc<bd-1e-4){bd=sc;want=s}if(m<0.002)break}}
+  if(side>0)VRB.fsOn=false;VRB.xs[i]+=(want-VRB.xs[i])*Math.min(1,(VRB.dt||0.014)*14)}
+/* your hands are where they really are, so when the drawn chest is fatter than yours it gives way to them */
+function vrbYield(g,u,k,dt){const F=VRB.fit=armFit(g),Y=VRB.yd;let tx=0,tz=0;if(F){_vwM.copy(u.body.matrixWorld).invert();for(const st of ctrls){if(!st.src)continue;for(const y of[0.132,0.05,-0.02]){st.g.localToWorld(_vwP.set(0,y,0));const d=vrbDeep(_vwP,0.045);if(d<0.002)continue;const x=_vwP.x-u.body.matrixWorld.elements[12],z=_vwP.z-u.body.matrixWorld.elements[14];
+        /* straight back from a hand in front, sideways from one at the ribs */const fx=-Math.sin(VRB.by),fz=-Math.cos(VRB.by),fr=x*fx+z*fz,sd=x*-fz+z*fx,w=clamp((Math.abs(sd)-0.1)/0.08,0,1),q=Math.sign(fr)*(1-w),s=Math.sign(sd)*w*0.7;const X=-(fx*q-fz*s)*d*k,Z=-(fz*q+fx*s)*d*k;if(Math.hypot(X,Z)>Math.hypot(tx,tz)){tx=X;tz=Z}}}
+    tx+=Y[0];tz+=Y[1];const l=Math.hypot(tx,tz);if(l>0.13){tx*=0.13/l;tz*=0.13/l}}
+  /* gives way at once, comes back slowly */const o=Math.hypot(tx,tz)>Math.hypot(Y[0],Y[1])+0.001,q=Math.min(1,dt*(o?22:0));Y[0]+=(tx-Y[0])*q;Y[1]+=(tz-Y[1])*q;if(!o){const e=Math.exp(-dt*1.6);Y[0]*=e;Y[1]*=e}}
 function vrbArm(u,side,k,ka){
   const sh=side<0?u.shL:u.shR,el=side<0?u.elL:u.elR,st=ctrls.find(s=>s.src&&s.hand===(side<0?'left':'right'));
   if(!st){sh.matrixAutoUpdate=el.matrixAutoUpdate=true;if(sh.userData.p0)sh.position.copy(sh.userData.p0);sh.scale.setScalar(ka);sh.quaternion.setFromEuler(new THREE.Euler(0.06,0,side*0.1));el.rotation.set(0.3,0,0);return}
@@ -13043,10 +13106,13 @@ function vrbArm(u,side,k,ka){
       VRB.sw[k_]+=(a-VRB.sw[k_])*Math.min(1,(VRB.dt||0.014)*11)}
     P.applyAxisAngle(D,-side*VRB.sw[side<0?0:1]);
     const a=(L1*L1+dist*dist-L2*L2)/(2*dist),h=Math.sqrt(Math.max(0,L1*L1-a*a));
+    /* your elbow and forearm go round your chest, not through it */
+    if(!it)vrbSwing(side,S_,D,P,a,h,dist,L1);P.applyAxisAngle(D,-side*VRB.xs[side<0?0:1]);
     E.copy(S_).addScaledVector(D,a).addScaledVector(P,h);C.copy(S_).addScaledVector(D,dist);
     U.subVectors(E,S_).normalize();F.subVectors(C,E).normalize();
     Z.copy(F).addScaledVector(U,-F.dot(U));if(Z.lengthSq()<1e-6)Z.copy(P).negate();Z.normalize().negate();Y.copy(U).negate();X.crossVectors(Y,Z).normalize();
     T.copy(W).addScaledVector(X,-off)}
+  if(side<0){const f_=VRB.fs;f_[0]=E.x;f_[1]=E.y;f_[2]=E.z;f_[3]=C.x;f_[4]=C.y;f_[5]=C.z;VRB.fsOn=true}
   /* placed straight in the world: the body is narrower than it is tall, and an arm turned inside that squashed space came out too short and slanted, so the wrist missed the glove */
   _vbm.makeBasis(X,Y,Z);_vbq.setFromRotationMatrix(_vbm);D.set(tk,ln,tk);
   sh.matrixAutoUpdate=el.matrixAutoUpdate=false;sh.matrixWorld.compose(S_,_vbq,D);sh.matrix.copy(sh.parent.matrixWorld).invert().multiply(sh.matrixWorld);
@@ -13090,7 +13156,7 @@ function vrbTick(dt){
     if(J.air||!u.sole){u.sole={h:0.165,f:0.16};if(u.st)u.st.on=0;u.hipL.rotation.set(ha+0.25,0,0);u.hipR.rotation.set(ha,0,0);u.kneeL.rotation.x=-kb-0.6;u.kneeR.rotation.x=-kb-0.3;looksFeet(u)}
     g.position.set(N.x,fl,N.z);g.updateMatrixWorld(true);u.head.getWorldPosition(f);g.position.x+=N.x-f.x;g.position.z+=N.z-f.z;
     if(!J.air){if(!run_){VRB.p.mesh=g;anmLegs(VRB.p,u,T,dt,VRB.vx,VRB.vz,false,true)}else if(u.st)u.st.on=0;if(VRB.mw>0.002)vrbStride(u,ha,dt)}vrbSoft(u,dt);g.updateMatrixWorld(true)}
-  VRB.dt=dt;vrbArm(u,-1,k,ka);vrbArm(u,1,k,ka)}
+  g.position.x+=VRB.yd[0];g.position.z+=VRB.yd[1];g.updateMatrixWorld(true);vrbYield(g,u,k,dt);_vwM.copy(u.body.matrixWorld).invert();VRB.dt=dt;vrbArm(u,-1,k,ka);vrbArm(u,1,k,ka)}
 
 // ---------- loading screen: builds the stadium in stages with real progress
 // p: how far along we are, t: what's happening, s: how long the next busy stretch usually takes (the bar glides through it and never runs past it)
