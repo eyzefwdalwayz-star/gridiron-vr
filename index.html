@@ -51,19 +51,20 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
   <b>Turn your phone sideways</b>
   <span>Gridlock plays in landscape only. Rotate your phone to keep playing.</span>
 </div>
-<div id="hub" class="hide" aria-label="Main menu"><div id="hbGuide" class="hide"><b>NEXT STEP</b><span>Create your MyPlayer · pick a position, an archetype and your look. Everything else unlocks once you have a build.</span></div>
+<div id="hub" class="hide" aria-label="Main menu">
   <div class="hb-bg hb-i-bg"></div>
   <div class="hb-wrap">
     <header class="hb-head hb-anim">
       <div class="hb-brand">
         <svg class="hb-logo" viewBox="0 0 64 72" aria-hidden="true"><use href="#icLogo"/></svg>
-        <div><h1 class="hb-title">Main Menu</h1><div class="hb-sub">SELECT A GAMEMODE TO PLAY</div></div>
+        <div><h1 class="hb-title">Gridlock</h1><div class="hb-sub">7-ON-7 FOOTBALL</div></div>
       </div>
       <div class="hb-right">
         <div class="hb-cur" aria-label="Currencies"><span title="Coins"><svg><use href="#icCoin"/></svg><b class="hbCoins">0</b></span><span title="Tokens"><svg><use href="#icTok"/></svg><b class="hbToks">0</b></span></div>
         <nav class="hb-nav">
           <button class="hb-nb vr hide" data-go="vr" id="hbVR">Enter VR</button>
           <button class="hb-nb" data-go="replays">Replays</button>
+          <button class="hb-nb" data-go="credits">Credits</button>
           <button class="hb-nb" data-go="tasks">Daily Tasks<i class="dot hide" id="hbTaskDot"></i></button>
           <button class="hb-nb hb-ib" data-go="profile" aria-label="Profile" title="Profile"><svg><use href="#icUser"/></svg></button>
           <button class="hb-nb hb-ib" data-go="settings" aria-label="Settings" title="Settings"><svg><use href="#icGear"/></svg></button>
@@ -71,13 +72,19 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
         <div class="hb-starter" id="hbStarter">Starter pack<b id="hbStarterT">48:00:00</b></div>
       </div>
     </header>
-    <main class="hb-cards">
-      <button class="hb-card hb-anim" style="animation-delay:.05s" data-go="modes"><div class="img hb-i-play"></div><span class="tagx">7 ON 7</span><div class="txt"><div class="bar"></div><h3>Play Now</h3><p>Jump into a game.</p></div></button>
-      <button class="hb-card hb-anim" style="animation-delay:.12s" data-go="myplayer"><div class="img hb-i-mp"></div><div class="txt"><div class="bar"></div><h3>MyPlayer</h3><p>Create and develop your own player.</p></div></button>
-      <button class="hb-card hb-anim" style="animation-delay:.19s" data-go="learn"><div class="img hb-i-learn"></div><div class="txt"><div class="bar"></div><h3>Learn Football</h3><p>Learn the game.</p></div></button>
-      <button class="hb-card hb-anim" style="animation-delay:.26s" data-go="credits"><div class="img hb-i-credits"></div><div class="txt"><div class="bar"></div><h3>Credits</h3><p>Meet the team.</p></div></button>
+    <main class="mh-main">
+      <div class="mh-hero hb-anim"><button class="hb-card" data-go="play1"><div class="img mp-a-HERO"></div><div class="txt"><h3>Play</h3><p id="mhWhere">Pick a position. Snap the ball.</p></div></button><button class="mh-set" data-go="play">Stadium &amp; difficulty</button></div>
+      <div class="mh-cards">
+        <button class="hb-card hb-anim" style="animation-delay:.10s" data-go="lobbies"><div class="img hb-i-park"></div><div class="txt"><h3>Play online</h3><p>Pickup games with anyone</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.14s" data-go="friend"><div class="img lv-backyard"></div><div class="txt"><h3>With friends</h3><p>Make a room or type a code</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.18s" data-go="tour"><div class="img lv-college"></div><div class="txt"><h3>Tournament</h3><p id=mhTour>Five games. One trophy.</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.22s" data-go="myplayer"><div class="img mp-a-WR"></div><div class="txt"><h3>MyPlayer</h3><p>Position, build and badges</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.26s" data-go="gear"><div class="img mp-a-CB"></div><div class="txt"><h3>Gear</h3><p>Cleats, gloves, visors and more</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.30s" data-go="learn"><div class="img hb-i-learn"></div><div class="txt"><h3>Learn</h3><p>Drills, rules and moves</p></div></button>
+      </div>
     </main>
-    <footer class="hb-foot"><span id="hbLvlFoot">Level 1</span><span>Season 1 · Friday Night</span></footer>
+    <div class="mh-bar hb-anim" style="animation-delay:.34s"><button class="mh-me" id="mhMe" data-go="myplayer"></button><button class="mh-tasks" id="mhTasks" data-go="tasks"></button></div>
+    <span id="hbLvlFoot" class="hide"></span>
   </div>
 </div>
 
@@ -100,6 +107,12 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
       <div class="hb-box"><div class="hb-h">What you’re wearing</div><div id="mpGear" class="sh-wear"></div></div>
     </div>
   </div></div>
+</div></div>
+
+<div id="hbFirst" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
+  <div class="hb-ph"><button class="hb-back" data-back>← Back</button><h2>Pick your position</h2><span class="mf-note">One tap and you're on the field. Change it any time in MyPlayer.</span></div>
+  <div class="mf-pick" id="mfPick"></div>
+  <div class="mf-foot"><div class="hb-chips" id="mfHand"></div><span style="flex:1"></span><button class="hb-btn ghost" id="mfLearn">Learn the basics first · 2 min</button></div>
 </div></div>
 
 <div id="hbTasks" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
@@ -161,7 +174,7 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
 <div id="hbFriend" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
   <div class="hb-ph"><button class="hb-back" data-back>← Back</button><h2>Private Arena</h2></div>
   <div class="hb-body"><div class="hb-box" style="max-width:640px;margin:0 auto;text-align:center">
-    <p style="margin:0 0 12px;color:var(--hb-dim)">Private Game: pick teams and play a match. Private Practice: the same venues with targets, cones and ball launchers. Up to 20 friends. Both of you type the same 4-digit code and tap Enter code (or one of you taps Make a room for a random code). Whoever gets there first owns the room and picks the venue. Voice chat turns on when you connect.</p>
+    <p style="margin:0 0 12px;color:var(--hb-dim)">Make a room and send your friends the 4-digit code, or type theirs. Up to 20 people, with voice chat.</p>
     <div class="hb-h" style="margin:4px 0 8px">Room type</div>
     <div id="frKind" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 14px"></div>
     <div class="hb-h" style="margin:4px 0 8px">Venue</div>
@@ -176,7 +189,7 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
 <div id="hbLearn" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
   <div class="hb-ph"><button class="hb-back" data-back>← Back</button><h2>Learn Football</h2></div>
   <div class="hb-body"><div class="hb-learn">
-    <div class="hb-box"><div class="hb-h">Tutorial</div><p style="margin:0 0 14px;color:var(--hb-dim)">Twelve short drills on the practice field: throwing, reading the defense, running, jumping, tagging and picking off passes. <span id="lnDone"></span></p>
+    <div class="hb-box"><div class="hb-h">Tutorial</div><p style="margin:0 0 14px;color:var(--hb-dim)">Short drills on the practice field: throwing, running, jumping, tagging and picking off passes. <span id="lnDone"></span></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="hb-btn big" id="lnVR">Tutorial in VR</button><button class="hb-btn big ghost" id="lnDesk">Tutorial on this screen</button></div>
       <p style="color:var(--hb-dim);font-size:12px;margin:10px 0 0" id="lnNote"></p></div>
     <div class="hb-box"><div class="hb-h">7-on-7 rules</div><div class="hb-list">
@@ -204,9 +217,10 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
 <div id="menu" class="ov hide"><div class="card">
   <div class="hb-setupbar"><button id="bSetupBack" class="alt" style="min-height:40px">← Main menu</button></div>
   <h1 id="menuTitle">MATCH SETUP</h1>
-  <div class="tag">7-on-7 · real reads, real throws · pick your venue and go</div>
+  <div id="msTabs"><button data-mst="feel">Controls</button><button data-mst="show">Display and help</button></div>
   <div class="grid">
     <div class="ms-h"><b>01</b>Match</div>
+    <div class="ms-wide"><span class="ms-l">Stadium</span><div id="msVen" class="lb-vens"></div></div>
     <label>Your team<input id="sHome" type="text" value="Hawks" maxlength="12"></label>
     <label>Team colour<select id="sColor"><option value="#1f4fbf">Royal blue</option><option value="#0b6b3a">Forest green</option><option value="#6a1fa8">Purple</option><option value="#c2410c">Burnt orange</option><option value="#111827">Black</option><option value="#9f1239">Crimson</option></select></label>
     <label>Half length<select id="sQ"><option value="4" selected>4 min</option><option value="8">8 min</option><option value="12">12 min</option><option value="20">20 min (official)</option></select></label>
@@ -248,13 +262,13 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
   <div class="btns">
     <button id="bTutVR" disabled>Tutorial in VR</button>
     <button id="bVR" class="alt" disabled>Play match in VR</button>
-    <button id="bTutDesk" class="alt">Tutorial on phone</button>
-    <button id="bDesk" class="alt">Play match on phone</button>
+    <button id="bTutDesk" class="alt">Tutorial</button>
+    <button id="bDesk">Play</button>
     <button id="bDemo" class="alt">Watch auto-play demo</button>
-    <button id="bCal" class="alt">Calibrate body (VR)</button>
+    <button id="bCal" class="alt">Fit my body in the headset</button>
   </div>
   <div class="note" id="vrNote">VR needs the Meta Quest Browser.</div>
-  <h2>Controls</h2>
+  <details class="ms-ctl"><summary>All controls</summary>
   <div class="ctl">
     <div><b>Quest controllers</b>
       <p>Right stick ↑↓ · change play (before the snap)</p>
@@ -284,7 +298,7 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
       <p><b>On defense:</b> TAG when you reach the ball carrier · PICK when a pass comes to you</p>
     </div>
   </div>
-  <div class="note">You play both sides of the ball: quarterback on offense, middle linebacker (#54) on defense against a CPU offense. 7-on-7: no kicking, every drive starts at the 40.</div>
+  </details>
 </div></div>
 
 
@@ -312,7 +326,7 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
   <div class="tag" id="fScore"></div>
   <div class="stats" id="fStats"></div>
   <div class="hb-rew" id="fRew"></div>
-  <div class="btns"><button id="fAgain">Play again</button><button id="fMenu" class="alt">Main menu</button></div>
+  <div class="btns"><button id="fAgain">Play again</button><button id="fHard" class="alt hide">Harder</button><button id="fSetup" class="alt">Change stadium</button><button id="fMenu" class="alt">Main menu</button></div>
 </div></div>
 
 <div id="recDot" class="hide"><i></i>REC <b>0:00</b></div>
