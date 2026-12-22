@@ -5690,9 +5690,9 @@ function blockTo(b,d,goal,dt){
 }
 function passBlock(p,dt){
   if(p.blk&&(p.blk.down>0||p.blk.stun>0))p.blk=null;
-  if(p.blk&&!p.eng&&p.blk.eng==null){/* someone else is about to get to the quarterback first: take him instead */const m=dist(p.blk,QB);let b=null,bm=Math.min(m-1.2,4.5);for(const d of D){if(d===p.blk||d.down>0||d.stun>0||d.eng||d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!d.net||dist(d,p)>4.5||O.some(o=>o!==p&&o.blk===d))continue;const q=dist(d,QB);if(q<bm){bm=q;b=d}}if(b)p.blk=b}
+  if(p.blk&&!p.eng&&p.blk.eng==null){/* someone else is about to get to the quarterback first: take him instead */const m=dist(p.blk,QB);let b=null,bm=m>4?3.6:0;for(const d of D){if(d===p.blk||d.down>0||d.stun>0||d.eng||d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!d.net||dist(d,p)>2.8||O.some(o=>o!==p&&o.blk===d))continue;const q=dist(d,QB);if(q<bm){bm=q;b=d}}if(b)p.blk=b}
   if(!p.blk||p.blk.eng&&p.blk.eng.b!==p){
-    let best=null,bd=9;for(const d of D){if(d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!(d.net&&dist(d,QB)<7))continue;const dq=dist(d,QB),dd=dist(d,p)+dq*0.7+(d.eng?3:0);/* the one closest to the quarterback, and a free one before one who's blocked */if(dist(d,p)<4.8&&dd<bd&&(!d.eng||d.eng.n<2)&&dq<9){bd=dd;best=d}}
+    let best=null,bd=9;for(const d of D){if(d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!(d.net&&dist(d,QB)<7))continue;const dq=dist(d,QB),dd=dist(d,p)+dq*0.2+(d.eng?1.5:0);/* the one closest to the quarterback, and a free one before one who's blocked */if(dist(d,p)<4.5&&dd<bd&&(!d.eng||d.eng.n<2)&&dq<9){bd=dd;best=d}}
     if(best){p.blk=best}else{const lz=zOf(G.los);steer(p,p.x,Math.max(p.z,lz+1.4*YD),dt,0.6);return}
   }
   blockTo(p,p.blk,c0(),dt);
