@@ -511,7 +511,7 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
   const T=[...(FIT==='tuck'?[[0.972,0.147,0.074,0.084,0,-0.044],[1.0,0.149,0.077,0.087,0,-0.043],[1.028,0.158,0.099,0.101,0,-0.036]]:FIT==='crop'?[[1.165,0.171,0.118,0.11,0,-0.032]]:[[0.935,0.163,0.108,0.112,0,-0.035],[0.965,0.162,0.107,0.11,0,-0.035],[1.06,0.158,0.106,0.106,0,-0.033]]),[1.18,0.166,0.114,0.106,0,-0.032],[1.3,0.183,0.124,0.108,0,-0.032],
     [1.4,0.198,0.12,0.108,0,-0.034],[1.45,0.205,0.11,0.104,0,-0.036],[1.488,0.21,0.1,0.097,0,-0.04],[1.513,0.197,0.091,0.09,0,-0.046],[1.535,0.172,0.081,0.082,0,-0.053],[1.553,0.138,0.07,0.073,0,-0.061],[1.567,0.096,0.06,0.064,0,-0.07],[1.579,0.072,0.056,0.062,0,-0.078]];
   if(SLV){const nar={1.4:0.193,1.45:0.19,1.488:0.182,1.513:0.168,1.535:0.148,1.553:0.12};for(const r of T)if(nar[r[0]])r[1]=nar[r[0]]}
-  if(HEL){const pad={1.4:[0.008,0.006,0.006],1.45:[0.018,0.011,0.012],1.488:[0.024,0.014,0.015],1.513:[0.026,0.015,0.016],1.535:[0.022,0.013,0.014],1.553:[0.012,0.008,0.009]};for(const r of T){const q=pad[r[0]];if(q){r[1]+=q[0];r[2]+=q[1];r[3]+=q[2]}}}// light shoulder pads under the shirt// sleeveless: armholes cut in at the shoulders
+  if(HEL){const pad={1.18:[-0.006,-0.006,-0.004],1.3:[0.004,0.004,0.004],1.4:[0.016,0.019,0.016],1.45:[0.036,0.028,0.026],1.488:[0.05,0.032,0.032],1.513:[0.057,0.031,0.033],1.535:[0.057,0.026,0.029],1.553:[0.046,0.018,0.021],1.567:[0.022,0.008,0.01]};for(const r of T){const q=pad[r[0]];if(q){r[1]+=q[0];r[2]+=q[1];r[3]+=q[2]}}}// light shoulder pads under the shirt// sleeveless: armholes cut in at the shoulders
   let torso;if(o.ref){const W=C('#f4f4f4'),B=C('#141414');torso=[[sculpt(T,{seg:48,n:2.6,capS:false,capE:false,col:a=>Math.floor(((a+Math.PI/2)%(Math.PI*2))/(Math.PI*2)*16)%2?B:W}),null]]}
   else torso=[[sculpt(T,{seg:48,n:2.6,capS:false,capE:false}),shirt]];
   if(FIT==='crop'){const ab=sculpt([[0.99,0.146,0.075,0.085,0,-0.043],[1.04,0.149,0.088,0.093,0,-0.038],[1.1,0.152,0.098,0.097,0,-0.035],[1.16,0.159,0.104,0.1,0,-0.033],[1.2,0.163,0.106,0.1,0,-0.032]],{seg:40,n:2.4,capS:false,capE:false,
@@ -751,11 +751,12 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
   // arms: shoulder to elbow (with the shirt sleeve over it), elbow to wrist, then the glove or bare hand; set a little inside the joint so the shoulders aren't too broad
   const AI=0.03+(!o.ref&&!o.coach&&!o.pom?0.012:0);// sleeveless arms sit a touch closer in
   const slv=s=>{const sk=o.armSleeve||SK,dx=-s*AI;let L_R=null;
-    const up=sculpt(AK([[0.0,0.022,0.022,0.022,dx,0],[-0.012,0.05,0.052,0.052,dx,0],[-0.03,0.058,0.06,0.058,dx,0],[-0.09,0.056,0.06,0.055,dx,0.003],[-0.16,0.052,0.054,0.049,dx,0.004],[-0.23,0.046,0.046,0.044,dx,0],[-0.29,0.041,0.041,0.04,dx,0],[-0.315,0.033,0.033,0.033,dx,0]]),{seg:24,n:2});
-    const sl=sculpt(AK([[0.004,0.022,0.024,0.024,dx,0],[-0.008,0.054,0.058,0.056,dx,0],[-0.03,0.066,0.07,0.068,dx,0],[-0.08,0.067,0.07,0.068,dx,0],[-0.13,0.068,0.071,0.069,dx,0]]),{seg:30,n:2.2,capE:false});
-    const r=new THREE.TorusGeometry(0.068,0.005,6,30);r.rotateX(Math.PI/2);r.translate(dx,-0.128,0);
+    const up=sculpt(AK([[0.0,0.022,0.022,0.022,dx,0],[-0.012,0.05,0.052,0.052,dx,0],[-0.03,0.06,0.063,0.061,dx,0],[-0.09,0.06,0.066,0.063,dx,0.002],[-0.15,0.0575,0.068,0.06,dx,0.001],[-0.2,0.052,0.059,0.055,dx,0],[-0.25,0.045,0.047,0.047,dx,0],[-0.29,0.042,0.042,0.043,dx,0],[-0.315,0.034,0.034,0.034,dx,0]]),{seg:24,n:2});
+    const sl=HEL?sculpt(AK([[0.03,0.03,0.035,0.035,dx,0],[0.02,0.062,0.07,0.07,dx,0],[-0.002,0.082,0.088,0.088,dx,0],[-0.034,0.088,0.092,0.091,dx,0],[-0.066,0.08,0.085,0.083,dx,0],[-0.095,0.0675,0.0735,0.071,dx,0],[-0.125,0.0635,0.071,0.0665,dx,0]]),{seg:30,n:2.2,capE:false})
+      :sculpt(AK([[0.004,0.022,0.024,0.024,dx,0],[-0.008,0.054,0.058,0.056,dx,0],[-0.03,0.066,0.07,0.068,dx,0],[-0.08,0.067,0.07,0.068,dx,0],[-0.13,0.068,0.071,0.069,dx,0]]),{seg:30,n:2.2,capE:false});
+    const r=HEL?sculpt(AK([[-0.108,0.0655,0.0725,0.069,dx,0],[-0.112,0.0675,0.0745,0.071,dx,0],[-0.126,0.066,0.0735,0.069,dx,0],[-0.129,0.062,0.069,0.065,dx,0]]),{seg:30,n:2.2,capS:false,capE:false}):new THREE.TorusGeometry(0.068,0.005,6,30);if(!HEL){r.rotateX(Math.PI/2);r.translate(dx,-0.128,0)}
     if(SLV){const dl=new THREE.SphereGeometry(0.06,24,16);dl.scale(0.96,1.24,1.02);dl.translate(dx-s*0.006,-0.052,0.002);const L_=[[up,SK],[dl,SK]];// round, bare shoulder
-      if(o.band&&o.band.bicep)L_.push([sculpt(AK([[-0.158,0.055,0.057,0.052,dx,0.004],[-0.165,0.0565,0.0585,0.0535,dx,0.004],[-0.19,0.0545,0.0565,0.0515,dx,0.003],[-0.197,0.053,0.055,0.05,dx,0.003]]),{seg:24,n:2,capS:false,capE:false}),o.band.c]);
+      if(o.band&&o.band.bicep)L_.push([sculpt(AK([[-0.158,0.058,0.067,0.0605,dx,0.001],[-0.164,0.0605,0.0695,0.063,dx,0.001],[-0.19,0.057,0.065,0.0595,dx,0],[-0.197,0.054,0.061,0.057,dx,0]]),{seg:24,n:2,capS:false,capE:false}),o.band.c]);
       if(o.armSleeve){const cs=sculpt(AK([[-0.07,0.059,0.063,0.06,dx,0.003],[-0.09,0.0595,0.0635,0.0585,dx,0.003],[-0.16,0.0555,0.0575,0.0525,dx,0.004],[-0.23,0.0495,0.0495,0.0475,dx,0],[-0.29,0.0445,0.0445,0.0435,dx,0],[-0.316,0.037,0.037,0.037,dx,0]]),{seg:24,n:2,capS:false,capE:false,col:o.sleeveP?slvPat(o.armSleeve,o.sleeveP,-0.07,-0.316):undefined});
         const cf=new THREE.TorusGeometry(0.058,0.004,6,24);cf.rotateX(Math.PI/2);cf.translate(dx,-0.072,0.003);L_.push([cs,o.sleeveP?null:o.armSleeve],[cf,C(o.armSleeve).multiplyScalar(0.85).getStyle()])}
       return mergeParts(L_,[0,0,0],true)}
@@ -763,12 +764,12 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
       const rc=new THREE.TorusGeometry(0.0685,0.0085,8,30);rc.rotateX(Math.PI/2);rc.scale(1,1.15,1.02);rc.translate(dx,-0.082,0);// the rolled cuff
       const rt=new THREE.TorusGeometry(0.0742,0.0028,6,30);rt.rotateX(Math.PI/2);rt.translate(dx,-0.081,0);
       L_R=[[sr,shirt],[rc,C(shirt).multiplyScalar(0.86).getStyle()],[rt,o.ref?'#141414':(o.sleeveTrim||'#111111')]]}
-    const L2=[[o.armSleeve&&o.sleeveP?sculpt(AK([[0.0,0.022,0.022,0.022,dx,0],[-0.012,0.05,0.052,0.052,dx,0],[-0.03,0.058,0.06,0.058,dx,0],[-0.09,0.056,0.06,0.055,dx,0.003],[-0.16,0.052,0.054,0.049,dx,0.004],[-0.23,0.046,0.046,0.044,dx,0],[-0.29,0.041,0.041,0.04,dx,0],[-0.315,0.033,0.033,0.033,dx,0]]),{seg:24,n:2,col:slvPat(o.armSleeve,o.sleeveP,0,-0.315)}):up,o.armSleeve&&o.sleeveP?null:sk],...(L_R||[[sl,shirt],[r,o.ref?'#141414':(o.sleeveTrim||'#111111')]])];
-    if(o.band&&o.band.bicep)L2.push([sculpt(AK([[-0.158,0.055,0.057,0.052,dx,0.004],[-0.165,0.0565,0.0585,0.0535,dx,0.004],[-0.19,0.0545,0.0565,0.0515,dx,0.003],[-0.197,0.053,0.055,0.05,dx,0.003]]),{seg:24,n:2,capS:false,capE:false}),o.band.c]);// bicep band just below the sleeve
+    const L2=[[o.armSleeve&&o.sleeveP?sculpt(AK([[0.0,0.022,0.022,0.022,dx,0],[-0.012,0.05,0.052,0.052,dx,0],[-0.03,0.06,0.063,0.061,dx,0],[-0.09,0.06,0.066,0.063,dx,0.002],[-0.15,0.0575,0.068,0.06,dx,0.001],[-0.2,0.052,0.059,0.055,dx,0],[-0.25,0.045,0.047,0.047,dx,0],[-0.29,0.042,0.042,0.043,dx,0],[-0.315,0.034,0.034,0.034,dx,0]]),{seg:24,n:2,col:slvPat(o.armSleeve,o.sleeveP,0,-0.315)}):up,o.armSleeve&&o.sleeveP?null:sk],...(L_R||[[sl,shirt],[r,o.ref?'#141414':(o.sleeveTrim||'#111111')]])];
+    if(o.band&&o.band.bicep)L2.push([sculpt(AK([[-0.158,0.058,0.067,0.0605,dx,0.001],[-0.164,0.0605,0.0695,0.063,dx,0.001],[-0.19,0.057,0.065,0.0595,dx,0],[-0.197,0.054,0.061,0.057,dx,0]]),{seg:24,n:2,capS:false,capE:false}),o.band.c]);// bicep band just below the sleeve
     return mergeParts(L2,[0,0,0],true)};
   const glv=s=>{const dx=-s*AI,fs=o.foreSleeve||SK;
-    const fa=sculpt(AKw([[0.03,0.033,0.033,0.033,dx,0],[0.0,0.042,0.043,0.043,dx,0],[-0.05,0.045,0.046,0.043,dx,0],[-0.12,0.04,0.041,0.037,dx,0],[-0.19,0.032,0.032,0.03,dx,0],[-0.245,0.028,0.028,0.026,dx,0],[-0.26,0.021,0.021,0.021,dx,0]]),{seg:22,n:2});
-    const P_=[[o.foreSleeve&&o.sleeveP?sculpt(AKw([[0.03,0.033,0.033,0.033,dx,0],[0.0,0.042,0.043,0.043,dx,0],[-0.05,0.045,0.046,0.043,dx,0],[-0.12,0.04,0.041,0.037,dx,0],[-0.19,0.032,0.032,0.03,dx,0],[-0.245,0.028,0.028,0.026,dx,0],[-0.26,0.021,0.021,0.021,dx,0]]),{seg:22,n:2,col:slvPat(fs,o.sleeveP,0.03,-0.26)}):fa,o.foreSleeve&&o.sleeveP?null:fs]];if(o.pom){const h=new THREE.SphereGeometry(1,16,12);h.scale(0.028,0.05,0.042);h.translate(dx,-0.305,-0.004);P_.push([h,SK]);return mergeParts(P_,[0,0,0],true)}
+    const fa=sculpt(AKw([[0.03,0.034,0.034,0.034,dx,0],[0.0,0.044,0.045,0.045,dx,0],[-0.045,0.051,0.052,0.047,dx,0],[-0.09,0.0485,0.049,0.043,dx,0],[-0.14,0.0395,0.04,0.036,dx,0],[-0.19,0.0325,0.032,0.03,dx,0],[-0.245,0.028,0.028,0.026,dx,0],[-0.26,0.021,0.021,0.021,dx,0]]),{seg:22,n:2});
+    const P_=[[o.foreSleeve&&o.sleeveP?sculpt(AKw([[0.03,0.034,0.034,0.034,dx,0],[0.0,0.044,0.045,0.045,dx,0],[-0.045,0.051,0.052,0.047,dx,0],[-0.09,0.0485,0.049,0.043,dx,0],[-0.14,0.0395,0.04,0.036,dx,0],[-0.19,0.0325,0.032,0.03,dx,0],[-0.245,0.028,0.028,0.026,dx,0],[-0.26,0.021,0.021,0.021,dx,0]]),{seg:22,n:2,col:slvPat(fs,o.sleeveP,0.03,-0.26)}):fa,o.foreSleeve&&o.sleeveP?null:fs]];if(o.pom){const h=new THREE.SphereGeometry(1,16,12);h.scale(0.028,0.05,0.042);h.translate(dx,-0.305,-0.004);P_.push([h,SK]);return mergeParts(P_,[0,0,0],true)}
     const gc=(o.ref||o.coach)?SK:(o.glove||'#f0f0f0');
     if(MLO<0.3){const h=new THREE.SphereGeometry(1,8,6);h.scale(0.03,0.075,0.045);h.translate(dx,-0.315,-0.006);P_.push([h,gc])}// far-away baked people: a simple hand shape
     else{const hg=handForArm(s,0.93,dx,-0.262,-0.004);if(o.gloveD&&!(o.ref||o.coach)){hg.setAttribute('color',gloveCols(o.gloveD));P_.push([hg,null])}else P_.push([hg,gc])}// the rigged hand, relaxed: fingers down, thumb forward, back of the hand out
@@ -784,20 +785,26 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
   const body=mergeParts(bodyL,MJ.body);
   // shorts: the seat and waist, then loose legs to just above the knee
   const pel=sculpt([[0.8,0.05,0.04,0.05,0,-0.055],[0.83,0.13,0.07,0.082,0,-0.055],[0.88,0.16,0.078,0.09,0,-0.052],[0.94,0.165,0.08,0.09,0,-0.05],[0.99,0.16,0.08,0.09,0,-0.045],[1.005,0.15,0.078,0.088,0,-0.042]],{seg:40,n:2.4});
-  const root=mergeParts([[pel,o.pants]],[0,0,0]);
+  const rootL=[[pel,o.pants]];if(HEL){const bl=sculpt([[0.985,0.163,0.083,0.093,0,-0.045],[0.989,0.166,0.086,0.096,0,-0.045],[1.012,0.1635,0.0845,0.0945,0,-0.043],[1.016,0.158,0.08,0.09,0,-0.042]],{seg:40,n:2.4,capS:false,capE:false});rootL.push([bl,'#15161a']);
+    const bk=new THREE.BoxGeometry(0.042,0.024,0.008);bk.translate(0,1.0,-0.133);rootL.push([bk,'#c4c9d1'])}// belt and buckle
+  const root=mergeParts(rootL,[0,0,0]);
   const P_=C(o.pants),A_=C(acc),L_=C(leg),LEGS=o.legs||(SLV?'tights':'tights'),LGC=o.legC||'#f4f4f4';
   const thigh=s=>{const side=s<0?Math.PI:0,stripe=a=>{let d=Math.abs(a-side);d=Math.min(d,Math.PI*2-d);return d<0.13?A_:P_};
     const sh=sculpt([[0.0,0.07,0.064,0.048,-s*0.04,0.004],[-0.06,0.085,0.083,0.09,-s*0.04,0.004],[-0.15,0.085,0.083,0.089,-s*0.036,0.002],[-0.25,0.081,0.079,0.082,-s*0.026,0],[-0.315,0.079,0.077,0.078,-s*0.02,0]],{seg:34,n:2.3,capE:false,col:stripe});
     const hem=new THREE.TorusGeometry(0.078,0.004,6,34);hem.rotateX(Math.PI/2);hem.translate(-s*0.02,-0.313,0);
+    if(HEL){const fp=sculpt([[0.0,0.07,0.064,0.048,-s*0.04,0.004],[-0.05,0.087,0.086,0.093,-s*0.04,0.003],[-0.12,0.09,0.096,0.092,-s*0.036,0],[-0.2,0.083,0.094,0.082,-s*0.027,-0.002],[-0.28,0.072,0.079,0.072,-s*0.016,-0.002],[-0.35,0.063,0.065,0.065,-s*0.007,0],[-0.41,0.06,0.061,0.061,-s*0.002,0],[-0.45,0.058,0.06,0.058],[-0.475,0.044,0.046,0.044]],{seg:34,n:2.2,col:stripe});
+      const tp=new THREE.SphereGeometry(1,14,10);tp.scale(0.05,0.095,0.013);tp.rotateX(0.05);tp.translate(-s*0.029,-0.19,-0.083);return mergeParts([[fp,null],[tp,P_.clone().multiplyScalar(0.96).getStyle()]],[0,0,0],true)}// fitted pants with a thigh pad under them
     const lg=sculpt([[-0.05,0.064,0.064,0.068,-s*0.035,0],[-0.12,0.068,0.068,0.068,-s*0.032,-0.004],[-0.26,0.064,0.062,0.06,-s*0.02,-0.002],[-0.38,0.056,0.055,0.053,-s*0.006,0],[-0.44,0.052,0.052,0.05],[-0.47,0.04,0.04,0.04]],{seg:28,n:2});
     const lgB=LEGS==='tights'?lg:sculpt([[-0.22,0.06,0.06,0.058,-s*0.024,-0.003],[-0.26,0.064,0.062,0.06,-s*0.02,-0.002],[-0.38,0.056,0.055,0.053,-s*0.006,0],[-0.44,0.052,0.052,0.05],[-0.47,0.04,0.04,0.04]],{seg:28,n:2});
     return mergeParts([[sh,null],[hem,o.pants],[lgB,LEGS==='tights'?leg:SK]],[0,0,0],true)};
   // compression leggings over a shaped calf, low-cut trainers with a coloured sole and side flash
   const S_=C(o.cleat||'#f4f4f4');
-  const shin=s=>{const g=sculpt([[0.04,0.05,0.05,0.05],[0.0,0.053,0.052,0.052],[-0.06,0.052,0.048,0.058,0,0.002],[-0.13,0.054,0.046,0.064,0,0.002],[-0.22,0.045,0.04,0.051,0,0],[-0.3,0.036,0.036,0.038],[-0.345,0.033,0.034,0.034]],{seg:28,n:2});
+  const shin=s=>{const g=sculpt([[0.04,0.05,0.05,0.05],[0.0,0.053,0.052,0.052],[-0.06,0.055,0.049,0.062,0,0.003],[-0.13,0.059,0.047,0.074,0,0.005],[-0.2,0.051,0.042,0.063,0,0.004],[-0.25,0.042,0.038,0.047,0,0.001],[-0.3,0.036,0.036,0.038],[-0.345,0.033,0.034,0.034]],{seg:28,n:2});
     const CP=cleatParts(o,S_,A_,acc);
+    if(HEL){const kc=sculpt([[0.045,0.05,0.052,0.05],[0.03,0.059,0.063,0.058],[-0.02,0.06,0.066,0.06],[-0.06,0.0595,0.058,0.066,0,0.003],[-0.075,0.0605,0.0565,0.069,0,0.003],[-0.08,0.056,0.052,0.066,0,0.003]],{seg:28,n:2,capS:false,capE:false});
+      const kp=new THREE.SphereGeometry(1,12,9);kp.scale(0.034,0.05,0.011);kp.translate(0,-0.005,-0.058);CP.push([kc,o.pants],[kp,P_.clone().multiplyScalar(0.94).getStyle()])}// pants finish just under the knee, over a knee pad
     if(LEGS==='tights'||o.ref||o.coach)return mergeParts([[g,leg],...CP],[0,0,0],true);
-    const CR=[[0.04,0.05,0.05,0.05,0,0],[0.0,0.053,0.052,0.052,0,0],[-0.06,0.052,0.048,0.058,0,0.002],[-0.13,0.054,0.046,0.064,0,0.002],[-0.22,0.045,0.04,0.051,0,0],[-0.3,0.036,0.036,0.038,0,0],[-0.345,0.033,0.034,0.034,0,0]];
+    const CR=[[0.04,0.05,0.05,0.05,0,0],[0.0,0.053,0.052,0.052,0,0],[-0.06,0.055,0.049,0.062,0,0.003],[-0.13,0.059,0.047,0.074,0,0.005],[-0.2,0.051,0.042,0.063,0,0.004],[-0.25,0.042,0.038,0.047,0,0.001],[-0.3,0.036,0.036,0.038,0,0],[-0.345,0.033,0.034,0.034,0,0]];
     const cr=y=>{let i=0;while(i<CR.length-2&&CR[i+1][0]>y)i++;const a=CR[i],b=CR[i+1],t=clamp((y-a[0])/(b[0]-a[0]),0,1);return a.map((v,k)=>v+(b[k]-v)*t)};
     const bunch=(y0,y1,add,rip)=>{const rows=[];const N=Math.max(8,Math.round(20*MLO));for(let k=0;k<=N;k++){const y=y0+(y1-y0)*k/N,r=cr(y),w=add+rip*Math.abs(Math.sin(k*1.9+0.6));rows.push([y,r[1]+w,r[2]+w,r[3]+w,0,r[5]])}
       return sculpt(rows,{seg:26,n:2,capS:false,capE:false})};
@@ -930,6 +937,11 @@ function jerseyDesign(o){const tn=(o.tname||'').toUpperCase().slice(0,10),nm=(o.
   for(const c of[0.25,0.75]){gr=x.createLinearGradient((c-0.12)*W,0,(c+0.12)*W,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(0.5,'rgba(0,0,0,0.12)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect((c-0.12)*W,0,0.24*W,H)}
   // athletic mesh: a fine grid of pin-holes
   if(!QUEST){x.fillStyle='rgba(0,0,0,0.07)';for(let yy=2;yy<H;yy+=6)for(let xx=(yy/6%2)*3;xx<W;xx+=6)x.fillRect(xx,yy,2,2)}
+  // cloth folds: pulled from the armpits to the waist and bunched above the belt, a dark crease with a lit edge beside it
+  {const fold=(x0,y0,cx,cy,x1,y1,w,k)=>{for(const[of_,c]of[[0,`rgba(0,0,0,${k})`],[w*0.75,`rgba(255,255,255,${k*0.55})`]]){for(let q=3;q>0;q--){x.strokeStyle=c;x.globalAlpha=0.38;x.lineWidth=w*q*0.6;x.lineCap='round';x.beginPath();x.moveTo(x0,y0+of_);x.quadraticCurveTo(cx,cy+of_,x1,y1+of_);x.stroke()}}x.globalAlpha=1};
+   let sd_=11;const rr=()=>(sd_=(sd_*16807)%2147483647)/2147483647;
+   for(const c of[0,0.5,1])for(const sg of[-1,1])for(let i=0;i<5;i++){const e=(c+sg*0.235)*W,yy=V(0.74-i*0.085-rr()*0.03);fold(e,yy,e-sg*W*(0.05+rr()*0.03),yy+26+rr()*20,e-sg*W*(0.1+rr()*0.06),yy+46+rr()*42,9+rr()*7,0.17)}
+   for(let i=0;i<16;i++){const e=rr()*W,yy=V(0.1+rr()*0.15);fold(e,yy,e+30,yy+(rr()-0.5)*26,e+70+rr()*60,yy+(rr()-0.5)*20,7+rr()*6,0.16)}}
   // side panels in the trim colour with dark piping
   for(const c of[0.25,0.75]){const w=0.055*W;x.fillStyle=tr;x.fillRect(c*W-w/2,V(0.8),w,V(0)-V(0.8));x.fillStyle=dk;x.fillRect(c*W-w/2-4,V(0.8),4,V(0)-V(0.8));x.fillRect(c*W+w/2,V(0.8),4,V(0)-V(0.8))}
   // twin yoke stripes over the shoulders and a hem band
@@ -939,16 +951,16 @@ function jerseyDesign(o){const tn=(o.tname||'').toUpperCase().slice(0,10),nm=(o.
   x.fillStyle=new THREE.Color(o.jersey).getStyle();x.beginPath();x.moveTo(0.5*W-26,V(1.0));x.lineTo(0.5*W,V(0.94));x.lineTo(0.5*W+26,V(1.0));x.closePath();x.fill();
   const word=(t,cx,cy,px)=>{if(!t)return;x.save();x.translate(cx,cy);x.scale(AX,1);x.font=`italic 800 ${px}px Oswald, Impact, "Arial Black", sans-serif`;x.textAlign='center';x.textBaseline='middle';
     let w=x.measureText(t).width;const max=0.2*W/AX;if(w>max){x.scale(max/w,1)}x.lineJoin='round';x.lineWidth=px*0.2;x.strokeStyle=ol;x.strokeText(t,0,0);x.fillStyle=tr;x.fillText(t,0,0);x.restore()};
-  word(tn,0.5*W,V(0.72),40);// wordmark across the chest, above the number
-  for(const cx of[0,W])word(nm,cx,V(0.79),30);// name across the shoulders at the back (the back centre is where the texture wraps)
+  word(tn,0.5*W,V(0.755),38);// wordmark across the chest, above the number
+  for(const cx of[0,W])word(nm,cx,V(0.81),30);// name across the shoulders at the back (the back centre is where the texture wraps)
   // the numbers, printed on the shirt (they used to be separate pieces: one less thing to draw per player)
   if(nb){const nc=document.createElement('canvas');nc.width=nc.height=128;const q=nc.getContext('2d');q.font='900 104px "Arial Black", Impact, sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=10;q.lineJoin='round';
     q.strokeStyle=ol;q.strokeText(nb,64,70);q.fillStyle=tr;q.fillText(nb,64,70);
-    const vy=v=>V(v);x.drawImage(nc,0.5*W-0.11*W,vy(0.55+0.124),0.22*W,0.248*H);// front, under the wordmark
-    for(const cx of[0,W])x.drawImage(nc,cx-0.141*W,vy(0.58+0.147),0.282*W,0.294*H)}// back, below the name
+    const vy=v=>V(v);x.drawImage(nc,0.5*W-0.11*W,vy(0.535+0.155),0.22*W,0.31*H);// front, under the wordmark
+    for(const cx of[0,W])x.drawImage(nc,cx-0.141*W,vy(0.555+0.185),0.282*W,0.37*H)}// back, below the name
   let src=cv;if(QUEST){src=document.createElement('canvas');src.width=512;src.height=256;const q=src.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(cv,0,0,512,256)}// lighter on the headset's memory
   const t=new THREE.CanvasTexture(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=QUEST?1:4;t.wrapS=THREE.RepeatWrapping;
-  return JDM[k]=plyShade(new THREE.MeshStandardMaterial({map:t,roughness:0.78,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))}
+  return JDM[k]=plyShade(new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:0.16,roughness:0.78,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))}
 // ---------- helmet extras
 // visor: a tinted shield across the eyes, inside the facemask
 const VISG=(()=>{const g=new THREE.CylinderGeometry(0.112,0.108,0.058,28,1,true,Math.PI-0.95,1.9);g.translate(0,0.141,-0.004);return g})(),VISC={};
@@ -3483,8 +3495,19 @@ function createTeams(){
       if(r(0.2)){g.shoeHi=true;g.lace=r(0.5)?tc:null}if(r(0.18))g.spike=pk(['#c9ced6','#d4a838']);if(p.pos==='QB'&&r(0.7))g.wc=pk(['#17181c',tc]);
       g.hdec=home?{c:'#f4f4f4',kind:'stripe'}:{c:'#141414',kind:'double'};if(big&&r(0.5))g.cage=true;return g})(),num:p.num,name:p.name,bulk:bulk(p),
     // 7-on-7 kit: tee, shorts, compression leggings, trainers; no helmet, no pads
-    pants:home?'#25282e':'#f2f2f2',pstripe:home?S.homeColor:AWAY.color,legging:'#1b1c20',cleat:'#f4f4f4',sole:home?S.homeColor:AWAY.color,sleeveTrim:home?'#111111':AWAY.color,...gear7(home)}};
+    pants:home?'#25282e':'#f2f2f2',pstripe:home?S.homeColor:AWAY.color,legging:'#1b1c20',cleat:'#f4f4f4',sole:home?S.homeColor:AWAY.color,sleeveTrim:home?'#ffffff':AWAY.color,...gear7(home),...kit11(home)}};
   // 7-on-7 gear: headbands, padded halos, soft shells, mouthguards, arm and leg sleeves · every player kits out his own way
+  // full pads: the whole team shares pants, helmet and mask; the rest is each player's own style
+  const kit11=home=>{if(FLG.on)return{};const tc=home?S.homeColor:AWAY.color,pk=a=>a[(rnd()*a.length)|0],r=k=>rnd()<k,g={head:null};
+    g.pants=mudP(home?'#f1f2f4':tc);g.pstripe=home?tc:'#f4f4f4';g.jfit='tuck';g.maskC=home?'#eceef1':'#15161a';
+    const hot=pk(['#d8ff2a','#ff3d7f','#ffb000','#19e3ff','#ff5a1f','#e9c46a']);
+    if(r(0.34)){g.cleat=hot;g.sole='#141414'}else if(r(0.5)){g.cleat=tc;g.sole='#f4f4f4'}else if(r(0.4)){g.cleat='#141414';g.sole=pk([hot,'#d4a838',tc])}g.cleatM=pk(['classic','speed','mid','high','knit']);
+    if(r(0.5)){const c=pk(['#f4f4f4','#141414',tc]);const one=r(0.3);g.armSleeve=one?null:c;g.foreSleeve=c}else{g.armSleeve=g.foreSleeve=null}
+    g.legs=pk(['tights','tights','sleeves','sleeves','socks']);g.legC=pk(['#f4f4f4','#f4f4f4','#141414',tc]);g.legging=pk(['#141414','#f4f4f4',tc]);
+    if(r(0.5))g.hvis=pk([{c:'#15181d',op:0.86},{c:'#15181d',op:0.86},{c:'#7a6cff',op:0.7,irid:true},{c:'#e0b24a',op:0.85,mirror:true},{c:'#3fd0ff',op:0.7,mirror:true},{c:'#ff6a3d',op:0.7,mirror:true}]);
+    if(r(0.5)){g.towel=true;g.towelC=pk(['#f7f7f7','#f7f7f7',tc,hot,'#141414'])}
+    if(r(0.3)){g.gloveD={c:'#141414',acc:hot,pat:pk(['tip','fade','stripe','two'])};g.glove='#141414'}else if(r(0.35))g.glove=hot;
+    return g};
   const gear7=home=>{const tc=home?S.homeColor:AWAY.color,pk=a=>a[(rnd()*a.length)|0],r=rnd(),g={};
     g.head=r<0.4?null:r<0.68?'band':r<0.86?'halo':'scrum';g.headC=g.head==='band'?pk(['#f4f4f4','#141414',tc]):g.head?pk(['#1c1c1c',tc,'#ececec']):null;
     g.mouth=rnd()<0.45?pk(['#f4f4f4','#161616',tc,'#bfe6ff']):null;
@@ -5221,7 +5244,7 @@ function catchCheck(dt){
     let cont=99,cq=null;for(const q of(p.team==='O'?D:O)){const dq=dist(q,p);if(dq<cont){cont=dq;cq=q}}
     // ball on the far side of him from the defender (back-shoulder, or led away from the man): the defender can't get a hand on it
     const away=cq&&cont<1.8&&((ballMesh.position.x-p.x)*(cq.x-p.x)+(ballMesh.position.z-p.z)*(cq.z-p.z))<-0.05,cw=away?0.35:1;
-    if(p.team==='O'){let pr=0.06+p.hands-(G.poss==='away'&&dist(ME,p)<1.8?0.05*badge('lock'):0)+(cont>2.5?0.14:cont>1.6?0.06:0)-(1-(ball.q??0.9))*0.2-(Math.max(0,sp-22)*0.035)-(cont<0.8?0.32:cont<1.2?0.22:cont<1.8?0.1:0)*cw-(ball.y>2.4||ball.y<0.5?0.15:0);
+    if(p.team==='O'){let pr=0.06+p.hands-(G.poss==='away'&&dist(ME,p)<1.8?0.05*badge('lock'):0)+(cont>2.5?0.14:cont>1.6?0.06:0)-(1-(ball.q??0.9))*0.2-(Math.max(0,sp-22)*0.035)-(cont<0.8?0.32:cont<1.2?0.22:cont<1.8?0.1:0)*cw-(ball.y>2.4||ball.y<0.5?0.15:0)-(QB.ai?clamp(((G.throwInfo?.air||0)-16)*0.013,0,0.2):0);// over the shoulder at full speed is a harder catch
       if(rnd()<clamp(pr,0.05,0.975)){caught(p);return}
       ball.vx*=-0.25;ball.vz*=-0.25;ball.vy=Math.abs(ball.vy)*0.3+1;G.dropBy=p;ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},0.85);return}
     else{const front=dist(p,G.land)<(G.target?dist(G.target,G.land):99)+0.3;
@@ -5237,6 +5260,7 @@ function caught(p){
   ball.state='carried';ball.carrier=p;p.job='carrier';p.gapX=null;p.catchT=0.45;p.cHi=p.cUp||0;p.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};if(Math.abs(p.x/YD)>HW-1.3){p.toeT=0.75;if(!QB.ai)setTimeout(()=>tip('Toe-tap · both feet in!'),200)}(G.poss==='home'?G.st:G.ost).comp++;G.catchY=y;
   for(const d of D)d.readT=G.t+0.08+0.2*(1-clamp(d.cov,0,1));
   catchSnd({x:p.x,y:1.4,z:p.z},p.act==='dcatch'?'A':D.some(d=>!d.down&&dist(d,p)<1.3)?'D':null);setTimeout(()=>{if(G.poss==='home')cheer(0.3,1.5)},150);if(G.dpi)G.dpi=null;
+  PFX.hit(ballMesh.position.x,ballMesh.position.y,ballMesh.position.z,D.some(d=>!d.down&&dist(d,p)<1.3)?0.5:0.12);
   if(G.lookoff&&p===G.target){G.lookoff=false;setTimeout(()=>tip('Looked off the safety!'),250);cheer(0.4,2)}
   if(y>=100){endPlay({type:'td',c:p,y});return}
   if(!QB.ai)tip(`Caught by #${p.num} ${p.name}`);
@@ -5411,7 +5435,7 @@ function tackled(c,d){
     if(bz&&bz.y>y&&bz.y-y<1.7&&Math.abs(bz.x/YD)<HW){if(bz.y>=100&&y<100)reachTD=true;y=Math.min(bz.y,110)}}}
   if(TP.big)cheer(0.55,2.2);
   if(fum){fumbleOut(c,d,svx*0.5+d.vx*0.3,svz*0.5+d.vz*0.3,'hit');return}// it comes out before he's down: the play goes on
-  {const at={x:(c.x+d.x)/2,y:1.2,z:(c.z+d.z)/2};padSnd(at,clamp(cs/7,0.4,1.2));if(cs>6.5){helmetSnd(at);bigHit(at,d.isUser||c===QB&&!QB.ai||c.isUser)}}  ballSnd('slap',{x:c.x,y:1.1,z:c.z},0.35);
+  {const at={x:(c.x+d.x)/2,y:1.2,z:(c.z+d.z)/2};padSnd(at,clamp(cs/7,0.4,1.2));PFX.hit(at.x,1.25,at.z,clamp((cs-1.5)/6,0.15,1));if(cs>5)hitstop(0.035+0.03*clamp((cs-5)/4,0,1));if(cs>6.5){helmetSnd(at);bigHit(at,d.isUser||c===QB&&!QB.ai||c.isUser)}}  ballSnd('slap',{x:c.x,y:1.1,z:c.z},0.35);
   if(xrOn&&c===QB&&!QB.ai)buzz('both',0.4,60);
   downYou(c);if(reachTD){endPlay({type:'td',c,y:100});return}endPlay({type:'tackle',y,c,d,touch:true});
 }
@@ -6022,13 +6046,14 @@ function animModel(p,dt){
   const run=clamp((s-1)/8,0,1),chop=!!p.eng;
   if(chop){u.ph+=dt*11;u.gw=1}else gaitAdv(u,s,dt);
   const move=chop?1:u.gw;
-  const ph=u.ph,sw=Math.sin(ph),A=chop?0.26:lerp(0.3,0.95,run)*move;
+  if(!chop&&s>5.6&&G.state==='live'&&!(p.down>0)&&!(p.jy>0.05)){const fs=Math.floor(u.ph/Math.PI-0.5);if(fs!==u.fs){u.fs=fs;PFX.step(p,s)}}
+  const ph=u.ph,sw=Math.sin(ph),A=chop?0.26:lerp(0.3,0.9,run)*move;
   const dF=s>0.2?vf/s:1,dS=s>0.2?vs/s:0,back=dF<-0.35&&!chop;
   const kf=chop?0.45:lerp(0.6,2.25,run)*(back?0.55:1),kb=chop?0.55:back?0.38:0.08+0.14*run;
   const kMv=chop?1:move;
   const armA=lerp(0.28,1.05,run)*move*(back?0.4:1),elB=lerp(0.28,1.45,run)*move+(back?0.9:0);
   /* one pose object per player, refilled every frame (a fresh one per player per frame was most of the garbage that made the game hitch) */
-  const T=u._T||(u._T={});T.hipLx=sw*A*dF;T.hipRx=-sw*A*dF;T.hipLz=sw*A*dS*0.75;T.hipRz=-sw*A*dS*0.75;T.kneeL=-(kb+kf*Math.max(0,Math.sin(ph+2.0))*kMv);T.kneeR=-(kb+kf*Math.max(0,Math.sin(ph+Math.PI+2.0))*kMv);T.shL=-sw*armA;T.shR=sw*armA;T.elL=elB+0.22*run*Math.max(0,-sw);T.elR=elB+0.22*run*Math.max(0,sw);T.shLz=-0.07-0.1*dS*dS;T.shRz=0.07+0.1*dS*dS;T.lean=-(0.03+0.22*run+clamp(af*0.03,-0.22,0.38))*(back?0.35:1)-(back?0.22:0);T.roll=clamp(-as*0.028,-0.38,0.38)+Math.cos(ph)*0.035*run;T.twist=-0.14*run*sw;T.hipYaw=0.09*run*sw;T.ry=s>0.12?-Math.abs(Math.cos(ph))*0.045*run+0.012*run-(back?0.07:0):0;T.headX=null;T.headY=null;
+  const T=u._T||(u._T={});const drv=chop||back?0:0.27*run*move*Math.max(0,dF);/* the knees drive up in front more than the legs trail behind */T.hipLx=sw*A*dF+drv;T.hipRx=-sw*A*dF+drv;T.hipLz=sw*A*dS*0.75;T.hipRz=-sw*A*dS*0.75;const kp_=chop||back?2.0:lerp(1.7,1.02,run);T.kneeL=-(kb+kf*Math.max(0,Math.sin(ph+kp_))*kMv);T.kneeR=-(kb+kf*Math.max(0,Math.sin(ph+Math.PI+kp_))*kMv);T.shL=-sw*armA-0.12*run;T.shR=sw*armA-0.12*run;T.elL=elB+0.1*run-0.5*run*sw;T.elR=elB+0.1*run+0.5*run*sw;T.shLz=-0.07-0.09*run-0.1*dS*dS;T.shRz=0.07+0.09*run+0.1*dS*dS;T.lean=-(0.03+0.36*run+clamp(af*0.03,-0.22,0.38))*(back?0.35:1)-(back?0.22:0);T.roll=clamp(-as*0.028,-0.38,0.38)+Math.cos(ph)*0.035*run;T.twist=-0.24*run*sw;T.hipYaw=0.13*run*sw;T.ry=s>0.12?-Math.abs(Math.cos(ph))*0.045*run+0.012*run-(back?0.07:0):0;T.headX=null;T.headY=null;
   if(move<0.04&&!chop){const br=Math.sin(G.now*1.6+u.ph);Object.assign(T,{hipLx:0.03,hipRx:-0.02,kneeL:-0.07,kneeR:-0.1,shL:0.06+br*0.02,shR:0.04+br*0.02,elL:0.28,elR:0.3,
     lean:-0.04+br*0.012,roll:Math.sin(G.now*0.7+u.ph)*0.025,twist:0,hipYaw:0,ry:0})}
   if(G.state==='live'&&G.t<0.6&&!p.live&&!p.isQB&&p!==P.C&&!(p.down>0)&&s>0.12&&!back){const e=1-G.t/0.6,e2=e*e;T.lean-=0.4*e2;T.ry=(T.ry||0)-0.07*e2;T.kneeL-=0.25*e2;T.kneeR-=0.25*e2;T.shL*=1+0.4*e2;T.shR*=1+0.4*e2}// coming out of the stance low
@@ -6052,7 +6077,7 @@ function animModel(p,dt){
   }
   if(chop){Object.assign(T,{shL:1.35,shR:1.35,elL:0.45,elR:0.45,shLz:0.12,shRz:-0.12,lean:-0.55,ry:-0.12,twist:0});T.hipLz-=0.12;T.hipRz+=0.12}
   // ball carrier tuck (left arm keeps pumping)
-  if(ball.carrier===p&&ball.state==='carried'){T.shR=0.35;T.elR=2.05;T.shRz=-0.12;if(p.saT>0){T.shL=1.45;T.elL=0.12;T.shLz=-0.25}}
+  if(ball.carrier===p&&ball.state==='carried'){T.shR=-0.02+0.1*run*sw;T.elR=1.8;T.shRz=-0.06;if(p.saT>0){T.shL=1.45;T.elL=0.12;T.shLz=-0.25}}
   if(p.slowT>0&&s>2&&!p.down){const k=clamp(p.slowT/0.6,0,1);T.lean-=0.38*k;T.shL=1.5*k+T.shL*(1-k);T.elL=0.3;T.shLz=-0.5*k;T.roll+=Math.sin(G.now*9)*0.12*k}// stumbling, free arm out for balance
   /* tracking the ball in: the target (or a defender breaking on it) looks it in and gets his hands up as it arrives,
      out in front for a ball coming at him, up and back over the shoulder for one dropping in from behind */
@@ -6679,6 +6704,15 @@ const PFX=(()=>{const N=1000,pos=new Float32Array(N*3),col=new Float32Array(N*4)
     if(wet||sn)for(let i=0;i<Math.ceil(n/3);i++){const a=rnd()*6.283;emit(x,0.15,z,Math.cos(a)*1.4,0.9+rnd()*1.2,Math.sin(a)*1.4,0.9,0.93,0.96,sn?0.55:0.35,0.18+rnd()*0.15,0.6+rnd()*0.4,1)}
     else for(let i=0;i<Math.ceil(n/5);i++){const a=rnd()*6.283;emit(x,0.1,z,Math.cos(a)*0.9*pw,0.5+rnd()*0.6,Math.sin(a)*0.9*pw,0.55,0.47,0.36,0.22,0.12+rnd()*0.1,0.7+rnd()*0.5,1)}// a little dry dust
     if(pw>=0.5)try{divot(x,z,pw)}catch(e){}}
+  /* cleats tearing grass out from under a sprinter, one little spray each time a foot leaves the ground */
+  function step(p,s){if(!near(p.x,p.z,QUEST?16:28))return;const k=1/Math.max(s,1),bx=-p.vx*k,bz=-p.vz*k,sn=S.prec==='snow',wet=S.prec==='rain';
+    for(let i=0;i<(QUEST?2:4);i++){const c=sn?[0.95,0.96,0.98]:wet?[0.8,0.85,0.9]:rnd()<0.4?[0.36,0.27,0.16]:[0.3,0.48,0.19],v=1+rnd()*1.8;
+      emit(p.x+bx*0.3+(rnd()-0.5)*0.14,0.04,p.z+bz*0.3+(rnd()-0.5)*0.14,bx*v+(rnd()-0.5)*0.7,1+rnd()*1.7,bz*v+(rnd()-0.5)*0.7,c[0],c[1],c[2],wet?0.6:1,0.022+rnd()*0.03,0.45+rnd()*0.35,0)}}
+  /* two players colliding: a quick white flash, sweat flying off the pads, a puff of dust that hangs. k 0..1 is how hard */
+  function hit(x,y,z,k){if(!near(x,z,40))return;const q=QUEST?0.55:1;
+    emit(x,y,z,0,0.4,0,1,0.97,0.88,0.75*k+0.15,0.45+0.5*k,0.11,1);
+    for(let i=0;i<(10+26*k)*q;i++){const a=rnd()*6.283,u=rnd()*1.2-0.3,o=(1.6+rnd()*3.2)*(0.6+k*0.7);emit(x,y,z,Math.cos(a)*o,u*o+0.8,Math.sin(a)*o,0.93,0.97,1,0.85,0.014+rnd()*0.018,0.35+rnd()*0.35,0)}
+    for(let i=0;i<(4+7*k)*q;i++){const a=rnd()*6.283,o=0.7+rnd()*1.2*k;emit(x+Math.cos(a)*0.2,y-0.15-rnd()*0.5,z+Math.sin(a)*0.2,Math.cos(a)*o,0.35+rnd()*0.5,Math.sin(a)*o,0.82,0.8,0.74,0.16+0.12*k,0.22+rnd()*0.22,0.7+rnd()*0.6,1)}}
   function breath(p){const u=p.mesh&&p.mesh.userData;if(!u||!near(p.x,p.z,22))return;const f=u.face||0,fx=-Math.sin(f),fz=-Math.cos(f);
     emit(p.x+fx*0.3,1.72+(p.mesh.userData.root?p.mesh.userData.root.position.y:0),p.z+fz*0.3,fx*0.45+p.vx*0.6,0.12,fz*0.45+p.vz*0.6,0.94,0.95,0.97,0.22,0.12,1.3,2)}
   function tick(dt){if(!alive)return;let any=0;
@@ -6688,7 +6722,7 @@ const PFX=(()=>{const N=1000,pos=new Float32Array(N*3),col=new Float32Array(N*4)
       if(k===0&&pos[j+1]<0.02){pos[j+1]=0.02;vel[j]*=0.2;vel[j+2]*=0.2;vel[j+1]=0}
       const f=Math.max(0,life[i]/mx[i]);col[i*4+3]=ba[i]*(k===0?Math.min(1,f*3):f*(k===2?Math.min(1,(1-f)*6):1))}
     alive=any;m.uniforms.sc.value=(xrOn?1700:innerHeight*Math.min(2,devicePixelRatio))/1.4;aP.needsUpdate=aC.needsUpdate=aS.needsUpdate=true}
-  return{pts,emit,turf,breath,tick}})();
+  return{pts,emit,turf,breath,tick,step,hit}})();
 
 // ---------- kick flights (visual): the ball is launched from the hold / the punter and flown ballistically while the result shows
 function kickFx(kind,good,len,land,txo){
@@ -7082,7 +7116,7 @@ function demoRead(nd){
      cushion plus the yards it gains, the first reads get a nudge, and a little per-play randomness stops the same throw every snap.
      He wants a clear window early and takes a tighter one as the play goes on or the rush gets close */
   if(!G.rdN||t<G.rdN.t)G.rdN={t,v:pl.prog.map(()=>(rnd()-0.5)*0.6)};G.rdN.t=t;
-  const val=(r,i,w)=>{const gain=w.y-G.los;let v=(w.sc<0?w.sc*0.6:Math.min(w.sc,2.2))+clamp(gain,-5,30)*0.12-(r.role==='C'?0.7:0)-((r.job==='check'||r.role==='RB')&&!pl.scr&&nd>=3&&t<2.8?0.9:0)+(i===0?0.3:i===1?0.15:0)+(G.pat?0:G.rdN.v[i]||0);
+  const val=(r,i,w)=>{const gain=w.y-G.los;let v=(w.sc<0?w.sc*0.6:Math.min(w.sc,2.2))+clamp(gain,-5,13)*0.12-clamp(gain-15,0,12)*0.09-(r.role==='C'?0.7:0)-((r.job==='check'||r.role==='RB')&&!pl.scr&&nd>=3&&t<2.8?0.9:0)+(i===0?0.3:i===1?0.15:0)+(G.pat?0:G.rdN.v[i]||0);
     if(gain<4&&!G.pat&&!pl.scr&&nd>=3&&t<2.6)v-=0.5;// dump-offs only when the downfield reads are gone
     if(gain<1&&!G.pat&&!pl.scr&&pl.trick!=='dbl')v-=t<2.6&&nd>=3?1.1:0.35;// a throw behind the line only when nothing else is there
     return v};
@@ -7106,7 +7140,7 @@ function demoRelease(){
   for(let i=0;i<4;i++){px=pick.x+pick.vx*tf;pz=pick.z+pick.vz*tf;tf=0.25+Math.hypot(px-h.x,pz-h.z)/21}
   {let nd=null,nb=99;for(const d of D){const dd=Math.hypot(d.x-px,d.z-pz);if(dd<nb){nb=dd;nd=d}}
     if(nd&&nb<3*YD){const ax=px-nd.x,az=pz-nd.z,l=Math.hypot(ax,az)||1,k=clamp(0.55-nb/YD*0.12,0,0.5);px+=ax/l*k;pz+=az/l*k}}
-  {const far=Math.hypot(px-h.x,pz-h.z)/YD-17;if(far>0){const e=Math.min(3.2,far*0.13)*(pick.isUser||pick.net?0.45:1);px+=gauss()*e*0.8*YD;pz+=gauss()*e*YD}}// the longer the throw, the harder it is to put it on him
+  {const far=Math.hypot(px-h.x,pz-h.z)/YD-17;if(far>0){const e=Math.min(5.5,far*0.24)*(pick.isUser||pick.net?0.45:1);px+=gauss()*e*0.8*YD;pz+=gauss()*e*YD}}// the longer the throw, the harder it is to put it on him
   px=clamp(px,(-HW+1.4)*YD,(HW-1.4)*YD);pz=Math.max(pz,zOf(108.5));
   QB.throwT=0.4;throwBall((px-h.x)/tf*1.04,(1.3-h.y+4.905*tf*tf)/tf*1.02,(pz-h.z)/tf*1.04,h.x,h.y,h.z);
 }
