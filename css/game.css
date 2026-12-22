@@ -694,7 +694,7 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
 #curtain .ldlogo{width:clamp(240px,52vw,560px)}
 
 /* ---------- main menu: one big play card, everything else beside it ---------- */
-.mp-a-QB,.mp-a-HERO{background-image:url(../assets/pos-qb.jpg)}.mp-a-WR{background-image:url(../assets/pos-wr.jpg)}.mp-a-RB{background-image:url(../assets/pos-rb.jpg)}.mp-a-LB{background-image:url(../assets/pos-lb.jpg)}.mp-a-CB{background-image:url(../assets/pos-cb.jpg)}.mp-a-S{background-image:url(../assets/pos-s.jpg)}
+.mp-a-QB,.mp-a-HERO{background-image:url(../assets/pos-qb.webp)}.mp-a-WR{background-image:url(../assets/pos-wr.webp)}.mp-a-RB{background-image:url(../assets/pos-rb.webp)}.mp-a-LB{background-image:url(../assets/pos-lb.webp)}.mp-a-CB{background-image:url(../assets/pos-cb.webp)}.mp-a-S{background-image:url(../assets/pos-s.webp)}
 .mh-main{flex:1;display:grid;grid-template-columns:1.25fr 1.6fr;gap:12px;min-height:0}
 .mh-hero{position:relative;display:flex;min-height:300px}.mh-hero .hb-card{flex:1;min-height:0;border-color:var(--ui-gold)}
 .mh-hero .hb-card .img{filter:none;animation:mhDrift 16s ease-in-out infinite alternate}

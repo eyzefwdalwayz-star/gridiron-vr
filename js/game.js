@@ -4564,7 +4564,7 @@ function cover(x,im,X,Y,W,H){if(!im||!im.complete||!im.naturalWidth)return false
 const HSUB={h_where:'Tap to change stadium or difficulty',cal:'So your body fits you',h_party:'Play together',h_challenges:'Mini game goals',h_lobbies:'Join a game with anyone',h_friend:'Private room · share the code',tour:'Win the bracket, climb a tier',h_practice:'Drills, routes, ball machine',h_plaza:'Shops, mini games and everyone online',h_field:'Back to the high school field',h_resume:'Back to your drills',
   h_mp:'Look, gear and builds',h_boards:'Top players everywhere',h_social:'Friends and all players',h_replays:'Your saved games',h_tasks:'Daily challenges',h_store:'Gear and looks',h_pass:'Season rewards',h_learn:'How to play'};
 // content layout (scrolls under the fixed header): the big card, four picture cards, then everything else
-const HART={play:'hb-i-play',h_lobbies:'hb-i-park',h_friend:'hb-i-arena',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_resume:'hb-i-learn',h_mp:'hb-i-mp',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome',h_party:'lv-backyard',h_challenges:'lv-plaza',h_social:'lv-roof',h_tasks:'lv-college',cal:'lv-indoor'};
+const HART={play:'mp-a-HERO',h_lobbies:'hb-i-park',h_friend:'lv-cage',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_resume:'hb-i-learn',h_mp:'mp-a-WR',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome',h_party:'lv-backyard',h_challenges:'lv-plaza',h_social:'lv-roof',h_tasks:'lv-college',cal:'lv-indoor'};
 const HTOP=124,HBOT=1060,HCW=1240,HP=44;
 const MAPART={pro:'lv-pro',dome:'lv-dome',college:'lv-college',hs:'lv-hs',indoor:'lv-indoor',roof:'lv-roof',cage:'lv-cage',backyard:'lv-backyard',beach:'lv-beach'};
 // the stadium picker: every venue as a picture. From Play a match it starts the game; from settings or a private lobby it just sets the venue
@@ -9859,7 +9859,7 @@ function draw(cam){if(CUR.scene&&CUR.a>=0.999){curDraw();return}if(renderer.xr.i
 
 // ---------- start / menu
 // you need a MyPlayer build before you can play a match (offline or online); practice and the tutorial stay open
-function needBuild(play){const k=Object.keys(HBP).find(k=>!$(HBP[k]).classList.contains('hide'));menusFirst(play===true?null:null,play===true?null:xrOn?1:k||'modes')}
+function needBuild(play){const k=Object.keys(HBP).find(k=>!$(HBP[k]).classList.contains('hide'));menusFirst(null,play===true?null:xrOn?1:k||'modes')}
 function startGame(){
   if(!demoMode&&!PROF.player&&!NET.match&&!S.demo){needBuild(true);return}
   stopAmbience();musicOff();setTimeout(initPost,50);
