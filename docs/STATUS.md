@@ -4,9 +4,16 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g420** on GitHub Pages (`main`).
+Build **g421** on GitHub Pages (`main`).
 
-## In build g420 (this release)
+## In build g421 (this release)
+
+| Work | State |
+| --- | --- |
+| Sidelines | No people stand there any more: the frozen bench players, staff, camera and chain crews and the cheerleaders are gone (they looked wrong up close). Benches, coolers, tents, pylons and the moving down markers stay |
+| Smoothness | Less to draw and animate in every stadium that had them. Distant woods use lighter trees on the headset (`treeFar`) |
+
+## In build g420
 
 | Work | State |
 | --- | --- |
@@ -72,7 +79,7 @@ Build **g420** on GitHub Pages (`main`).
 
 ## Next
 
-1. Owner plays g420 on the headset; fix what they report first.
+1. Owner plays g421 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -84,6 +91,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
+- **g421:** people removed from the sidelines.
 - **g420:** match setup with team choice.
 - **g419:** stadiums, crowds, clouds in front of the skyline.
 - **g418:** new clouds.
