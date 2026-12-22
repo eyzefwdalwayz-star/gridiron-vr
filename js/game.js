@@ -1297,17 +1297,17 @@ let STAD=[],HEMI=null,LT0=null,worldBuilt=false,board,boardCtx,crowdMeshes=[],ra
 // lines up with the sunlight on the field, and below the horizon it fades into its own haze behind the stands.
 const SKYP={tex:{},d:null};
 function skyPhotoMat(k){if(!SKYP.d)SKYP.d=AUD.sky;const e=SKYP.d[k];if(!e)return null;
-  let t=SKYP.tex[k];if(!t){t=new THREE.Texture();const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true};im.src=e.src;
+  let t=SKYP.tex[k];if(!t){t=new THREE.Texture();const im=new Image();t.userData.rdy={value:0};im.onload=()=>{t.image=im;t.needsUpdate=true;t.userData.rdy.value=1};im.src=e.src;
     t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;SKYP.tex[k]=t}
-  const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{map:{value:t},h:{value:new THREE.Color(e.hz)},br:{value:k==='night'?0.28:1}},// the night sky is drawn darker
+  const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{map:{value:t},h:{value:new THREE.Color(e.hz)},br:{value:k==='night'?0.28:1},rdy:t.userData.rdy},// the night sky is drawn darker
     vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform sampler2D map;uniform vec3 h;uniform float br;varying vec3 vP;void main(){vec3 d=normalize(vP);float u=atan(d.z,d.x)*0.15915494+0.5;float v=asin(clamp(d.y,-1.,1.))*0.31830989+0.5;'+
-      'vec3 c=texture2D(map,vec2(u,clamp((v-0.47)/0.53,0.004,0.996))).rgb;c=mix(h,c,smoothstep(0.004,0.07,d.y))*br;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});
+    fragmentShader:'uniform sampler2D map;uniform vec3 h;uniform float br,rdy;varying vec3 vP;void main(){vec3 d=normalize(vP);float u=atan(d.z,d.x)*0.15915494+0.5;float v=asin(clamp(d.y,-1.,1.))*0.31830989+0.5;'+
+      'vec3 c=texture2D(map,vec2(u,clamp((v-0.47)/0.53,0.004,0.996))).rgb;c=mix(h,c,smoothstep(0.004,0.07,d.y)*rdy)*br;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});
   m.userData.su=e.su;return m}
 // performance mode: hide the whole stadium (stands, crowd, boards, sidelines, towers) and keep the field and the sky. Only on this headset.
 function applyPerf(){const off=!!S.perfMode&&!WOPT.arena;for(const o of STAD)o.visible=!off;const noCrowd=off||!!S.crowdOff;try{if(FLASH)FLASH.visible=!noCrowd}catch(e){}for(const m of crowdMeshes)if(noCrowd)m.visible=false;else if(!m.userData.off&&!m.userData.kind)m.visible=true;if(typeof CHEER!=='undefined'&&CHEER&&CHEER.g)CHEER.g.visible=!off}
 // time of day, only for you: swaps the sky and the light; 'match' keeps what the match was set to
-const TODP={day:{k:'day',sun:3.0,c:0xfff1dc,h:0.45,e:0.95},afternoon:{k:'clear',sun:2.6,c:0xffd2a0,h:0.55,e:1.0},sunset:{k:'dusk',sun:2.4,c:0xffa45e,h:0.45,e:0.95},night:{k:'night',sun:1.5,c:0xdfe6ff,h:0.5,e:1.05}};
+const TODP={day:{k:'day',sun:3.0,c:0xfff1dc,h:0.6,e:0.95},afternoon:{k:'clear',sun:2.6,c:0xffd2a0,h:0.55,e:1.0},sunset:{k:'dusk',sun:3.0,c:0xffc08a,h:1.25,e:1.2},night:{k:'night',sun:1.5,c:0xdfe6ff,h:0.5,e:1.05}};
 function applyTod(){if(!sky||!sun||!HEMI||WOPT.arena||INDOORV(G.venue))return;
   if(!LT0)LT0={pk:sky.userData.pk,mat:sky.material,sun:sun.intensity,c:sun.color.getHex(),h:HEMI.intensity,e:renderer.toneMappingExposure,ry:sky.rotation.y};
   const t=TODP[S.tod];
@@ -3048,9 +3048,9 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
   const ring=new THREE.Mesh(new THREE.CylinderGeometry(40,40,hs?8:26,32,1,true),new THREE.MeshBasicMaterial({color:hs?0x4e5c3c:dome?0x8a919a:night?0x15181d:0x4d535b,side:THREE.BackSide}));ring.position.y=hs?2:8;es.add(ring);
   if(night||dome)for(let i=0;i<8;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(10,2,1),new THREE.MeshBasicMaterial({color:0xffffff}));const a=i/8*6.283;l.position.set(Math.cos(a)*38,26,Math.sin(a)*38);l.lookAt(0,0,0);es.add(l)}
   envRT?.dispose();envRT=pmrem.fromScene(es,0.02);scene.environment=envRT.texture;
-  renderer.toneMappingExposure=hs?1.0:dome?1.0:night?1.05:wet?1.0:0.95;
-  scene.add(HEMI=new THREE.HemisphereLight(hs?0xc4d6ff:dome?0xeef2f8:night?0x9fb2ff:dusk?0xffcfa8:0xdbe9ff,hs?0x5a4a2a:dome?0x56624e:0x2f4a24,hs?0.6:dome?0.95:night?0.6:0.6));
-  sun=new THREE.DirectionalLight(hs?0xffd2a0:night?0xfff4e0:dusk?0xffa45e:0xfff1dc,hs?2.6:dome?2.1:night?2.4:dusk?2.5:snow?1.25:wet?1.4:3.0);SUNOFF=hs?new THREE.Vector3(-60,19,-42):dome?new THREE.Vector3(-8,80,12):dusk?new THREE.Vector3(-78,15,28):new THREE.Vector3(-30,70,25);
+  renderer.toneMappingExposure=hs?1.0:dome?1.0:dusk?1.2:night?1.05:wet?1.0:0.95;
+  scene.add(HEMI=new THREE.HemisphereLight(hs?0xc4d6ff:dome?0xeef2f8:night?0x9fb2ff:dusk?0xffe2cc:0xdbe9ff,hs?0x5a4a2a:dome?0x56624e:0x2f4a24,hs?0.6:dome?0.95:dusk?1.25:0.6));
+  sun=new THREE.DirectionalLight(hs?0xffd2a0:night?0xfff4e0:dusk?0xffc08a:0xfff1dc,hs?2.6:dome?2.1:night?2.4:dusk?3.0:snow?1.25:wet?1.4:3.0);SUNOFF=hs?new THREE.Vector3(-60,19,-42):dome?new THREE.Vector3(-8,80,12):dusk?new THREE.Vector3(-78,34,28):new THREE.Vector3(-30,70,25);
   sun.position.copy(SUNOFF);scene.add(sun);scene.add(sun.target);
   if(sky.userData.photo&&sky.material.userData.su!=null)sky.rotation.y=(sky.material.userData.su-0.5)*Math.PI*2-Math.atan2(SUNOFF.z,SUNOFF.x);
   if(!night&&!dome&&!sky.userData.photo){sky.material.uniforms.sd.value.copy(SUNOFF).normalize();sky.material.uniforms.sk.value=hs?1.8:dusk?1.5:(wet||snow)?0.12:0.9;if(hs||dusk)sky.material.uniforms.sc.value.set(dusk?'#ffae66':'#ffb36b');if(hs){const U=sky.material.uniforms;U.e.value=0.5;U.mw.value=1}}
@@ -6328,7 +6328,7 @@ function loopBody(t,frame){HKA.last=performance.now();
   if(G.state&&G.state!=='menu'){
     audioListener();inputFrame(dt);hofTick(dt);fpBodyTick(dt);
     if(xrOn)movesTick(dt);
-    if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);try{stamTick(dt*ts)}catch(e){}PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);cshTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
+    if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);if(G.state==='presnap'&&G.poss==='home'&&!NET.on&&G.down<4&&!G.kSel&&defOn())for(let i=0;i<3&&G.state==='presnap';i++)tick(dt*ts);/* you play defense: your offense lines up 4x faster while you wait */try{stamTick(dt*ts)}catch(e){}PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);cshTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
   }
   rcdTick(dt);hlTick(dt);if(RV.on)rvTick(dt);if(!NET.client)try{humanPoseTick(dt)}catch(e){}try{nmTick()}catch(e){}if(NET.client)try{humanPoseTick(dt)}catch(e){}try{ringTick()}catch(e){}try{if(xrOn)camTick(dt);else if(CAMH.on)camToggle(false)}catch(e){console.warn(e)}comfortTick(dt);voiceTick(dt);gsTick(dt);crowdSwell();
   touchUI();if(TOUCH&&!xrOn)$('cross').classList.toggle('hide',!touchActive()||S.demo);
