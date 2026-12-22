@@ -4283,7 +4283,7 @@ function vmRoomRows(){const host=mpMaster(),me=mpMe(),t=MATCH.teams[me]||'red';
     ...(RM.on?[{k:'rmv',label:RM.v.has(mpMe())?`Rematch · voted (${RM.v.size}/${rmNeed()})`:`Rematch · vote (${RM.v.size}/${rmNeed()})`,hero:true}]:[]),
     {k:'start',label:!host?'Waiting for the room maker…':!MATCH.ai&&!blue?'Blue needs a player (AI off)':'Start match',off:!host||(!MATCH.ai&&!blue)},
     {k:'set',label:'Settings  ›'},{k:'leave',label:'Leave room · main menu'}]}
-function vmRows(){if(VM.page&&VM.page.startsWith('x:'))return xRows();if(VM.page==='home')return homeRows();if(VM.page==='qv'&&NET.match&&NET.pub)return qvRows();if(NET.on&&VM.page!=='set')return vmRoomRows();if(isPractice()&&VM.page!=='set')return vmMainRows();if(VM.page==='set')return vmSetRows();return[
+function vmRows(){if(VM.page&&VM.page.startsWith('x:'))return xRows();if(VM.page==='home')return vmCtx()?gameRows():homeRows();if(VM.page==='qv'&&NET.match&&NET.pub)return qvRows();if(NET.on&&VM.page!=='set')return vmRoomRows();if(isPractice()&&VM.page!=='set')return vmMainRows();if(VM.page==='set')return vmSetRows();return[
   {k:'resume',label:'Resume'},
   ...(isTut()?[]:[{k:'timeout',label:`Call timeout (${G.timeouts??0} left)`,off:G.state!=='presnap'||!(G.timeouts>0)||!G.clockRun}]),
   {k:'camera',label:CAMH.on?'Put the camera away':'Camera · photos and video'},
@@ -4292,11 +4292,11 @@ function vmRows(){if(VM.page&&VM.page.startsWith('x:'))return xRows();if(VM.page
   {k:'set',label:'Settings  ›'},
   ...(isTut()&&TUT.step<TSTEPS.length-1?[{k:'skip',label:'Skip this step'}]:[]),
   {k:'restart',label:isTut()?'Restart tutorial':'Restart game'},
-  {k:'menu',label:'Main menu (home field)'}]}
+  {k:'menu',label:'Leave · home field'}]}
 const TODS=['match','day','afternoon','sunset','night'],TODN={match:'Match setting',day:'Day',afternoon:'Afternoon',sunset:'Sunset',night:'Night'},TURNS=['smooth','snap30','snap45','snap90'],turnName=()=>S.snapTurn?`Snap ${S.snapAng||30}°`:'Smooth',MICN={open:'Open',ptt:'Push to talk (click left stick)',mute:'Muted'};
 /* settings come in four tabs so every row is full size and easy to hit (23 rows on one panel made them tiny) */
 const SETTABS=['Game','Comfort','Display','Sound'];
-function vmSetRows(){const t=VM.stab|0,home=VM.root==='home',on=NET.on||PZ.c;
+function vmSetRows(){const t=VM.stab|0,home=!vmCtx(),on=NET.on||PZ.c;
   const tabs={tabs:true,label:'',btns:SETTABS.map((n,i)=>({label:n,cur:i===t,fn:()=>{VM.stab=i;VM.hover=-1;VM.sel=0}})),alt:d=>{VM.stab=(t+d+SETTABS.length)%SETTABS.length}};
   const G_=[...(home?[{k:'venue',label:`Venue: ${VMSEL.venueN[$('sVenue').value]||'Stadium'}  ›`},{k:'diff',label:`Difficulty: ${VMSEL.diffN[+$('sDiff').value]}  ›`},{k:'camera',label:CAMH.on?'Put the camera away':'Camera · photos and video'}]:[]),
     {k:'assist',label:'Throw power',min:1,max:1.9,step:0.05,fmt:v=>v.toFixed(2)+'×',dom:'sAssist'},
@@ -4307,7 +4307,7 @@ function vmSetRows(){const t=VM.stab|0,home=VM.root==='home',on=NET.on||PZ.c;
   const D_=[{k:'gfxq',label:'Render quality: '+({perf:'Low',auto:'Regular',high:'High'}[S.gfx]||'Regular')+'  ›'},{k:'perfm',label:'Performance mode: '+(S.perfMode?'On (field + sky)':'Off')},
     {k:'tod',label:'Time of day: '+TODN[S.tod||'match']+'  ›'},{k:'crowd',label:'Crowd: '+(S.crowdOff?'Off':'On')},{k:'names',label:'Usernames: '+(namesOn()?'On':'Off')},{k:'cos',label:'Cosmetics in games: '+($('sCos').checked?'On':'Off')}];
   const A_=[{k:'crowdsnd',label:'Crowd noise: '+(S.crowdSndOff?'Off':'On')},...(on?[{k:'mic',label:'Mic: '+MICN[S.mic||'open']+'  ›'},{k:'hear',label:'Other players’ voices: '+(S.hear===false?'Muted':'On')}]:[])];
-  return[tabs,...[G_,C_,D_,A_][t],{k:'back',label:home?'‹ Back':isPractice()?'‹ Back':'‹ Back to pause menu'}]}
+  return[tabs,...[G_,C_,D_,A_][t],{k:'back',label:'‹ Back'}]}
 
 // the friend-room / match menu gets its own look: team cards, setting chips, a big start button
 function vmDrawRoom(){const x=VM.ctx,rows=vmRows(),_f=vmFit(rows.length),host=mpMaster(),me=mpMe(),RED='#e0453a',BLU='#3a7be0',GOLD='#e8ebef';
@@ -4587,6 +4587,17 @@ function pbxPlay(res){if(!G.pbx)G.pbx={};const tm=G.poss,dt=tm==='home'?'away':'
   if(NET.on&&NET.match&&mpMaster())mpSend({t:'pbx',b:G.pbx})}
 // ---------- VR home: the same three panels as in a match. Your player on the left, what to play in the middle, your friends on the right.
 // The full menus (store, MyPlayer editor, lobby browser) are one tap away as "All menus".
+/* one menu everywhere. In a game, a room or a lesson its top holds that game's controls; the usual cards carry on below */
+function vmCtx(){return!!NET.on||(G.mode==='match'&&G.state!=='menu')||(isTut()&&!isPractice()&&!isHome())}
+function gameRows(){VM.page='main';let R;try{R=vmRows()}finally{VM.page='home'}
+  const lead=R.find(r=>r.k==='resume'||r.k==='start'),end=R.filter(r=>r.k==='leave'||r.k==='menu'||r.k==='mend'),top=R.filter(r=>r!==lead&&!end.includes(r)&&r.k!=='set'&&r.k!=='h_social');
+  return[lead||{k:'resume',label:'Resume'},...top].map(r=>({...r,g:1})).concat([
+    {k:'h_social',label:NET.on?'Invite friends':'Friends'},{k:'h_boards',label:'Leaderboards'},{k:'h_tasks',label:'Daily tasks'},{k:'h_learn',label:'Learn football'},{k:'h_shop',label:'Shop & locker'},{k:'set',label:'Settings',pic:1}],end.map(r=>({...r,g:2})))}
+function gameLayout(rows){const IW=HCW-HP*2,g=14,w2=(IW-g)/2,w3=(IW-24*2)/3,L=[];let y=0,c=0,more=0;const wrap=h=>{if(c){c=0;y+=h+g}};
+  rows.forEach((r,i)=>{if(i===0){L.push([HP,0,IW,104]);y=104+g}
+    else if(r.g===1){L.push([HP+c*(w2+g),y,w2,78]);if(++c===2)wrap(78)}
+    else if(!r.g){if(!more){wrap(78);y+=40;more=y}L.push([HP+c*(w3+24),y,w3,142]);if(++c===3){c=0;y+=142+18}}
+    else{if(rows[i-1].g!==2){if(c){c=0;y+=142+18}}L.push([HP+c*(w2+g),y,w2,78]);if(++c===2)wrap(78)}});if(c)y+=78+g;return{L,H:y+8,more}}
 function homeRows(){const pl=PROF.player,t=pl?tourCur():null,inL=isHome();
   return[{k:'play',label:pl?'Play now':'Play now · pick a position',hero:true},{k:'h_where',label:VMSEL.venueN[$('sVenue').value]||'Stadium'},
     {k:'h_lobbies',label:'Public lobbies'},{k:'h_friend',label:'Private lobbies'},
@@ -4751,9 +4762,9 @@ const HIMG={};
 function cssImg(cls){if(HIMG[cls]!==undefined)return HIMG[cls];HIMG[cls]=null;try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.selectorText&&r.selectorText.split(',').some(s=>s.trim()==='.'+cls)){const m=/url\("?([^")]+)"?\)/.exec(r.style.backgroundImage||'');if(m){const im=new Image();im.onload=()=>{if(VM.open&&(VM.page==='home'||VM.page==='x:maps'))vmDraw()};im.src=new URL(m[1],sh.href||location.href).href;HIMG[cls]=im;return im}}}}}catch(e){}return null}
 function cover(x,im,X,Y,W,H){if(!im||!im.complete||!im.naturalWidth)return false;const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;x.drawImage(im,X+(W-iw)/2,Y+(H-ih)/2,iw,ih);return true}
 const HSUB={h_duel:'You against a corner · first to 5',h_where:'Tap to change stadium or difficulty',cal:'So your body fits you',h_party:'Play together',h_challenges:'Mini game goals',h_lobbies:'Join a game with anyone',h_friend:'Private room · share the code',tour:'Win the bracket, climb a tier',h_practice:'Drills, routes, ball machine',h_plaza:'Shops, mini games and everyone online',h_field:'Back to the high school field',h_resume:'Back to your drills',
-  h_mp:'Look, gear and builds',h_shop:'Gloves, cleats, footballs, effects',h_boards:'Top players everywhere',h_social:'Friends and all players',h_replays:'Your saved games',h_tasks:'Daily challenges',h_store:'Gear and looks',h_pass:'Season rewards',h_learn:'How to play'};
+  set:'Controls, comfort, display, sound',h_mp:'Look, gear and builds',h_shop:'Gloves, cleats, footballs, effects',h_boards:'Top players everywhere',h_social:'Friends and all players',h_replays:'Your saved games',h_tasks:'Daily challenges',h_store:'Gear and looks',h_pass:'Season rewards',h_learn:'How to play'};
 // content layout (scrolls under the fixed header): the big card, four picture cards, then everything else
-const HART={play:'mp-a-HERO',h_lobbies:'hb-i-park',h_friend:'lv-cage',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_resume:'hb-i-learn',h_mp:'mp-a-WR',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome',h_party:'lv-backyard',h_challenges:'lv-plaza',h_social:'lv-roof',h_tasks:'lv-college',cal:'lv-indoor'};
+const HART={play:'mp-a-HERO',h_lobbies:'hb-i-park',h_friend:'lv-cage',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_resume:'hb-i-learn',h_mp:'mp-a-WR',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome',h_party:'lv-backyard',h_challenges:'lv-plaza',h_social:'lv-roof',h_tasks:'lv-college',h_shop:'hb-i-mp',set:'lv-indoor',cal:'lv-indoor'};
 const HTOP=124,HBOT=1060,HCW=1240,HP=44;
 const MAPART={pro:'lv-pro',dome:'lv-dome',college:'lv-college',hs:'lv-hs',indoor:'lv-indoor',roof:'lv-roof',cage:'lv-cage',backyard:'lv-backyard',beach:'lv-beach'};
 // the stadium picker: every venue as a picture. From Play a match it starts the game; from settings or a private lobby it just sets the venue
@@ -4762,13 +4773,14 @@ function mapPick(v){const f=VM.mapsFor||'set';if(f==='fr'){if(!NET.on)NET.venue=
 function homeLayout(n){const IW=HCW-HP*2,g=24,w2=(IW-g)/2,w3=(IW-g*2)/3,L=[[HP,0,IW-w3-g,240],[HP+2*(w3+g),0,w3,240],[HP,264,w3,180],[HP+w3+g,264,w3,180],[HP+2*(w3+g),264,w3,180],[HP,468,w2,180],[HP+w2+g,468,w2,180]];let y=708,c=0;
   for(let i=7;i<n-2;i++){L.push([HP+c*(w3+g),y,w3,176]);c++;if(c===3){c=0;y+=176+g}}if(c)y+=176+g;L.push([HP,y,w2,92],[HP+w2+g,y,w2,92]);return{L,H:y+92+8}}
 function vmHomeCv(){if(!VM.cvH){VM.cvH=document.createElement('canvas');VM.ctxH=hiCv(VM.cvH,HCW,1100);VM.texH=hiTex(new THREE.CanvasTexture(VM.cvH));VM.texH.colorSpace=THREE.SRGBColorSpace}}
-function vmDrawHome(){vmHomeCv();const x=VM.ctxH,rows=vmRows(),{L,H:CH}=homeLayout(rows.length);VM.smax=Math.max(0,CH-(HBOT-HTOP));VM.scroll=clamp(VM.scroll||0,0,VM.smax);const sc=VM.scroll;
+function vmDrawHome(){vmHomeCv();const x=VM.ctxH,rows=vmRows(),gm=vmCtx(),{L,H:CH,more}=gm?gameLayout(rows):homeLayout(rows.length);VM.smax=Math.max(0,CH-(HBOT-HTOP));VM.scroll=clamp(VM.scroll||0,0,VM.smax);const sc=VM.scroll;
   if(VM.mesh.material.map!==VM.texH){VM.mesh.material.map=VM.texH;VM.mesh.material.needsUpdate=true}{const K=msK();VM.mesh.scale.set(HCW/1024*K,K,K)}gmSync();
   gmBg(x,HCW,1100);VM.hits=[];
   x.textAlign='left';x.fillStyle=UIK.txt;x.font='800 60px Oswald, Impact, sans-serif';x.letterSpacing='8px';x.fillText('GRIDLOCK',HP,92);x.letterSpacing='0px';
-  x.textAlign='right';x.fillStyle=UIK.cap;x.font='700 19px Barlow, Arial, sans-serif';x.letterSpacing='6px';x.fillText('7-ON-7 VR FOOTBALL',HCW-HP,84);x.letterSpacing='0px';
+  x.textAlign='right';x.fillStyle=UIK.cap;x.font='700 19px Barlow, Arial, sans-serif';x.letterSpacing='6px';{const sb=!gm?'7-ON-7 VR FOOTBALL':gmMatch()?null:NET.on&&NET.kind!=='practice'?`ROOM CODE  ${NET.code||'----'}`:NET.on?'PRACTICE ROOM':'LESSON';if(sb!=null)x.fillText(sb,HCW-HP,84);x.letterSpacing='0px';
+    if(sb==null){x.font='800 38px Oswald, Impact, sans-serif';x.fillStyle=UIK.txt;const q=DU.on?'FIRST TO 5':HLAB();x.fillText(`${String(S.home).toUpperCase()} ${G.home|0}  –  ${G.away|0} ${String(AWAY.name).toUpperCase()}`,HCW-HP,70,640);x.font='700 19px Barlow, Arial, sans-serif';x.fillStyle=UIK.cap;x.fillText(q,HCW-HP,98)}}
   x.save();x.beginPath();x.rect(0,HTOP-6,HCW,HBOT-HTOP+6);x.clip();
-  if(L[7]){gmCap(x,'MORE',HTOP+L[7][1]-24-sc,HP)}
+  if(gm?more:L[7]){gmCap(x,'MORE',HTOP+(gm?more:L[7][1])-(gm?14:24)-sc,HP)}
   rows.forEach((r,i)=>{const B=L[i];if(!B){VM.hits.push(null);return}const[X,Y0,W,H]=B,Y=HTOP+Y0-sc,hi=i===VM.hover||i===VM.sel;
     const vis=Y+H>HTOP-6&&Y<HBOT;VM.hits.push(vis?{x:X,y:Math.max(Y,HTOP),w:W,h:Math.min(Y+H,HBOT)-Math.max(Y,HTOP)}:null);if(!vis)return;
     const small=H<120,art=small?null:r.k==='h_where'?MAPART[$('sVenue').value]:HART[r.k],im=art?cssImg(art):null;
@@ -4779,11 +4791,14 @@ function vmDrawHome(){vmHomeCv();const x=VM.ctxH,rows=vmRows(),{L,H:CH}=homeLayo
     if(hi&&!r.off){x.fillStyle='rgba(47,123,255,.14)';x.fillRect(X,Y,W,H)}if(r.off){x.fillStyle='rgba(6,7,9,.45)';x.fillRect(X,Y,W,H)}x.restore();
     x.lineWidth=hi&&!r.off?3:1.5;x.strokeStyle=r.hero?(hi?'#ffd24a':'#f2c230'):hi&&!r.off?UIK.acc:'rgba(255,255,255,.10)';x.beginPath();x.roundRect(X,Y,W,H,UIK.r);x.stroke();
     const dim=r.off?'#7a8089':'#ffffff',pad=28;x.textAlign='left';
+    if(gm&&i===0){if(!r.off){x.fillStyle=hi?'#ffd24a':'#f2c230';x.beginPath();x.roundRect(X,Y,W,H,UIK.r);x.fill()}x.textAlign='center';x.fillStyle=r.off?'#9aa1ab':'#15161a';x.font=`800 ${r.off?36:54}px Oswald, Impact, sans-serif`;x.fillText(r.off?r.label:r.label.toUpperCase(),X+W/2,Y+H/2+(r.off?13:19),W-60);return}
+    if(r.g===1){const m=/^([^:·]+?)\s*(?::|  ·  | · )\s*(.*?)(\s*›.*)?$/.exec(r.label);x.fillStyle=dim;x.font='600 27px Barlow, Arial, sans-serif';x.fillText(m?m[1]:r.label.replace(/\s*›\s*$/,''),X+pad,Y+H/2+9,m?W*0.44:W-pad*2);
+      if(m){x.textAlign='right';x.fillStyle=r.off?'#7a8089':'#5b98ff';x.font='700 25px Barlow, Arial, sans-serif';x.fillText(m[2],X+W-pad,Y+H/2+9,W*0.44)}return}
     if(r.hero){x.fillStyle='#f2c230';x.beginPath();x.roundRect(X+pad,Y+H-148,224,40,10);x.fill();x.fillStyle='#15161a';x.font='800 20px Barlow, Arial, sans-serif';x.letterSpacing='3px';x.fillText('QUICK MATCH',X+pad+20,Y+H-121);x.letterSpacing='0px';
       x.fillStyle='#fff';x.font='800 88px Oswald, Impact, sans-serif';x.fillText('PLAY NOW',X+pad,Y+H-30);x.textAlign='right';x.font='600 23px Barlow, Arial, sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText(!PROF.player?'Pick a position':PROF.mws>1?`${VMSEL.diffN[+$('sDiff').value]}  ·  ${PROF.mws} wins in a row`:VMSEL.diffN[+$('sDiff').value],X+W-pad,Y+H-36);return}
     if(!small){const big=W>560;let fs=big?40:30;const T=(r.k==='tour'&&!r.off?'TOURNAMENT':r.label.toUpperCase()).slice(0,26);x.font=`800 ${fs}px Oswald, Impact, sans-serif`;while(x.measureText(T).width>W-pad*2&&fs>20){fs-=2;x.font=`800 ${fs}px Oswald, Impact, sans-serif`}
       x.fillStyle=dim;x.fillText(T,X+pad,Y+H-(big?54:48));x.fillStyle=r.off?'#7a8089':'rgba(255,255,255,.80)';x.font=`500 ${big?20:18}px Barlow, Arial, sans-serif`;x.fillText(r.off&&r.k==='tour'?'Make a build first':HSUB[r.k]||'',X+pad,Y+H-(big?24:22));return}
-    x.textAlign='center';x.fillStyle=r.k==='exit'?'#ff8a80':dim;x.font='700 26px Barlow, Arial, sans-serif';x.fillText(r.label,X+W/2,Y+H/2+9)});
+    x.textAlign='center';x.fillStyle=r.k==='exit'||r.g===2?'#ff8a80':dim;x.font='700 26px Barlow, Arial, sans-serif';x.fillText(r.label,X+W/2,Y+H/2+9)});
   x.restore();
   if(VM.smax>0){const th=(HBOT-HTOP)*(HBOT-HTOP)/(HBOT-HTOP+VM.smax),ty=HTOP+(HBOT-HTOP-th)*(sc/VM.smax);x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.roundRect(HCW-22,HTOP,6,HBOT-HTOP,3);x.fill();x.fillStyle=UIK.acc;x.beginPath();x.roundRect(HCW-22,ty,6,th,3);x.fill();
     if(sc<VM.smax-4){const g=x.createLinearGradient(0,HBOT-80,0,HBOT);g.addColorStop(0,'rgba(9,10,12,0)');g.addColorStop(1,'rgba(9,10,12,.96)');x.fillStyle=g;x.fillRect(8,HBOT-80,HCW-36,80)}}
@@ -4813,7 +4828,7 @@ const MSZ={n:1,l:1.2,x:1.4},MSZN={n:'Normal',l:'Large',x:'Extra large'};const ms
 function vmPlace(snap){const p=new THREE.Vector3(),d=new THREE.Vector3();camera.getWorldPosition(p);camera.getWorldDirection(d);d.y=0;d.normalize();const K=msK(),dd=(VM.page==='home'||VM.page==='x:shop'||gmOn()?1.8:1.5)*(1+(K-1)*0.35);
   VM.tp=(VM.tp||new THREE.Vector3()).set(p.x+d.x*dd,p.y-0.16*K,p.z+d.z*dd);const m=new THREE.Object3D();m.position.copy(VM.tp);m.lookAt(p.x,p.y-0.05,p.z);VM.tq=(VM.tq||new THREE.Quaternion()).copy(m.quaternion);
   if(snap){VM.mesh.position.copy(VM.tp);VM.mesh.quaternion.copy(VM.tq)}}
-function vmShow(on){VM.pend=null;if(on&&!VM.open){VM.page=VM.want||'main';VM.root=VM.want||'main';VM.want=null}VM.open=on;VM.drag=null;VM.sel=0;VM.hover=-1;
+function vmShow(on){VM.pend=null;if(on&&!VM.open){if(!VM.want)VM.scroll=0;VM.page=VM.want||'home';VM.root='home';VM.want=null}VM.open=on;VM.drag=null;VM.sel=0;VM.hover=-1;
   if(on){const p=new THREE.Vector3(),d=new THREE.Vector3();camera.getWorldPosition(p);camera.getWorldDirection(d);d.y=0;d.normalize();
     const K=msK();vmPlace(true);VM.mesh.scale.set((VM.page==='home'?HCW/1024:1)*K,K,K);VM.tex.anisotropy=8;gmSync();vmDraw()}
   VM.mesh.visible=on;VM.dot.visible=false;for(const s_ of ctrls)if(s_.laser)s_.laser.visible=on;gmShow(on&&gmOn())}
@@ -4836,14 +4851,14 @@ function vmDo(r){if(!r){return}if(r.off){uiSnd('error');return}if(r.fn){uiSnd('c
   else if(r.k==='names'){$('sNames').checked=!namesOn();saveThrow();vmDraw()}
   else if(r.k==='cos'){$('sCos').checked=!$('sCos').checked;saveThrow();readSettingsLite();cosRefresh();vmDraw()}
   else if(r.k==='hear'){$('sHear').checked=S.hear===false;saveThrow();readSettingsLite();vmDraw()}
-  else if(r.k==='mtour'){if(isHome()){VM.root='home';VM.want='home';vmShow(true);mgStart()}else tip('Go to the main menu to take the tour');return}else if(r.k==='cal'){setPause(false);VM.page='main';calStart()}
+  else if(r.k==='mtour'){if(isHome()){VM.root='home';VM.want='home';vmShow(true);mgStart()}else tip('Go to the main menu to take the tour');return}else if(r.k==='cal'){setPause(false);VM.page='home';calStart()}
   
   else if(r.k==='restart'){setPause(false);if(isTut())switchTo(startTutorial);else restart()}
   else if(r.k==='exit'){setPause(false);renderer.xr.getSession()?.end()}
   else if(r.k==='skip'){setPause(false);tutSkip()}
   else if(r.k==='menu'){setPause(false);switchTo(menusHomeVR)}
   else if(r.k==='qvote'){VM.page='qv';VM.sel=0;vmDraw()}else if(r.k==='qvc'){qvCast(r.nr);vmDraw()}
-  else if(r.k==='set'){VM.page='set';VM.sel=0;vmDraw()}else if(r.k==='back'){VM.page=VM.root==='home'?'home':'main';VM.sel=0;vmDraw()}
+  else if(r.k==='set'){VM.page='set';VM.sel=0;vmDraw()}else if(r.k==='back'){VM.page='home';VM.sel=0;vmDraw()}
   else if(r.k==='h_where'){VM.mapsFor='set';vmGo('maps')}
   else if(r.k==='h_duel'||r.k==='h_event'){r.k==='h_duel'?duelGo():evGo()}
   else if(r.k==='play'||r.k==='tour'){$('sMode').value=r.k==='tour'?'tour':'quick';setPause(false);musicOff();switchTo(startGame)}
