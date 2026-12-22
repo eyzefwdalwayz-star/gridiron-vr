@@ -4,9 +4,18 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g426** on GitHub Pages (`main`).
+Build **g427** on GitHub Pages (`main`).
 
-## In build g426 (this release)
+## In build g427 (this release)
+
+- **Frame rate pass (goal: 90 on a headset; not measured on a real one).** Triangles in view fell about 13-45% and draws 15-25% (cage 217k to 169k, backyard 404k to 270k, stadium 231k to 196k).
+  Near players use detail 0.41 on the headset (`MLO0`; looks the same as 0.7), far copies are thinned by `thinGeo`, full helmets only within 6 m (`FAR2`).
+  The shadow pass uses plain helmets and skips towels, plates and prints. Goalposts and cones are one mesh each (`oneMesh`), pylons are instanced (`PYM`, `pylonPut`).
+  Trees away from the fence are lighter (`treeMid`). While you wait on defense the line-up runs 3 steps a frame instead of 4.
+  The quality level a headset settles on is remembered (`gl_perf` in localStorage), so a session no longer starts out lagging.
+- **Your own body in the headset.** Head bob used to go straight into the hips and knees (1 cm of bob swung the thighs about 10 degrees), and footsteps locked to the grass made the knees jump at a run. Now only a real crouch folds you, the chest hangs steady under your head, and moving legs follow one continuous swing (`vrbStride`). Feet lock to the grass only when you stand. Other players' animation is unchanged.
+
+## In build g426
 
 - **Shop lag in the headset.** Every small picture used to build a whole player live (up to 43 ms each on a desktop, up to 20 per page), and every finished picture and every hover redrew the whole menu. Pictures now come ready-made: one sheet per category in `assets/shop-*.webp`, listed in `SHOPA` in `js/game.js`, looked up by `shopSheet`. **After adding or changing a shop item run `node tools/shop-pictures.cjs [three@0.160.0 folder]`**; items missing from the sheets still draw live, slowly. Tiles show an item's own colour; the big preview shows your colour, skin and hair. The hover outline is its own mesh (`shopHov`), and the preview is drawn every third frame.
 - **New football.** Built from numbers in the game's own style (`BALLR`, `BYC`; laces are the separate mesh `BLO.lc`): about 5,400 triangles instead of 36,000, and no model file to download. All ball designs still work.
@@ -120,7 +129,7 @@ Next: casual clothes for the street venues and the Plaza.
 
 ## Next
 
-1. Owner plays g426 on the headset; fix what they report first.
+1. Owner plays g427 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -135,6 +144,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 - **g424:** how real players look running online; street wear.
 - **g425:** standing players no longer drawn sitting; jorts, cargos, plain tees and more.
 - **g426:** shop no longer stutters; new football.
+- **g427:** frame rate pass; steady first-person body.
 - **g423:** bug hunt, "5th down" fixed.
 - **g422:** adapting defense, jams, bait, fakes, flattening blocks, more tackles, player noises removed.
 - **g421:** people removed from the sidelines.

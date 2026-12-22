@@ -95,7 +95,7 @@ function saveThrow(){try{localStorage.setItem('gvr_throw',JSON.stringify({a:$('s
 try{const t=JSON.parse(localStorage.getItem('gvr_throw')||'null');setTimeout(()=>{try{if(!localStorage.getItem('gvr_wang2')){localStorage.setItem('gvr_wang2','1');saveThrow()}}catch(e){}},0);S.menuSz=t&&t.ms||'l';S.crowdOff=!!(t&&t.co);S.crowdSndOff=!!(t&&t.cn);$('sGfx').value=t&&t.q?t.q:/Quest 2|Quest2/i.test(navigator.userAgent)?'perf':'auto';if(t){$('sAssist').value=t.a;$('sWSnap').value=t.s;$('sWAng').value=localStorage.getItem('gvr_wang2')?t.w:Math.max(-15,Math.min(15,(+t.w||0)-12));if(t.t)$('sTurn').value=t.t==='snap'?'snap30':t.t;if(t.g!=null)$('sVig').value=t.g;if(t.st!=null)$('sSeat').checked=t.st;if(t.m)$('sMic').value=t.m;if(t.he!=null)$('sHear').checked=t.he;if(t.h)$('sHand').value=t.h;if(t.pm!=null)$('sPerfM').checked=t.pm;if(t.td)$('sTod').value=t.td;if(t.hl!=null)$('sHL').checked=t.hl;if(t.nm!=null)$('sNames').checked=t.nm;if(t.cs!=null)$('sCos').checked=t.cs;if(t.v)$('sVenue').value=t.v;if(t.x){if(t.x==='rain'||t.x==='snow'){$('sWx').value='day';$('sPrec').value=t.x}else $('sWx').value=t.x}if(t.pr)$('sPrec').value=t.pr}}catch(e){}
 for(const id of['sVenue','sWx','sPrec','sTurn','sVig','sSeat','sMic','sHear','sHand','sPerfM','sTod','sHL','sNames','sCos','sGfx'])$(id).addEventListener('change',()=>{saveThrow();readSettingsLite();if(id==='sCos')cosRefresh()});
 function cosRefresh(){try{if(VRB.o){applyProf(VRB.o,true);VRB.dirty=true}if(SELFA)SELFA.key=null}catch(e){}}
-function gfxDetail(){MLO0=(QUEST?0.7:1)*(S.gfx==='perf'?0.55:1);MLO=MLO0}
+function gfxDetail(){MLO0=QUEST?(S.gfx==='perf'?0.33:0.41):S.gfx==='perf'?0.55:1;MLO=MLO0}
 function readSettingsLite(){S.gfx=$('sGfx').value;gfxDetail();S.perfMode=$('sPerfM').checked;S.tod=$('sTod').value;S.hl=$('sHL').checked;applyPerf();applyTod();S.snapTurn=$('sTurn').value.startsWith('snap');S.snapAng=+($('sTurn').value.slice(4)||30);S.vig=+$('sVig').value;S.seated=$('sSeat').checked;S.perfMode=$('sPerfM').checked;S.tod=$('sTod').value;S.hl=$('sHL').checked;S.mic=$('sMic').value;S.hear=$('sHear').checked;S.cosOff=!$('sCos').checked;S.lefty=$('sHand').value==='left';if(xrOn&&!J.air)rig.position.y=(J.y||0)+camDy()}
 $('sMode').addEventListener('change',()=>{renderTour();uiSnd('toggle')});
 
@@ -132,7 +132,8 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=QUEST?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 /* shadows are drawn from the light, far-away version of each player: the outline on the grass is the same and it is a fraction of the work */
 {const sm=renderer.shadowMap,r0=sm.render?.bind(sm);if(r0)sm.render=(l,sc,cam)=>{if(!sm.enabled||!(sm.autoUpdate||sm.needsUpdate)||!l.length||sc!==scene){r0(l,sc,cam);return}
-  const sw=[];try{for(const g of PLOD){const L=g.userData.lod;if(!L||L.lv===2||!g.visible)continue;const c=L.lv===1&&L.mid?L.mid:L.hi;if(!c.visible||L.lo.visible)continue;c.visible=false;L.lo.visible=true;sw.push(c,L.lo)}r0(l,sc,cam)}finally{for(let i=0;i<sw.length;i+=2){sw[i].visible=true;sw[i+1].visible=false}}}}
+  const sw=[],hs_=[];try{for(const g of PLOD){const L=g.userData.lod;if(!L||L.lv===2||!g.visible)continue;const c=L.lv===1&&L.mid?L.mid:L.hi;if(!c.visible||L.lo.visible)continue;c.visible=false;L.lo.visible=true;sw.push(c,L.lo)}
+   for(const g of PLOD){const F=g.userData.fsw;if(F&&g.visible)for(const e of F)if(e[0].geometry!==e[2]){e[0].geometry=e[2];hs_.push(e)}}/* plain helmets too */r0(l,sc,cam)}finally{for(let i=0;i<sw.length;i+=2){sw[i].visible=true;sw[i+1].visible=false}for(const e of hs_)e[0].geometry=e[1]}}}
 if(QUEST)THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragment.replace(/vec2 texelSize = vec2\( 1\.0 \) \/ shadowMapSize;\s*float dx0[\s\S]*?1\.0 \/ 17\.0 \);/,`vec2 smT=vec2(1.0)/shadowMapSize,smP=shadowCoord.xy*shadowMapSize,smB=floor(smP),smF=smP-smB;
 #define SMC(a,b) texture2DCompare(shadowMap,(smB+0.5+vec2(a,b))*smT,shadowCoord.z)
  float smA=SMC(-1.0,-1.0),smE=SMC(1.0,-1.0),smG=SMC(-1.0,1.0),smH=SMC(1.0,1.0),smM=SMC(0.0,0.0),smS=smA+smE+smG+smH+smM;
@@ -469,7 +470,7 @@ const MJ={shL:[-0.2387,1.52,-0.024],elL:[-0.2387,1.22,-0.024],shR:[0.2387,1.52,-
 function visorMat(c){return VISM[c]||(VISM[c]=new THREE.MeshPhysicalMaterial({color:c,emissive:c,emissiveIntensity:0.55,roughness:0.08,metalness:0.2,clearcoat:1,clearcoatRoughness:0.05,transparent:true,opacity:0.88,side:THREE.DoubleSide}))}
 // smooth sculpted tube: rings [y, rx, rzFront, rzBack, cx, cz] are spline-interpolated, cross-sections are superellipses,
 // indexed with no seam so the normals stay smooth all the way round. colFn(angle,y) can paint stripes.
-let MLO0=QUEST?0.7:1;let MLO=MLO0;// players were 0.5 on the headset; their bodies now share vertices (about 4x fewer), so they can be smoother for less than before// detail level: baked sideline people use fewer segments
+let MLO0=QUEST?0.41:1;let MLO=MLO0;// players were 0.5 on the headset; their bodies now share vertices (about 4x fewer), so they can be smoother for less than before// detail level: baked sideline people use fewer segments
 function sculpt(rings,o={}){const seg=Math.max(MLO<0.25?8:10,Math.round((o.seg||36)*MLO/2)*2),st=MLO<0.25?1:MLO<1?(MLO>=0.4&&o.fs||2):(Math.max(o.fs||0,o.steps||3)),rip=o.rip,n=o.n||2.2,e=2/n,N=rings.length,F=6,pts=[];
   const cr=(a,b,c,d,t)=>0.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
   for(let i=0;i<N-1;i++)for(let k=0;k<(i===N-2?st+1:st);k++){const t=k/st,r=[];const A=rings[Math.max(0,i-1)],B=rings[i],C=rings[i+1],D=rings[Math.min(N-1,i+2)];
@@ -1360,7 +1361,7 @@ function makeModelMann(o){const g=new THREE.Group(),root=new THREE.Group();g.add
   const P=mannParts(o),mk=(geo,par)=>{if(!geo)return null;const m=new THREE.Mesh(geo,MANNM);m.castShadow=true;par.add(m);return m};
   const own=!!(o.fp||o.vrb),SK=[[P.root,root],[P.body,body],[P.sl[0],shL],[P.sl[1],shR],[P.th[0],hipL],[P.th[1],hipR],[P.sh[0],kneeL],[P.sh[1],kneeR],...(own?[]:[[P.head,head],[P.gl[0],elL],[P.gl[1],elR],[P.hair,head]])],FR_=o.shp&&FRAMES[o.shp]&&!own?o.shp:null,FXJ=P.fx&&!own?P.fx.map(q=>{const j=new THREE.Group();head.add(j);if(q)SK.push([q,j]);return j}):null;if(FXJ&&P.lid){const j=new THREE.Group();j.position.y=P.lidY;head.add(j);SK.push([P.lid,j]);FXJ.lid=j}// head, hair and gloves are in the one skinned mesh too: fewer draws per player
   if(own){mk(P.fx&&P.fx[0]?(P.headF||(P.headF=mergeGeometries([P.head,P.fx[0]]))):P.head,head);if(P.hair){const hm=new THREE.Mesh(P.hair,HAIRM);hm.castShadow=true;head.add(hm)}mk(P.gl[0],elL);mk(P.gl[1],elR)}// your own body keeps them separate: the head hides from your eyes and the forearms are cut at the wrist
-  if(!o.ref&&!o.coach&&!o.pom&&!o.noHelm){const lo=MLO<0.6,hc=o.helm||o.jersey||'#888',hm=new THREE.Mesh(helmGeoMann(hc,lo,o.maskC,o.cage),VCH);hm.castShadow=true;head.add(hm);if(!lo&&!o.noLod)g.userData.fsw=[[hm,hm.geometry,helmGeoMann(hc,true,o.maskC,o.cage)]];
+  if(!o.ref&&!o.coach&&!o.pom&&!o.noHelm){const lo=MLO<(QUEST?0.3:0.6),hc=o.helm||o.jersey||'#888',hm=new THREE.Mesh(helmGeoMann(hc,lo,o.maskC,o.cage),VCH);hm.castShadow=true;head.add(hm);if(!lo&&!o.noLod)g.userData.fsw=[[hm,hm.geometry,helmGeoMann(hc,true,o.maskC,o.cage)]];
     if(o.hdec){const d=helmDecal(o.hdec,lo);if(d)head.add(d)}
     if(!lo||!QUEST){const lg=helmLogo(o);if(lg)head.add(lg)}
     if(o.hvis){const v=new THREE.Mesh(VISG,visMat(o.hvis));v.renderOrder=2;head.add(v)}
@@ -1384,12 +1385,15 @@ function makeModelMann(o){const g=new THREE.Group(),root=new THREE.Group();g.add
     const b=o.bulk||[1,1,1];head.scale.set(1.38/Math.pow(b[0],0.8),1.38/Math.pow(b[1],0.5),1.38/Math.pow(b[2],0.8))}
   const hiM=skinParts(g,SK);if(FXJ)styleFace(FXJ,0);let loM=null,midM=null;
   if(hiM&&!own&&!o.noLod&&MLO>0.3){const sv=MLO;let PL=null;MLO=0.2;try{PL=mannParts(o)}catch(e){}finally{MLO=sv}// the same player at far-away detail, on the same bones
-    if(PL){const fg=(q,k)=>FR_?frameGeo(q,k,FR_):q;loM=skinParts(g,[[fg(PL.root,'root'),root],[fg(PL.body,'body'),body],[fg(PL.sl[0],'arm'),shL],[fg(PL.sl[1],'arm'),shR],[fg(PL.th[0],'thigh'),hipL],[fg(PL.th[1],'thigh'),hipR],[fg(PL.sh[0],'shin'),kneeL],[fg(PL.sh[1],'shin'),kneeR],[PL.head,head],[fg(PL.gl[0],'fore'),elL],[fg(PL.gl[1],'fore'),elR],...(o.noHelm||o.ref||o.coach||o.pom?[[PL.hair,head]]:[])]);/* far away, hair under a helmet isn't drawn at all */if(loM){loM.visible=false;loM.castShadow=true;PLOD.add(g)}}}
+    if(PL){const fg=(q,k)=>{q=thinGeo(q,k);return FR_?frameGeo(q,k,FR_):q};loM=skinParts(g,[[fg(PL.root,'root'),root],[fg(PL.body,'body'),body],[fg(PL.sl[0],'arm'),shL],[fg(PL.sl[1],'arm'),shR],[fg(PL.th[0],'thigh'),hipL],[fg(PL.th[1],'thigh'),hipR],[fg(PL.sh[0],'shin'),kneeL],[fg(PL.sh[1],'shin'),kneeR],[PL.head,head],[fg(PL.gl[0],'fore'),elL],[fg(PL.gl[1],'fore'),elR],...(o.noHelm||o.ref||o.coach||o.pom?[[PL.hair,head]]:[])]);/* far away, hair under a helmet isn't drawn at all */if(loM){loM.visible=false;loM.castShadow=true;PLOD.add(g)}}}
+  if(QUEST&&!own)g.traverse(c=>{if(c.isMesh&&!c.isSkinnedMesh&&c!==g.userData.fsw?.[0]?.[0])c.castShadow=false});// towels, plates and prints sit inside the body's own shadow
   g.userData={fx:FXJ,root,body,head,shL,shR,elL,elR,hipL,hipR,kneeL,kneeR,footL,footR,blob,ph:rnd()*6,face:0,visor:vm,tw:g.userData.tw,fsw:g.userData.fsw,lod:loM?{hi:hiM,mid:midM,lo:loM,far:false,lv:0}:null};
   return g}
+/* the far copy of a player on the headset: shapes thinned to about the size of a few pixels at that distance (the head keeps its face) */
+const THG=new WeakMap();function thinGeo(q,k){if(!QUEST||!q||!q.attributes.color)return q;let t=THG.get(q);if(!t){try{t=clusterSimplify(q,k==='shin'||k==='fore'?0.016:0.02,true);t.computeVertexNormals()}catch(e){t=q}THG.set(q,t)}return t}
 // far-away players switch to their light mesh (Quest: past 12 m, otherwise 18 m), with a metre of slack so they don't flicker at the edge
-const FAR2=QUEST?11:24;
-function bodyLodTick(){if(!PLOD.size)return;camera.getWorldPosition(_lodC);const D_=QUEST&&S.gfx!=='high'?5.5:QUEST?9:xrOn?12:18,M_=QUEST?4.5:xrOn?6:8;
+const FAR2=QUEST?6:24;
+function bodyLodTick(){if(!PLOD.size)return;camera.getWorldPosition(_lodC);const D_=QUEST&&S.gfx!=='high'?5:QUEST?7:xrOn?12:18,M_=QUEST?4.5:xrOn?6:8;
   for(const g of PLOD){const L=g.userData.lod;if(!L||!g.parent){PLOD.delete(g);continue}const d=Math.hypot(g.position.x-_lodC.x,g.position.z-_lodC.z),lv0=L.lv||0;
     if(d<(QUEST?22:45))looksFeet(g.userData);let lv=d>(lv0===2?D_-0.8:D_+0.8)?2:L.mid&&d>(lv0>=1?M_-0.6:M_+0.6)?1:0;if(lv===1&&!L.mid)lv=0;
     const sw=g.userData.fsw;if(sw){const fr=d>(L.f2?FAR2-1:FAR2+1);if(fr!==!!L.f2){L.f2=fr;for(const e of sw)e[0].geometry=fr?e[2]:e[1]}}// further out: plain helmet and jersey shapes
@@ -1426,14 +1430,16 @@ function dirtTick(){if(!worldBuilt||isHome())return;const B_=NET.client&&NM.list
 const PYL=[];
 function pylonsBuild(){PYL.length=0;const geo=new THREE.BoxGeometry(0.1,0.46,0.1,1,4,1);geo.translate(0,0.23,0);{const P_=geo.attributes.position;for(let i=0;i<P_.count;i++){const y=P_.getY(i);if(y>0.45){P_.setX(i,P_.getX(i)*0.9);P_.setZ(i,P_.getZ(i)*0.9)}}geo.computeVertexNormals()}
   const pm=new THREE.MeshStandardMaterial({color:0xff6a13,roughness:0.75}),bm=new THREE.MeshStandardMaterial({color:0x1b1c1f,roughness:0.9}),base=new THREE.BoxGeometry(0.104,0.02,0.104);base.translate(0,0.01,0);
-  for(const y of[0,-10,100,110])for(const sd of[-1,1]){if(y<FS.y0)continue;const g=new THREE.Group(),m=new THREE.Mesh(geo,pm),b=new THREE.Mesh(base,bm);m.castShadow=true;g.add(m,b);g.position.set(sd*HW*YD,0,zOf(y));scene.add(g);PYL.push({g,ax:0,az:0,vx:0,vz:0,hit:0})}}
+  for(const y of[0,-10,100,110])for(const sd of[-1,1]){if(y<FS.y0)continue;const g=new THREE.Group();g.position.set(sd*HW*YD,0,zOf(y));scene.add(g);PYL.push({g,ax:0,az:0,vx:0,vz:0,hit:0})}
+  PYM=[[geo,pm,true],[base,bm,false]].map(([q,mt,cs])=>{const m=new THREE.InstancedMesh(q,mt,PYL.length);m.castShadow=cs;m.frustumCulled=false;scene.add(m);return m});PYL.forEach((q,i)=>{q.i=i;pylonPut(q)})}
+let PYM=[];function pylonPut(q){q.g.updateMatrix();for(const m of PYM){m.setMatrixAt(q.i,q.g.matrix);m.instanceMatrix.needsUpdate=true}}
 // a player within half a metre knocks the pylon (no new arrays or closures each frame: this runs for every pylon, every frame)
 function pylonHit(q,x,z,vx,vz){const dx=x-q.g.position.x,dz=z-q.g.position.z,d2=dx*dx+dz*dz;if(d2>=0.25||q.hit>0)return;const sp=Math.sqrt(vx*vx+vz*vz);if(sp<=1)return;const d=Math.sqrt(d2),k=Math.min(1,sp/8)*(1-d/0.5)*7+1.5;q.vx+=vz/sp*k;q.vz-=vx/sp*k;q.hit=0.4}
 let PYF=0,PYD=0;
 function pylonTick(dt){if(!PYL.length||!PYL[0].g.parent)return;PYD+=dt;if(++PYF%3)return;dt=Math.min(PYD,0.05);PYD=0;const f_=jcTurn(),B_=NET.client&&NM.list?NM.list:ALL,xq=QB.mesh&&!B_.includes(QB),h=xrOn?headPos():null;
   for(const q of PYL){q.hit-=dt;
     for(const p of B_)pylonHit(q,p.x*f_,p.z*f_,(p.vx||0)*f_,(p.vz||0)*f_);if(xq)pylonHit(q,QB.x*f_,QB.z*f_,(QB.vx||0)*f_,(QB.vz||0)*f_);if(h&&VRB.sp>1){const dx=(h.x-(VRB.lx??h.x))*f_,dz=(h.z-(VRB.lz??h.z))*f_;pylonHit(q,h.x*f_,h.z*f_,dx/Math.max(dt,1e-3),dz/Math.max(dt,1e-3))}
-    q.vx+=(-60*q.ax-5*q.vx)*dt;q.vz+=(-60*q.az-5*q.vz)*dt;q.ax=clamp(q.ax+q.vx*dt,-0.9,0.9);q.az=clamp(q.az+q.vz*dt,-0.9,0.9);q.g.rotation.set(q.ax,0,q.az)}
+    q.vx+=(-60*q.ax-5*q.vx)*dt;q.vz+=(-60*q.az-5*q.vz)*dt;q.ax=clamp(q.ax+q.vx*dt,-0.9,0.9);q.az=clamp(q.az+q.vz*dt,-0.9,0.9);if(Math.abs(q.ax)+Math.abs(q.az)+Math.abs(q.vx)+Math.abs(q.vz)>1e-3||q.mv){q.mv=Math.abs(q.ax)+Math.abs(q.az)>1e-3;q.g.rotation.set(q.ax,0,q.az);pylonPut(q)}}
   if(h){VRB.lx=h.x;VRB.lz=h.z}}
 /* rain beads and snowflakes on the edge of your helmet view, outdoors with a helmet on. Rain drops slide down and run off, flakes melt */
 const VSD={m:null,N:36,d:null,mt:null,kind:''};
@@ -2032,8 +2038,12 @@ function goalpost(y){
   const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,5.64,10),m);bar.rotation.z=Math.PI/2;bar.position.y=3.05;g.add(bar);
   for(const s of[-1,1]){const u=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,9.2,10),m);u.position.set(s*2.82,3.05+4.6,0);g.add(u);
     const fl=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.1,0.12),std('#e63946',0.8));fl.position.set(s*2.82,12.6,0.06);g.add(fl)}
-  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.position.z=z;scene.add(g);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.position.z=z;oneMesh(g);scene.add(g);
 }
+/* a prop made of plain coloured pieces becomes one mesh (two when only some of it casts a shadow): each separate piece costs a draw per eye, however small it is */
+function oneMesh(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),L=[[],[]];for(const o of[...g.children]){const q=o.geometry.clone().toNonIndexed(),n=q.attributes.position.count,c=new Float32Array(n*3),k=o.material.color;q.applyMatrix4(inv.clone().multiply(o.matrixWorld));q.deleteAttribute('uv');for(let i=0;i<n;i++)c.set([k.r,k.g,k.b],i*3);q.setAttribute('color',new THREE.BufferAttribute(c,3));L[o.castShadow?1:0].push(q);g.remove(o)}
+  L.forEach((a,i)=>{if(!a.length)return;const m=new THREE.Mesh(mergeGeometries(a),VC1||(VC1=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55})));m.castShadow=!!i;g.add(m)})}
+let VC1=null;
 // ---------- people built from body parts and merged (sideline players, coaches, staff, crowd)
 const MT=(x,y,z,rx=0,ry=0,rz=0,s=1)=>M4(x,y,z,s,s,s,rx,ry,rz);
 const chainM=(...ms)=>{const r=new THREE.Matrix4();for(const m of ms)r.multiply(m);return r};
@@ -2389,8 +2399,8 @@ function bakePerson(o,pose,W,out,hold){MLO=QUEST?0.15:0.45;const m=makeModelMann
     if(g.index){out_.setIndex(g.index);out_=out_.toNonIndexed()}out.push(out_)})}// each shared vertex is posed once, then spread back out to triangles
 // vertex clustering: snap the baked sideline people to a fine grid and merge what lands together. Quick, and on Quest it takes
 // out most of the triangles in shapes you only ever see from across the field
-function clusterSimplify(g,cell){const H_=g.attributes.aPh,ph_=[],P=g.attributes.position,C=g.attributes.color,I=g.index?g.index.array:null,n=P.count,map=new Map(),rep=new Int32Array(n),sum=[],cnt=[];
-  for(let i=0;i<n;i++){const k=Math.floor(P.getX(i)/cell)+','+Math.floor(P.getY(i)/cell)+','+Math.floor(P.getZ(i)/cell);let j=map.get(k);if(j===undefined){j=cnt.length;map.set(k,j);cnt.push(0);if(H_)ph_.push(H_.getX(i));sum.push(0,0,0,0,0,0)}rep[i]=j;cnt[j]++;
+function clusterSimplify(g,cell,byCol){const H_=g.attributes.aPh,ph_=[],P=g.attributes.position,C=g.attributes.color,I=g.index?g.index.array:null,n=P.count,map=new Map(),rep=new Int32Array(n),sum=[],cnt=[];
+  for(let i=0;i<n;i++){const k=Math.floor(P.getX(i)/cell)+','+Math.floor(P.getY(i)/cell)+','+Math.floor(P.getZ(i)/cell)+(byCol?','+Math.round(C.getX(i)*5)+Math.round(C.getY(i)*5)+Math.round(C.getZ(i)*5):'')/* layers of different colour stay apart */;let j=map.get(k);if(j===undefined){j=cnt.length;map.set(k,j);cnt.push(0);if(H_)ph_.push(H_.getX(i));sum.push(0,0,0,0,0,0)}rep[i]=j;cnt[j]++;
     sum[j*6]+=P.getX(i);sum[j*6+1]+=P.getY(i);sum[j*6+2]+=P.getZ(i);if(C){sum[j*6+3]+=C.getX(i);sum[j*6+4]+=C.getY(i);sum[j*6+5]+=C.getZ(i)}}
   const m=cnt.length,pos=new Float32Array(m*3),col=new Float32Array(m*3);for(let j=0;j<m;j++){const c=cnt[j];pos.set([sum[j*6]/c,sum[j*6+1]/c,sum[j*6+2]/c],j*3);col.set([sum[j*6+3]/c,sum[j*6+4]/c,sum[j*6+5]/c],j*3)}
   const T=I?I.length:n,idx=[];for(let t=0;t<T;t+=3){const a=rep[I?I[t]:t],b=rep[I?I[t+1]:t+1],c=rep[I?I[t+2]:t+2];if(a!==b&&b!==c&&a!==c)idx.push(a,b,c)}
@@ -2921,6 +2931,7 @@ const TREEGEO=(()=>{
 })();
 // the same trees with far fewer triangles, for the woods 70 m and more from the field (headset only; bushes stand close, so they keep theirs)
 const TREEFAR={};function treeFar(k){if(!QUEST||k==='shrub')return TREEGEO[k];if(!TREEFAR[k]){let g=TREEGEO[k];for(let c=0.6;c<1.3;c+=0.15){g=clusterSimplify(TREEGEO[k],c);if(g.index.count<1050)break}g.computeVertexNormals();TREEFAR[k]=g}return TREEFAR[k]}
+const TREEMID={};function treeMid(k){if(!QUEST||TREEGEO[k].index.count<1000)return TREEGEO[k];if(!TREEMID[k]){let g=TREEGEO[k];for(let c=0.34;c<0.9;c+=0.06){g=clusterSimplify(TREEGEO[k],c);if(g.index.count<1500)break}g.computeVertexNormals();TREEMID[k]=g}return TREEMID[k]}// neighbourhood trees behind the fence: same shape, under half the triangles
 function buildTrees(r2,hz,avoid){
   const mat=QUEST?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95}),groups={oak:[],round:[],pine:[],shrub:[]};
   for(let i=0;i<(QUEST?140:230);i++){/* Quest: fewer trees in the ring, simpler lighting */const a=rnd()*Math.PI*2,r=92+rnd()*85,x=Math.cos(a)*r*0.8,z=Math.sin(a)*r;if(avoid?avoid(x,z):(z>84&&Math.abs(x)<108))continue;
@@ -3129,7 +3140,7 @@ let SUNOFF=new THREE.Vector3(-30,70,25);
 function add7v7Cones(){const g=new THREE.Group(),cg=new THREE.ConeGeometry(0.17,0.46,16),bg=new THREE.CylinderGeometry(0.105,0.125,0.07,16),pg=new THREE.BoxGeometry(0.5,0.025,0.5),
   om=new THREE.MeshStandardMaterial({color:0xff6a1a,roughness:0.55}),wm=new THREE.MeshStandardMaterial({color:0xf4f4f4,roughness:0.5}),bm=new THREE.MeshStandardMaterial({color:0x1b1b1b,roughness:0.8});
   for(const y of[FS.start,...FS.marks])for(const sd of[-1,1]){const x=sd*(HW+1.3)*YD,z=zOf(y),c=new THREE.Mesh(cg,om);c.position.set(x,0.255,z);c.castShadow=true;const b=new THREE.Mesh(bg,wm);b.position.set(x,0.3,z);const p=new THREE.Mesh(pg,bm);p.position.set(x,0.0125,z);g.add(c,b,p)}
-  scene.add(g)}
+  oneMesh(g);scene.add(g)}
 // ---------- the practice arena: a pitch-black space, a black floor and a full field marked out in crisp white lines,
 // with soft overhead light so you, the coach and the ball still read clearly
 function buildArena(){
@@ -3284,9 +3295,11 @@ function cityBox(gs,w,h,d,x,y,z,ry=0,sx=46,sy=102,tints=CITYT){const g=new THREE
 const CITYT=['#ffffff','#f1e8dc','#dfe4ea','#cfd5dc','#e8ddd0','#c4ccd6','#f4f1ea'];
 // ---------- small-sided maps (built around the short field: zc is its centre, zf the back of the end zone, zn behind the drive start)
 function fz(){const zf=zOf(110),zn=zOf(FS.y0);return{zf,zn,zc:(zf+zn)/2,L:zn-zf,e:HW*YD}}
-function plantTrees(groups,mul=1){const m=new THREE.Matrix4(),q=new THREE.Quaternion(),E=new THREE.Euler(),tint=new THREE.Color(),mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95}),
+function plantTrees(groups,mul=1){const m=new THREE.Matrix4(),q=new THREE.Quaternion(),E=new THREE.Euler(),tint=new THREE.Color(),mat=QUEST?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95}),
   leafMat=(QUEST?new THREE.MeshLambertMaterial({map:LEAFTEX,alphaTest:0.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:LEAFTEX,alphaTest:0.45,side:THREE.DoubleSide,roughness:0.85}));
-  for(const k in groups){const list=groups[k];if(!list.length)continue;const im=new THREE.InstancedMesh(TREEGEO[k],mat,list.length),lc=TREECARDS[k]?new THREE.InstancedMesh(TREECARDS[k],leafMat,list.length):null;
+  /* headset: trees right behind the fence keep their full shape, the ones further back use a lighter one */
+  const F_=fz(),nr=([x,z])=>Math.hypot(Math.max(0,Math.abs(x)-HW*YD),Math.max(0,z-Math.max(F_.zf,F_.zn),Math.min(F_.zf,F_.zn)-z))<19,JB=[];for(const k in groups){const a=groups[k];if(!QUEST||TREEGEO[k].index.count<1000)JB.push([k,a,TREEGEO[k]]);else JB.push([k,a.filter(nr),TREEGEO[k]],[k,a.filter(q=>!nr(q)),treeMid(k)])}
+  for(const[k,list,tg]of JB){if(!list.length)continue;const im=new THREE.InstancedMesh(tg,mat,list.length),lc=TREECARDS[k]?new THREE.InstancedMesh(TREECARDS[k],leafMat,list.length):null;
     list.forEach(([x,z,sc],i)=>{q.setFromEuler(E.set(0,rnd()*6.28,0));m.compose(new THREE.Vector3(x,0,z),q,new THREE.Vector3(sc*mul,sc*mul,sc*mul));im.setMatrixAt(i,m);tint.setHSL(0.24+(rnd()-0.5)*0.06,0.3+rnd()*0.2,0.8+rnd()*0.2);im.setColorAt(i,tint);if(lc){lc.setMatrixAt(i,m);lc.setColorAt(i,tint)}});
     scene.add(im);if(lc)scene.add(lc)}}
 // a simple house: siding body, gable roof, windows, a door
@@ -7398,7 +7411,7 @@ function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if((s
 /* the quality steps. Every step only hides things or moves numbers, never anything that needs a new shader (turning shadows off used to rebuild every
    shader mid-play), so going down or back up costs nothing. 1: player shadows go back to soft spots. 2: half the standing fans, no clouds, thinner rain, slightly
    fewer pixels. 3: painted crowd only, fewer pixels. 4: venue animations stop and the headset runs at 72, a last resort */
-function perfSet(l){l=clamp(l,0,4);const ch=l!==PERF.lvl;PERF.lvl=l;
+function perfSet(l){l=clamp(l,0,4);const ch=l!==PERF.lvl;PERF.lvl=l;if(ch&&xrOn)try{localStorage.setItem('gl_perf',l)}catch(e){}
   for(const m of crowdMeshes){const off=l>=3||(l>=2&&m.userData.ph===1);if(off!==!!m.userData.off){m.userData.off=off;m.visible=!off&&!S.crowdOff&&!(S.perfMode&&!WOPT.arena)}}
   if(sky?.userData.clouds)sky.userData.clouds.visible=l<2;if(ch&&rain?.userData.n)rain.geometry.setDrawRange(0,Math.round(rain.userData.n*(l>=3?0.45:l>=2?0.7:1)));
   if(!xrOn)return;PERF.vs=l>=3?0.75:l>=2?0.87:1;
@@ -7515,7 +7528,7 @@ function loopBody(t,frame){const t0=HKA.last=performance.now();if(xrOn)try{feelC
   if(G.state&&G.state!=='menu'){
     audioListener();inputFrame(dt);hofTick(dt);fpBodyTick(dt);
     if(xrOn)movesTick(dt);
-    if(feelSkipTick(dt)){}else if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);if(G.state==='presnap'&&G.poss==='home'&&!NET.on&&G.down<4&&!G.kSel&&defOn())for(let i=0;i<3&&G.state==='presnap';i++)tick(dt*ts);/* you play defense: your offense lines up 4x faster while you wait */try{stamTick(dt*ts)}catch(e){}PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);cshTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
+    if(feelSkipTick(dt)){}else if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);if(G.state==='presnap'&&G.poss==='home'&&!NET.on&&G.down<4&&!G.kSel&&defOn()){const q=Math.min(0.03,dt*ts*1.5);for(let i=0;i<2&&G.state==='presnap';i++)tick(q)}/* you play defense: your offense lines up 4x faster while you wait (in two longer steps, not three more) */try{stamTick(dt*ts)}catch(e){}PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);cshTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
   }
   rcdTick(dt);hlTick(dt);if(RV.on)rvTick(dt);if(!NET.client){try{netSeeTick()}catch(e){}try{humanPoseTick(dt)}catch(e){}}try{nmTick()}catch(e){}if(NET.client){try{netSeeTick()}catch(e){}try{humanPoseTick(dt)}catch(e){}try{netBallEnd(dt)}catch(e){}}try{ringTick()}catch(e){}try{if(xrOn)camTick(dt);else if(CAMH.on)camToggle(false)}catch(e){console.warn(e)}comfortTick(dt);voiceTick(dt);gsTick(dt);crowdSwell();
   touchUI();if(TOUCH&&!xrOn)$('cross').classList.toggle('hide',!touchActive()||S.demo);
@@ -11484,7 +11497,7 @@ async function xrStart(then){
   initAudio();
   try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?(QUEST?0.72:0.85):S.gfx==='high'?1:QUEST?0.85:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
-    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);PERF.ask=0;PERF.vs=1;Object.assign(PFM,{cool:6,ok:0,vs:1,hold:20,up:-99});perfSet(PERF.lvl);/* asks the headset for 90 */
+    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);PERF.ask=0;PERF.vs=1;Object.assign(PFM,{cool:6,ok:0,vs:1,hold:20,up:-99});if(!PERF.got){PERF.got=1;try{const l=localStorage.getItem('gl_perf');if(l!=null)PERF.lvl=clamp(l|0,0,3)}catch(e){}}/* start at the level this headset settled on last time instead of lagging until it's found again */perfSet(PERF.lvl);/* asks the headset for 90 */
     s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
     if(isNewPlayer()&&then!==startTutorial)then=()=>menusFirst();// first time ever: pick a position and play
     then();
@@ -12763,7 +12776,7 @@ function calTick(dt){calCardTick(dt);
 // It sits on a layer only your own eyes render, so the TV camera and video board keep showing the stand-in body instead.
 const VRB_L=4;camera.layers.enable(VRB_L);
 const _vbh=[...Array(6)].map(()=>new THREE.Vector3()),_vbn=new THREE.Matrix4();
-const VRB={tw:[0,0],sw:[0,0],dn:[0,0],ts:[0,0],dt:0,p:{mesh:null},vx:0,vz:0,T:{hipLx:0,hipRx:0,hipLz:-0.03,hipRz:0.03,kneeL:0,kneeR:0,ry:0},m:null,o:null,dirty:false,by:0,ph:0,sp:0,pn:null};
+const VRB={dr:0,mv:false,mw:0,fo:1,la:0,sph:0,tw:[0,0],sw:[0,0],dn:[0,0],ts:[0,0],dt:0,p:{mesh:null},vx:0,vz:0,T:{hipLx:0,hipRx:0,hipLz:-0.03,hipRz:0.03,kneeL:0,kneeR:0,ry:0},m:null,o:null,dirty:false,by:0,ph:0,sp:0,pn:null};
 const _vb=[...Array(12)].map(()=>new THREE.Vector3()),_vbq=new THREE.Quaternion(),_vbq2=new THREE.Quaternion(),_vbm=new THREE.Matrix4();
 function vrbK(){const e=CAL.eye||(J.stand>1.2?J.stand+CAL.dy:1.65);return clamp(e/1.72,0.72,1.22)}
 function vrbKa(k){return CAL.span?clamp((CAL.span/2-0.2387*k-0.132)/(0.555*k)*0.99,0.7,1.2):0.82}
@@ -12810,6 +12823,13 @@ function vrbArm(u,side,k,ka){
 function vrbSoft(u,dt){const Q=u.sfq||(u.sfq=[]);let i=0;const w=32,n=Math.max(1,Math.ceil(dt/0.008)),h=dt/n;
   for(const o of[u.hipL,u.hipR,u.kneeL,u.kneeR,u.footL,u.footR]){if(!o)continue;for(const a of['x','y','z']){const t=o.rotation[a],q=Q[i]||(Q[i]=[t,0]);i++;if(!(Math.abs(q[0])<9)||!(Math.abs(q[1])<500)){q[0]=t;q[1]=0}
       const g=q[0]+angD(t,q[0]);for(let k=0;k<n;k++){q[1]+=((g-q[0])*w*w-2*w*q[1])*h;q[0]+=q[1]*h}o.rotation[a]=q[0]}}}
+/* your own legs while you move: one continuous swing, as you'd see it looking down. Footsteps locked to the grass look right from outside,
+   but seen from your own eyes at a run they made the knees jump */
+function vrbStride(u,ha,dt){const s=VRB.sp,r=clamp((s-1)/7,0,1),r_=r*r*(3-2*r),cy=Math.cos(VRB.by),sy=Math.sin(VRB.by),q=Math.min(1,dt*6),m=Math.max(s,0.3);
+  VRB.fo+=(clamp(-(VRB.vx*sy+VRB.vz*cy)/m,-1,1)-VRB.fo)*q;VRB.la+=(clamp((VRB.vx*cy-VRB.vz*sy)/m,-1,1)-VRB.la)*q;VRB.sph=(VRB.sph+6.2832*(0.85+0.115*Math.min(s,8))*dt)%6.2832;
+  const w=VRB.mw,A=lerp(0.3,0.66,r_)*(VRB.fo<0?0.7:1),K=lerp(0.42,1.15,r_)*(0.55+0.45*Math.abs(VRB.fo));
+  for(let k=0;k<2;k++){const hip=k?u.hipR:u.hipL,kn=k?u.kneeR:u.kneeL,ft=k?u.footR:u.footL,a=VRB.sph+(k?Math.PI:0),up=0.5+0.5*Math.cos(a+0.25),hx=ha+VRB.fo*A*Math.sin(a)+0.1*r_+0.28*K*up*(1-0.6*Math.abs(VRB.fo)),kx=-ha-0.1-K*up*up,sd=k?1:-1;
+    hip.rotation.x+=(hx-hip.rotation.x)*w;hip.rotation.y*=1-w;hip.rotation.z+=(VRB.la*0.2*Math.sin(a)-hip.rotation.z)*w;kn.rotation.x+=(kx-kn.rotation.x)*w;kn.rotation.y*=1-w;kn.rotation.z*=1-w;if(ft){ft.rotation.x+=(-(hx+kx)*0.55-ft.rotation.x)*w;ft.rotation.y*=1-w;ft.rotation.z*=1-w}}}
 function vrbTick(dt){
   const on=xrOn&&renderer.xr.isPresenting&&S.body!==false&&!!VRB.o&&camera.position.y>0.2;
   if(!on){if(VRB.m)VRB.m.visible=false;for(const c of ctrls)if(c.gl?.cut){c.gl.cut.visible=true;c.gl.sl.visible=true}return}
@@ -12821,14 +12841,18 @@ function vrbTick(dt){
   const dwn=clamp((-f.y-0.45)/0.5,0,1);/* looking straight down your head goes out over your chest, so you see your jersey and not down your own collar */
   N.set(0,-0.15*k,(0.125+0.075*dwn*dwn*(3-2*dwn))*k).applyAxisAngle(_vb[3].set(0,1,0),hy).add(H);// neck: under and just behind your eyes; turns with your head but ignores nodding, so your chest stays in view
   if(VRB.pn&&dt>0){const v=Math.hypot(N.x-VRB.pn.x,N.z-VRB.pn.z)/dt;if(v<14){const q=Math.min(1,dt*7);VRB.vx+=((N.x-VRB.pn.x)/dt-VRB.vx)*q;VRB.vz+=((N.z-VRB.pn.z)/dt-VRB.vz)*q;VRB.sp=J.air?0:Math.min(9.5,Math.hypot(VRB.vx,VRB.vz))}}/* a jump of the whole rig (a spot reset) is not running */VRB.pn=VRB.pn||new THREE.Vector3();VRB.pn.copy(N);
-  const d=angD(hy,VRB.by);VRB.by+=d*Math.min(1,dt*(2.2+9*Math.min(1,Math.abs(d))+(VRB.sp>0.6?4:0)));{const e=angD(hy,VRB.by),m=0.45;if(Math.abs(e)>m)VRB.by=hy-Math.sign(e)*m}g.rotation.set(0,VRB.by,0);// shoulders follow your head lazily
+  let d=angD(hy,VRB.by);d=Math.sign(d)*Math.max(0,Math.abs(d)-0.07);/* a head that wobbles as you run doesn't twist your chest */VRB.by+=d*Math.min(1,dt*(2.2+9*Math.min(1,Math.abs(d))+(VRB.sp>0.6?4:0)));{const e=angD(hy,VRB.by),m=0.45;if(Math.abs(e)>m)VRB.by=hy-Math.sign(e)*m}g.rotation.set(0,VRB.by,0);// shoulders follow your head lazily
   // crouch: hips drop and the torso leans, legs fold to keep the feet on the ground
-  const fl=J.y||0,hipS=0.98*k,drop=Math.max(0,fl+1.6018*k-N.y),hh=clamp(hipS-drop*0.6,0.42*k,hipS);
-  u.body.rotation.set(-Math.acos(clamp((N.y-fl-hh)/(0.62*k),0.25,1)),0,0);u.root.position.y=(hh-hipS)/k;
+  /* only a real crouch folds you: your head bobs a few centimetres with every stride, and taking that straight into the hips and knees made your whole body
+     twitch. So the drop is eased, the first bit is ignored, and your chest simply hangs steady under your head */
+  const fl=J.y||0,hipS=0.98*k,raw=Math.max(0,fl+1.6018*k-N.y);VRB.dr+=(raw-VRB.dr)*Math.min(1,dt*(raw>0.25*k?10:5));const e_=Math.max(0,VRB.dr-0.03),drop=e_*e_*e_/(e_*e_+0.008),ny=fl+1.6018*k-drop,hh=clamp(hipS-drop*0.6,0.42*k,hipS);
+  u.body.rotation.set(-Math.acos(clamp((ny-fl-hh)/(0.6218*k),0.25,1)),0,0);u.root.position.y=(hh-hipS+clamp(N.y-ny,-0.25,0.12))/k;
   const ha=Math.acos(clamp(1-(hipS-hh)/(0.44*k),0,1)),kb=ha;// the shins stay upright and the feet stay flat
+  const run_=!J.air&&(VRB.mv?VRB.sp>0.55:VRB.sp>0.85);VRB.mv=run_;VRB.mw+=((run_?1:0)-VRB.mw)*Math.min(1,dt*(run_?9:7));
   gaitAdv(u,VRB.sp,dt);{const T=VRB.T,cy=Math.cos(VRB.by),sy=Math.sin(VRB.by);T.hipLx=T.hipRx=ha;T.kneeL=T.kneeR=-kb-0.06;anmPace(u,VRB.sp,-(VRB.vx*sy+VRB.vz*cy),VRB.vx*cy-VRB.vz*sy,dt,false);
     if(J.air||!u.sole){u.sole={h:0.165,f:0.16};if(u.st)u.st.on=0;u.hipL.rotation.set(ha+0.25,0,0);u.hipR.rotation.set(ha,0,0);u.kneeL.rotation.x=-kb-0.6;u.kneeR.rotation.x=-kb-0.3;looksFeet(u)}
-    g.position.set(N.x,fl,N.z);g.updateMatrixWorld(true);u.head.getWorldPosition(f);g.position.x+=N.x-f.x;g.position.z+=N.z-f.z;if(!J.air){VRB.p.mesh=g;anmLegs(VRB.p,u,T,dt,VRB.vx,VRB.vz,false,true)}vrbSoft(u,dt);g.updateMatrixWorld(true)}
+    g.position.set(N.x,fl,N.z);g.updateMatrixWorld(true);u.head.getWorldPosition(f);g.position.x+=N.x-f.x;g.position.z+=N.z-f.z;
+    if(!J.air){if(!run_){VRB.p.mesh=g;anmLegs(VRB.p,u,T,dt,VRB.vx,VRB.vz,false,true)}else if(u.st)u.st.on=0;if(VRB.mw>0.002)vrbStride(u,ha,dt)}vrbSoft(u,dt);g.updateMatrixWorld(true)}
   VRB.dt=dt;vrbArm(u,-1,k,ka);vrbArm(u,1,k,ka)}
 
 // ---------- loading screen: builds the stadium in stages with real progress
