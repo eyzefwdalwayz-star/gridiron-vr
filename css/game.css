@@ -745,7 +745,8 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
 .mh-cards{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;min-height:0}
 .mh-cards .hb-card{min-height:150px}.mh-cards .hb-card .txt{padding:16px 18px}.mh-cards h3{font-size:clamp(20px,1.8vw,28px)}.mh-cards p{margin-top:5px}
 .mh-main .txt::before,.mf-pick .txt::before{content:none}
-.mh-bar{display:grid;grid-template-columns:minmax(280px,1.25fr) 1.6fr;gap:12px}
+.mh-bar{display:grid;grid-template-columns:minmax(260px,1.2fr) 1.4fr auto auto;gap:12px}
+.mh-x{min-height:72px;padding:0 18px;border-radius:var(--ui-r2);border:1px solid var(--ui-line2);background:rgba(11,14,19,.86);color:var(--ui-ink);font:700 15px/1.2 var(--ui-fd);cursor:pointer}.mh-x:hover{border-color:var(--ui-line3)}
 .mh-me,.mh-tasks{display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 18px;border-radius:var(--ui-r2);border:1px solid var(--ui-line2);background:rgba(11,14,19,.86);color:var(--ui-ink);font:500 14px/1.3 var(--ui-fb);text-align:left;cursor:pointer}
 .mh-me:hover,.mh-tasks:hover{border-color:var(--ui-line3)}
 .mh-me>b{font:700 38px/1 var(--ui-fd);min-width:46px}.mh-me>span{flex:1;min-width:0}.mh-me strong{font:700 17px/1.1 var(--ui-fd)}.mh-me strong i{font-style:normal;color:var(--ui-ink2)}.mh-me strong,.mh-me small{display:block}.mh-me small{color:var(--ui-ink2);font-size:13px}
