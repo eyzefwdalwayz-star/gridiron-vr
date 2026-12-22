@@ -4,9 +4,22 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g421** on GitHub Pages (`main`).
+Build **g422** on GitHub Pages (`main`).
 
-## In build g421 (this release)
+## In build g422 (this release)
+
+| Work | State |
+| --- | --- |
+| Player noises | The synthesized grunt when a man went down and the heavy breathing when tired are gone. The crowd is unchanged. Only real recordings may be used if grunts ever come back |
+| Defense adapts | Keep completing passes to one man and they sit on him: tighter underneath, quicker break, deep ball open (`SIT`, `sitK`, `sitPlay`). You are told when it happens. General tightness grows a little with difficulty |
+| Without the ball | A hard cut can shake any man covering you (`fakeTick`); a running block puts a defender on his back (`flatten`); calling for the ball, key blocks and drawing defenders pay coins (`funOff`) |
+| On defense | Jam a receiver at the line with your hands (`jamTick`); leave room and look away to tempt the throw (`baitK`); swats reach a little further |
+| Tackles | Shoestring grabs, spin-downs and pile-ons of up to three join wrap-ups and launches (`looksTackle`) |
+| Returns | Measured over about 630 kicks brought back: average about 20 yards on kickoffs, 12 on punts, 3 touchdowns. No fix was needed |
+
+Next: casual clothes for the street venues and the Plaza.
+
+## In build g421
 
 | Work | State |
 | --- | --- |
@@ -79,7 +92,7 @@ Build **g421** on GitHub Pages (`main`).
 
 ## Next
 
-1. Owner plays g421 on the headset; fix what they report first.
+1. Owner plays g422 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -91,6 +104,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
+- **g422:** adapting defense, jams, bait, fakes, flattening blocks, more tackles, player noises removed.
 - **g421:** people removed from the sidelines.
 - **g420:** match setup with team choice.
 - **g419:** stadiums, crowds, clouds in front of the skyline.

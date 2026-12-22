@@ -24,7 +24,7 @@ Players must not all look thin. Seven builds (lean, norm, cut, tall, stock, big,
 
 ## Sound (decided)
 
-No spoken voices: no text to speech, announcer, or spoken snap count. Do not add them back.
+No spoken voices: no text to speech, announcer, or spoken snap count, and no synthesized grunts, shouts or breathing from players. Do not add them back. Player grunts are only allowed as real recordings with a license that permits it. The crowd stays.
 
 ## Menu (decided)
 

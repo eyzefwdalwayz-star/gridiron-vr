@@ -36,6 +36,17 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 - Hot route: point at a receiver before the snap.
 - Taunts: wave bye on the way to the end zone, point at the man you beat, stand over a tackle. A second on the same play, or five in a game, is a 15-yard penalty.
 
+## Without the ball
+
+- Put a hand up to call for a pass. Cut hard to shake your man. Hit a defender on the run to flatten him, or put both hands on him to hold him off.
+- The more you catch, the closer they sit on you. That opens the deep ball.
+
+## On defense
+
+- Put your hands on a receiver in the first moment of the play to jam him.
+- Give your man room and look away: the quarterback is more likely to throw there. Then break on it.
+- Swing at the ball to knock it down, squeeze to pick it off.
+
 ## Progress and shop
 
 Coins and match XP come from games, daily and weekly tasks. The player builds a position, archetype and body in MyPlayer. Shop prices are on (`FREE_SHOP=false`); old saves keep what they wear and have at least 1,500 coins. Rivals (`PROF.riv`) keep a record against each person played and show it before kickoff.
