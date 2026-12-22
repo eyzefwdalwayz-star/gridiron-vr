@@ -119,8 +119,30 @@ const MOBILE=matchMedia('(pointer:coarse)').matches,QUEST=/OculusBrowser|Quest|P
 renderer.setPixelRatio(Math.min(devicePixelRatio,QUEST?1:MOBILE?1.25:1.5)); renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=QUEST?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+if(QUEST)THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragment.replace(/vec2 texelSize = vec2\( 1\.0 \) \/ shadowMapSize;\s*float dx0[\s\S]*?1\.0 \/ 17\.0 \);/,`vec2 smT=vec2(1.0)/shadowMapSize,smF=fract(shadowCoord.xy*shadowMapSize+0.5),smU=shadowCoord.xy-smF*smT;
+ shadow=mix(mix(texture2DCompare(shadowMap,smU,shadowCoord.z),texture2DCompare(shadowMap,smU+vec2(smT.x,0.0),shadowCoord.z),smF.x),mix(texture2DCompare(shadowMap,smU+vec2(0.0,smT.y),shadowCoord.z),texture2DCompare(shadowMap,smU+smT,shadowCoord.z),smF.x),smF.y);`);// headset: smooth shadow edges from 4 lookups a pixel instead of 17
 renderer.xr.enabled=true; renderer.xr.setReferenceSpaceType('local-floor');
 document.body.prepend(renderer.domElement);
+// see-through two-sided things (visors, glass, signs) were drawn twice a frame, back then front, and looked up their shader again each time: once is enough
+Object.defineProperty(THREE.Material.prototype,'forceSinglePass',{get(){return true},set(){},configurable:true});
+/* panels drawn on a canvas (menus, the big screen, the wrist sheet) are redrawn on a timer, and every redraw sent the whole picture (up to 10 MB) to
+   the graphics chip, a visible hitch. This notes what a redraw wants to draw and only does it when something is different from last time */
+const smMeas=document.createElement('canvas').getContext('2d');
+function smCanvas(cx,tex){let ops=[],prev=null,vol=false,st={},stk=[];const props=['font','fillStyle','strokeStyle','lineWidth','textAlign','textBaseline','globalAlpha','lineCap','lineJoin','shadowColor','shadowBlur','shadowOffsetX','shadowOffsetY','globalCompositeOperation','letterSpacing','filter','imageSmoothingEnabled','imageSmoothingQuality','miterLimit','direction','lineDashOffset'],W={canvas:cx.canvas,real:cx};
+  for(const k of props){if(!(k in cx))continue;st[k]=cx[k];Object.defineProperty(W,k,{get(){return st[k]},set(v){st[k]=v;ops.push(2,k,v)}})}
+  for(const k of['beginPath','closePath','moveTo','lineTo','arc','arcTo','ellipse','rect','roundRect','bezierCurveTo','quadraticCurveTo','fill','stroke','clip','fillRect','strokeRect','clearRect','fillText','strokeText','translate','rotate','scale','transform','setTransform','resetTransform','setLineDash','drawImage','save','restore','putImageData'])W[k]=(...a)=>{
+    if(k==='save')stk.push({...st});else if(k==='restore'){if(stk.length)st=stk.pop()}else if(k==='drawImage'){const o=a[0];if(o instanceof HTMLCanvasElement)vol=true;else a.push(o.complete?1:0)}else if(k==='putImageData')vol=true;
+    ops.push(a.length+3,k,...a)};
+  const grad=(k,a)=>{const g=cx[k](...a),f=g.addColorStop;g.smK=k+a;g.addColorStop=function(p,c){g.smK+='|'+p+c;f.call(g,p,c)};return g};
+  for(const k of['createLinearGradient','createRadialGradient','createConicGradient'])W[k]=(...a)=>grad(k,a);W.createPattern=(...a)=>cx.createPattern(...a);
+  W.measureText=t=>{if(smMeas.font!==st.font)smMeas.font=st.font;if('letterSpacing'in smMeas&&smMeas.letterSpacing!==st.letterSpacing)smMeas.letterSpacing=st.letterSpacing;return smMeas.measureText(t)};
+  W.getTransform=()=>cx.getTransform();W.isPointInPath=(...a)=>cx.isPointInPath(...a);W.getImageData=(...a)=>{flush();return cx.getImageData(...a)};
+  const eq=(a,b)=>a===b||(a&&b&&a.smK&&a.smK===b.smK)||(Array.isArray(a)&&Array.isArray(b)&&a.join()===b.join())||(a!==a&&b!==b);
+  const flush=()=>{let same=!!prev&&!vol&&prev.length===ops.length&&prev.fg===FONTGEN;for(let i=0;same&&i<ops.length;i++)if(!eq(ops[i],prev[i]))same=false;
+    if(!same)for(let i=0;i<ops.length;){const n=ops[i],k=ops[i+1];if(n===2){cx[k]=ops[i+2];i+=3}else{const e=i+n-1-(k==='drawImage'&&!(ops[i+2]instanceof HTMLCanvasElement)?1:0);cx[k](...ops.slice(i+2,e));i+=n-1}}
+    const o=ops;ops=prev&&same?(o.length=0,o):[];if(!same){prev=o;prev.fg=FONTGEN}vol=false;return!same};
+  if(tex)Object.defineProperty(tex,'needsUpdate',{set(v){if(v===true&&flush()){tex.version++;tex.source.needsUpdate=true}},configurable:true});
+  return W}
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.08,700);
 function fitFov(){const a=innerWidth/innerHeight;camera.fov=Math.min(95,Math.max(55,2*Math.atan(1/a)*180/Math.PI));camera.aspect=a;camera.updateProjectionMatrix()}fitFov();
@@ -345,6 +367,8 @@ const mat=c=>std(c);
 const VC=QUEST?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.62});// Quest: simpler lighting on the sideline props
 const VCM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.28,metalness:0.65});
 const VCL=new THREE.MeshLambertMaterial({vertexColors:true});
+const VCI=VC.clone(),VCLI=VCL.clone();// copies for instanced props: one material on both kinds makes the renderer look its shader up again on every draw
+const SKDEP=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});// same reason, for the bodies in the shadow pass
 const M4=(x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 const BOX=new THREE.BoxGeometry(1,1,1);
@@ -1085,7 +1109,7 @@ function skinParts(g,list){list=list.filter(([geo])=>geo);if(list.length<2){for(
     for(let i=0;i<n;i++){bi[i*4]=b;bw[i*4]=1}
     if(ft){const fb=bones.indexOf(ft),q=geo.attributes.position;for(let i=0;i<n;i++){const w=clamp((-0.335-q.getY(i))/0.05,0,1);if(w>0.5){bi[i*4]=fb;bw[i*4]=w;bi[i*4+1]=b;bw[i*4+1]=1-w}else if(w>0){bi[i*4+1]=fb;bw[i*4+1]=w;bw[i*4]=1-w}}}/* the shoe turns on the ankle */x.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(bi,4));x.setAttribute('skinWeight',new THREE.Float32BufferAttribute(bw,4));gs.push(x)}
   const mg=mergeGeometries(gs,false);gs.forEach(x=>x.dispose());if(!mg){for(const[geo,par]of list){const m=new THREE.Mesh(geo,MANNM);m.castShadow=true;par.add(m)}return}
-  const sm=new THREE.SkinnedMesh(mg,MANNM);sm.castShadow=true;g.add(sm);sm.updateMatrixWorld(true);
+  const sm=new THREE.SkinnedMesh(mg,MANNM);sm.castShadow=true;sm.customDepthMaterial=SKDEP;g.add(sm);sm.updateMatrixWorld(true);
   sm.bind(new THREE.Skeleton(bones,bones.map(b=>new THREE.Matrix4().copy(b.matrixWorld).invert())),sm.matrixWorld);
   mg.computeBoundingSphere();mg.boundingSphere.radius+=0.6;sm.boundingSphere=mg.boundingSphere.clone();return sm}
 const PLOD=new Set(),_lodC=new THREE.Vector3();
@@ -1276,7 +1300,7 @@ function jcToss(){const hs=Math.hypot(ball.vx,ball.vz);if(NET.on||hs<1.5||Math.h
 // ---------- drink carts: a small table by the sideline with a jug, cups and a spare football. Everything on it is loose
 const JCN={cup:5,r:{cup:0.05,jug:0.16,ball:0.09,tab:0.05}};
 function jcCartsBuild(){const T=JC;T.I.length=0;T.carts.length=0;T.m={};T.h[0].it=T.h[1].it=null;if(FS.k!=='full'||NOCROWD(G.venue))return;
-  const e=HW*YD+2.75,zs=[-34,-19,19,34],n=zs.length*2,mk=(k,parts,c)=>{const im=new THREE.InstancedMesh(merged(parts),VC,c);im.frustumCulled=false;im.userData.noSnow=true;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(im);T.m[k]=im};
+  const e=HW*YD+2.75,zs=[-34,-19,19,34],n=zs.length*2,mk=(k,parts,c)=>{const im=new THREE.InstancedMesh(merged(parts),VCI,c);im.frustumCulled=false;im.userData.noSnow=true;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(im);T.m[k]=im};
   mk('tab',[[BOX,'#e9e9e9',M4(0,0,0,0.62,0.04,0.95)],...[-1,1].flatMap(a=>[-1,1].map(b=>[BOX,'#8c939b',M4(a*0.26,-0.36,b*0.42,0.035,0.7,0.035)]))],n);
   mk('jug',[[CYL,'#f26b1d',M4(0,0,0,0.15,0.34,0.15)],[CYL,'#f4f4f4',M4(0,0.19,0,0.158,0.05,0.158)],[BOX,'#f4f4f4',M4(0,-0.11,0.155,0.045,0.05,0.05)]],n);
   mk('cup',[[new THREE.CylinderGeometry(0.043,0.032,0.115,9),'#2f9e44',M4()],[new THREE.CylinderGeometry(0.0435,0.042,0.022,9),'#f4f4f4',M4(0,0.03,0)],[new THREE.CylinderGeometry(0.038,0.038,0.004,9),'#bfe3f5',M4(0,0.056,0)]],n*JCN.cup);
@@ -1364,7 +1388,7 @@ function cshTick(dt){if(!worldBuilt||isHome()||WOPT.locker){if(CSH.m&&CSH.m.pare
   for(let i=n;i<CSH.N;i++)CSH.a.array[i]=0;CSH.m.count=Math.max(n,1);CSH.m.instanceMatrix.needsUpdate=true;CSH.a.needsUpdate=true}
 // ---------- venue extras: small touches that make the newer maps feel alive (looks only)
 const VEN={fx:[]},CITYTOPS=[];
-function venTick(dt){for(const f of VEN.fx)f(dt)}
+function venTick(dt){if(PERF.lvl<4)for(const f of VEN.fx)f(dt)}
 function lightCones(list,len,r,op){const ct=canvasTex(8,128,(x)=>{const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(255,255,255,0.85)');g.addColorStop(0.75,'rgba(255,255,255,0.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,8,128)});
   const gs=list.map(([x,y,z,tz,tx])=>{const g=new THREE.CylinderGeometry(0.25,r,len,20,1,true);g.translate(0,-len/2,0);if(tx)g.rotateX(tx);if(tz)g.rotateZ(tz);g.translate(x,y,z);return g});
   const m=new THREE.Mesh(mergeGeometries(gs),new THREE.MeshBasicMaterial({map:ct,color:0xfff0d0,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false,fog:false}));m.renderOrder=4;m.frustumCulled=false;scene.add(m);return m}
@@ -1595,7 +1619,7 @@ function drawRibbon(t){t=t||ribbon;if(!t)return;const x=t.image.getContext('2d')
 // ---------- end-zone video boards: live TV feed from the press-box camera, a score panel, a lower third with down & distance,
 // full-screen celebrations, all on a glowing LED panel
 const BRD={ui:null,cv:null,mat:null,rt:null,cam:null,n:0,live:false,fx:null,tx:0,tz:0,sig:''};
-function buildBoards(o={}){const ends=o.ends||[-1,1],zf=o.z||(e=>e*(BOWL.Z0+21.2));BRD.b2=null;const cv=document.createElement('canvas');cv.width=1024;cv.height=512;boardCtx=cv.getContext('2d');const ui=new THREE.CanvasTexture(cv);ui.colorSpace=THREE.SRGBColorSpace;ui.anisotropy=8;BRD.ui=ui;BRD.cv=cv;
+function buildBoards(o={}){const ends=o.ends||[-1,1],zf=o.z||(e=>e*(BOWL.Z0+21.2));BRD.b2=null;const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const ui=new THREE.CanvasTexture(cv);boardCtx=smCanvas(cv.getContext('2d'),ui);ui.colorSpace=THREE.SRGBColorSpace;ui.anisotropy=8;BRD.ui=ui;BRD.cv=cv;if(QUEST){cv.width=768;cv.height=384;boardCtx.real.scale(0.75,0.75);ui.generateMipmaps=false;ui.minFilter=THREE.LinearFilter}/* the headset sees the big screen from far off: just over half the pixels to send each time the clock ticks */
   const lowP=xrOn||MOBILE||QUEST;BRD.live=S.gfx!=='perf'&&!QUEST;
   if(BRD.live&&!BRD.rt){BRD.rt=new THREE.WebGLRenderTarget(lowP?448:640,lowP?256:360,{depthBuffer:true});BRD.cam=new THREE.PerspectiveCamera(26,1.8,1,600);BRD.cam.layers.enable(3)}
   BRD.mat=new THREE.ShaderMaterial({uniforms:{ui:{value:ui},feed:{value:BRD.rt?BRD.rt.texture:null},hasFeed:{value:0},br:{value:S.wx==='night'||S.wx==='dusk'?0.9:1.15}},
@@ -2324,7 +2348,7 @@ function buildHS(tut=true,dens=0.5){
   buildHSScenery(r2,hz);
   buildSchool();
   // ---- classic scoreboard behind the far end zone
-  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;boardCtx=cv.getContext('2d');const bt=new THREE.CanvasTexture(cv);bt.colorSpace=THREE.SRGBColorSpace;
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const bt=new THREE.CanvasTexture(cv);boardCtx=smCanvas(cv.getContext('2d'),bt);bt.colorSpace=THREE.SRGBColorSpace;
   const bz=-(hz+r2+6),bs=tut?1:1.25;board=new THREE.Mesh(new THREE.PlaneGeometry(13*bs,6.5*bs),new THREE.MeshBasicMaterial({map:bt,toneMapped:false}));board.position.set(0,7.4,bz+0.26);scene.add(board);
   const fr2=new THREE.Mesh(new THREE.BoxGeometry(13.8*bs,7.3*bs,0.45),std('#1f3d2a',0.7));fr2.position.set(0,7.4,bz);fr2.castShadow=true;scene.add(fr2);
   for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.4,4,0.4),std('#4b5058',0.6,0.4));p.position.set(s*4.5,2,bz-0.3);scene.add(p)}
@@ -3407,6 +3431,8 @@ const ball={state:'none',x:0,y:0,z:0,vx:0,vy:0,vz:0,carrier:null,spin:0,t:0,from
 const panelCv=document.createElement('canvas');panelCv.width=1024;panelCv.height=420;const panelCtx=panelCv.getContext('2d');
 const panelTex=new THREE.CanvasTexture(panelCv);panelTex.colorSpace=THREE.SRGBColorSpace;
 const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.7),new THREE.MeshBasicMaterial({map:panelTex,transparent:true,depthTest:false}));panel.renderOrder=10;panel.visible=false;
+const BWP={value:9999};/* the wipe that brings a card in: a slanted edge moved in the shader, so the card is drawn and sent to the graphics chip once instead of fifteen times */
+panel.material.onBeforeCompile=sh=>{sh.uniforms.uWp=BWP;sh.fragmentShader='uniform float uWp;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(vMapUv.x*1024.0>uWp-90.0+180.0*vMapUv.y)discard;')};panel.material.customProgramCacheKey=()=>'bigWipe';
 // ---------- big moments, in front of you: broadcast cards on charcoal with deep football green, condensed type, gold for the moment itself.
 // TOUCHDOWN (biggest: pop-in with overshoot, a light sweep across the title, the new score in team colours), INTERCEPTED (slides in from the side,
 // gold rule draws across), FIRST DOWN (small and quick), FINAL (both teams, winner big and bright, XP underneath). Everything else uses a compact
@@ -3424,8 +3450,8 @@ function fitFont(x,t,w,px,wt){x.font=OSW(wt||700,px);const m=x.measureText(t).wi
 const CH='#16181b',GLD='#f5c542';
 // layout grid: every panel hangs off one slanted left edge (and one right edge) so rows line up; text is vertically centred in its bar
 const capY=(top,h,px)=>top+h/2+px*0.36;// baseline that centres Oswald caps in a bar
-function bigDraw(t){const x=panelCtx,k=BIG.kind,d=BIG.d||{};x.clearRect(0,0,1024,420);x.save();
-  const wipe=(dur,dir)=>{const u=1-Math.pow(1-Math.min(1,t/dur),3);if(u>=1)return;const X=dir>0?-300+1500*u:1324-1500*u;x.beginPath();if(dir>0){x.moveTo(-300,0);x.lineTo(X+90,0);x.lineTo(X-90,420);x.lineTo(-300,420)}else{x.moveTo(1324,0);x.lineTo(X+90,0);x.lineTo(X-90,420);x.lineTo(1324,420)}x.clip()};
+function bigDraw(){const x=panelCtx,k=BIG.kind,d=BIG.d||{};x.clearRect(0,0,1024,420);x.save();
+  const wipe=dur=>{BIG.wd=dur};
   // slanted grid: left edge passes through (L, B) at the bottom of the main banner
   const grid=(L,B)=>(yBot)=>L+(B-yBot)*SK;
   if(k==='td'){wipe(0.38,1);const tc=d.side==='a'?d.ac:d.hc,Y=64,H=168,W=880,L=52,gx=grid(L,Y+H);
@@ -3453,7 +3479,7 @@ function bigDraw(t){const x=panelCtx,k=BIG.kind,d=BIG.d||{};x.clearRect(0,0,1024
     slab(x,L,top,tw,TH,gold?GLD:'#ffffff',false,true);itxt(x,HD,L+34,capY(top,TH,54),OSW(700,fitFont(x,HD,tw-60,54)),CH,'left',0);
     if(BH){const bY=top+TH+8,bx=gx(bY+BH);slab(x,bx,bY,Math.max(bw,tw),BH,CH,true,false);x.font=INTR(500,30);x.fillStyle='#e3e6ea';x.textAlign='left';x.textBaseline='middle';rest.forEach((l,i)=>x.fillText(l,bx+40,bY+15+LH/2+i*LH))}}
   x.restore();panelTex.needsUpdate=true}
-function bigMoment(kind,d,hold){if(kind==='gen'&&BIG.kind==='gen'&&panel.visible&&G.panelT>0&&xrOn){BIG.d=d;G.panelT=hold;bigDraw(1);return}BIG.kind=kind;BIG.d=d;BIG.t=0;BIG.hold=hold;bigDraw(0);
+function bigMoment(kind,d,hold){if(kind==='gen'&&BIG.kind==='gen'&&panel.visible&&G.panelT>0&&xrOn){BIG.d=d;G.panelT=hold;bigDraw();return}BIG.kind=kind;BIG.d=d;BIG.t=0;BIG.hold=hold;bigDraw();BWP.value=-300;
   if(xrOn){const p=new THREE.Vector3(),dd=new THREE.Vector3();camera.getWorldPosition(p);camera.getWorldDirection(dd);dd.y=0;dd.normalize();const dist=kind==='fd'?2.4:2.2;
     if(panel.parent!==camera)camera.add(panel);BIG.base.set(0,kind==='fd'?0.2:0.26,-2.0);panel.position.copy(BIG.base);panel.quaternion.identity();BIG.right.set(1,0,0);panel.visible=true;panel.material.opacity=0;G.panelT=hold}}
 function showPanel(lines,hold){if(G.ffw)return;if(String(lines[0]||'').startsWith('FINAL ·')){const xp=($('fRew')?.textContent||'').trim();
@@ -3463,8 +3489,7 @@ function showPanel(lines,hold){if(G.ffw)return;if(String(lines[0]||'').startsWit
 function bigTick(dt){if(!panel.visible||G.panelT<=0)return;BIG.t+=dt;const t=BIG.t,k=BIG.kind,e=u=>1-Math.pow(1-Math.min(1,Math.max(0,u)),3),back=u=>{u=Math.min(1,Math.max(0,u));const c=1.6;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
   let sc=1,off=0,op=1;if(k==='int')off=-0.12*(1-e(t/0.34));else off=0.12*(1-e(t/(k==='fd'?0.22:0.38)));op=e(t/0.08);
   const left=G.panelT;if(left<0.4)op*=Math.max(0,left/0.4);panel.scale.setScalar((k==='fd'?0.92:1)*(panel.parent===camera?0.7:1));panel.position.copy(BIG.base).addScaledVector(BIG.right,off);panel.material.opacity=op;
-  // the entrance redraws a 1024px canvas, and each redraw is a full texture upload: 30 a second is plenty for the wipe, and halves the cost in the headset
-  if(t<0.45){BIG.acc=(BIG.acc||0)+dt;if(BIG.acc>=1/30||!xrOn){BIG.acc=0;bigDraw(t)}}else if(t-dt<0.45)bigDraw(0.45)}
+  {const u=1-Math.pow(1-Math.min(1,t/(BIG.wd||0.3)),3);BWP.value=u>=1?9999:-300+1500*u}}
 
 // ---------- VR pop-ups: the same short messages as the flat screen, small, in the bottom-left corner of your view; they ride with your head and fade
 const vtipCv=document.createElement('canvas');vtipCv.width=1024;vtipCv.height=160;const vtipCtx=vtipCv.getContext('2d');
@@ -4087,14 +4112,15 @@ function curtain(fn,fast){if(CUR.fn){const a=CUR.fn;CUR.fn=()=>{a();fn()};return
   if(CUR.busy||!curOk()){fn();return}try{curBuild()}catch(e){fn();return}
   CUR.busy=true;CUR.fn=fn;CUR.tgt=1;CUR.full=0;CUR.hold=-1;CUR.t0=performance.now();curTip();if(fast){CUR.a=1;curApply()}
   setTimeout(()=>{if(CUR.fn&&CUR.busy)curRun()},fast?250:600)}// the loop stalled: go anyway
-function curRun(){const fn=CUR.fn;CUR.fn=null;if(!fn)return;CUR.a=1;curApply();try{fn()}catch(e){console.warn('transition',e)}
+function curRun(){const fn=CUR.fn;CUR.fn=null;if(!fn)return;CUR.a=1;curApply();try{fn()}catch(e){console.warn('transition',e)}try{selfTick(0)}catch(e){}
   try{curUpload()}catch(e){}CUR.hold=3}// draw three more black frames (the first real frame's leftover work lands there), then fade out
 function curUpload(){// send the new world's models, textures and shaders to the graphics chip now, behind the black screen
   try{warmShaders(true)}catch(e){}
+  const hid=[];for(const g of scene.children)if(g.userData.root)g.traverse(o=>{if(!o.visible){o.visible=true;hid.push(o)}});// the other line-ups and every detail level too: they were sent the first time they showed up, mid-play
   const cul=[];scene.traverse(o=>{if(o.frustumCulled&&(o.isMesh||o.isPoints||o.isLine)&&o.visible){cul.push(o);o.frustumCulled=false}});
   const xr=renderer.xr.enabled,cur=renderer.getRenderTarget(),sa=renderer.shadowMap.autoUpdate;
-  try{if(!CUR.rt)CUR.rt=new THREE.WebGLRenderTarget(1,1);renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(CUR.rt);renderer.render(scene,camera)}catch(e){}
-  finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa;renderer.shadowMap.needsUpdate=true;for(const o of cul)o.frustumCulled=true}}
+  try{if(!CUR.rt){CUR.rt=new THREE.WebGLRenderTarget(1,1,{colorSpace:THREE.SRGBColorSpace});CUR.rt.isXRRenderTarget=true}/* counts as the headset's own picture, so the shaders made here are the very ones the first real frame needs (it used to make a second set, and then look everything up again) */renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(CUR.rt);renderer.render(scene,camera)}catch(e){}
+  finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa;renderer.shadowMap.needsUpdate=true;for(const o of cul)o.frustumCulled=true;for(const o of hid)o.visible=false}}
 function curApply(){const a=CUR.a;if(CUR.el){CUR.el.style.opacity=a.toFixed(3);CUR.el.style.visibility=a>0.001?'visible':'hidden'}
   if(CUR.veil){const v=xrOn&&a>0.001&&a<0.999;CUR.veil.visible=v;CUR.veil.material.opacity=a;CUR.logoA.material.opacity=Math.min(1,a*1.4)}}
 function curtainTick(dt){if(!CUR.scene||(!CUR.busy&&CUR.a<=0))return;
@@ -4120,7 +4146,7 @@ const ctrls=[0,1].map(i=>{
 });
 const band=(()=>{const cv=document.createElement('canvas');cv.width=512;cv.height=384;const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(0.17,0.1275),new THREE.MeshBasicMaterial({map:t}));m.rotation.x=-Math.PI/2.4;m.position.set(0,0.035,0.06);
-  return {cv,ctx:cv.getContext('2d'),t,m}})();
+  return {cv,ctx:smCanvas(cv.getContext('2d'),t),t,m}})();
 const HOF={p:new THREE.Vector3(),v:0,ok:false};
 function hofTick(dt){if(!xrOn||dt<=0)return;const h=handPos();if(HOF.ok)HOF.v=lerp(HOF.v,h.distanceTo(HOF.p)/dt,0.5);HOF.p.copy(h);HOF.ok=true}
 // ---------- handheld camera: pull it out from the menu, it sits in your off hand with a live screen on the back.
@@ -4260,7 +4286,7 @@ function gloveTick(dt){const dom=domCtrl();visorTintTick();slapMatchTick(dt);sla
 const MSS=1.35;function hiCv(cv,w,h){cv.width=Math.round(w*MSS);cv.height=Math.round(h*MSS);const x=cv.getContext('2d');x.scale(MSS,MSS);x.imageSmoothingQuality='high';return x}
 function hiTex(t){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=1;return t}
 const VM={open:false,sel:0,hover:-1,drag:null,cd:0,cv:document.createElement('canvas'),W:1.5};VM.H=VM.W*1100/1024;
-VM.ctx=hiCv(VM.cv,1024,1100);VM.tex=hiTex(new THREE.CanvasTexture(VM.cv));VM.tex.colorSpace=THREE.SRGBColorSpace;
+VM.ctx=hiCv(VM.cv,1024,1100);VM.tex=hiTex(new THREE.CanvasTexture(VM.cv));VM.tex.colorSpace=THREE.SRGBColorSpace;VM.ctx=smCanvas(VM.ctx,VM.tex);
 VM.mesh=new THREE.Mesh(new THREE.PlaneGeometry(VM.W,VM.H),new THREE.MeshBasicMaterial({map:VM.tex,transparent:true,depthTest:false,toneMapped:false}));VM.mesh.renderOrder=40;VM.mesh.visible=false;
 VM.dot=new THREE.Mesh(new THREE.CircleGeometry(0.011,16),new THREE.MeshBasicMaterial({color:0xf2c230,depthTest:false,toneMapped:false}));VM.dot.renderOrder=42;VM.dot.visible=false;
 {const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]);
@@ -4376,7 +4402,7 @@ const gmMain=()=>VM.open&&gmMatch()&&VM.page==='main';
 const GMP={L:null,R:null,kb:false,txt:'',hits:[],caret:0,rt:0,lastL:'',lastR:''};
 // ---------- shared look for the three panels: one palette, one radius, one padding
 const UIK={acc:'#ff683a',pad:40,r:18,bg0:'#17495a',bg1:'#0e3040',line:'rgba(255,255,255,.10)',cap:'#a5cdd0',sub:'#b4d6d6',txt:'#fff6e3'};
-function gmPanel(side){const cv=document.createElement('canvas'),gx=hiCv(cv,640,1100);const tex=hiTex(new THREE.CanvasTexture(cv));tex.colorSpace=THREE.SRGBColorSpace;
+function gmPanel(side){const cv=document.createElement('canvas'),rx=hiCv(cv,640,1100);const tex=hiTex(new THREE.CanvasTexture(cv)),gx=smCanvas(rx,tex);tex.colorSpace=THREE.SRGBColorSpace;
   const H=VM.H*0.93,W=H*640/1100,m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,toneMapped:false}));m.renderOrder=41;m.visible=false;
   if(!VM.pivot){VM.pivot=new THREE.Group();scene.add(VM.pivot)}if(VM.pivot.parent!==scene)scene.add(VM.pivot);VM.pivot.add(m);const P={m,cv,x:gx,tex,W,H,side:side<0?-1:1};gmPlace(P);return P}
 // side panels hinge off the middle panel's edges, angled in toward you by the same amount on both sides
@@ -4547,7 +4573,7 @@ function gmDrawR(){GMP.rT=performance.now();if(VM.root==='home'&&!NET.on)return 
     if(!me){[[1,'YES',60],[0,'NO',330]].forEach(([y,t,bx])=>{const on=mine===y;x.fillStyle=on?(y?'#e0453a':'#3a4048'):'rgba(255,255,255,.08)';x.beginPath();x.roundRect(bx,by+48,254,70,12);x.fill();x.fillStyle='#fff';x.font='700 28px Barlow, Arial, sans-serif';x.textAlign='center';x.fillText(on?'✓ '+t:t,bx+127,by+93);GMP.rhits.push({x:bx,w:254,y:by+48,h:70,vk:y})})}
     else{x.textAlign='center';x.fillStyle='#cfe6e2';x.font='500 22px Barlow, Arial, sans-serif';x.fillText('The other players are voting',w/2,by+92)}}
   P.tex.needsUpdate=true}
-function gmShow(on){if(on&&!GMP.L){GMP.L=gmPanel(-1);GMP.R=gmPanel(1)}if(!GMP.L)return;GMP.L.m.visible=GMP.R.m.visible=on;if(on){gmSync();GMP.kb=false;GMP.view=null;gmDrawL();gmDrawR()}}
+function gmShow(on){if(on&&!GMP.L){GMP.L=gmPanel(-1);GMP.R=gmPanel(1)}if(!GMP.L)return;GMP.L.m.visible=GMP.R.m.visible=on;if(on){gmSync();GMP.kb=false;GMP.view=null;gmDrawL();gmDrawR();/* one panel a frame: three big pictures sent at once was a hitch every time the menu opened */GMP.L.m.material.visible=GMP.R.m.material.visible=false;GMP.wk=0}}
 function gmKey(k){if(k==='mp'){vmGo('mp',true);return}if((k==='kick'||k==='vkick')&&GMP.view){vkStart(GMP.view);gmDrawL();gmDrawR();return}if(k==='follow'&&GMP.view){socFollow(GMP.view);uiSnd('click');gmDrawL();gmDrawR();return}if(k==='friend'&&GMP.view){socFriend(GMP.view);uiSnd('click');gmDrawL();gmDrawR();return}if(k==='decline'&&GMP.view){socDecline(GMP.view);gmDrawL();gmDrawR();return}
   if(k==='back'){GMP.view=null;uiSnd('back');gmDrawL();gmDrawR();return}if(k==='rename'){GMP.kb=true;GMP.txt=gmName();uiSnd('click');gmDrawL();return}
   if(k==='cancel'){GMP.kb=false;GMP.kbQ=false;GMP.kbC=null;uiSnd('close');gmDrawL();return}
@@ -4781,7 +4807,7 @@ function mapPick(v){const f=VM.mapsFor||'set';if(f==='fr'){if(!NET.on)NET.venue=
   if(f==='quick'){$('sMode').value='quick';setPause(false);musicOff();switchTo(startGame);return}vmBack()}
 function homeLayout(n){const IW=HCW-HP*2,g=24,w2=(IW-g)/2,w3=(IW-g*2)/3,L=[[HP,0,IW-w3-g,240],[HP+2*(w3+g),0,w3,240],[HP,264,w3,180],[HP+w3+g,264,w3,180],[HP+2*(w3+g),264,w3,180],[HP,468,w2,180],[HP+w2+g,468,w2,180]];let y=708,c=0;
   for(let i=7;i<n-2;i++){L.push([HP+c*(w3+g),y,w3,176]);c++;if(c===3){c=0;y+=176+g}}if(c)y+=176+g;L.push([HP,y,w2,92],[HP+w2+g,y,w2,92]);return{L,H:y+92+8}}
-function vmHomeCv(){if(!VM.cvH){VM.cvH=document.createElement('canvas');VM.ctxH=hiCv(VM.cvH,HCW,1100);VM.texH=hiTex(new THREE.CanvasTexture(VM.cvH));VM.texH.colorSpace=THREE.SRGBColorSpace}}
+function vmHomeCv(){if(!VM.cvH){VM.cvH=document.createElement('canvas');VM.ctxH=hiCv(VM.cvH,HCW,1100);VM.texH=hiTex(new THREE.CanvasTexture(VM.cvH));VM.texH.colorSpace=THREE.SRGBColorSpace;VM.ctxH=smCanvas(VM.ctxH,VM.texH)}}
 function vmDrawHome(){vmHomeCv();const x=VM.ctxH,rows=vmRows(),gm=vmCtx(),{L,H:CH,more}=gm?gameLayout(rows):homeLayout(rows.length);VM.smax=Math.max(0,CH-(HBOT-HTOP));VM.scroll=clamp(VM.scroll||0,0,VM.smax);const sc=VM.scroll;
   if(VM.mesh.material.map!==VM.texH){VM.mesh.material.map=VM.texH;VM.mesh.material.needsUpdate=true}{const K=msK();VM.mesh.scale.set(HCW/1024*K,K,K)}gmSync();
   gmBg(x,HCW,1100);VM.hits=[];
@@ -4910,7 +4936,7 @@ function vmRay(s_){s_.c.getWorldPosition(_vo);s_.c.getWorldQuaternion(_vq);_vd.s
   VM.mesh.updateMatrixWorld();_vinv.copy(VM.mesh.matrixWorld).invert();const o=_vo.clone().applyMatrix4(_vinv),e=_vo.clone().add(_vd).applyMatrix4(_vinv),d=e.sub(o);
   if(Math.abs(d.z)<1e-5)return null;const t=-o.z/d.z;if(t<=0)return null;const lx=o.x+d.x*t,ly=o.y+d.y*t,u=lx/VM.W+0.5,v=0.5-ly/VM.H;
   return{t,u,v,px:u*(VM.page==='home'?HCW:1024),py:v*1100,hit:u>=0&&u<=1&&v>=0&&v<=1,lx,ly}}
-function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(!VM.open){vmShow(true)}
+function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(GMP.wk<3&&GMP.L){GMP.wk++;if(GMP.wk===2)GMP.L.m.material.visible=true;if(GMP.wk===3)GMP.R.m.material.visible=true}if(!VM.open){vmShow(true)}
   if(VM.mesh.parent!==scene)scene.add(VM.mesh);if(VM.dot.parent!==scene)scene.add(VM.dot);VM.mesh.visible=true;for(const s_ of ctrls)if(s_.laser&&s_.src)s_.laser.visible=true;if(gmOn()&&GMP.L&&!GMP.L.m.visible)gmShow(true);
   {const hp=headPos(),f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const to=VM.mesh.position.clone().sub(hp);to.y=0;const dist=to.length();to.normalize();
    if(!VM.drag&&!VM.sd&&(f.dot(to)<0.55||dist>3.2))VM.rc=true;// turned more than ~55° away, or walked off: bring it back in front
@@ -6703,14 +6729,26 @@ const clockEl=new THREE.Clock();let boardT=0,bandT=0,lastHead=new THREE.Vector3(
 let errT=0;function showErr(e){console.error(e);const now=performance.now();if(now-errT<4000)return;errT=now;const m=String(e&&e.message||e).slice(0,70);
   $('mT').textContent='Something went wrong';$('mS').textContent='Please try again';flashT=6;if(xrOn)showPanel(['SOMETHING WENT WRONG','Please try again'],6)}
 addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhandledrejection',e=>showErr(e.reason));
-renderer.setAnimationLoop((t,frame)=>{try{loopBody(t,frame)}catch(e){showErr(e);try{draw(camera)}catch(_){}}});// keep drawing even if one step failed, so the headset never freezes
-const PERF={acc:0,n:0,lvl:0};
+renderer.setAnimationLoop((t,frame)=>{const t0=performance.now();try{loopBody(t,frame)}catch(e){showErr(e);try{draw(camera)}catch(_){}}PERF.js=performance.now()-t0});// keep drawing even if one step failed, so the headset never freezes
+const PERF={lvl:0,js:0,vs:1,ask:0};
 // shader warm-up: three.js builds a shader the first time an object is drawn, which freezes a headset for a moment. The load-time
 // warm-up only saw what was visible then, so the standing crowd, towels, effects, shadow passes and swapped player models were
 // built mid-play. This compiles everything in the scene, hidden or not (shadow versions too), and re-runs in quiet moments
 // (pre-snap, menus, between plays) whenever the scene has changed
-const WARM={k:'',t:0,rt:null};
-function warmShaders(force){const mi=renderer.info.memory,k=mi.geometries+':'+mi.textures+':'+scene.children.length+':'+renderer.shadowMap.enabled;if(!force&&k===WARM.k)return;WARM.k=k;
+const WARM={k:'',t:0,rt:null,seen:new WeakMap(),kit:null};
+const warmBit=o=>1<<((o.isSkinnedMesh?1:0)|(o.isInstancedMesh?2:0)|(o.instanceColor?4:0)|(o.geometry?.attributes.color?.itemSize===4?8:0));
+// between plays: only what is new since the last look, a few materials at a time (going over the whole stadium took a visible moment)
+function warmNew(k){let n=0;const see=o=>{const ms=o.material;if(!ms||n>3)return;const b=warmBit(o);let nw=false;for(const m of Array.isArray(ms)?ms:[ms]){const v=WARM.seen.get(m)|0;if(!(v&b)){WARM.seen.set(m,v|b);nw=true}}if(nw){n++;const c=o.children;o.children=[];try{renderer.compile(o,camera,scene)}catch(e){}finally{o.children=c}}};
+  scene.traverse(see);if(n>3)WARM.t=0.12;else WARM.k=k}
+/* looks that only show up in the middle of a play (the first muddy uniform, fireworks, rings) had their shader built right then. One of each is kept here
+   for good, so it is built behind the loading screen and never thrown away when the last firework burns out */
+function warmKit(){if(!WARM.kit){const g=WARM.kit=new THREE.Group(),bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));bg.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(9),3));bg.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(6),2));bg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(9),3));
+    const P=o=>new THREE.PointsMaterial({transparent:true,depthWrite:false,...o}),B=o=>new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,...o}),sk=dirtify(plyShade(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,side:THREE.DoubleSide})),dirtU(),DIRT_BODY,'dirtB');
+    for(const m of[P({map:pTex(),vertexColors:true,toneMapped:false}),P({vertexColors:true}),P({map:pTex(),color:0xfff0c0})])g.add(new THREE.Points(bg,m));
+    for(const m of[B({side:THREE.DoubleSide,toneMapped:false}),B({}),B({toneMapped:false}),B({map:pTex()}),B({map:pTex(),toneMapped:false}),sk])g.add(new THREE.Mesh(bg,m));
+    const s_=new THREE.SkinnedMesh(bg,sk);s_.isSkinnedMesh=true;g.add(s_)}
+  try{renderer.compile(WARM.kit,camera,scene)}catch(e){console.warn('kit',e)}}
+function warmShaders(force){const mi=renderer.info.memory,k=mi.geometries+':'+mi.textures+':'+scene.children.length+':'+renderer.shadowMap.enabled;if(!force&&k===WARM.k)return;if(!force)return warmNew(k);WARM.k=k;WARM.seen=new WeakMap();warmKit();
   const hid=[],cul=[],cs=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}if(o.frustumCulled&&(o.isMesh||o.isPoints||o.isLine)){cul.push(o);o.frustumCulled=false}if(o.isMesh&&!o.castShadow&&!o.material?.transparent){cs.push(o);o.castShadow=true}});// players switch their shadows on and off with distance
   const n0=renderer.info.programs.length;
   try{renderer.compile(scene,camera)}catch(e){}
@@ -6721,6 +6759,7 @@ function warmShaders(force){const mi=renderer.info.memory,k=mi.geometries+':'+mi
     renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa;renderer.shadowMap.needsUpdate=true}
   for(const o of hid)o.visible=false;for(const o of cul)o.frustumCulled=true;for(const o of cs)o.castShadow=false;
   try{if(worldBuilt&&!isHome()){divotMake();if(DIV.m.parent!==scene)renderer.compile(DIV.m,camera,scene)}}catch(e){}
+  scene.traverse(o=>{const ms=o.material;if(ms)for(const m of Array.isArray(ms)?ms:[ms])WARM.seen.set(m,(WARM.seen.get(m)|0)|warmBit(o))});
   return renderer.info.programs.length-n0}
 // graphics memory: three.js keeps a model's shapes and textures on the graphics chip until they are disposed. Whole worlds
 // (scene.clear) and player models were dropped without that, so every world switch and every match piled up more until the
@@ -6742,15 +6781,31 @@ function gpuFree(){if(!GPUF.g.size&&!GPUF.t.size&&!GPUF.s.size&&!GPUF.prune)retu
   try{if(!HL.pend&&HL.list.some(g=>!live(g)))hlReset()}catch(e){}// the highlight recorder kept recording (and holding) every old player too
   return n}
 function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if((st==='menu'||st==='presnap'||st==='wait'||st==='final'||st==='net'||st==='tutorial'||G.paused)&&worldBuilt)try{gpuFree()}catch(e){}if(st==='menu'||st==='presnap'||st==='wait'||st==='final'||G.paused)warmShaders()}
-function perfStep(){PERF.lvl++;
-  if(PERF.lvl===1){if(sun)sun.castShadow=false;scene.traverse(o=>{if(o.userData?.blob){o.userData.blob.material.opacity=0.3;o.userData.blob.scale.setScalar(1)}})}
-  if(PERF.lvl>=2&&rain?.userData.n)rain.geometry.setDrawRange(0,Math.round(rain.userData.n*(PERF.lvl>=3?0.45:0.7)));/* thinner rain or snow when the headset is struggling */
-  if(PERF.lvl===2){crowdMeshes.forEach((m,i)=>{if(m.userData.ph===1){m.visible=false;m.userData.off=true}});if(sky?.userData.clouds)sky.userData.clouds.visible=false}
-  if(PERF.lvl===3){crowdMeshes.forEach(m=>{m.visible=false;m.userData.off=true});try{renderer.xr.setFoveation?.(1)}catch(e){}}// whole crowd off, full fixed foveation
-  if(PERF.lvl===4){VEN.fx.length=0;try{const se=renderer.xr.getSession?.();if(se&&se.frameRate>72&&se.updateTargetFrameRate)se.updateTargetFrameRate(72)}catch(e){}}// venue animations (birds, dust, lights) stop, 72 Hz
-}
+/* the quality steps. Every step only hides things or moves numbers, never anything that needs a new shader (turning shadows off used to rebuild every
+   shader mid-play), so going down or back up costs nothing. 1: player shadows go back to soft spots. 2: half the standing fans, no clouds, thinner rain, slightly
+   fewer pixels. 3: painted crowd only, fewer pixels. 4: venue animations stop and the headset runs at 72, a last resort */
+function perfSet(l){l=clamp(l,0,4);const ch=l!==PERF.lvl;PERF.lvl=l;
+  for(const m of crowdMeshes){const off=l>=3||(l>=2&&m.userData.ph===1);if(off!==!!m.userData.off){m.userData.off=off;m.visible=!off&&!S.crowdOff&&!(S.perfMode&&!WOPT.arena)}}
+  if(sky?.userData.clouds)sky.userData.clouds.visible=l<2;if(ch&&rain?.userData.n)rain.geometry.setDrawRange(0,Math.round(rain.userData.n*(l>=3?0.45:l>=2?0.7:1)));
+  if(!xrOn)return;PERF.vs=l>=3?0.75:l>=2?0.87:1;
+  const se=renderer.xr.getSession?.(),hz=l>=4?72:perfHz(se);if(se&&hz&&se.updateTargetFrameRate&&se.frameRate&&Math.abs(se.frameRate-hz)>1&&PERF.ask!==hz){PERF.ask=hz;try{se.updateTargetFrameRate(hz)?.catch?.(()=>{})}catch(e){}}}
+// 90 a second when the headset can do it (120 would halve the time for each picture)
+function perfHz(se){let b=0;for(const r of se?.supportedFrameRates||[])if(r<91&&r>b)b=r;return b||se?.frameRate||0}
+function perfStep(){perfSet(PERF.lvl+1)}
+/* watches every frame in a headset, one second at a time. Late frames in more than about one in eight, or our own work using up most of the time for a
+   frame, and quality drops a step right away; a single hitch doesn't count. After a long clean spell it goes back up between plays, and if that
+   turns out to be too much the next try waits twice as long, so it settles instead of going back and forth */
+const PFM={last:0,n:0,bad:0,js:0,cool:0,ok:0,hold:20,up:-99,warn:0,vs:1,t:0};
+function perfTick(now,frame){const d=now-PFM.last;PFM.last=now;
+  if(PERF.vs!==PFM.vs&&frame){PFM.vs=PERF.vs;try{const ps=frame.getViewerPose(renderer.xr.getReferenceSpace());for(const v of ps?.views||[])v.requestViewportScale?.(PERF.vs)}catch(e){}}
+  if(!(d>0)||d>250||CUR.busy||CUR.a>0||fade>0.5||document.hidden){PFM.n=PFM.bad=PFM.js=PFM.t=0;PFM.cool=Math.max(PFM.cool,1);return}
+  const se=renderer.xr.getSession?.(),p=1000/(se?.frameRate||72);PFM.n++;PFM.t+=d;PFM.js+=PERF.js||0;if(d>p*1.45)PFM.bad++;if(PFM.t<1000)return;
+  const s=PFM.t/1000,f=PFM.bad/PFM.n,w=PFM.js/PFM.n/p;PFM.n=PFM.bad=PFM.js=PFM.t=0;perfSet(PERF.lvl);PFM.up+=s;if((PFM.cool-=s)>0)return;
+  if(f>0.13||w>0.85||(f>0.05&&PFM.warn)){PFM.warn=0;PFM.ok=0;if(PERF.lvl<4){if(PFM.up<15)PFM.hold=Math.min(300,PFM.hold*2);perfSet(PERF.lvl+1);PFM.cool=1.5}return}
+  PFM.warn=f>0.05?1:0;if(f<0.02&&w<0.6)PFM.ok+=s;else PFM.ok=Math.max(0,PFM.ok-s*2);
+  if(PERF.lvl>0&&PFM.ok>PFM.hold&&G.state!=='live'&&G.state!=='kick'){PFM.ok=0;PFM.up=0;PFM.cool=1;perfSet(PERF.lvl-1)}}
 const FPS={n:0,t:0,v:0,mesh:null,cv:null,last:-1};
-function fpsTick(dt){FPS.n++;FPS.t+=dt;if(FPS.t<0.5)return;FPS.v=Math.round(FPS.n/FPS.t);FPS.n=0;FPS.t=0;const on=S.fps!==false,col=FPS.v>=70?'#5ee08a':FPS.v>=55?'#ffd23f':'#ff6b6b';
+function fpsTick(dt){FPS.n++;FPS.t+=dt;if(FPS.t<0.5)return;FPS.v=Math.round(FPS.n/FPS.t);FPS.n=0;FPS.t=0;const on=S.fps!==false,hz=xrOn&&renderer.xr.getSession?.()?.frameRate||72,col=FPS.v>=hz*0.96?'#5ee08a':FPS.v>=hz*0.76?'#ffd23f':'#ff6b6b';
   const el=$('fps');el.classList.toggle('hide',!on||xrOn);if(on&&!xrOn){el.textContent=FPS.v+' FPS';el.style.color=col}
   if(xrOn&&on){if(!FPS.mesh){FPS.cv=document.createElement('canvas');FPS.cv.width=128;FPS.cv.height=48;FPS.mesh=new THREE.Mesh(new THREE.PlaneGeometry(0.06,0.0225),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(FPS.cv),transparent:true,depthTest:false,toneMapped:false}));FPS.mesh.renderOrder=20;FPS.mesh.position.set(-0.16,0.12,-0.5)}
     if(FPS.mesh.parent!==camera)camera.add(FPS.mesh);FPS.mesh.visible=true;if(FPS.v!==FPS.last){FPS.last=FPS.v;const x=FPS.cv.getContext('2d');x.clearRect(0,0,128,48);x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.roundRect(2,2,124,44,10);x.fill();x.fillStyle=col;x.font='bold 28px Oswald, Impact, sans-serif';x.textAlign='center';x.fillText(FPS.v+' FPS',64,34);FPS.mesh.material.map.needsUpdate=true}}
@@ -6808,14 +6863,15 @@ function movesTick(dt){
 // cast real shadows. Only things smaller than a goalpost cast into it, so the stands never get drawn twice.
 // Further out, every player's soft spot stretches away from the light like a shadow. Auto quality drops it if the frame rate does.
 const SHL={key:null,local:false,on:false,cx:0,cz:0,dx:0.5,dz:0.7,phi:0,f:0};
-function shTick(){SHL.f++;const on=!!(sun&&sun.castShadow);SHL.on=on;{const L=Math.hypot(SUNOFF.x,SUNOFF.z)||1;SHL.dx=-SUNOFF.x/L;SHL.dz=-SUNOFF.z/L;SHL.phi=Math.atan2(-SHL.dz,SHL.dx)}
+const _shF=new THREE.Vector3();
+function shTick(){SHL.f++;const on=!!(sun&&sun.castShadow);SHL.on=on&&PERF.lvl<1;{const L=Math.hypot(SUNOFF.x,SUNOFF.z)||1;SHL.dx=-SUNOFF.x/L;SHL.dz=-SUNOFF.z/L;SHL.phi=Math.atan2(-SHL.dz,SHL.dx)}
   SHL.local=on&&(QUEST||xrOn);if(!SHL.local)return;const sh=sun.shadow,c=sh.camera;
   if(SHL.key!==scene.uuid+'|'+(WOPT.v||'')){SHL.key=scene.uuid+'|'+(WOPT.v||'');// once per world: big things stop casting into the small map, and the map shrinks to 1024
     if(sh.mapSize.x!==1024){sh.mapSize.set(1024,1024);sh.map?.dispose();sh.map=null}c.left=-8;c.right=8;c.top=8;c.bottom=-8;c.near=1;c.far=90;c.updateProjectionMatrix();sh.bias=-0.0006;sh.normalBias=0.02;
     scene.traverse(o=>{if(!o.castShadow||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=(o.geometry.boundingSphere?.radius||0)*Math.max(o.scale.x,o.scale.y,o.scale.z);if(r>6||o.isInstancedMesh)o.castShadow=false})}
-  const h=headPos(),fw=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);fw.y=0;if(fw.lengthSq()>1e-4)fw.normalize();
-  const t=16/1024,cx=Math.round((h.x+fw.x*3)/t)*t,cz=Math.round((h.z+fw.z*3)/t)*t;SHL.cx=cx;SHL.cz=cz;// snapped to whole shadow texels so the edges don't crawl as you move
-  sun.target.position.set(cx,0,cz);sun.position.set(cx,0,cz).addScaledVector(SUNOFF.clone().normalize(),45);sun.target.updateMatrixWorld();sun.updateMatrixWorld()}
+  const h=headPos(),fw=_shF.set(0,0,-1).applyQuaternion(camera.quaternion);fw.y=0;if(fw.lengthSq()>1e-4)fw.normalize();
+  const pk=PERF.lvl<1?0:4000,/* parked far away: nothing to draw into the map, nothing to look up from it */t=16/1024,cx=Math.round((h.x+fw.x*3)/t)*t+pk,cz=Math.round((h.z+fw.z*3)/t)*t;SHL.cx=cx;SHL.cz=cz;// snapped to whole shadow texels so the edges don't crawl as you move
+  sun.target.position.set(cx,0,cz);sun.position.set(cx,0,cz).addScaledVector(_shF.copy(SUNOFF).normalize(),45);sun.target.updateMatrixWorld();sun.updateMatrixWorld()}
 // each player's soft spot: right under them where real shadows reach, stretched away from the light everywhere else
 function blobRender(){const b=this,g0=b.parent;if(!g0||b.userData.f===SHL.f)return;b.userData.f=SHL.f;const e=g0.matrixWorld.elements,x=e[12],z=e[14];
   const near=SHL.on&&(!SHL.local||Math.hypot(x-SHL.cx,z-SHL.cz)<6.5);
@@ -6825,9 +6881,9 @@ function blobRender(){const b=this,g0=b.parent;if(!g0||b.userData.f===SHL.f)retu
 const HKA={last:0};
 setInterval(()=>{try{if(!(NET.match&&!NET.client&&G.mode==='match'))return;const now=performance.now();if(!HKA.last||now-HKA.last<250)return;
   try{tick(0.05)}catch(e){}try{humanPoseTick(0.05)}catch(e){}}catch(e){}},50);/* with no frames everyone else froze on "Waiting for the room maker" */
-function loopBody(t,frame){HKA.last=performance.now();
+function loopBody(t,frame){const t0=HKA.last=performance.now();
   const dt=Math.min(0.05,clockEl.getDelta());try{curtainTick(dt)}catch(e){}try{warmTick(dt)}catch(e){}mpvShared(dt);try{shopTick(dt)}catch(e){console.warn('shop',e)}fpsTick(dt);try{downFadeTick(dt)}catch(e){}
-  if(xrOn&&G.state&&G.state!=='menu'&&dt<0.25){PERF.acc+=dt;PERF.n++;if(PERF.acc>3){const avg=PERF.acc/PERF.n,tg=renderer.xr.getSession?.()?.frameRate||72;PERF.acc=PERF.n=0;if(avg>1.12/tg&&PERF.lvl<4)perfStep()}}// steps down when it runs about 10% under the headset's frame rate
+  if(xrOn)perfTick(t0,frame);
   if(xrOn){readXR();mgTick(dt);if(needPlace&&renderer.xr.isPresenting){const[a,b,f]=needPlace;needPlace=false;placeQB(a,b,f||0)}}
   if(G.state&&G.state!=='menu'){
     audioListener();inputFrame(dt);hofTick(dt);fpBodyTick(dt);
@@ -7122,10 +7178,9 @@ function tick(dt){
   for(const r of REFS){const tz=r===REFS[0]?zOf(G.los)+13*YD:r===REFS[1]?zOf(G.los)-7*YD:zOf(G.los);
     looksRef(r,tz,dt);r.x+=r.vx*dt;r.z+=r.vz*dt;
     animModel(r,dt)}
-  if(REC.list&&!G.ffw&&(G.state==='live'||G.state==='dead'||G.state==='wait'))recFrame();
   for(const s of icons){if(!s.visible||!s.userData.p)continue;if(G.state==='wait'){s.visible=false;continue}/* the read numbers are gone once the play is over */const p=s.userData.p;s.position.set(p.x,2.45,p.z)}
   if(flashT>0){flashT-=dt;if(flashT<=0){$('mT').textContent='';$('mS').textContent=''}}
-  boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.12:0.07):0.25}
+  boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.18:0.07):0.25}
   bandT-=dt;if(bandT<=0&&xrOn){drawBand();bandT=0.5}
   if(!xrOn&&G.state!=='menu')updateHud();
 }
@@ -8475,7 +8530,7 @@ function funRoar(at){if(!AC)return;const t=AC.currentTime,o=sfxOut(at,8,0.7);bsN
 function funAt(k){if(k===funMe())return FUN.meAt;if(NET.client){const L=NM.list,n=(NM.last&&NM.last.n)||[];for(let i=0;i+1<n.length;i+=2)if(n[i+1]===k){const m=L&&L[n[i]]&&L[n[i]].mesh;if(m&&m.visible)return m.position}return null}
   if(QB.net===k)return QB;for(const p of ALL)if(p.net===k)return p;return null}
 // ---------- three touchdowns in a match: the stands throw their caps
-SXO.funCaps=k=>{if(!funOn()||!worldBuilt)return;const at=funAt(k)||FUN.meAt,n=PLO()?26:44;funCapsOff();const m=new THREE.InstancedMesh(CAP,VCL,n),col=new THREE.Color(),L=[];m.frustumCulled=false;m.castShadow=false;
+SXO.funCaps=k=>{if(!funOn()||!worldBuilt)return;const at=funAt(k)||FUN.meAt,n=PLO()?26:44;funCapsOff();const m=new THREE.InstancedMesh(CAP,VCLI,n),col=new THREE.Color(),L=[];m.frustumCulled=false;m.castShadow=false;
   for(let i=0;i<n;i++){const a=rnd()*6.283,r=1.6+rnd()*9;L.push({x:at.x+Math.cos(a)*r,y:6+rnd()*9,z:at.z+Math.sin(a)*r,vx:(rnd()-0.5)*1.6,vz:(rnd()-0.5)*1.6,vy:0,a:rnd()*6.28,b:rnd()*6.28,w:3+rnd()*6,on:true});m.setColorAt(i,col.set(i%3?(S.homeColor||'#c8102e'):i%2?'#ffffff':'#22262b'))}
   scene.add(m);FUN.caps={m,L,t:0};cheer(0.95,5);boardFx('HAT TRICK!',4.5);if(k===funMe()){if(xrOn)tdCallout(null,'THREE TOUCHDOWNS','HAT TRICK!','#ffd84a');else funTell('HAT TRICK · three touchdowns');buzz('both',1,300)}else funTell(`Hat trick for ${mpName(k)}`)};
 function funCapsOff(){const C=FUN.caps;if(!C)return;FUN.caps=null;C.m.removeFromParent();C.m.dispose()}
@@ -8562,7 +8617,7 @@ function netClientAmb(dt){const g=NM.last&&NM.last.g,live=!!(g&&g[8]),pres=!!(g&
   if(live){const h=headPos();for(const p of NM.list||[]){const m=p.mesh;if(!m||!m.visible||p.cDown||m===NM.meMesh)continue;const dd=Math.hypot(p.x-h.x,p.z-h.z);if(dd>16)continue;const sp=Math.hypot(p.vx||0,p.vz||0);if(sp<1.5)continue;
       p.stepD=(p.stepD||0)+sp*dt;const sd=0.75+sp*0.09;if(p.stepD>sd){p.stepD=0;if(AC&&dd<12)stepSnd(p,sp);if(sp>5.6)PFX.step(p,sp)}}}
   if(flashT>0){flashT-=dt;if(flashT<=0){$('mT').textContent='';$('mS').textContent=''}}
-  boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.12:0.07):0.25}
+  boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.18:0.07):0.25}
   bandT-=dt;if(bandT<=0&&xrOn){drawBand();bandT=0.5}}
 function netTeamKit(team){if(!VRB.o)return;VRB.o=Object.assign({},VRB.o,teamKit(team!=='blue'));VRB.dirty=true}
 function netTeamOf(nr){return nr===mpMe()?(MATCH.teams[nr]||'red'):(NM.asg?.[nr]?.team||MATCH.teams[nr]||'red')}
@@ -10656,8 +10711,10 @@ async function initPost(){
   }catch(e){composer=null;console.warn('post-processing unavailable',e)}
 }
 let SHF=0;const AQ={ema:13.9,last:0,hi:0,lo:0,n:QUEST?3:2};
-function draw(cam){if(CUR.scene&&CUR.a>=0.999){curDraw();return}if(renderer.xr.isPresenting&&renderer.shadowMap.enabled&&cam===camera){const now=performance.now(),d=now-AQ.last;AQ.last=now;if(d>0&&d<100){AQ.ema+=(d-AQ.ema)*0.05;if(AQ.ema>15.5){AQ.hi+=d;AQ.lo=0;if(AQ.hi>3000&&AQ.n<4){AQ.n++;AQ.hi=0}}else if(AQ.ema<13){AQ.lo+=d;AQ.hi=0;if(AQ.lo>8000&&AQ.n>(QUEST?3:2)){AQ.n--;AQ.lo=0}}}
-    renderer.shadowMap.autoUpdate=false;SHF=(SHF+1)%AQ.n;if(SHF===0)renderer.shadowMap.needsUpdate=true}// headset: the shadow pass runs every other frame, about half its cost
+function draw(cam){if(CUR.scene&&CUR.a>=0.999){curDraw();return}if(renderer.xr.isPresenting&&renderer.shadowMap.enabled&&cam===camera){const now=performance.now(),d=now-AQ.last,fp=1000/(renderer.xr.getSession?.()?.frameRate||72);AQ.last=now;if(d>0&&d<100){AQ.ema+=(d-AQ.ema)*0.05;if(AQ.ema>fp*1.12){AQ.hi+=d;AQ.lo=0;if(AQ.hi>3000&&AQ.n<4){AQ.n++;AQ.hi=0}}else if(AQ.ema<fp*1.04){AQ.lo+=d;AQ.hi=0;if(AQ.lo>8000&&AQ.n>(QUEST?3:2)){AQ.n--;AQ.lo=0}}}
+    renderer.shadowMap.autoUpdate=false;SHF=(SHF+1)%AQ.n;if(SHF===0)renderer.shadowMap.needsUpdate=true}
+  for(const o of scene.children)if(o.userData.root)o.matrixWorldAutoUpdate=o.visible;// hidden players (the other line-ups) don't need their thirty joints worked out every frame
+  // headset: the shadow pass runs every other frame, about half its cost
   if(composer&&!renderer.xr.isPresenting){rpass.camera=cam;composer.render()}else renderer.render(scene,cam)}
 
 // ---------- start / menu
@@ -10700,7 +10757,7 @@ async function xrStart(then){
   initAudio();
   try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?(QUEST?0.72:0.85):S.gfx==='high'?1:QUEST?0.85:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
-    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);if(QUEST&&S.gfx!=='high')try{if(s.frameRate>72&&s.updateTargetFrameRate)s.updateTargetFrameRate(72)}catch(e){}/* a steady 72 beats a 90 it can't hold */
+    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);PERF.ask=0;PERF.vs=1;Object.assign(PFM,{cool:6,ok:0,vs:1,hold:20,up:-99});perfSet(PERF.lvl);/* asks the headset for 90 */
     s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
     if(isNewPlayer()&&then!==startTutorial)then=()=>menusFirst();// first time ever: pick a position and play
     then();
@@ -11816,9 +11873,9 @@ const SELF_L=3;tvCam.layers.enable(SELF_L);
 const SELFA={mesh:null,key:'',p:{x:0,z:0,vx:0,vz:0,down:0,team:'O',stam:1,selfYaw:0,mesh:null}};
 const _sd=new THREE.Vector3();
 function selfWho(){if(GD.on&&G.mode==='match')return LKR.me;if(G.mode!=='match'||S.demo||(NET.match&&NET.client))return null;if(G.poss==='away')return ME;if(skillOn()&&USR)return USR;if(!QB.ai)return QB;return null}
-function selfTick(dt){const u=selfWho();
+function selfTick(dt){if(xrOn&&dt>0&&!CAMH.on&&!GD.on&&SELFA.mesh){/* only a camera, a mirror or a replay ever sees this body: a quarter of the frames is plenty */SELFA.dt=(SELFA.dt||0)+dt;if((SELFA.n=(SELFA.n||0)+1)%4)return;dt=Math.min(0.1,SELFA.dt);SELFA.dt=0}const u=selfWho();
   if(!u){if(SELFA.mesh)SELFA.mesh.visible=false;return}
-  const num=u===QB?QB.num:u.num,key=[G.poss,u.role||'QB',num,S.homeColor,NET.match?MATCH.teams[mpMe()]:'',JSON.stringify(PROF.equip),JSON.stringify(PROF.look),!!S.cosOff].join('|');
+  const num=u===QB?QB.num:u.num,key=[num,S.homeColor,NET.match?MATCH.teams[mpMe()]:'',JSON.stringify(PROF.equip),JSON.stringify(PROF.look),!!S.cosOff].join('|');
   if(!SELFA.mesh||SELFA.key!==key||SELFA.mesh.parent!==scene){if(SELFA.mesh)SELFA.mesh.parent?.remove(SELFA.mesh);SELFA.key=key;
     const tc=NET.match?mTeam(MATCH.teams[mpMe()]||'red').c:S.homeColor;const o=applyProf({jersey:tc,trim:'#ffffff',helm:tc,pants:'#25282e',pstripe:tc,legging:'#1b1c20',cleat:'#f4f4f4',sole:tc,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num,name:''},true);o.num=num;
     if(NET.match)Object.assign(o,teamKit((MATCH.teams[mpMe()]||'red')!=='blue'));const m=makeModel(o);m.traverse(c=>c.layers.set(SELF_L));if(m.userData.blob)m.userData.blob.layers.set(SELF_L);scene.add(m);SELFA.mesh=m;SELFA.p.mesh=m}
