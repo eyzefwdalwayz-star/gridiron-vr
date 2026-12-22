@@ -6722,6 +6722,8 @@ setInterval(()=>{try{if(!(NET.match&&!NET.client&&G.mode==='match'))return;const
    everything hung on your head (body, arms, aim, catching) ran one frame behind your eyes. Read it first. */
 const FEELC={rs:null,n:0,px:0,pz:0,py:0,ok:false},_feA=new THREE.Vector3(),_feB=new THREE.Vector3(),_feQ=new THREE.Quaternion();
 function feelLocalYaw(){_feA.set(0,0,-1).applyQuaternion(camera.quaternion);_feB.set(0,1,0).applyQuaternion(camera.quaternion);return Math.atan2(-_feA.x+_feB.x*_feA.y,-_feA.z+_feB.z*_feA.y)}
+/* which way you're facing along the ground: the top of your head helps when you look straight down (at a low catch, at your feet), where the plain look direction spins round or flips */
+function feelFwd(o){camera.getWorldQuaternion(_feQ);o.set(0,0,-1).applyQuaternion(_feQ);_feB.set(0,1,0).applyQuaternion(_feQ);const y=o.y;o.x-=_feB.x*y;o.z-=_feB.z*y;o.y=0;return o.normalize()}
 function feelCamSync(){if(!renderer.xr.isPresenting)return;const c=renderer.xr.getCamera().cameras;if(!c.length)return;
   camera.position.copy(c[0].position);if(c.length>1)camera.position.add(c[1].position).multiplyScalar(0.5);camera.quaternion.copy(c[0].quaternion);camera.updateWorldMatrix(true,false);
   /* holding the headset's own recentre button moves the room under you: turn and shift the rig by the same amount so you stay where you were on the field */
@@ -6762,7 +6764,7 @@ function inputFrame(dt){
     if((dom?.pr.a&&!(dom===jc&&jp))||(off?.src?.hand&&off.pr.pinch)||(dom?.pr.trig&&(G.state==='presnap'||isTut())))actionA();
     if(off?.pr.b){if(NET.on&&(NET.match||isPractice()))setPause(true);else if(isPractice()||G.mode==='lobby')homeOpen();else setPause(true);return}
     if(dom?.pr.b&&G.kAsk&&G.state==='presnap'){fourthCycle();return}
-    if(dom?.pr.b&&G.state!=='pregame'){if(isTut()&&TUT.step===TSTEPS.length-1&&!TUT.practice)switchTo(startTutorial);else if(ballSpawnOK())spawnBall();else if(!mpSpawn()&&!(NET.match&&(NET.client||QB.ai)))placeQB(QB.x,QB.z)}/* in a match B never moves a player who isn't the room maker's quarterback */
+    if(dom?.pr.b&&G.state!=='pregame'){if(isTut()&&TUT.step===TSTEPS.length-1&&!TUT.practice)switchTo(startTutorial);else if(ballSpawnOK())spawnBall();else if(!mpSpawn()&&!(NET.match&&(NET.client||QB.ai))){if(!QB.ai)placeQB(QB.x,QB.z);else if(G.state==='presnap'||G.state==='wait'){const h=headPos();placeQB(h.x,h.z,G.poss==='away'?Math.PI:defOn()?-Math.PI/2:0)}/* not the quarterback: you turn to face the play where you stand (this used to drop you on the quarterback's spot, even mid-play) */}}/* in a match B never moves a player who isn't the room maker's quarterback */
     hotVR(off,dt);
     // play select
     playCd-=dt;if(R_&&!G.hotAim&&(G.state==='presnap'||(NET.client&&NM.pres))&&Math.abs(R_.cur.y)>0.7&&playCd<=0){changePlay(R_.cur.y>0?1:-1);playCd=0.35}
@@ -6773,10 +6775,10 @@ function inputFrame(dt){
     let mv=0;const asp=armSwing(dt);
     // the stick says where you go; with arm swing on, pumping your arms only sets how fast (jog with still arms, sprint when you pump)
     if(G.mode!=='lobby')vrJump(dt,jp||(off!==jc&&!!off?.pr.a&&jumpOK()));
-    if(L_&&J.air&&!G.hotAim){const m0=Math.hypot(L_.cur.x,L_.cur.y);if(m0>0.22){const mk_=Math.min(1,(m0-0.22)/0.7)/m0,mx=L_.cur.x*mk_,my=L_.cur.y*mk_;camera.getWorldDirection(_v);_v.y=0;_v.normalize();
+    if(L_&&J.air&&!G.hotAim){const m0=Math.hypot(L_.cur.x,L_.cur.y);if(m0>0.22){const mk_=Math.min(1,(m0-0.22)/0.7)/m0,mx=L_.cur.x*mk_,my=L_.cur.y*mk_;feelFwd(_v);
       const gsp=S.loco!=='stick'?Math.min(maxRun(),Math.max(S.move,stickRun())*spdMul()):S.move*spdMul(),sp=Math.max(gsp,Math.hypot(J.vx,J.vz)),fx=_v.x,fz=_v.z,rx=-fz,rz=fx,tx=(fx*-my+rx*mx)*sp,tz=(fz*-my+rz*mx)*sp,k=Math.min(1,dt*7);J.vx+=(tx-J.vx)*k;J.vz+=(tz-J.vz)*k}}// air control: the stick steers you in the air like on the ground, and you keep your run-up speed
     if(L_&&G.mode!=='lobby'&&G.state!=='final'&&!J.air&&!G.hotAim&&!CBM.lock){const m0=Math.hypot(L_.cur.x,L_.cur.y),mk_=m0>0.22?Math.min(1,(m0-0.22)/0.7)/m0:0,mx=L_.cur.x*mk_,my=L_.cur.y*mk_;if(mk_>0){
-      camera.getWorldDirection(_v);_v.y=0;_v.normalize();const sp=S.loco!=='stick'?Math.min(maxRun(),stickRun()*spdMul()+asp*0.6):S.move*spdMul();
+      feelFwd(_v);const sp=S.loco!=='stick'?Math.min(maxRun(),stickRun()*spdMul()+asp*0.6):S.move*spdMul();
       const fx=_v.x,fz=_v.z,rx=-fz,rz=fx;rig.position.x+=(fx*-my+rx*mx)*sp*dt;rig.position.z+=(fz*-my+rz*mx)*sp*dt;mv=Math.max(mv,Math.hypot(mx,my)*sp)}}
     vig.visible=false;pushOut();wallsIn();
     // throw
@@ -7550,7 +7552,7 @@ function maxRun(){return(G.mode==='tut'?8.8:7.4)*spdMul()}
 // forward, and you stop quickly once your arms stop.
 const _swf=new THREE.Vector3();
 function armSwing(dt){
-  camera.getWorldDirection(SW.dir);SW.dir.y=0;SW.dir.normalize();
+  feelFwd(SW.dir);
   _swf.set(0,0,-1).applyQuaternion(camera.quaternion);_swf.y=0;if(_swf.lengthSq()<1e-6)_swf.set(0,0,-1);_swf.normalize();
   const sw=[];
   for(const s of ctrls){if(!s.src)continue;
@@ -7576,6 +7578,7 @@ function jumpPhysics(dt){
 // jump: tap A on the right controller and you're up straight away; really jumping at the same time adds a little height
 function vrJump(dt,press){
   const h=camera.position.y,upV=(h-J.prevH)/Math.max(dt,0.001);J.prevH=h;J.cd=Math.max(0,(J.cd||0)-dt);
+  if(!FEELC.sit&&!S.seated&&!CAL.eye&&G.mode==='match'){FEELC.st=h<1.32&&h>0.6?(FEELC.st||0)+dt:0;if(FEELC.st>8){FEELC.sit=true;tip('Playing sitting down? Turn on Seated play in the menu')}}
   if(!J.air&&upV<0.3&&upV>-0.3)J.stand=lerp(J.stand,h,Math.min(1,dt*0.4));
   if(press&&!J.air&&J.cd<=0)doJump(clamp(3.5+Math.max(0,upV)*0.5,3.5,4.6));
 }
