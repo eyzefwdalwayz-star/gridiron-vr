@@ -7026,14 +7026,14 @@ function animModel(p,dt){
   const kMv=chop?1:move;
   const armA=lerp(0.28,1.05,run)*move*(back?0.4:1),elB=lerp(0.28,1.45,run)*move+(back?0.9:0);
   /* one pose object per player, refilled every frame (a fresh one per player per frame was most of the garbage that made the game hitch) */
-  const T=u._T||(u._T={});const drv=chop||back?0:0.27*run*move*Math.max(0,dF);/* the knees drive up in front more than the legs trail behind */T.hipLx=sw*A*dF+drv;T.hipRx=-sw*A*dF+drv;T.hipLz=sw*A*dS*0.75;T.hipRz=-sw*A*dS*0.75;const kp_=chop||back?2.0:lerp(1.7,1.02,run);T.kneeL=-(kb+kf*Math.max(0,Math.sin(ph+kp_))*kMv);T.kneeR=-(kb+kf*Math.max(0,Math.sin(ph+Math.PI+kp_))*kMv);T.shL=-sw*armA-0.12*run;T.shR=sw*armA-0.12*run;T.elL=elB+0.1*run-0.5*run*sw;T.elR=elB+0.1*run+0.5*run*sw;T.shLz=-0.07-0.09*run-0.1*dS*dS;T.shRz=0.07+0.09*run+0.1*dS*dS;T.lean=-(0.03+0.36*run+clamp(af*0.03,-0.22,0.38))*(back?0.35:1)-(back?0.22:0);T.roll=clamp(-as*0.028,-0.38,0.38)+Math.cos(ph)*0.035*run;T.twist=-0.24*run*sw;T.hipYaw=0.13*run*sw;T.hop=0;T.ry=s>0.12?-Math.abs(Math.cos(ph))*0.045*run+0.012*run-(back?0.07:0):0;T.headX=null;T.headY=null;
+  const T=u._T||(u._T={});const drv=chop||back?0:0.27*run*move*Math.max(0,dF);/* the knees drive up in front more than the legs trail behind */T.hipLx=sw*A*dF+drv;T.hipRx=-sw*A*dF+drv;T.hipLz=sw*A*dS*0.75;T.hipRz=-sw*A*dS*0.75;const kp_=chop||back?2.0:lerp(1.7,1.02,run);T.kneeL=-(kb+kf*Math.max(0,Math.sin(ph+kp_))*kMv);T.kneeR=-(kb+kf*Math.max(0,Math.sin(ph+Math.PI+kp_))*kMv);T.shL=-sw*armA-0.12*run;T.shR=sw*armA-0.12*run;T.elL=elB+0.1*run-0.5*run*sw;T.elR=elB+0.1*run+0.5*run*sw;T.shLz=-0.07-0.09*run-0.1*dS*dS;T.shRz=0.07+0.09*run+0.1*dS*dS;T.lean=-(0.03+(p.live?0.27:0.36)*run+clamp(af*0.03,-0.22,0.38)*(p.live?0.45:1))*(back?0.35:1)-(back?0.22:0);T.roll=clamp(-as*0.028,-0.38,0.38)+Math.cos(ph)*0.035*run;T.twist=-0.24*run*sw;T.hipYaw=0.13*run*sw;T.hop=0;T.ry=s>0.12?-Math.abs(Math.cos(ph))*0.045*run+0.012*run-(back?0.07:0):0;T.headX=null;T.headY=null;
   if(move<0.04&&!chop){const br=Math.sin(G.now*1.6+(u.pO||0));Object.assign(T,{hipLx:0.03,hipRx:-0.02,kneeL:-0.07,kneeR:-0.1,shL:0.06+br*0.02,shR:0.04+br*0.02,elL:0.28,elR:0.3,
     lean:-0.04+br*0.012,roll:Math.sin(G.now*0.7+u.ph)*0.025,twist:0,hipYaw:0,ry:0})}
   if(move<0.3&&!chop&&G.state==='live'&&p.team&&!p.live&&!(p.down>0)){const w=1-move/0.3,b=Math.sin(G.now*8.5+u.ph*4),c=Math.max(0,b);/* waiting in a live play: hips loaded, feet alive, hands up in front */
     T.hipLx=lerp(T.hipLx,0.48+0.07*b,w);T.hipRx=lerp(T.hipRx,0.4-0.07*b,w);T.hipLz=lerp(T.hipLz||0,-0.14,w);T.hipRz=lerp(T.hipRz||0,0.14,w);T.kneeL=lerp(T.kneeL,-0.8-0.12*c,w);T.kneeR=lerp(T.kneeR,-0.74-0.12*Math.max(0,-b),w);T.lean=lerp(T.lean,-0.36,w);T.shL=lerp(T.shL,0.7,w);T.shR=lerp(T.shR,0.7,w);T.elL=lerp(T.elL,1.1,w);T.elR=lerp(T.elR,1.1,w);T.shLz=lerp(T.shLz,-0.04,w);T.shRz=lerp(T.shRz,0.04,w)}
-  if(!chop&&s>1.2&&!p.isQB&&G.state==='live'&&!(p.down>0)&&p!==ball.carrier){const an=Math.atan2(vs,vf),w=clamp((s-1.2)/1.2,0,1);
+  if(!chop&&s>1.2&&!p.isQB&&(G.state==='live'||p.live)&&!(p.down>0)&&p!==ball.carrier){const an=Math.atan2(vs,vf),w=clamp((s-1.2)/1.2,0,1);
     /* backing up: sunk in the hips, chest over the toes, quick short steps. Sliding sideways: the hips open toward where he's going while his chest and eyes stay on the ball */
-    if(back){T.lean=lerp(T.lean,-0.5,w);T.hipLx+=0.34*w;T.hipRx+=0.34*w;T.kneeL-=0.52*w;T.kneeR-=0.52*w;T.shL=lerp(T.shL,0.35-0.35*sw,w);T.shR=lerp(T.shR,0.35+0.35*sw,w);T.elL=lerp(T.elL,1.35,w);T.elR=lerp(T.elR,1.35,w)}
+    if(back){T.lean=lerp(T.lean,p.live?-0.26:-0.5,w);T.hipLx+=0.34*w;T.hipRx+=0.34*w;T.kneeL-=0.52*w;T.kneeR-=0.52*w;T.shL=lerp(T.shL,0.35-0.35*sw,w);T.shR=lerp(T.shR,0.35+0.35*sw,w);T.elL=lerp(T.elL,1.35,w);T.elR=lerp(T.elR,1.35,w)}
     const hy_=Math.abs(an)>2.2?angD(an,Math.PI*Math.sign(an)):an;if(Math.abs(hy_)>0.35){const y=-clamp(hy_,-1.05,1.05)*0.82*w;T.hipYaw+=y;T.twist-=y*0.88;const a2=an+y,f2=Math.cos(a2),s2=Math.sin(a2),k_=w;T.hipLx=lerp(T.hipLx,sw*A*f2+(back?0.3:drv),k_);T.hipRx=lerp(T.hipRx,-sw*A*f2+(back?0.3:drv),k_);T.hipLz=lerp(T.hipLz,sw*A*s2*0.6,k_);T.hipRz=lerp(T.hipRz,-sw*A*s2*0.6,k_)}}
   if(G.state==='live'&&G.t<0.6&&!p.live&&!p.isQB&&p!==P.C&&!(p.down>0)&&s>0.12&&!back){const e=1-G.t/0.6,e2=e*e;T.lean-=0.4*e2;T.ry=(T.ry||0)-0.07*e2;T.kneeL-=0.25*e2;T.kneeR-=0.25*e2;T.shL*=1+0.4*e2;T.shR*=1+0.4*e2}// coming out of the stance low
   // stances
@@ -9527,9 +9527,10 @@ function peerInterp(p){const B=p.buf;if(!B||B.length<2)return p.rx;const now=per
     for(let k=0;k<4;k++){o[q+k]=A[q+k]+(Q[q+k]*sg-A[q+k])*f;L+=o[q+k]*o[q+k]}L=Math.sqrt(L)||1;for(let k=0;k<4;k++)o[q+k]/=L}
   for(let i=21;i<Q.length;i++)o[i]=Q[i];return o}// grips and jump height: the latest, not blended
 function oeA(c,dt){const t=1/(6.2832*c);return 1/(1+t/dt)}
-function peerFilt(p,R,dt){if(!R||dt<=0)return R;const F=p.oe||(p.oe={}),o=p.oR||(p.oR=[]);for(let i=0;i<R.length;i++)o[i]=R[i];o.length=R.length;
-  const run=(i,mc,beta)=>{const v=R[i],f=F[i];if(!f||Math.abs(v-f.x)>1){F[i]={x:v,d:0};return}const d=(v-f.x)/dt;f.d+= (d-f.d)*oeA(1,dt);const c=mc+beta*Math.abs(f.d);f.x+=(v-f.x)*oeA(c,dt);o[i]=f.x};
-  for(const i of[0,1,2])run(i,1.4,0.7);for(const i of[3,4,5,6])run(i,1.8,0.5);for(const i of[7,8,9,14,15,16])run(i,2.2,1.4);
+function peerFilt(p,R,dt){if(!R)return R;const F=p.oe||(p.oe={}),o=p.oR||(p.oR=[]);for(let i=0;i<R.length;i++)o[i]=R[i];o.length=R.length;
+  const run=(i,mc,beta)=>{const v=o[i],f=F[i];if(!f||Math.abs(v-f.x)>1){F[i]={x:v,d:0};return}const d=(v-f.x)/dt;f.d+= (d-f.d)*oeA(1,dt);const c=mc+beta*Math.abs(f.d);f.x+=(v-f.x)*oeA(c,dt);o[i]=f.x};
+  for(const i of[7,14])if(R.length>i+2)for(let k=0;k<3;k++)o[i+k]=R[i+k]-R[k];/* hands are smoothed as an offset from his own head: smoothed on their own they drifted a foot away from a running body */
+  for(const i of[0,1,2])run(i,1.4,0.7);for(const i of[3,4,5,6])run(i,1.8,0.5);for(const i of[7,8,9,14,15,16])if(R.length>i)run(i,2.4,1.6);
   const n=Math.hypot(o[3],o[4],o[5],o[6])||1;o[3]/=n;o[4]/=n;o[5]/=n;o[6]/=n;return o}
 function peerPose(p,R_,dt,noLegs){const m=p.m,u=m.userData,px=p.px;const R=peerFilt(p,peerInterp(p)||R_,dt),hy=R[1];
   if(p.cr&&!noLegs&&u.hipL){const c=p.cr;u.hipL.rotation.x-=c[0];u.hipR.rotation.x-=c[0];u.kneeL.rotation.x+=c[0];u.kneeR.rotation.x+=c[0];u.root.position.y-=c[1];u.body.rotation.x-=c[2]}p.cr=null;
@@ -9538,11 +9539,16 @@ function peerPose(p,R_,dt,noLegs){const m=p.m,u=m.userData,px=p.px;const R=peerF
   {const k=1/Math.max(dt,1e-3),vx=(hx-p.lx)*k,vz=(hz-p.lz)*k,a=Math.min(1,dt*7);p.svx+=(vx-p.svx)*a;p.svz+=(vz-p.svz)*a;p.lx=hx;p.lz=hz}
   const sp=Math.hypot(p.svx,p.svz),walk=sp>0.35;px.vx=walk?p.svx:0;px.vz=walk?p.svz:0;// leaning or shuffling in place isn't a step
   px.x=hx;px.z=hz;p.pt=1;
-  px.eng=null;/* turning on the spot he steps round, one foot at a time */px.anOff=p.upT>0||R.length>23&&+R[23]>0.03;px.selfYaw=p.byaw??u.face;if(!noLegs)try{animModel(px,dt)}catch(e){}
+  px.eng=null;/* turning on the spot he steps round, one foot at a time */px.anOff=p.upT>0||R.length>23&&+R[23]>0.03;px.selfYaw=p.byaw??u.face;
+  /* the running arms are played underneath and kept apart from the real hands, so one never leaks into the other */
+  const AR=p.ar||(p.ar=[0,0,0,0,0,0]),AJ=[u.shL,u.elL,u.shR,u.elR];if(u.shL&&!noLegs){u.shL.rotation.set(AR[0],0,AR[1]);u.elL.rotation.set(AR[2],0,0);u.shR.rotation.set(AR[3],0,AR[4]);u.elR.rotation.set(AR[5],0,0)}
+  if(!noLegs)try{animModel(px,dt)}catch(e){}
+  if(u.shL&&!noLegs){AR[0]=u.shL.rotation.x;AR[1]=u.shL.rotation.z;AR[2]=u.elL.rotation.x;AR[3]=u.shR.rotation.x;AR[4]=u.shR.rotation.z;AR[5]=u.elR.rotation.x;for(let i=0;i<4;i++)(p.aq||(p.aq=[0,1,2,3].map(()=>new THREE.Quaternion())))[i].copy(AJ[i].quaternion)}
   if(u.root&&!noLegs){const kk=Math.min(1,dt*8);u.root.rotation.x*=1-kk;u.root.rotation.z*=1-kk}/* a body coming out of a fall comes upright */
   _pvQ.set(R[3],R[4],R[5],R[6]);_pvA.set(0,0,-1).applyQuaternion(_pvQ);const hyaw=Math.atan2(-_pvA.x,-_pvA.z);
   // the body turns like a body: the head looks first, the shoulders follow (all the way when he's moving, only past a point when he's standing)
-  if(p.byaw==null)p.byaw=hyaw;{const d=_wrapA(hyaw-p.byaw),moving=sp>0.8;
+  if(p.byaw==null)p.byaw=hyaw;{let wy=hyaw;if(sp>2.5){const a=_wrapA(hyaw-Math.atan2(-p.svx,-p.svz));if(Math.abs(a)<(p.fwd?2.1:1.8)){p.fwd=1;wy=hyaw-a*0.6*clamp((sp-2.5)/2,0,1)}else p.fwd=0}else p.fwd=0;/* running one way and looking another (back for the ball): his hips and shoulders go where he runs, his head looks */
+    const d=_wrapA(wy-p.byaw),moving=sp>0.8;
     if(moving||Math.abs(d)>0.7||p.turning){p.turning=!moving&&Math.abs(d)>0.15;const rate=(moving?6:3.5)*dt;p.byaw=_wrapA(p.byaw+clamp(d,-rate,rate))}}
   u.face=p.byaw;m.rotation.y=p.byaw;px.livePitch=clamp(Math.asin(clamp(_pvA.y,-1,1)),-0.8,0.7);u.head.rotation.x=px.livePitch;u.head.rotation.y=clamp(_wrapA(hyaw-p.byaw),-1.2,1.2);
   const jl=R.length>23?Math.max(0,+R[23]||0):0;
@@ -9550,15 +9556,24 @@ function peerPose(p,R_,dt,noLegs){const m=p.m,u=m.userData,px=p.px;const R=peerF
      crouching into a stance bends their knees instead of shrinking them */
   const se_=R.length>24?+R[24]:0;if(se_>1&&se_<2.2)p.hs=se_;else if(jl<0.02)p.hs=p.hs==null?Math.max(hy,1.5):p.hs+(hy-p.hs)*Math.min(1,dt*(hy>p.hs?3:0.03));
   const se=p.hs||1.65,sc=clamp(se/1.72,0.8,1.2);m.scale.setScalar(sc);m.position.set(hx,jl,hz);
-  if(!noLegs&&u.hipL&&jl<0.02){const k=sc,drop=Math.max(0,se-hy-0.04),hipS=0.98*k,hh=clamp(hipS-drop*0.6,0.42*k,hipS);
-    if(drop>0.02){const ry=(hh-hipS)/k,ln=-Math.acos(clamp((hy-0.12*k-hh)/(0.62*k),0.25,1));let ha=Math.acos(clamp(1-(hipS-hh)/(0.44*k),0,1));
+  let lift=0;if(!noLegs&&u.hipL&&jl<0.02){const k=sc,raw=Math.max(0,se-hy-0.04);
+    /* a head lower than when he was measured: standing still it is a crouch and he bends for it. On the run it is nearly always just how he holds himself (or he is
+       playing from a chair), and folding him over for it had everybody running bent double. Staying low for a while slowly counts as his normal height */
+    p.low=raw<(p.low||0)?raw:(p.low||0)+(raw-(p.low||0))*Math.min(1,dt*0.3);p.mv=(p.mv||0)+(clamp((sp-0.8)/2,0,1)-(p.mv||0))*Math.min(1,dt*6);
+    const drop=lerp(raw-p.low*0.85,Math.min(raw*0.25,0.07),p.mv),hipS=0.98*k,hh=clamp(hipS-drop*0.6,0.42*k,hipS);lift=raw-drop;
+    if(drop>0.02){const ry=(hh-hipS)/k,ln=-Math.min(lerp(0.95,0.1,p.mv),drop*2.6);let ha=Math.acos(clamp(1-(hipS-hh)/(0.44*k),0,1));
       if(u.st&&u.st.on)ha=0;u.hipL.rotation.x+=ha;u.hipR.rotation.x+=ha;u.kneeL.rotation.x-=ha;u.kneeR.rotation.x-=ha;u.root.position.y+=ry;u.body.rotation.x+=ln;p.cr=[ha,ry,ln]}}
   if(!noLegs&&u.hipL){let ha=0,ry=0,ln=0;if(p.upT>0){p.upT-=dt;const f=Math.max(0,p.upT/0.6);ha+=1.3*f;ry-=0.35*f;ln-=0.5*f}if(jl>0.05)ha+=0.6*clamp(jl/0.3,0,1);
     if(ha||ry||ln){u.hipL.rotation.x+=ha;u.hipR.rotation.x+=ha;u.kneeL.rotation.x-=ha;u.kneeR.rotation.x-=ha;u.root.position.y+=ry;u.body.rotation.x+=ln;if(p.cr){p.cr[0]+=ha;p.cr[1]+=ry;p.cr[2]+=ln}else p.cr=[ha,ry,ln]}}
   if(!noLegs&&u.st&&u.st.on&&u.sole){anmFrame(u,m);anmSolve(u,u.sole,u.root.position.y)}/* bend the knees to the feet again now that he's at his real height */
   // arms: point each arm at that player's real hand (a simple reach, elbow bending as the hand comes in)
-  m.updateMatrixWorld(true);const ks=1/(m.scale.x||1);for(const[sh,el,i,sd]of[[u.shL,u.elL,7,-1],[u.shR,u.elR,14,1]]){if(!sh||R.length<i+3)continue;sh.getWorldPosition(_pvA);_pvB.set(R[i],R[i+1],R[i+2]).sub(_pvA);
-    const inv=_pvQ2.copy(sh.parent.getWorldQuaternion(_pvQ2)).invert();_pvB.applyQuaternion(inv).multiplyScalar(ks);armIK(sh,el,_pvB,sd)}}
+  m.updateMatrixWorld(true);const ks=1/(m.scale.x||1);let ox=0,oz=0;if(!noLegs){u.head.getWorldPosition(_pvA);const f=(MJ.neck[2])*m.scale.x;ox=clamp(_pvA.x-m.position.x-Math.sin(p.byaw)*f,-0.5,0.5);oz=clamp(_pvA.z-m.position.z-Math.cos(p.byaw)*f,-0.5,0.5)}/* his lean carries his head forward: his hands go with it */for(const[sh,el,i,sd]of[[u.shL,u.elL,7,-1],[u.shR,u.elR,14,1]]){if(!sh||R.length<i+3)continue;const rx=R[i],ry_=R[i+1],rz=R[i+2],gr=R[sd<0?21:22]>0,ai=sd<0?0:2;sh.getWorldPosition(_pvA);
+    /* running with his hands just hanging there (the stick does the running, his arms rest): the arm pumps with his stride. The moment he reaches, lifts, grips or
+       swings that hand himself it is his real hand again */
+    const V=p.hv||(p.hv={}),pv=V[i]||(V[i]=[rx,ry_,rz,0]);if(dt>0){const v=Math.min(6,Math.hypot(rx-pv[0],ry_-pv[1],rz-pv[2])/dt);pv[3]+=(v-pv[3])*Math.min(1,dt*(v>pv[3]?14:2.5));pv[0]=rx;pv[1]=ry_;pv[2]=rz}
+    const busy=gr||p.upT>0||jl>0.03?1:Math.max(clamp((ry_+0.42)/0.12,0,1),clamp((Math.hypot(rx,rz)-0.5)/0.12,0,1),clamp((pv[3]-0.7)/0.7,0,1)),wt=noLegs?0:clamp((sp-1.2)/1.8,0,1)*(1-busy),wk='w'+i;p[wk]=(p[wk]||0)+(wt-(p[wk]||0))*Math.min(1,dt*(wt<(p[wk]||0)?16:5));
+    R[i]=hx+rx+ox;R[i+1]=hy+ry_+lift;R[i+2]=hz+rz+oz;_pvB.set(R[i],R[i+1],R[i+2]).sub(_pvA);
+    const inv=_pvQ2.copy(sh.parent.getWorldQuaternion(_pvQ2)).invert();_pvB.applyQuaternion(inv).multiplyScalar(ks);armIK(sh,el,_pvB,sd);if(p[wk]>0.01&&p.aq){sh.quaternion.slerp(p.aq[ai],p[wk]);el.quaternion.slerp(p.aq[ai+1],p[wk])}}}
 /* a real two-joint arm: the elbow bends exactly enough for the hand to land on the controller, and it points out and down like a real elbow
    (the old reach aimed the whole arm at the hand and then bent the elbow on top, so the hand missed and the arm folded oddly) */
 const _ikT=new THREE.Vector3(),_ikP=new THREE.Vector3(),_ikU=new THREE.Vector3(),_ikF=new THREE.Vector3(),_ikX=new THREE.Vector3(),_ikY=new THREE.Vector3(),_ikZ=new THREE.Vector3(),_ikM=new THREE.Matrix4();

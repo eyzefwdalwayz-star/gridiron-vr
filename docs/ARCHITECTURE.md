@@ -63,3 +63,7 @@ The profile is saved by `profSave()`. Never drop or rename saved fields; convert
 - Raise the build string in `index.html` on every release, or players keep the old files.
 - No memory allocation every frame, no new lights, no extra shadow casters: each one costs frame rate on Quest.
 - Career ratings must never reach normal or online play.
+
+## Drawing other real players (`peerPose`)
+
+`peerFilt` smooths the head in field coordinates and each hand as an offset from the head. `peerPose` then plays the running animation (`animModel`), keeps those arms in `p.aq`, bends for a real crouch only when the player is not running (`p.mv`, `p.low`), and aims the arms at the real hands with `armIK`. `p.w7` / `p.w14` fade each arm between the real hand and the running swing. `R[7..9]` and `R[14..16]` end up as the drawn hand positions, which is also where a carried ball is put.
