@@ -4925,7 +4925,7 @@ function vmDrawGame(){const x=VM.ctx,rows=vmRows();vmFit(rows.length);const RED=
   const side=(n,sc,col,cx,al)=>{x.fillStyle=col;x.fillRect(al==='left'?36:976,46,12,138);x.textAlign=al;x.fillStyle='#e6f1e6';x.font='700 26px Barlow, Arial, sans-serif';x.letterSpacing='3px';x.fillText(n.slice(0,12),cx,82);x.letterSpacing='0px';x.fillStyle='#fff';x.font='800 96px "Lilita One", Oswald, Impact, sans-serif';x.fillText(String(sc),cx,178)};
   side(hn,G.home||0,hc,74,'left');side(an,G.away||0,ac,950,'right');
   x.textAlign='center';x.fillStyle='#fff6e3';x.font='700 34px Barlow, Arial, sans-serif';x.fillText(G.state==='final'?'FINAL':`${ord(G.qtr||1)}  ·  ${fmtT(Math.max(0,G.clock||0))}`,512,100);
-  const tg=Math.max(1,Math.round((G.firstY??(G.los+10))-G.los));x.font='600 26px Barlow, Arial, sans-serif';x.fillStyle='#aab0ba';x.fillText(G.down?`${ord(G.down)} & ${G.firstY>=100?'Goal':tg}`:'',512,146);
+  const tg=Math.max(1,Math.round((G.firstY??(G.los+10))-G.los));x.font='600 26px Barlow, Arial, sans-serif';x.fillStyle='#aab0ba';x.fillText(G.down>4?'Turnover on downs':G.down?`${ord(G.down)} & ${G.firstY>=100?'Goal':tg}`:'',512,146);
   x.fillStyle=G.poss==='home'?hc:ac;x.beginPath();x.arc(G.poss==='home'?360:664,96,9,0,7);x.fill();
   // QB vote (public games) and leaders
   let y=258;if(on&&NET.pub){const t=qvTeam(mpMe())||'red',L=QV.lead[t];x.textAlign='left';x.fillStyle='#a5cdd0';x.font='700 20px Barlow, Arial, sans-serif';x.letterSpacing='5px';x.fillText('QB VOTE',44,y);x.letterSpacing='0px';
@@ -6649,7 +6649,7 @@ function flash(t,s,g){if(G.ffw)return;if(NET.match&&!NET.client&&G.mode==='match
 function tip(t){if(G.ffw)return;if(/LEVEL UP|PROMOTED/.test(String(t||'')))sxLevel();$('mT').textContent=t;$('mS').textContent='';flashT=1.6;if(xrOn&&t)vrTip(t)}
 function wrap(s,n){const w=s.split(' '),out=[];let l='';for(const x of w){if((l+' '+x).trim().length>n){out.push(l.trim());l=x}else l+=' '+x}if(l.trim())out.push(l.trim());return out}
 const clk=s=>{s=Math.max(0,Math.ceil(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
-function ddStr(){if(G.pat)return G.pat===2?'2-point try':'PAT try';const tg=G.firstY-G.los;return `${ord(G.down)} & ${G.firstY>=100?'Goal':Math.max(1,Math.round(tg))}`}
+function ddStr(){if(G.pat)return G.pat===2?'2-point try':'PAT try';if(G.down>4)return'Turnover on downs';const tg=G.firstY-G.los;return `${ord(G.down)} & ${G.firstY>=100?'Goal':Math.max(1,Math.round(tg))}`}
 function updateHud(){if(xrOn&&renderer.xr.isPresenting)return;/* the flat screen's scoreboard: nobody can see it from inside a headset */
   {const k=`${G.home}|${G.away}|${G.poss}`,el=$('hScore');if(el.dataset.k!==k){el.dataset.k=k;const bl=t=>G.poss===t?'<span class=bl>●</span>':'';
     el.innerHTML=`<span class=tm style="background:${S.homeColor}">${bl('home')}${S.home.toUpperCase()}</span><span class=pt>${G.home}</span><span class=tm style="background:${AWAY.color}">${bl('away')}${AWAY.name.toUpperCase()}</span><span class=pt>${G.away}</span>`}}
