@@ -4525,7 +4525,7 @@ const FHOW={};
 function feelHow(k,t){FHOW[k]=(FHOW[k]||0)+1;return FHOW[k]<=3?t:''}/* how-to lines help the first few times, after that they only sit in front of the play */
 function setupPlay(){
   G.fakeP=false;G.fkAI=false;G.onK=false;try{foeLine()}catch(e){console.error(e)}
-  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null}G.opi=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.pc=25;G.t=0;G.cadT=0;G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
+  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.pc=25;G.t=0;G.cadT=0;G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
   G.xBall=clamp(G.xBall,-HASH,HASH);ENG.length=0;G.kick=null;ball.state='pre';ball.carrier=null;ballMesh.visible=true;
   for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;
   G.rbSide=rnd()<0.5?1:-1;// which way the back's checkdown / handoff goes this play
@@ -5663,7 +5663,7 @@ function qbHasBall(){return ball.state==='held'}
 // ---------- offense AI
 function offAI(p,dt){
   if(p.isUser)return;if(p.ghost){netGhost(p);return}if(p.net&&p.net!==QB.net){netDrive(p,dt);return}
-  if(p.down>0){dvSlow(p);return}
+  if(p.down>0){dvSlow(p);return}if(p.drg&&ball.carrier===p)return;/* carrying a tackler: dragTick moves him */
   if(screenFor(p,dt))return
   if(p.eng)return;if(pitChase(p,dt)||pitTrail(p,dt))return;
   if(ball.state==='loose'&&dist(p,ball)<14){steer(p,ball.x+ball.vx*0.3,ball.z+ball.vz*0.3,dt);return}
@@ -6235,7 +6235,25 @@ function jarCheck(c,d){if(G.catchAt==null||G.t-G.catchAt>0.5||c===QB||G.ret||!G.
   ball.state='bounce';ball.carrier=null;ball.ph=null;ball.vx=c.vx*0.4+dx/l*2.2;ball.vz=c.vz*0.4+dz/l*2.2;ball.vy=2.4;padPop(0.3,{x:c.x,y:1.2,z:c.z});hitImp(c,c.x-d.x,c.z-d.z,0.55);ballSnd('slap',{x:c.x,y:1.2,z:c.z},1);
   if(d.isUser){buzz('both',0.8,90);G.dst.pbu=(G.dst.pbu||0)+1;cheer(0.4,2)}else if(c.isUser)buzz('both',0.9,120);
   G.jarBy=d;endPlay({type:'inc'});return true}
+/* carried along: a big runner caught softly by a lighter man keeps his legs going with the tackler hanging off him. The play stays live; anybody else who gets
+   there ends it, and he goes down forward. A real player is never moved: when he's the tackler, the runner just strides on out of his hands before he falls.
+   c.drg = {d: the man hanging on, t: time left, h: he is a computer player and hangs on} */
+function dragStart(c,d,T){const h=!d.isUser&&!d.net;c.drg={d,t:T,h,ft:0};c.saT=0;c.jk=null;
+  if(h){const v=Math.hypot(c.vx,c.vz)||1,ux=c.vx/v,uz=c.vz/v,ox=d.x-c.x,oz=d.z-c.z;c.drg.ox=ox;c.drg.oz=oz;d.down=T+1.3;d.act='dive';d.hug=c;d.hugHi=false;d.wrap=null;d.ges=null;d.fallAng=Math.atan2(ux,uz);d.fallK=1;d.fallT=0;d.vx=c.vx;d.vz=c.vz;if(d.mesh)d.mesh.userData.face=Math.atan2(-ux,-uz)}
+  padSnd({x:c.x,y:1.1,z:c.z},0.6);hitImp(c,c.x-d.x,c.z-d.z,0.3);cheer(0.4,1.4)}
+function dragOK(c,d){if(FLG.on||G.ret||c===QB||c.isUser||c.net||c.ghost||!c.mesh||!d.mesh||c.drgN===G.snapT0||(c.jy||0)>0.05||yOf(c.z)>104)return 0;const v=Math.hypot(c.vx,c.vz),m=massOf(c)/massOf(d);
+  if(v<3.6||-c.vz<2||m<1.06||Math.hypot(d.vx-c.vx,d.vz-c.vz)>6)return 0;
+  if(rnd()>clamp(0.2+(m-1.06)*1.6+(v-3.6)*0.05,0.2,0.65))return 0;return clamp(0.42+(m-1.06)*0.9+rnd()*0.2,0.45,0.9)}
+function dragTick(c,dt){const Q=c.drg,d=Q.d;if(c.down>0||c.eng){c.drg=null;return false}Q.t-=dt;
+  const f=Math.exp(-dt*(Q.h?2.9:1.2));c.vx*=f;c.vz*=f;let hit=null;
+  if(Q.h){const v=Math.hypot(c.vx,c.vz)||1,k=1-Math.exp(-dt*15);Q.ox+=(-c.vx/v*1.3-Q.ox)*k;Q.oz+=(-c.vz/v*1.3-Q.oz)*k/* far enough back that his hands, not his chest, are at the legs */;d.x=c.x+Q.ox;d.z=c.z+Q.oz;d.vx=c.vx;d.vz=c.vz;d.down=Math.max(d.down,0.9)}
+  for(const q of D){if(q===d||q.down>0||q.stun>0||q.eng||q.ghost||q.tkCd>0)continue;if(q.isUser){if(meTackle(c)){q.tkCd=0.45;feelTackle(c);G.dst.tk++;buzz('both',0.7,90);hit=q;break}}else if(q.net&&netHd(q.net)){if(netTackle(q,c)!=null){q.tkCd=0.45;hit=q;break}}else if(dist(q,c)<0.95){q.tkCd=0.45;hit=q;break}}
+  if(!hit&&Q.t>0&&Math.hypot(c.vx,c.vz)>1.1)return true;
+  c.drg=null;const ft=d.fallT||0,vx=c.vx,vz=c.vz;tackled(c,hit||d);
+  if(Q.h){d.act='dive';d.hug=c;d.hugHi=false;d.wrap=null;d.ges=null;d.jy=0;d.jv=null;d.boom=0;d.down=Math.max(d.down||0,1.1);d.fallT=ft;d.fallK=1;d.fallAng=Math.atan2(vx,vz);d.vx=vx*0.6;d.vz=vz*0.6;if(!hit&&c.down>0){c.fallAng=Math.atan2(vx,vz);c.wrap=null}}
+  return true}
 function tackleCheck(c,dt){
+  if(c.drg&&dragTick(c,dt))return true;
   const sackOnly=c===QB&&qbHasBall()&&!G.qbRun;// CPU defenders don't rush (the 8-second clock does that job), but you can get after the quarterback yourself
   for(const d of D){if(d.stun>0||d.down>0||d.tkCd>0||d.ghost||d===LOW.d)continue;if(sackOnly&&!d.isUser&&!d.net&&!(d.a?.type==='rush'||d.job==='rush'))continue;
     if(FLG.on){if(d.isUser){const h_=meFlag(c);if(h_){d.tkCd=0.45;G.dst.tk++;if(sackOnly)G.dst.sk=(G.dst.sk||0)+1;flagPull(c,d,h_==='both'?null:h_);return true}continue}
@@ -6247,19 +6265,21 @@ function tackleCheck(c,dt){
         const adv=clamp((massOf(c)-massOf(d))/25,-1,1)*0.6+clamp((Math.hypot(c.vx,c.vz)-4.5)/3,-0.5,1)*0.4;
         if(jarCheck(c,d))return true;
         const pr=clamp(0.9-(c.elus||0.3)*0.12+(defR('TAG')-72)*0.005+(low?0.1:0)-(high?0.1+Math.max(0,adv)*0.18:0),0.45,0.99);
-        if(rnd()<pr){if(high&&adv>0.1&&!sackOnly){const k=Math.min(2.2,0.25*Math.hypot(c.vx,c.vz))/(Math.hypot(c.vx,c.vz)||1);c.x+=c.vx*k;c.z+=c.vz*k}/* he carried you for a couple of yards */G.dst.tk++;if(sackOnly){G.dst.sk=(G.dst.sk||0)+1;G.sackNow=true}cheer(0.5,2);buzz('both',0.7,90);hitstop(0.07);tackled(c,d);return true}
+        if(rnd()<pr){G.dst.tk++;if(high&&adv>0.1&&!sackOnly&&!G.ret&&c!==QB&&!c.isUser&&!c.net&&!c.ghost){cheer(0.5,2);buzz('both',0.7,90);dragStart(c,d,0.3);return true}/* he carries you for a couple of yards */if(sackOnly){G.dst.sk=(G.dst.sk||0)+1;G.sackNow=true}cheer(0.5,2);buzz('both',0.7,90);hitstop(0.07);tackled(c,d);return true}
         JOB.miss=G.snapT0;c.slowT=0.3;tip('He spun away from the tag!');buzz('both',0.35,40)}continue}
     if(d.net&&!FLG.on&&netHd(d.net)){const lo=netTackle(d,c);if(lo==null)continue;d.tkCd=0.45;const low=lo<1.0,high=lo>1.32;
       const adv=clamp((massOf(c)-massOf(d))/25,-1,1)*0.6+clamp((Math.hypot(c.vx,c.vz)-4.5)/3,-0.5,1)*0.4;if(jarCheck(c,d))return true;
       const pr=clamp(0.9-(c.elus||0.3)*0.12+(prR(d,'TAG')-72)*0.005+(low?0.1:0)-(high?0.1+Math.max(0,adv)*0.18:0),0.45,0.99);
-      if(rnd()<pr){if(high&&adv>0.1&&!sackOnly){const k=Math.min(2.2,0.25*Math.hypot(c.vx,c.vz))/(Math.hypot(c.vx,c.vz)||1);c.x+=c.vx*k;c.z+=c.vz*k}if(sackOnly)G.sackNow=true;tackled(c,d);return true}
+      if(rnd()<pr){if(high&&adv>0.1&&!sackOnly&&!G.ret&&c!==QB&&!c.isUser&&!c.net&&!c.ghost){dragStart(c,d,0.3);return true}if(sackOnly)G.sackNow=true;tackled(c,d);return true}
       c.slowT=0.3;youTip(d,'He spun away from the tag!',0.4);continue}
     if(d.net&&!NM.in[d.net])continue;/* a friend with no tracked hands (phone, computer) tags by getting there */
     if(!FLG.on&&!d.net&&cpuDive(d,c))return true;
     if(dist(d,c)<0.9){if(jarCheck(c,d))return true;const tr=truckTry(c,d);if(tr==='win'||tr==='bounce')continue;if(tr==='lose')return true;
       d.tkCd=0.45;const p=0.86+(d.tak-(c.elus||0.3))*0.25-(MV.jukeT>0&&meCarrier()===c?0.4:0)-((c.mvT||0)>G.now?0.18:0)+(c.isUser||c.net?0:0.05+0.12*(c.brkT||0));
-      if(rnd()<clamp(p+0.04,0.65,0.97)){tackled(c,d);return true}
-      c.brkT=(c.brkT||0)+1;d.stun=0.35;c.slowT=0.35;hitImp(c,c.x-d.x,c.z-d.z,0.3);hitImp(d,c.x-d.x,c.z-d.z,0.35);cheer(0.3,1.2);if(d.net)youTip(d,'He spun away from the tag!',0.4);else if(c===meCarrier()){tip(MV.jukeT>0?'Shook him!':'Broke the tackle!');buzz('both',0.45,50);funMove(c)}else{if(c.net)funMove(c);tip('Missed the tag!')}}}
+      if(rnd()<clamp(p+0.04,0.65,0.97)){const T=dragOK(c,d);if(T){c.drgN=G.snapT0;dragStart(c,d,T);return true}tackled(c,d);return true}
+      c.brkT=(c.brkT||0)+1;d.stun=0.35;c.slowT=0.35;hitImp(c,c.x-d.x,c.z-d.z,0.3);hitImp(d,c.x-d.x,c.z-d.z,0.35);cheer(0.3,1.2);
+      /* a much bigger man at speed runs him over */if(!d.isUser&&!d.net&&!d.ghost&&Math.hypot(c.vx,c.vz)>4.2&&massOf(c)>massOf(d)*1.1&&rnd()<0.55){const v=Math.hypot(c.vx,c.vz);d.vx=c.vx/v*3.4;d.vz=c.vz/v*3.4;d.down=1.7;d.act='fall';d.hug=null;d.fallAng=Math.atan2(c.vx,c.vz);d.fallK=1.1;d.fallT=0;d.stun=0;padSnd({x:d.x,y:1.1,z:d.z},0.9);PFX.turf(d.x,d.z,10,1)}
+      if(d.net)youTip(d,'He spun away from the tag!',0.4);else if(c===meCarrier()){tip(MV.jukeT>0?'Shook him!':'Broke the tackle!');buzz('both',0.45,50);funMove(c)}else{if(c.net)funMove(c);tip('Missed the tag!')}}}
   return false;
 }
 // trucking: lower your shoulder into him (dip your head in VR, hold G on a keyboard). Who wins comes down to weight and speed at
@@ -6388,18 +6408,22 @@ function stripTry(d,hx,hy,hz,hvx,hvz){const c=carrier();if(!c||G.state!=='live'|
 function tacklePhys(c,d){const mc=massOf(c),md=massOf(d),rvx=d.vx-c.vx,rvz=d.vz-c.vz,k=Math.hypot(rvx,rvz);
   let nx=rvx,nz=rvz,nl=Math.hypot(nx,nz);if(nl<0.4){nx=c.x-d.x;nz=c.z-d.z;nl=Math.hypot(nx,nz)||1}nx/=nl;nz/=nl;// direction the hit drives him
   /* caught from behind on the run: his legs stop and the rest of him keeps going, so he goes down on his face, never over backward */const cv0=Math.hypot(c.vx,c.vz),chase=cv0>3&&((c.x-d.x)*c.vx+(c.z-d.z)*c.vz)>0.45*cv0*Math.hypot(c.x-d.x,c.z-d.z),cx0=c.vx/(cv0||1),cz0=c.vz/(cv0||1);
-  const vx=(mc*c.vx+md*d.vx)/(mc+md),vz=(mc*c.vz+md*d.vz)/(mc+md),j=clamp(k*md/(mc+md),0,9)*(k>6.2?0.52:k>3.6?0.42:0.35);// shared velocity plus a shove along the hit
+  const vx=(mc*c.vx+md*d.vx)/(mc+md),vz=(mc*c.vz+md*d.vz)/(mc+md),W=clamp((md-mc)/((md+mc)/2),-0.45,0.45),j=clamp(k*md/(mc+md),0,9)*(k>6.2?0.52:k>3.6?0.42:0.35)*(k<2.6?1:1+1.3*W);// shared velocity plus a shove along the hit: a big man hitting a small one drives him much further
   const big=k>6.2,soft=k<2.6;
   c.vx=vx+nx*j;c.vz=vz+nz*j;d.vx=vx+nx*j*0.6;d.vz=vz+nz*j*0.6;
   // which way he goes down: a soft drag-down falls the way he was running, a real hit falls the way he was hit
   const cs_=Math.hypot(c.vx,c.vz),fx=chase?cx0:soft&&cs_>0.5?c.vx/cs_:nx,fz=chase?cz0:soft&&cs_>0.5?c.vz/cs_:nz;
   if(!c.isUser||(NET.match&&!NET.client&&G.mode==='match')){c.down=soft?1.3:big?2.1:1.7;c.act='fall';/* in a match the room maker's own body falls too: everyone else sees it, his own screen only dims */c.fallAng=Math.atan2(fx,fz);c.fallK=soft?0.9:1;c.fallT=0;c.stun=c.down}
   if(!d.isUser){d.down=soft?1.0:1.5;d.act=big?'dive':'wrap';d.fallAng=Math.atan2(fx,fz);d.fallK=1;d.fallT=0}
-  looksTackle(c,d,big,soft,nx,nz,chase);return{k,big,soft}}
+  looksTackle(c,d,big,soft,nx,nz,chase,W,k);return{k,big,soft}}
 /* no two tackles alike. A big hit takes him off his feet and the tackler often stays up over him; a wrap-up hangs on and they go down together;
    a chase-down is dragged from behind round the waist; whoever is close by piles in on top */
-function looksTackle(c,d,big,soft,nx,nz,chase){const cm=c.mesh&&!c.isUser&&!c.net,dm=d.mesh&&!d.isUser&&!d.net;c.wrap=null;d.wrap=null;c.hug=null;d.hug=d.mesh?c:null;d.hugHi=true;
-  if(big&&cm&&rnd()<0.75){c.jy=0.02;c.jv=1.9+rnd()*0.9;c.fallK=1.3;c.boom=1;if(dm&&rnd()<0.5){d.down=0;d.hug=null;d.act=null;d.fallAng=null;d.vx*=0.45;d.vz*=0.45;d.stagT=0;hitImp(d,-nx,-nz,0.5);d.ges={k:'arms4',t:2.2,w:0.35}}}
+function looksTackle(c,d,big,soft,nx,nz,chase,W=0,k=0){const cm=c.mesh&&!c.isUser&&!c.net,dm=d.mesh&&!d.isUser&&!d.net;c.wrap=null;d.wrap=null;c.hug=null;d.hug=d.mesh?c:null;d.hugHi=true;
+  /* a small man flying into a big one comes off worst: he bounces away the way he came, and the runner tips forward over his own feet */
+  const bounce=dm&&!chase&&!soft&&!FLG.on&&(W<-0.1&&rnd()<0.6||big&&Math.abs(W)<=0.1&&rnd()<0.35);
+  if(bounce){const v=1.6+k*0.22+Math.max(0,-W)*3;d.act='fall';d.hug=null;d.fallAng=Math.atan2(-nx,-nz);d.fallK=1.15;d.vx=-nx*v;d.vz=-nz*v;if(big){d.jy=0.02;d.jv=1.2+Math.max(0,-W)*2.5;d.boom=1;if(cm&&W>-0.1){c.jy=0.02;c.jv=1.4+rnd()*0.5;c.boom=1}}}
+  /* a big hit: how far he leaves the ground depends on who hit him and how fast */
+  else if(big&&cm&&rnd()<clamp(0.72+W,0.35,0.97)){c.jy=0.02;c.jv=clamp(1.45+(k-6.2)*0.22+W*3.2+rnd()*0.55,1.1,3.4);c.fallK=1.3+Math.max(0,W)*0.6;c.boom=1;if(dm&&rnd()<0.5){d.down=0;d.hug=null;d.act=null;d.fallAng=null;d.vx*=0.45;d.vz*=0.45;d.stagT=0;hitImp(d,-nx,-nz,0.5);d.ges={k:'arms4',t:2.2,w:0.35}}}
   else if(dm&&c.mesh&&!FLG.on&&rnd()<(chase?0.5:0.22)){d.act='dive';d.hugHi=false;d.fallK=1;d.vx*=0.6;d.vz*=0.6;const s=Math.hypot(c.vx,c.vz)||1;c.vx*=1+0.9/s;c.vz*=1+0.9/s;c.fallK=1.2}/* a shoestring grab: his feet stop and he goes down over them */
   else if(dm&&c.mesh){if(!chase&&c.fallAng!=null&&rnd()<0.5)c.fallAng+=(rnd()<0.5?-1:1)*(0.45+rnd()*0.5);/* spun down to one side */d.wrap={c,t:soft?1.0:0.75,ox:(d.x-c.x)||-nx,oz:(d.z-c.z)||-nz};d.fallK=soft?0.85:0.95}
   if(!FLG.on){let n=0;for(const q of(D.includes(d)?D:O)){if(n>2||q===d||q.isUser||q.net||q.ghost||!q.mesh||q.down>0||q.eng)continue;const dd=dist(q,c);if(dd>2.4)continue;const ux=(c.x-q.x)/(dd||1),uz=(c.z-q.z)/(dd||1);if(q.vx*ux+q.vz*uz<0.8)continue;n++;q.vx=ux*(2.6+dd*0.5);q.vz=uz*(2.6+dd*0.5);q.down=1.1+rnd()*0.4;q.act='wrap';q.fallAng=Math.atan2(ux,uz);q.fallK=0.9;q.fallT=0;q.hug=c;q.hugHi=true;q.wrap={c,t:0.6,ox:q.x-c.x,oz:q.z-c.z}}}}
@@ -6630,7 +6654,7 @@ function separate(){
 function feelWait(res,gained,score,turn,title){if(res.type==='ret'&&!res.six&&!NET.on&&!NET.match&&!S.demo)return 2.8;if(NET.on||NET.match||S.demo||score||turn||/^(FLAG|Turnover)/.test(title)||(G.down===4&&realF()&&!defOn()))return 4.2;
   return feelWatching()||defOn()&&G.poss==='home'?2.4:res.type==='inc'?2.9:gained>=15||res.type==='sack'?3.7:3.1}
 function endPlay(res){
-  if(G.state!=='live')return;try{pbxPlay(res)}catch(e){}G.state='dead';whistle();if(DU.on){duelEnd(res);return}
+  if(G.state!=='live')return;try{pbxPlay(res)}catch(e){}G.state='dead';for(const q of ALL)q.drg=null;whistle();if(DU.on){duelEnd(res);return}
   if(!G.pat&&(res.type==='int'||(res.type==='inc'&&(G.pbu||G.jarBy)))){G.jmp=G.jmp||{};G.jmp[G.poss]=(G.jmp[G.poss]||0)+1}// the defense keeps jumping routes: the offense will start selling double moves
   try{const me_=p=>!!p&&(p.isUser||(p===QB&&!QB.ai)),mine=me_(res.c)||me_(res.d)||(G.poss==='home'&&!QB.ai&&!!G.throwInfo);// only your own plays are saved
     const gn=typeof res.y==='number'?res.y-G.los:0;{const nr_=[res.c,res.d].map(p=>!p?0:p===QB?(QB.net||0):(p.net||0)).find(n=>n)||0;const kd=res.type==='td'?'Touchdown':res.type==='int'?'Interception':res.type==='fumbleLost'?'Fumble':gn>=25?`${Math.round(gn)}-yard play`:null;if(nr_&&kd&&NET.match&&!NET.client)mpSend({t:'hl',to:nr_,k:kd})}
@@ -7375,7 +7399,7 @@ function shkArms(p,u,T,dt){SHK.u=null;if(p.live||p.isUser||!u.body)return;const 
   if(Q&&Q.t>-1.5){const t=Q.t;if(p===Q.H){const w=clamp((t+1.5)*3,0,1),g=t<0.36?0.09:0.05;if(t<0.36){const x=Q.bx+0.14,z=p.z+Q.dir*0.14;shkReach(u,T,true,x,0.5,z+rz*g,w);shkReach(u,T,false,x,0.5,z-rz*g,w)}else{shkReach(u,T,false,B.x-0.02,B.y+0.17,B.z,1);if(t<0.85)shkReach(u,T,true,B.x+0.09,B.y+0.02,B.z,1)}}
     else if(p===Q.K&&Q.kind==='punt'&&t<1.1){const w=clamp((t+1.2)*2.5,0,1),c=t>0.36,x=c?B.x:p.x+fx*0.42,y=c?B.y:1.05,z=c?B.z:p.z+fz*0.42;shkReach(u,T,true,x+rx*0.09,y,z+rz*0.09,w);shkReach(u,T,false,x-rx*0.09,y,z-rz*0.09,w)}}}
 /* going down with somebody: arms round his waist (or round his ankles from a dive), and they stay there until the whistle */
-function shkWrap(p,u,T){const c=p.hug;if(!c||!u.body)return;SHK.u=null;const R=p.rg,low=p.act==='dive'&&!p.hugHi,cu=c.mesh&&c.mesh.userData;let w=R&&R.hit?clamp(1-(R.hitT-0.45)/0.35,0,1):clamp((p.fallT||0)/0.08,0,1);if(!(w>0))return;
+function shkWrap(p,u,T){const c=p.hug;if(!c||!u.body)return;SHK.u=null;const R=p.rg,low=p.act==='dive'&&!p.hugHi,cu=c.mesh&&c.mesh.userData;let w=c.drg&&c.drg.d===p?clamp((p.fallT||0)/0.08,0,1):R&&R.hit?clamp(1-(R.hitT-0.45)/0.35,0,1):clamp((p.fallT||0)/0.08,0,1);if(!(w>0))return;
   if(cu&&cu.body){(low?cu.kneeL:cu.body).localToWorld(_shW.set(0,low?-0.12:0.1,0));if(low)_shX.setFromMatrixPosition(cu.kneeR.matrixWorld)}else _shW.set(c.x,low?0.45:1.05,c.z);
   u.body.localToWorld(_shV.set(0,0.4,0));let dx=_shW.x-_shV.x,dz=_shW.z-_shV.z,dy=_shW.y-_shV.y,l=Math.hypot(dx,dz,dy)||1;w*=clamp((1.15-l)/0.3,0,1);const h=Math.hypot(dx,dz)||1;dx/=h;dz/=h;const g=low?0.1:0.17,f=low?0.05:0.15,x=_shW.x+dx*f,y=Math.max(0.09,_shW.y),z=_shW.z+dz*f,x2=low&&cu?_shX.x+dx*f:x,z2=low&&cu?_shX.z+dz*f:z;
     shkReach(u,T,true,x2-dz*g,y,z2+dx*g,w);shkReach(u,T,false,x+dz*g,y+0.05,z-dx*g,w)}
