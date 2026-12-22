@@ -4276,7 +4276,7 @@ function aiQB(dt){
       if(QB.ai&&ball.state==='held'&&G.t>(pl.t==='pa'?0.6:0.25)&&!QB.eyeR)QB.eyeR=P[pl.prog&&pl.prog[0]]||null;if(QB.readR)QB.eyeR=QB.readR;
       if(QB.ai&&QB.eyeR&&QB.eyeR!==pk.r){if(pk.r&&G.t>1.3){pk.t=0.4;pk.ox=clamp((QB.eyeR.x-QB.x)*0.06,-0.5,0.5);pk.oz=-0.15}pk.r=QB.eyeR}/* next read: he resets his feet with a step that way */
       let near=null,nd=99;for(const d of D){if(d.eng||d.down>0)continue;const dd=dist(d,QB);if(dd<nd){nd=dd;near=d}}
-      if(!G.hotR&&!G.jail){const u=D.find(q=>(q.isUser||q===ME||q.net)&&!q.ghost&&!(q.down>0)&&q.z>zOf(G.los)+0.3&&dist(q,QB)<9);G.hotRT=u?(G.hotRT||0)+dt:0;if(G.hotRT>0.25)G.hotR=1}// a real player is coming free: he sees it and speeds up
+      if(!G.hotR&&!G.jail){const u=D.find(q=>(q.isUser||q===ME||q.net)&&!q.ghost&&!(q.down>0)&&q.z>zOf(G.los)+0.3&&dist(q,QB)<9&&!protOn(q));G.hotRT=u?(G.hotRT||0)+dt:0;if(G.hotRT>0.25)G.hotR=1}// a real player is coming free: he sees it and speeds up
       if(G.jail&&G.t<3.1&&nd>1.3)near=null;/* he hasn't felt the rush yet */
       if(G.t<1.3){// the drop: on play-action a half-turn fake toward the back first
         if(pl.t==='pa'&&G.t<0.55){tx=spot.x+pk.side*0.9;tz=spot.z+0.5;sp=3.2}else{tx=spot.x;tz=spot.z-fwd*pk.deep*YD;sp=pl.t==='pa'?5.2:4.6}}
@@ -5523,7 +5523,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 
 /* running with the ball on a computer: Q / E juke, F stiff arm, G lowers your shoulder. The same moves and the same odds as in a headset */
 const FDM={j:0,sa:0,t:0,s:1};
-function feelDeskMove(k){const c=meCarrier();if(xrOn||NET.match||G.paused||G.mode!=='match'||G.state!=='live'||!c||(c===QB&&!G.qbRun))return false;const h=headPos();
+function feelDeskMove(k){const c=meCarrier();if(!xrOn&&!c&&!NET.match&&!G.paused&&G.mode==='match'&&rushMove(ALL.find(p=>p.isUser),k==='KeyF'?'shove':'swim'))return true;if(xrOn||NET.match||G.paused||G.mode!=='match'||G.state!=='live'||!c||(c===QB&&!G.qbRun))return false;const h=headPos();
   if(k==='KeyF'){if(FDM.sa>G.now)return true;FDM.sa=G.now+1.2;let b=null,bd=3;for(const d of G.ret?O:D){if(d.down>0)continue;const dd=Math.hypot(d.x-h.x,d.z-h.z);if(dd<bd){bd=dd;b=d}}
     if(b){const ux=(b.x-h.x)/(bd||1),uz=(b.z-h.z)/(bd||1);stiffAt(c,h.x+ux*Math.min(bd*0.6,1.4),h.z+uz*Math.min(bd*0.6,1.4),ux*4,uz*4,null)}return true}
   if(FDM.j>G.now)return true;FDM.j=G.now+0.9;FDM.t=0.2;FDM.s=k==='KeyQ'?-1:1;MV.jukeT=0.45;jukeAt(c,h);return true}
@@ -5846,14 +5846,44 @@ function userBlockTick(dt){const u=USR;if(!u||u.eng||u.down>0||G.state!=='live'|
   if(best&&!flatten(u,best)){engage(u,best);u.blkT=0;tip('Block!');if(xrOn)buzz('both',0.5,60)}}
 function engage(b,d){
   if(d.eng){if(d.eng.n<2&&d.eng.b!==b){d.eng.n=2;d.eng.b2=b;b.eng=d.eng}return}
-  const e={b,d,b2:null,n:1,t:0};ENG.push(e);b.eng=e;d.eng=e;b.fb=G.snapT0;thud(0.12,140);hitImp(d,d.x-b.x,d.z-b.z,0.3);hitImp(b,b.x-d.x,b.z-d.z,0.15);
+  const e={b,d,b2:null,n:1,t:0};if((d.isUser||d.net)&&qbHasBall())rushTip(d);ENG.push(e);b.eng=e;d.eng=e;b.fb=G.snapT0;thud(0.12,140);hitImp(d,d.x-b.x,d.z-b.z,0.3);hitImp(b,b.x-d.x,b.z-d.z,0.15);
 }
+/* ---------- pass rush. When a real player goes after the quarterback, the back (or the center) stays in to block him, most of the time.
+   Beat the blocker with your hands: one hand up and over his shoulder is a swim, both hands driven into his chest is a shove.
+   Swimming works on anybody and best on a big man; shoving is about strength and a running start. Repeat yourself and he sees it coming */
+const RMV={h:[{},{}],cd:0,tips:0};
+function protTick(){if(FLG.on||G.state!=='live'||!qbHasBall()||G.qbRun||G.runPlay||G.t>3.2||G.prS===G.snapT0)return;const pl=PLAYS[G.pi];if(!pl||pl.t==='run'||pl.scr||pl.trick||DU.on)return;
+  for(const d of D){if(!(d.isUser||d.net)||d.ghost||d.down>0||d.eng)continue;const dx=QB.x-d.x,dz=QB.z-d.z,l=Math.hypot(dx,dz)||1;if(l>10.5||l<1.6||(d.vx*dx+d.vz*dz)/l<1.5)continue;G.prS=G.snapT0;if(rnd()<0.15)return;/* now and then nobody picks him up */
+    const b=[P.RB,P.C].find(p=>p&&!p.isUser&&!p.net&&!p.ghost&&!(p.down>0)&&!p.eng&&(p.job==='route'||p.job==='check'||p.job==='pb')&&dist(p,QB)<8&&dist(p,d)<10);if(b){b.job='pb';b.blk=d}return}}
+/* the quarterback trusts the block: he keeps reading while his man has you, and needs a moment to see that you've beaten him */
+const protOn=d=>G.t<3.2&&O.some(o=>o&&o.job==='pb'&&!(o.lostT>0)&&!(o.down>0)&&(o.eng?o.eng.d===d&&o.eng.t<0.7:o.blk===d&&!d.eng&&!(d.freeT>0)&&dist(o,d)<4&&dist(o,QB)<dist(d,QB)+0.6));
+function protHold(){if(G.t>3.4)return false;for(const d of D)if((d.isUser||d.net)&&!d.ghost&&!(d.down>0)&&(protOn(d)||(d.rmW||-9)>G.now-0.65))return true;return false}
+function rushTip(d){if(d.net){if((d.rmN=(d.rmN||0)+1)<4)mpSend({t:'tip',to:d.net,s:'Blocked! Swim one hand over him, or shove with both',bz:0})}else if(RMV.tips++<4)tip(xrOn?'Blocked! Swim one hand over him, or shove with both':'Blocked! Q or E to swim past · F to shove')}
+function rushMove(d,k){if(!d||d.ghost||d.down>0||G.state!=='live'||(d.rmCd||0)>G.now||k==='shove'&&FLG.on)return false;let e=d.eng&&d.eng.d===d?d.eng:null,b=e&&e.b;
+  if(!b&&D.includes(d)&&!(d.freeT>0)){let bd=1.4;for(const o of O){if(o.blk!==d||o.down>0||o.lostT>0||o.eng||o===ball.carrier)continue;const q=dist(o,d);if(q<bd){bd=q;b=o}}}
+  if(!b)return false;d.rmCd=G.now+0.75;const real=realP(b),r=shedPow(d)/(blkPow(b)*(e&&e.n>1?1.6:1)),rep=d.rmL===k?0.2:0;d.rmL=k;const g=c0(),ux=(g.x-d.x),uz=(g.z-d.z),l=Math.hypot(ux,uz)||1,gx=ux/l,gz=uz/l,run=Math.max(0,d.vx*gx+d.vz*gz),at={x:b.x,y:1.2,z:b.z};
+  const pw=k==='swim'?clamp(0.74+(r-1)*0.25+clamp((massOf(b)-massOf(d))/120,-0.1,0.15)-rep,0.35,0.93):clamp(0.6+(r-1)*0.6+clamp((run-1.5)*0.08,0,0.2)-rep,0.2,0.93);
+  padSnd(at,k==='swim'?0.6:0.95);hitImp(b,b.x-d.x,b.z-d.z,0.5);
+  if(rnd()>=pw){youTip(d,k==='swim'?'He stayed in front of you · try a shove':'He held his ground · try a swim',0.3);return true}
+  if(e){const b2=e.b2;release(e);if(b2)b2.lostT=0.8}d.freeT=2;d.rmW=G.now;b.lostT=0.9;if(b.blk===d&&!real)b.blk=null;
+  if(real)youTip(b,k==='swim'?'He swam past you':'He drove you back',0.5);
+  else if(k==='swim'){b.stun=0.75;b.vx=-gx*1.6;b.vz=-gz*1.6}/* he lunges at where you were */
+  else if(run>2.6&&rnd()<0.35){b.down=1.7;b.act='fall';b.fallAng=Math.atan2(gx,gz);b.fallK=1.1;b.fallT=0;b.stun=0;b.vx=gx*3.4;b.vz=gz*3.4;ooh()}
+  else{b.stagT=1;b.stun=1.05;b.vx=gx*3.6;b.vz=gz*3.6}
+  PFX.turf(b.x,b.z,8,1);cheer(0.4,1.6);youTip(d,k==='swim'?'Swim move!':b.down>0?'Put him on his back!':'Shoved him back!',0.6);return true}
+/* the two gestures, read the same way for the room maker and for everybody else's headset */
+function rushHands(dt,hp,go){RMV.cd-=dt;const now=performance.now()/1000;for(let i=0;i<2;i++){const c=ctrls[i],H=RMV.h[i];if(!c||!c.src||dt<=0){H.p=null;continue}c.g.getWorldPosition(_ubh);const o=H.p,x=_ubh.x,y=_ubh.y,z=_ubh.z;H.p=H.p||{};
+    if(o){const ex=x-hp.x,ez=z-hp.z,ext=Math.hypot(ex,ez),vy=(y-o.y)/dt,rad=ext>0.05?(((x-o.x)/dt-rigV.x)*ex+((z-o.z)/dt-rigV.z)*ez)/ext:0;H.vy=lerp(H.vy||0,vy,0.5);H.r=lerp(H.r||0,rad,0.5);
+      if(y>hp.y+0.02)H.up=now;if(H.r>1.2&&ext>0.28&&y<hp.y-0.05&&y>hp.y-0.8)H.sh=now;
+      if(RMV.cd<=0&&now-(H.up||-9)<0.5&&y<hp.y-0.2&&H.vy<-1.1&&ext>0.22){H.up=-9;RMV.cd=0.5;go('swim',c)}}
+    H.p.x=x;H.p.y=y;H.p.z=z}
+  const[a,b]=RMV.h;if(RMV.cd<=0&&a.p&&b.p&&now-(a.sh||-9)<0.03&&now-(b.sh||-9)<0.03)/* both going out together: arms pumping on the run take turns */{a.sh=b.sh=-9;RMV.cd=0.5;go('shove',null)}}
 function release(e){e.b.eng=null;if(e.b2)e.b2.eng=null;e.d.eng=null;const i=ENG.indexOf(e);if(i>=0)ENG.splice(i,1)}
 function engUpdate(dt){
   for(const e of[...ENG]){
     const d=e.d,b=e.b;e.t+=dt;const realD=d.isUser||d.net||d===ME,realB=b.isUser||b.net;
     if(d.down>0||b.down>0||(realD&&dist(b,d)>1.35)||(realB&&dist(b,d)>1.45)){release(e);continue}
-    if(realD&&e.t>1.1){release(e);d.freeT=1.2;continue}/* a real player is never held in a block for long */
+    if(realD&&e.t>(qbHasBall()&&!G.qbRun&&(d.net?netHd(d.net):xrOn||!NET.match)?2.1:1.1)){release(e);d.freeT=1.2;continue}/* a real player is never held in a block for long */
     if(G.retK==='kr'&&!realD&&e.t>2){release(e);d.freeT=2.5;b.lostT=1.2;continue}/* the cover men work free: nobody stays blocked for a whole return */
     if(!realD&&G.retK!=='kr'&&e.t>(G.runPlay?BLKT:1.5)&&ball.state==='carried'&&carrier()&&carrier()!==QB){release(e);d.freeT=2;b.lostT=1.1;continue}/* open-field blocks don't last: he works off it and chases */
     const goal=c0(),gx0=goal.x-d.x,gz0=goal.z-d.z,gl=Math.hypot(gx0,gz0)||1,gx=gx0/gl,gz=gz0/gl;
@@ -6412,7 +6442,7 @@ function liveUpdate(dt){
   if(G.ret){for(const p of O)retAI(p,dt);for(const d of D)retAI(d,dt)}else{for(const p of O)offAI(p,dt);
   for(const d of D)defAI(d,dt)}
   // blockers acquiring targets
-  userBlockTick(dt);try{netBlockTick();jamTick();fakeTick(dt)}catch(e){console.error(e)}engUpdate(dt);
+  userBlockTick(dt);try{netBlockTick();jamTick();protTick();fakeTick(dt)}catch(e){console.error(e)}engUpdate(dt);
   for(const p of ALL)if(!p.isUser)boundGuard(p,dt);
   for(const p of ALL){p.x+=p.vx*dt;p.z+=p.vz*dt;
     for(const k of['stun','down','freeT','lostT','tkCd','slowT','stagT'])if(p[k]>0)p[k]-=dt;
@@ -7597,6 +7627,7 @@ function movesTick(dt){
   // on defense: punch at the ball with a fast hand
   if(!c&&carrier()){for(const s_ of ctrls){if(!s_.src)continue;s_.g.getWorldPosition(_mvH);const had=!!s_.stP,ox=had?s_.stP.x:0,oy=had?s_.stP.y:0,oz=had?s_.stP.z:0;s_.stP=(s_.stP||new THREE.Vector3()).copy(_mvH);if(!had||dt<=0)continue;
     const vx=(_mvH.x-ox)/dt-rigV.x,vy=(_mvH.y-oy)/dt,vz=(_mvH.z-oz)/dt-rigV.z;if(Math.hypot(vx,vy,vz)>3.6)stripTry(ME,_mvH.x,_mvH.y,_mvH.z,vx,vz)}}
+  if(!c&&G.mode==='match'){const u=ALL.find(p=>p.isUser);if(u&&u!==carrier())rushHands(dt,hp,(k,s)=>{if(rushMove(u,k))buzz(s||'both',0.5,60)})}
   if(!c||(c===QB&&qbHasBall()&&!G.qbRun&&G.mode!=='tut'))return;// moves are for running with it, not standing in the pocket
   // juke: your head darts sideways fast
   if(MV.jcd<=0&&Math.abs(MV.lat)>1.15){MV.jcd=0.9;MV.jukeT=0.45;jukeAt(c,hp)}
@@ -8391,6 +8422,7 @@ function demoAI(dt){
 function demoRead(nd){
   if(G.jail&&G.t<3.1&&QB.ai&&!G.aiRun){QB.readR=P[PLAYS[G.pi].prog[G.t<1.9?0:1]]||null;return}/* staring downfield, never sees the rusher */
   if(DU.on){duelRead();return}
+  if(QB.ai&&protHold()){QB.readR=P[PLAYS[G.pi].prog[G.t<2?0:1]]||QB.readR;return}
   const pl=PLAYS[G.pi],t=G.t+(G.hotR?0.8:0),prog=pl.prog.map(r=>P[r]).filter(r=>r&&(r.job==='route'||r.job==='check'));
   const togo=G.firstY-G.los,need=G.down>=3?togo:0;
   // screens and trick plays are built around one man: get it to him as soon as he's turned around, unless he's smothered
@@ -9187,7 +9219,7 @@ function netPoses(){const P={},now=performance.now();for(const nr in NM.in){cons
 function netPoseIn(nr,R){const pe=mpAvatar(nr);if(!peerPush(pe,R))return;pe.rx=R;pe.rxAt=G.now}
 /* how hard a real player is being blocked, sent to their own headset so their running slows the same way the room maker's does */
 function netEngSync(){for(const p of[...O,...D]){if(!p||!p.net)continue;let k=1;const e=p.eng;
-    if(G.state==='live'&&e){if(e.d===p){let r=0.5;try{r=shedPow(p)/(blkPow(e.b)*(e.n>1?1.6:1))}catch(er){}k=clamp(0.45+r*0.25,0.45,0.8)}else k=0.7}
+    if(G.state==='live'&&e){if(e.d===p){let r=0.5;try{r=shedPow(p)/(blkPow(e.b)*(e.n>1?1.6:1))}catch(er){}k=clamp(0.45+r*0.25,0.45,0.8)*(qbHasBall()&&!G.qbRun&&!G.runPlay&&netHd(p.net)?0.55:1)}else k=0.7}
     const q=Math.round(k*20)/20;if(p.engS!==q){p.engS=q;mpSend({t:'eng',to:p.net,k:q})}}}
 function pfModel(pf,home){const K=teamKit(home!==false&&home!=='#2f6fd6'&&home!==NMTC.blue),tm=K.jersey===('#f4f4f4')?K.trim:K.jersey;const b={name:pf.n,num:pf.num??12,hand:'right',look:Object.assign({},PROF.look||{},pf.look&&typeof pf.look==='object'?pf.look:{}),equip:pf.equip||{},player:pf.player||{pos:'WR',arch:'',body:'bal',xp:0}};
   {const pp=b.player=Object.assign({},b.player);if(!POSDEF[pp.pos])pp.pos='WR';if(!POSDEF[pp.pos].arch[pp.arch])pp.arch=Object.keys(POSDEF[pp.pos].arch)[0];if(!BODY[pp.body])pp.body='bal'}
@@ -9621,6 +9653,7 @@ function slapAITick(dt){if(!xrOn||G.mode!=='match'||G.state==='live'||(NET.match
 function netMove(from,d){const p=QB.net===from?QB:[...O,...D].find(q=>q.net===from);if(!p)return;const c=carrier();
   if(d.k==='truck')p.trkT=G.now;
   else if(d.k==='juke'&&c===p&&!(p.jkCd>G.now)){p.jkCd=G.now+0.9;jukeAt(p,{x:p.x,z:p.z})}
+  else if(d.k==='swim'||d.k==='shove'){if(c!==p)rushMove(p,d.k)}
   else if(d.k==='stiff'&&c===p&&!(p.saCd>G.now)&&d.h&&d.v){if(stiffAt(p,d.h[0],d.h[2],d.v[0],d.v[1]))p.saCd=G.now+1.2}
   else if(d.k==='swing'&&d.h&&d.v)stripTry(p,d.h[0],d.h[1],d.h[2],d.v[0],d.v[1])}
 // on a client: spot those same moves on your own body and send them to the room maker
@@ -9630,7 +9663,7 @@ function netClientMoves(dt){if(dt<=0)return;const h=headPos();NMV.jcd-=dt;NMV.sc
   const dip=NMV.base-h.y;if(dip>0.14&&dip<0.5&&!NMV.dip&&NM.iCarry){NMV.dip=true;NMV.dipT=G.now;mpSend({t:'mv',k:'truck'})}if(dip<0.08||(NMV.dip&&G.now-NMV.dipT>0.7))NMV.dip=false;
   headFwd(_mvF);_mvF.y=0;_mvF.normalize();_mvR.set(-_mvF.z,0,_mvF.x);
   if(NMV.hp){const vx=(h.x-NMV.hp.x)/dt-rigV.x,vz=(h.z-NMV.hp.z)/dt-rigV.z;NMV.lat=lerp(NMV.lat,vx*_mvR.x+vz*_mvR.z,Math.min(1,dt*20));if(NMV.jcd<=0&&Math.abs(NMV.lat)>1.15&&NM.iCarry){NMV.jcd=0.9;mpSend({t:'mv',k:'juke'})}}
-  NMV.hp=(NMV.hp||new THREE.Vector3()).copy(h);
+  NMV.hp=(NMV.hp||new THREE.Vector3()).copy(h);if(!NM.iCarry)rushHands(dt,NMV.hp,k=>mpSend({t:'mv',k}));
   ctrls.forEach((c,i)=>{if(!c.src)return;c.g.getWorldPosition(_mvH);const o=NMV.hands[i];NMV.hands[i]=_mvH.clone();if(!o)return;
     const vx=(_mvH.x-o.x)/dt-rigV.x,vy=(_mvH.y-o.y)/dt,vz=(_mvH.z-o.z)/dt-rigV.z,hs=Math.hypot(vx,vz),ex=_mvH.x-h.x,ez=_mvH.z-h.z,ext=Math.hypot(ex,ez),rad=ext>0?(vx*ex+vz*ez)/ext:0;
     const H=[Math.round(_mvH.x*1000)/1000,Math.round(_mvH.y*1000)/1000,Math.round(_mvH.z*1000)/1000],V=[Math.round(vx*100)/100,Math.round(vz*100)/100];
@@ -12381,7 +12414,7 @@ const skillOn=()=>isSkill()&&G.mode==='match'&&!S.demo;
 const defOn=()=>!DU.on&&!NET.match&&!!PROF.player&&POSDEF[PROF.player.pos]?.side==='D'&&G.mode==='match'&&!S.demo;
 const userRole=()=>PROF.player&&POSDEF[PROF.player.pos].side==='D'?POSDEF[PROF.player.pos].role:'MLB';
 function engK(){if(NET.match&&NET.client)return NM.engK??1;if(G.state!=='live')return 1;const u=(typeof ME!=='undefined'&&ME&&ME.eng)?ME:(USR&&USR.eng?USR:null);if(!u)return 1;const e=u.eng;
-  if(e.d===u){const r=shedPow(u)/(blkPow(e.b)*(e.n>1?1.6:1));return clamp(0.45+r*0.25,0.45,0.8)}return 0.7}// you're the blocker: you move with your man
+  if(e.d===u){const r=shedPow(u)/(blkPow(e.b)*(e.n>1?1.6:1));return clamp(0.45+r*0.25,0.45,0.8)*(qbHasBall()&&!G.qbRun&&!G.runPlay?0.55:1)}return 0.7}// you're the blocker: you move with your man
 const myTeam=()=>(NET.match&&NET.client&&NM.mine&&NM.mine.team)||MATCH.teams[mpMe()]||'red';/* stamina: sprinting (anything faster than a jog) drains it, slowing down or standing refills it, so back-to-back deep routes add up.
    Your STA rating sets how many seconds of full sprint you get (about 7 at 70, 11 at 90). Below 30% your top speed drops, down to 80% when empty */
 const STAM={v:1,sp:0,lp:null,warn:false,dt:0};
