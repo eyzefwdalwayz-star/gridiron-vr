@@ -91,7 +91,7 @@ function readSettings(){S.cosOff=!$('sCos').checked;
 }
 const fmtSnap=v=>v===0?'Off':v.toFixed(1)+'×',fmtAng=v=>(v>0?'+':'')+v+'°';
 function throwUI(){$('vAssist').textContent=(+$('sAssist').value).toFixed(2)+'×';$('vWSnap').textContent=fmtSnap(+$('sWSnap').value);$('vWAng').textContent=fmtAng(+$('sWAng').value)}
-function saveThrow(){try{localStorage.setItem('gvr_throw',JSON.stringify({a:$('sAssist').value,s:$('sWSnap').value,w:$('sWAng').value,t:$('sTurn').value,v:$('sVenue').value,x:$('sWx').value,pr:$('sPrec').value,g:$('sVig').value,st:$('sSeat').checked,m:$('sMic').value,he:$('sHear').checked,h:$('sHand').value,pm:$('sPerfM').checked,td:$('sTod').value,hl:$('sHL').checked,nm:$('sNames').checked,cs:$('sCos').checked,q:$('sGfx').value,ms:S.menuSz||'l',co:!!S.crowdOff,cn:!!S.crowdSndOff}))}catch(e){}}
+function saveThrow(){try{localStorage.setItem('gvr_throw',JSON.stringify({a:$('sAssist').value,s:$('sWSnap').value,w:$('sWAng').value,t:$('sTurn').value,v:$('sVenue').value,x:$('sWx').value,pr:$('sPrec').value,g:$('sVig').value,st:$('sSeat').checked,m:$('sMic').value,he:$('sHear').checked,h:$('sHand').value,pm:$('sPerfM').checked,td:$('sTod').value,hl:$('sHL').checked,nm:$('sNames').checked,cs:$('sCos').checked,q:$('sGfx').value,ms:S.menuSz||'l',co:!!S.crowdOff,cn:!!S.crowdSndOff,df:$('sDiff').value,ql:$('sQ').value,tn:$('sHome').value,tc:$('sColor').value}))}catch(e){}}
 try{const t=JSON.parse(localStorage.getItem('gvr_throw')||'null');setTimeout(()=>{try{if(!localStorage.getItem('gvr_wang2')){localStorage.setItem('gvr_wang2','1');saveThrow()}}catch(e){}},0);S.menuSz=t&&t.ms||'l';S.crowdOff=!!(t&&t.co);S.crowdSndOff=!!(t&&t.cn);$('sGfx').value=t&&t.q?t.q:/Quest 2|Quest2/i.test(navigator.userAgent)?'perf':'auto';if(t){$('sAssist').value=t.a;$('sWSnap').value=t.s;$('sWAng').value=localStorage.getItem('gvr_wang2')?t.w:Math.max(-15,Math.min(15,(+t.w||0)-12));if(t.t)$('sTurn').value=t.t==='snap'?'snap30':t.t;if(t.g!=null)$('sVig').value=t.g;if(t.st!=null)$('sSeat').checked=t.st;if(t.m)$('sMic').value=t.m;if(t.he!=null)$('sHear').checked=t.he;if(t.h)$('sHand').value=t.h;if(t.pm!=null)$('sPerfM').checked=t.pm;if(t.td)$('sTod').value=t.td;if(t.hl!=null)$('sHL').checked=t.hl;if(t.nm!=null)$('sNames').checked=t.nm;if(t.cs!=null)$('sCos').checked=t.cs;if(t.v)$('sVenue').value=t.v;if(t.x){if(t.x==='rain'||t.x==='snow'){$('sWx').value='day';$('sPrec').value=t.x}else $('sWx').value=t.x}if(t.pr)$('sPrec').value=t.pr}}catch(e){}
 for(const id of['sVenue','sWx','sPrec','sTurn','sVig','sSeat','sMic','sHear','sHand','sPerfM','sTod','sHL','sNames','sCos','sGfx'])$(id).addEventListener('change',()=>{saveThrow();readSettingsLite();if(id==='sCos')cosRefresh()});
 function cosRefresh(){try{if(VRB.o){applyProf(VRB.o,true);VRB.dirty=true}if(SELFA)SELFA.key=null}catch(e){}}
@@ -4068,7 +4068,7 @@ VM.mesh=new THREE.Mesh(new THREE.PlaneGeometry(VM.W,VM.H),new THREE.MeshBasicMat
 VM.dot=new THREE.Mesh(new THREE.CircleGeometry(0.011,16),new THREE.MeshBasicMaterial({color:0xf2c230,depthTest:false,toneMapped:false}));VM.dot.renderOrder=42;VM.dot.visible=false;
 {const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]);
   for(const s_ of ctrls){s_.laser=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xf2c230,transparent:true,opacity:0.85,depthTest:false}));s_.laser.renderOrder=42;s_.laser.visible=false;s_.c.add(s_.laser)}}
-const VX0=80,VX1=944;let VY0=150,VRH=112;const vmFit=n=>{if(VM.page==='x:maps'){VY0=168;VRH=228}else if(VM.page&&VM.page.startsWith('x:')){VY0=176;VRH=Math.min(92,Math.floor(900/Math.max(1,n)))}else if(VM.page==='home'){VY0=196;VRH=Math.min(86,Math.floor(860/Math.max(1,n)))}else if(gmMain()){const top=(NET.match&&NET.pub?318:268)+Math.max(1,gmLeaders().length)*60+24;VY0=top;VRH=Math.min(84,Math.floor((1050-top)/Math.max(1,n)))}else{VY0=150;VRH=Math.min(112,Math.floor(930/Math.max(1,n)))}};
+const VX0=80,VX1=944;let VY0=150,VRH=112;let vmTops=null;const vmTop=i=>vmTops?vmTops[i]:VY0+i*VRH,vmHt=i=>vmTops?vmTops[i+1]-vmTops[i]:VRH;const vmFit=(n,rows)=>{vmTops=null;if(rows&&rows.some(r=>r.h)){VY0=VM.page==='x:post'?124:158;VRH=92;vmTops=[VY0];for(const r of rows)vmTops.push(vmTops[vmTops.length-1]+(r.h||92));return}if(VM.page==='x:maps'){VY0=168;VRH=228}else if(VM.page&&VM.page.startsWith('x:')){VY0=176;VRH=Math.min(92,Math.floor(900/Math.max(1,n)))}else if(VM.page==='home'){VY0=196;VRH=Math.min(86,Math.floor(860/Math.max(1,n)))}else if(gmMain()){const top=(NET.match&&NET.pub?318:268)+Math.max(1,gmLeaders().length)*60+24;VY0=top;VRH=Math.min(84,Math.floor((1050-top)/Math.max(1,n)))}else{VY0=150;VRH=Math.min(112,Math.floor(930/Math.max(1,n)))}};
 const VMSEL={venue:['pro','dome','college','hs','indoor','roof','cage','backyard','beach'],venueN:{pro:'Gridlock Stadium',dome:'Gridlock Dome',college:'University Stadium',hs:'Friday Night Lights',indoor:'Practice Facility',roof:'Rooftop Field',cage:'Street Cage',backyard:'Backyard',beach:'Beach'},diffN:['Rookie','Pro','All-Pro','Legend']};
 function vmMainRows(){const pl=PROF.player,n=(PROF.builds||[]).filter(Boolean).length,t=pl?tourCur():null;
   return[{k:'camera',label:CAMH.on?'Put the camera away':'Camera · photos and video'},{k:'rec',label:RCD.on?`Stop recording · ${fmtT(RCD.t)}`:'Record gameplay'},{k:'cal',label:'Recalibrate height and arms'},{k:'play',label:pl?'Play a match':'Play a match · make your build first  ›'},
@@ -4154,16 +4154,19 @@ function vmDrawRoom(){const x=VM.ctx,rows=vmRows(),_f=vmFit(rows.length),host=mp
     if(/›\s*$/.test(r.label)){x.textAlign='right';x.fillStyle=GOLD;x.fillText('›',944,cy)}x.textBaseline='alphabetic'});
   x.textAlign='center';x.fillStyle='#6f8577';x.font='500 20px Barlow, Arial, sans-serif';x.fillText('Point + trigger to choose  ·  Y / B to close  ·  the game keeps going',512,1074);
   VM.tex.needsUpdate=true}
-function vmDraw(){if(VM.page&&VM.page.startsWith('x:')){if(VM.mesh.material.map!==VM.tex){VM.mesh.material.map=VM.tex;VM.mesh.material.needsUpdate=true}{const K=msK();if(VM.mesh.scale.x!==K||VM.mesh.scale.y!==K){VM.mesh.scale.set(K,K,K);gmSync()}}return vmDrawX()}if(VM.page==='home')return vmDrawHome();if(VM.mesh.material.map!==VM.tex){VM.mesh.material.map=VM.tex;VM.mesh.material.needsUpdate=true}{const K=msK();if(VM.mesh.scale.x!==K||VM.mesh.scale.y!==K){VM.mesh.scale.set(K,K,K);gmSync()}}if(gmMain())return vmDrawGame();if(NET.on&&VM.page!=='set')return vmDrawRoom();const x=VM.ctx,rows=vmRows();vmFit(rows.length);x.clearRect(0,0,1024,1100);x.fillStyle='rgba(8,18,12,.92)';x.beginPath();x.roundRect(6,6,1012,1088,30);x.fill();
-  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.stroke();x.textAlign='center';x.fillStyle='#f2f3f5';x.font='bold 64px Oswald, Impact, sans-serif';const mm=isPractice()&&VM.page!=='set'&&!NET.on,rm=NET.on&&VM.page!=='set';x.fillText(rm?(NET.match?'MATCH MENU':'ROOM '+(NET.code||'')):mm?'MAIN MENU':VM.page==='set'?'SETTINGS':'PAUSED',512,92);
-  x.font='500 22px Barlow, Arial, sans-serif';x.fillStyle='#9fb3a6';x.fillText(rm?'Point + trigger  ·  Y / B to close  ·  the game keeps going':mm?'Point + trigger to choose  ·  Y / B to go back to practice':'Point + trigger  ·  or stick + A  ·  Y / B to resume',512,128);
+function vmDraw(){if(VM.page&&VM.page.startsWith('x:')){if(VM.mesh.material.map!==VM.tex){VM.mesh.material.map=VM.tex;VM.mesh.material.needsUpdate=true}{const K=msK();if(VM.mesh.scale.x!==K||VM.mesh.scale.y!==K){VM.mesh.scale.set(K,K,K);gmSync()}}return vmDrawX()}if(VM.page==='home')return vmDrawHome();if(VM.mesh.material.map!==VM.tex){VM.mesh.material.map=VM.tex;VM.mesh.material.needsUpdate=true}{const K=msK();if(VM.mesh.scale.x!==K||VM.mesh.scale.y!==K){VM.mesh.scale.set(K,K,K);gmSync()}}if(gmMain())return vmDrawGame();if(NET.on&&VM.page!=='set')return vmDrawRoom();const x=VM.ctx,rows=vmRows();vmFit(rows.length);gmBg(x,1024,1100);
+  const mm=isPractice()&&VM.page!=='set'&&!NET.on;x.textAlign='left';x.fillStyle='#f2f3f5';x.font='800 58px Oswald, Impact, sans-serif';x.letterSpacing='4px';x.fillText(mm?'MAIN MENU':VM.page==='set'?'SETTINGS':'PAUSED',VX0,92);x.letterSpacing='0px';
+  x.font='500 21px Barlow, Arial, sans-serif';x.fillStyle='#8b919b';x.fillText(VM.page==='set'?'Point + trigger to change  ·  saved right away':mm?'Point + trigger to choose  ·  Y / B to go back to practice':'Point + trigger  ·  Y / B to resume',VX0,128);
   rows.forEach((r,i)=>{const y=VY0+i*VRH,hi=i===VM.hover||i===VM.sel;
     if(r.tabs){const n=r.btns.length,bw=(VX1-VX0)/n;r.btns.forEach((b,j)=>{const X=VX0+j*bw+5,W=bw-10,on_=b.cur,hv=hi&&VM.hb===j;x.fillStyle=on_?'#f2f3f5':hv?'rgba(91,152,255,.28)':'rgba(255,255,255,.07)';x.beginPath();x.roundRect(X,y+14,W,VRH-28,16);x.fill();
         if(hv&&!on_){x.strokeStyle='#5b98ff';x.lineWidth=3;x.stroke()}x.textAlign='center';x.fillStyle=on_?'#0c1410':'#f4f1e8';x.font='700 32px Barlow, Arial, sans-serif';x.fillText(b.label,X+W/2,y+VRH/2+11)});return}
     if(r.info){x.textAlign='center';x.fillStyle='#8f9a93';x.font='500 28px Barlow, Arial, sans-serif';x.fillText(r.info,512,y+VRH/2+10);return}
-    if(hi&&!r.off){x.fillStyle='rgba(91,152,255,.22)';x.beginPath();x.roundRect(40,y+6,944,VRH-12,18);x.fill();x.strokeStyle='#5b98ff';x.lineWidth=3;x.stroke()}/* the row you're on is plain to see */
-    x.fillStyle=r.off?'#5f6d64':'#f4f1e8';x.font='600 38px Barlow, Arial, sans-serif';
-    if(r.min==null){x.textAlign='center';x.fillText(r.label,512,y+VRH/2+13);return}
+    {const go=r.k==='resume';x.fillStyle=go?(hi?'#ffd24a':'#f2c230'):hi&&!r.off?'rgba(91,152,255,.22)':'rgba(255,255,255,.05)';x.beginPath();x.roundRect(VX0-24,y+5,VX1-VX0+48,VRH-10,16);x.fill();if(hi&&!r.off&&!go){x.strokeStyle='#5b98ff';x.lineWidth=3;x.stroke()}/* the row you're on is plain to see */
+      if(go){x.textAlign='center';x.fillStyle='#15161a';x.font='800 46px Oswald, Impact, sans-serif';x.fillText('RESUME',512,y+VRH/2+17);return}}
+    x.fillStyle=r.off?'#5f656e':'#f4f5f7';x.font='600 34px Barlow, Arial, sans-serif';
+    if(r.min==null){const m_=/^([^:]+): (.*?)(\s*›)?$/.exec(r.label);x.textAlign='left';x.fillText(m_?m_[1]:r.label.replace(/\s*›$/,''),VX0,y+VRH/2+12);
+      if(m_){const v_=m_[2],on_=/^On\b/.test(v_),of_=/^(Off|Muted)\b/.test(v_);x.font='700 28px Barlow, Arial, sans-serif';const w_=Math.min(460,x.measureText(v_).width+44);x.fillStyle=on_?'rgba(61,220,132,.2)':'rgba(255,255,255,.08)';x.beginPath();x.roundRect(VX1-w_,y+VRH/2-27,w_,54,12);x.fill();x.textAlign='center';x.fillStyle=on_?'#5fe39b':of_?'#9aa1ab':'#f4f5f7';x.fillText(v_,VX1-w_/2,y+VRH/2+10,w_-24)}
+      else if(/›\s*$/.test(r.label)){x.textAlign='right';x.fillStyle='#8b919b';x.fillText('›',VX1,y+VRH/2+12)}return}
     const v=S[r.k];x.textAlign='left';x.fillText(r.label,VX0,y+44);x.textAlign='right';x.fillStyle='#a3aab5';x.fillText(r.fmt(v),VX1,y+44);
     const f=(v-r.min)/(r.max-r.min);x.fillStyle='#2c3a31';x.beginPath();x.roundRect(VX0,y+68,VX1-VX0,14,7);x.fill();x.fillStyle='#e8ebef';x.beginPath();x.roundRect(VX0,y+68,(VX1-VX0)*f,14,7);x.fill();
     x.beginPath();x.arc(VX0+(VX1-VX0)*f,y+75,17,0,7);x.fill()});
@@ -4394,20 +4397,21 @@ function pbxPlay(res){if(!G.pbx)G.pbx={};const tm=G.poss,dt=tm==='home'?'away':'
 // ---------- VR home: the same three panels as in a match. Your player on the left, what to play in the middle, your friends on the right.
 // The full menus (store, MyPlayer editor, lobby browser) are one tap away as "All menus".
 function homeRows(){const pl=PROF.player,t=pl?tourCur():null,inL=isHome();
-  return[{k:'play',label:pl?'Play a match':'Play a match · make your build first',hero:true},
+  return[{k:'play',label:pl?'Play now':'Play now · pick a position',hero:true},{k:'h_where',label:VMSEL.venueN[$('sVenue').value]||'Stadium'},
     {k:'h_lobbies',label:'Public lobbies'},{k:'h_friend',label:'Private lobbies'},
     {k:'tour',label:t?`Tournament · ${STAGEN[t.res.length]}`:'Tournament',off:!pl},
-    {k:inL?'h_practice':'h_resume',label:inL?'Practice field':'Back to practice'},
+    {k:'h_mp',label:'MyPlayer'},
     {k:TUT.plaza&&G.mode==='tut'?'h_field':'h_plaza',label:TUT.plaza&&G.mode==='tut'?'Home field':'Football Plaza'},
+    {k:inL?'h_practice':'h_resume',label:inL?'Practice field':'Back to practice'},
     ...(inL&&pzRoomOn()?[{k:'h_party',label:ptyIn()?`Party · ${PTY.mem.length}`:PTY.inv.length?`Party · ${PTY.inv.length} invite${PTY.inv.length>1?'s':''}`:'Party'}]:[]),...(inL&&TUT.plaza?[{k:'h_challenges',label:'Plaza challenges'}]:[]),
-    {k:'h_mp',label:'MyPlayer'},{k:'h_boards',label:'Leaderboards'},{k:'h_social',label:(CONN.inb?.in?.length)?`Friends · ${CONN.inb.in.length}`:'Friends'},
-    {k:'h_replays',label:'Replays'},{k:'h_tasks',label:'Daily tasks'},{k:'h_learn',label:'Learn football'},
+    {k:'h_boards',label:'Leaderboards'},{k:'h_social',label:(CONN.inb?.in?.length)?`Friends · ${CONN.inb.in.length}`:'Friends'},
+    {k:'h_replays',label:'Replays'},{k:'h_tasks',label:'Daily tasks'},{k:'h_learn',label:'Learn football'},...(CAL.hand?[]:[{k:'cal',label:'Set your height'}]),
     {k:'set',label:'Settings'},{k:'exit',label:'Exit VR'}]}
 // ---------- native menu pages (everything the old big screen did, now inside the three-panel menu)
 // a row: {label, val (right side), sw (colour swatch), fn (trigger), alt(dir) (stick left/right or the ‹ › buttons), btns:[{label,fn,on,off}], info (a line of text), off}
 function vmGo(name,fromHome){if(!xrOn)return;if(name==='lob')setTimeout(()=>{try{pkBrowse()}catch(e){}},0);if(name==='rp')VM.rpL=null;if(name==='lb')LB.cat=LB.cat||'wins';if(!VM.open){VM.root='home';VM.want='x:'+name;VM.pstack=fromHome?['home']:[];G.paused=true;vmShow(true);return}
   VM.pstack=VM.pstack||[];if(VM.page!=='x:'+name)VM.pstack.push(VM.page);VM.page='x:'+name;VM.xo=0;VM.sel=0;VM.hover=-1;VM.scroll=0;vmDraw();uiSnd('open')}
-function vmBack(){const pg=(VM.pstack||[]).pop()||'home';VM.page=pg;VM.xo=0;VM.sel=0;VM.hover=-1;if(pg==='home')VM.root='home';uiSnd('back');vmDraw()}
+function vmBack(){if(VM.page==='x:post'){menusOut();return}const pg=(VM.pstack||[]).pop()||'home';VM.page=pg;VM.xo=0;VM.sel=0;VM.hover=-1;if(pg==='home')VM.root='home';uiSnd('back');vmDraw()}
 const cyc=(arr,cur,d)=>arr[(arr.indexOf(cur)+d+arr.length*8)%arr.length];
 const pick=(label,val,set,arr,cur,names,sw)=>({label,val,sw,fn:()=>set(cyc(arr,cur,1)),alt:d=>set(cyc(arr,cur,d)),btns3:true});
 function mpSaved(){if(PROF.player)PROF.builds[PROF.slot]=bSnap();profSave();try{mpModel()}catch(e){}try{PRT.cache={}}catch(e){}}
@@ -4445,8 +4449,8 @@ const XPG={
         {label:'Clear',off:!f,fn:()=>{if(!f)return;F[i]=null;profSave();uiSnd('back')}}]})}
     return rows},
   maps(){const f=VM.mapsFor||'set',cur=f==='fr'?(NET.venue||'pro'):$('sVenue').value,V=VMSEL.venue,rows=[];
-    for(let i=0;i<V.length;i+=3)rows.push({pics:true,btns:V.slice(i,i+3).map(v=>({label:VMSEL.venueN[v],art:MAPART[v],cur:v===cur,sub:{indoor:'No crowd',roof:'3v3 to 5v5',cage:'1v1 to 2v2',backyard:'1v1 to 2v2',beach:'1v1 to 2v2'}[v]||'',fn:()=>mapPick(v)}))});
-    rows.push({btns:[...[0,1,2,3].map(d=>({label:VMSEL.diffN[d],cur:+$('sDiff').value===d,fn:()=>{$('sDiff').value=String(d);saveThrow()}})),{label:FLAGON?'Flag ✓':'Flag',cur:FLAGON,fn:()=>{FLAGON=!FLAGON;try{localStorage.setItem('gl_flag',FLAGON?'1':'0')}catch(e){}}}],diff:true});return rows},
+    for(let i=0;i<V.length;i+=3)rows.push({pics:true,h:206,btns:V.slice(i,i+3).map(v=>({label:VMSEL.venueN[v],art:MAPART[v],cur:v===cur,sub:{indoor:'No crowd',roof:'3v3 to 5v5',cage:'1v1 to 2v2',backyard:'1v1 to 2v2',beach:'1v1 to 2v2'}[v]||'',fn:()=>mapPick(v)}))});
+    rows.push({btns:[...[0,1,2,3].map(d=>({label:VMSEL.diffN[d],cur:+$('sDiff').value===d,fn:()=>{$('sDiff').value=String(d);saveThrow()}})),{label:FLAGON?'Flag ✓':'Flag',cur:FLAGON,fn:()=>{FLAGON=!FLAGON;try{localStorage.setItem('gl_flag',FLAGON?'1':'0')}catch(e){}}}],diff:true,h:146});return rows},
   look(){const L=PROF.look,set=(k,v)=>{L[k]=v;mpSaved()};
     return[pick('Skin tone','',v=>set('skin',v),SKIN,L.skin,null,L.skin),pick('Hairstyle',(HSTN[L.hstyle]||L.hstyle)+'',v=>set('hstyle',v),Object.keys(HSTN),L.hstyle),
       pick('Hair colour','',v=>set('hair',v),HAIRC,L.hair,null,L.hair),pick('Facial hair',L.beard?'Beard':'Clean-shaven',v=>set('beard',v),[false,true],!!L.beard)]},
@@ -4510,19 +4514,20 @@ const XTTL={get car(){try{return window.CUI.title()||'CAREER'}catch(e){return'CA
 function xRows(){const name=VM.page.slice(2),all=(XPG[name]?XPG[name]():[]).filter(Boolean),PER=10;VM.xo=VM.xo||0;let rows=all;
   if(all.length>PER+1){const o=Math.min(VM.xo,Math.max(0,all.length-PER));rows=all.slice(o,o+PER);if(o>0)rows.unshift({label:'▲  More above',fn:()=>{VM.xo=Math.max(0,o-PER)}});if(o+PER<all.length)rows.push({label:'▼  More below',fn:()=>{VM.xo=o+PER}})}
   for(const r of rows){if(r.info&&!r.fn)r.off=true;if(r.btns3&&!r.btns){const f=r.fn,a=r.alt;r.btns=[{label:'‹',fn:()=>a(-1)},{label:r.label,mid:true,fn:()=>a(1)},{label:'›',fn:()=>a(1)}]}}
-  rows.push({label:'‹  Back',fn:()=>vmBack(),back:true});return rows}
-function vmDrawX(){const x=VM.ctx,rows=vmRows(),name=VM.page.slice(2);vmFit(rows.length);gmBg(x,1024,1100);
+  if(name!=='post')rows.push({label:'‹  Back',fn:()=>vmBack(),back:true});return rows}
+function vmDrawX(){const x=VM.ctx,rows=vmRows(),name=VM.page.slice(2);vmFit(rows.length,rows);gmBg(x,1024,1100);
   x.textAlign='left';x.fillStyle='#f2f3f5';x.font='800 58px Oswald, Impact, sans-serif';x.letterSpacing='4px';x.fillText(XTTL[name]||'',VX0,96);x.letterSpacing='0px';
-  x.font='500 21px Barlow, Arial, sans-serif';x.fillStyle='#8b919b';x.fillText('Point + trigger  ·  thumbstick left / right to change  ·  B to go back',VX0,136);
-  rows.forEach((r,i)=>{const y=VY0+i*VRH,h=VRH-10,hi=(i===VM.hover||i===VM.sel)&&!r.off;
+  x.font='500 21px Barlow, Arial, sans-serif';x.fillStyle='#8b919b';if(name!=='post')x.fillText(name==='first'?'One tap and you are on the field. Change it any time in MyPlayer.':'Point + trigger  ·  thumbstick left / right to change  ·  B to go back',VX0,136);
+  rows.forEach((r,i)=>{const y=vmTop(i),h=vmHt(i)-10,hi=(i===VM.hover||i===VM.sel)&&!r.off;if(r.draw){r.draw(x,VX0,y,VX1-VX0,h);return}
     if(r.info){x.textAlign='left';x.fillStyle=r.big?'#f5c542':'#c9ced6';x.font=r.big?'800 52px Oswald, Impact, sans-serif':'500 28px Barlow, Arial, sans-serif';if(r.big)x.letterSpacing='10px';x.fillText(r.info,VX0,y+h/2+(r.big?18:10),VX1-VX0-(r.val?160:0));x.letterSpacing='0px';
       if(r.val){x.textAlign='right';x.fillStyle='#f4f5f7';x.font='700 30px Barlow, Arial, sans-serif';x.fillText(r.val,VX1,y+h/2+10)}
       if(r.bar!=null){x.fillStyle='rgba(255,255,255,.08)';x.fillRect(VX0,y+h-8,VX1-VX0-120,6);x.fillStyle='#5b98ff';x.fillRect(VX0,y+h-8,(VX1-VX0-120)*Math.min(1,r.bar),6)}return}
-    if(r.pics){const n=r.btns.length,bw=(VX1-VX0+48)/3;r.btns.forEach((b,j)=>{const X=VX0-24+j*bw+6,W=bw-12,IH=Math.round(W*9/16),Y=y+4,im=cssImg(b.art);
-        x.save();x.beginPath();x.roundRect(X,Y,W,IH,12);x.clip();x.fillStyle='#16181d';x.fillRect(X,Y,W,IH);if(!(im&&cover(x,im,X,Y,W,IH))){x.fillStyle='#22262d';x.fillRect(X,Y,W,IH)}x.restore();
-        x.lineWidth=b.cur?5:1.5;x.strokeStyle=b.cur?'#f2c230':'rgba(255,255,255,.14)';x.beginPath();x.roundRect(X,Y,W,IH,12);x.stroke();
-        x.textAlign='left';x.fillStyle=b.cur?'#f2c230':'#f4f5f7';x.font='700 25px Barlow, Arial, sans-serif';x.fillText(b.label,X+4,Y+IH+30,W-8);
-        if(b.sub){x.fillStyle='#8b919b';x.font='500 18px Barlow, Arial, sans-serif';x.fillText(b.sub,X+4,Y+IH+52,W-8)}});return}
+    if(r.pics){const n=r.btns.length,bw=(VX1-VX0+48)/3;r.btns.forEach((b,j)=>{const X=VX0-24+j*bw+6,W=bw-12,IH=h-4,Y=y+4,im=cssImg(b.art),hv=hi&&VM.hb===j;
+        x.save();x.beginPath();x.roundRect(X,Y,W,IH,14);x.clip();x.fillStyle='#22262d';x.fillRect(X,Y,W,IH);if(im)cover(x,im,X,Y,W,IH);
+        const g=x.createLinearGradient(0,Y+IH-120,0,Y+IH);g.addColorStop(0,'rgba(6,7,9,0)');g.addColorStop(1,'rgba(6,7,9,.92)');x.fillStyle=g;x.fillRect(X,Y+IH-120,W,120);if(hv){x.fillStyle='rgba(47,123,255,.16)';x.fillRect(X,Y,W,IH)}x.restore();
+        x.lineWidth=hv?5:b.cur?5:1.5;x.strokeStyle=hv?'#5b98ff':b.cur?'#f2c230':'rgba(255,255,255,.14)';x.beginPath();x.roundRect(X,Y,W,IH,14);x.stroke();
+        x.textAlign='left';x.fillStyle=b.cur?'#f2c230':'#fff';x.font='700 28px Oswald, Impact, sans-serif';x.fillText(b.label.toUpperCase(),X+16,Y+IH-(b.sub?40:18),W-28);
+        if(b.sub){x.fillStyle='rgba(255,255,255,.82)';x.font='600 19px Barlow, Arial, sans-serif';x.fillText(b.sub,X+16,Y+IH-15,W-28)}});return}
     if(r.diff){const n=r.btns.length,bw=(VX1-VX0)/n;x.textAlign='left';x.fillStyle='#8b919b';x.font='700 19px Barlow, Arial, sans-serif';x.letterSpacing='4px';x.fillText('DIFFICULTY',VX0,y+40);x.letterSpacing='0px';
       r.btns.forEach((b,j)=>{const X=VX0+j*bw+4,W=bw-8;x.fillStyle=b.cur?'#f2c230':'rgba(91,152,255,.16)';x.beginPath();x.roundRect(X,y+58,W,76,14);x.fill();x.textAlign='center';x.fillStyle=b.cur?'#15161a':'#f4f5f7';x.font='700 30px Barlow, Arial, sans-serif';x.fillText(b.label,X+W/2,y+107,W-16)});return}
     if(r.btns){const n=r.btns.length,bw=(VX1-VX0)/n;if(r.label&&!r.btns3){}
@@ -4543,6 +4548,7 @@ function vmDrawX(){const x=VM.ctx,rows=vmRows(),name=VM.page.slice(2);vmFit(rows
       x.fillStyle='#8b919b';x.font='500 21px Barlow, Arial, sans-serif';x.fillText((A.on?'Online  ·  ':'')+A.sub,tx,cy+26,380);
       if(A.ovr){const tv=String(A.ovr),nm=/^\d+$/.test(tv);x.textAlign='center';x.fillStyle='#f4f5f7';x.font=nm?'800 44px Oswald, Impact, sans-serif':'700 26px Oswald, Impact, sans-serif';x.fillText(tv,VX1-200,cy+(nm?8:6),150);const u=A.unit==null?'OVR':A.unit;if(u){x.fillStyle='#8b919b';x.font='600 15px Barlow, Arial, sans-serif';x.fillText(u,VX1-200,cy+30)}}
       x.textAlign='right';x.fillStyle=A.hot?'#5b98ff':'#8b919b';x.font='700 25px Barlow, Arial, sans-serif';x.fillText(A.st.replace('  ›',' ›'),VX1,cy+9,130);return}
+    if(r.go){x.fillStyle=hi?'#ffd24a':'#f2c230';x.beginPath();x.roundRect(VX0-24,y+4,VX1-VX0+48,h-8,16);x.fill();x.textAlign='center';x.fillStyle='#15161a';x.font='800 52px Oswald, Impact, sans-serif';x.fillText(r.label.toUpperCase(),512,y+h/2+19);return}
     x.textAlign='left';x.fillStyle=r.off?'#5f656e':r.hero?'#f5c542':'#f4f5f7';x.font=`${r.hero?700:600} 32px Barlow, Arial, sans-serif`;if(r.lf)nameDraw(x,r.label,VX0,y+h/2,40,r.lf,480,'left');else x.fillText(r.label,VX0,y+h/2+11,r.val?520:VX1-VX0);
     if(r.sw){x.fillStyle=r.sw;x.beginPath();x.arc(VX1-30,y+h/2,16,0,7);x.fill()}
     if(r.val){x.textAlign='right';x.fillStyle=r.off?'#5f656e':'#a7adb5';x.font='500 26px Barlow, Arial, sans-serif';x.fillText(r.val,VX1-(r.sw?60:0),y+h/2+10,420)}
@@ -4555,17 +4561,17 @@ function homeHub(k){const x=HUBX[k];if(!x){VM.want='home';if(VM.open){VM.page='h
 const HIMG={};
 function cssImg(cls){if(HIMG[cls]!==undefined)return HIMG[cls];HIMG[cls]=null;try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.selectorText&&r.selectorText.split(',').some(s=>s.trim()==='.'+cls)){const m=/url\("?([^")]+)"?\)/.exec(r.style.backgroundImage||'');if(m){const im=new Image();im.onload=()=>{if(VM.open&&(VM.page==='home'||VM.page==='x:maps'))vmDraw()};im.src=new URL(m[1],sh.href||location.href).href;HIMG[cls]=im;return im}}}}}catch(e){}return null}
 function cover(x,im,X,Y,W,H){if(!im||!im.complete||!im.naturalWidth)return false;const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;x.drawImage(im,X+(W-iw)/2,Y+(H-ih)/2,iw,ih);return true}
-const HSUB={h_lobbies:'Join a game with anyone',h_friend:'Private room · share the code',tour:'Win the bracket, climb a tier',h_practice:'Drills, routes, ball machine',h_plaza:'Shops, mini games and everyone online',h_field:'Back to the high school field',h_resume:'Back to your drills',
+const HSUB={h_where:'Tap to change stadium or difficulty',cal:'So your body fits you',h_party:'Play together',h_challenges:'Mini game goals',h_lobbies:'Join a game with anyone',h_friend:'Private room · share the code',tour:'Win the bracket, climb a tier',h_practice:'Drills, routes, ball machine',h_plaza:'Shops, mini games and everyone online',h_field:'Back to the high school field',h_resume:'Back to your drills',
   h_mp:'Look, gear and builds',h_boards:'Top players everywhere',h_social:'Friends and all players',h_replays:'Your saved games',h_tasks:'Daily challenges',h_store:'Gear and looks',h_pass:'Season rewards',h_learn:'How to play'};
 // content layout (scrolls under the fixed header): the big card, four picture cards, then everything else
-const HART={play:'hb-i-play',h_lobbies:'hb-i-park',h_friend:'hb-i-arena',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_resume:'hb-i-learn',h_mp:'hb-i-mp',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome'};
+const HART={play:'hb-i-play',h_lobbies:'hb-i-park',h_friend:'hb-i-arena',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_resume:'hb-i-learn',h_mp:'hb-i-mp',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome',h_party:'lv-backyard',h_challenges:'lv-plaza',h_social:'lv-roof',h_tasks:'lv-college',cal:'lv-indoor'};
 const HTOP=124,HBOT=1060,HCW=1240,HP=44;
 const MAPART={pro:'lv-pro',dome:'lv-dome',college:'lv-college',hs:'lv-hs',indoor:'lv-indoor',roof:'lv-roof',cage:'lv-cage',backyard:'lv-backyard',beach:'lv-beach'};
 // the stadium picker: every venue as a picture. From Play a match it starts the game; from settings or a private lobby it just sets the venue
 function mapPick(v){const f=VM.mapsFor||'set';if(f==='fr'){if(!NET.on)NET.venue=v}else{$('sVenue').value=v;saveThrow()}uiSnd('confirm');
   if(f==='quick'){$('sMode').value='quick';setPause(false);musicOff();switchTo(startGame);return}vmBack()}
-function homeLayout(n){const IW=HCW-HP*2,g=24,w2=(IW-g)/2,w3=(IW-g*2)/3,L=[[HP,0,IW,240],[HP,264,w3,180],[HP+w3+g,264,w3,180],[HP+2*(w3+g),264,w3,180],[HP,468,w2,180],[HP+w2+g,468,w2,180]];let y=708,c=0;
-  for(let i=6;i<n-2;i++){L.push([HP+c*(w3+g),y,w3,176]);c++;if(c===3){c=0;y+=176+g}}if(c)y+=176+g;L.push([HP,y,w2,92],[HP+w2+g,y,w2,92]);return{L,H:y+92+8}}
+function homeLayout(n){const IW=HCW-HP*2,g=24,w2=(IW-g)/2,w3=(IW-g*2)/3,L=[[HP,0,IW-w3-g,240],[HP+2*(w3+g),0,w3,240],[HP,264,w3,180],[HP+w3+g,264,w3,180],[HP+2*(w3+g),264,w3,180],[HP,468,w2,180],[HP+w2+g,468,w2,180]];let y=708,c=0;
+  for(let i=7;i<n-2;i++){L.push([HP+c*(w3+g),y,w3,176]);c++;if(c===3){c=0;y+=176+g}}if(c)y+=176+g;L.push([HP,y,w2,92],[HP+w2+g,y,w2,92]);return{L,H:y+92+8}}
 function vmHomeCv(){if(!VM.cvH){VM.cvH=document.createElement('canvas');VM.ctxH=hiCv(VM.cvH,HCW,1100);VM.texH=hiTex(new THREE.CanvasTexture(VM.cvH));VM.texH.colorSpace=THREE.SRGBColorSpace}}
 function vmDrawHome(){vmHomeCv();const x=VM.ctxH,rows=vmRows(),{L,H:CH}=homeLayout(rows.length);VM.smax=Math.max(0,CH-(HBOT-HTOP));VM.scroll=clamp(VM.scroll||0,0,VM.smax);const sc=VM.scroll;
   if(VM.mesh.material.map!==VM.texH){VM.mesh.material.map=VM.texH;VM.mesh.material.needsUpdate=true}{const K=msK();VM.mesh.scale.set(HCW/1024*K,K,K)}gmSync();
@@ -4573,10 +4579,10 @@ function vmDrawHome(){vmHomeCv();const x=VM.ctxH,rows=vmRows(),{L,H:CH}=homeLayo
   x.textAlign='left';x.fillStyle=UIK.txt;x.font='800 60px Oswald, Impact, sans-serif';x.letterSpacing='8px';x.fillText('GRIDLOCK',HP,92);x.letterSpacing='0px';
   x.textAlign='right';x.fillStyle=UIK.cap;x.font='700 19px Barlow, Arial, sans-serif';x.letterSpacing='6px';x.fillText('7-ON-7 VR FOOTBALL',HCW-HP,84);x.letterSpacing='0px';
   x.save();x.beginPath();x.rect(0,HTOP-6,HCW,HBOT-HTOP+6);x.clip();
-  if(L[6]){gmCap(x,'MORE',HTOP+L[6][1]-24-sc,HP)}
+  if(L[7]){gmCap(x,'MORE',HTOP+L[7][1]-24-sc,HP)}
   rows.forEach((r,i)=>{const B=L[i];if(!B){VM.hits.push(null);return}const[X,Y0,W,H]=B,Y=HTOP+Y0-sc,hi=i===VM.hover||i===VM.sel;
     const vis=Y+H>HTOP-6&&Y<HBOT;VM.hits.push(vis?{x:X,y:Math.max(Y,HTOP),w:W,h:Math.min(Y+H,HBOT)-Math.max(Y,HTOP)}:null);if(!vis)return;
-    const small=H<120,art=small?null:HART[r.k],im=art?cssImg(art):null;
+    const small=H<120,art=small?null:r.k==='h_where'?MAPART[$('sVenue').value]:HART[r.k],im=art?cssImg(art):null;
     x.save();x.beginPath();x.roundRect(X,Y,W,H,UIK.r);x.clip();x.fillStyle='#16181d';x.fillRect(X,Y,W,H);const pic=im&&cover(x,im,X,Y,W,H);
     if(pic){let g=x.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,'rgba(6,7,9,0)');g.addColorStop(0.4,'rgba(6,7,9,.2)');g.addColorStop(1,'rgba(6,7,9,.92)');x.fillStyle=g;x.fillRect(X,Y,W,H);
       g=x.createLinearGradient(X,0,X+W,0);g.addColorStop(0,'rgba(6,7,9,.45)');g.addColorStop(0.6,'rgba(6,7,9,0)');x.fillStyle=g;x.fillRect(X,Y,W,H)}
@@ -4585,7 +4591,7 @@ function vmDrawHome(){vmHomeCv();const x=VM.ctxH,rows=vmRows(),{L,H:CH}=homeLayo
     x.lineWidth=hi&&!r.off?3:1.5;x.strokeStyle=r.hero?(hi?'#ffd24a':'#f2c230'):hi&&!r.off?UIK.acc:'rgba(255,255,255,.10)';x.beginPath();x.roundRect(X,Y,W,H,UIK.r);x.stroke();
     const dim=r.off?'#7a8089':'#ffffff',pad=28;x.textAlign='left';
     if(r.hero){x.fillStyle='#f2c230';x.beginPath();x.roundRect(X+pad,Y+H-148,224,40,10);x.fill();x.fillStyle='#15161a';x.font='800 20px Barlow, Arial, sans-serif';x.letterSpacing='3px';x.fillText('QUICK MATCH',X+pad+20,Y+H-121);x.letterSpacing='0px';
-      x.fillStyle='#fff';x.font='800 88px Oswald, Impact, sans-serif';x.fillText('PLAY A MATCH',X+pad,Y+H-30);x.textAlign='right';x.font='600 23px Barlow, Arial, sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText(`${VMSEL.venueN[$('sVenue').value]||'Stadium'}  ·  ${VMSEL.diffN[+$('sDiff').value]}`,X+W-pad,Y+H-36);return}
+      x.fillStyle='#fff';x.font='800 88px Oswald, Impact, sans-serif';x.fillText('PLAY NOW',X+pad,Y+H-30);x.textAlign='right';x.font='600 23px Barlow, Arial, sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText(!PROF.player?'Pick a position':PROF.mws>1?`${VMSEL.diffN[+$('sDiff').value]}  ·  ${PROF.mws} wins in a row`:VMSEL.diffN[+$('sDiff').value],X+W-pad,Y+H-36);return}
     if(!small){const big=W>560;let fs=big?40:30;const T=(r.k==='tour'&&!r.off?'TOURNAMENT':r.label.toUpperCase()).slice(0,26);x.font=`800 ${fs}px Oswald, Impact, sans-serif`;while(x.measureText(T).width>W-pad*2&&fs>20){fs-=2;x.font=`800 ${fs}px Oswald, Impact, sans-serif`}
       x.fillStyle=dim;x.fillText(T,X+pad,Y+H-(big?54:48));x.fillStyle=r.off?'#7a8089':'rgba(255,255,255,.80)';x.font=`500 ${big?20:18}px Barlow, Arial, sans-serif`;x.fillText(r.off&&r.k==='tour'?'Make a build first':HSUB[r.k]||'',X+pad,Y+H-(big?24:22));return}
     x.textAlign='center';x.fillStyle=r.k==='exit'?'#ff8a80':dim;x.font='700 26px Barlow, Arial, sans-serif';x.fillText(r.label,X+W/2,Y+H/2+9)});
@@ -4646,10 +4652,10 @@ function vmDo(r){if(!r){return}if(r.off){uiSnd('error');return}if(r.fn){uiSnd('c
   else if(r.k==='restart'){setPause(false);if(isTut())switchTo(startTutorial);else restart()}
   else if(r.k==='exit'){setPause(false);renderer.xr.getSession()?.end()}
   else if(r.k==='skip'){setPause(false);tutSkip()}
-  else if(r.k==='menu'){setPause(false);switchTo(()=>{startPractice();setTimeout(vruiOpen,700)})}
+  else if(r.k==='menu'){setPause(false);switchTo(menusHomeVR)}
   else if(r.k==='qvote'){VM.page='qv';VM.sel=0;vmDraw()}else if(r.k==='qvc'){qvCast(r.nr);vmDraw()}
   else if(r.k==='set'){VM.page='set';VM.sel=0;vmDraw()}else if(r.k==='back'){VM.page=VM.root==='home'?'home':'main';VM.sel=0;vmDraw()}
-  else if(r.k==='play'&&PROF.player&&xrOn){VM.mapsFor='quick';vmGo('maps')}
+  else if(r.k==='h_where'){VM.mapsFor='set';vmGo('maps')}
   else if(r.k==='play'||r.k==='tour'){$('sMode').value=r.k==='tour'?'tour':'quick';setPause(false);musicOff();switchTo(startGame)}
   else if(r.k==='tutorial'){setPause(false);switchTo(startTutorial)}
   else if(r.k==='h_party')homeHub('party');else if(r.k==='h_challenges')homeHub('challenges');
@@ -4680,7 +4686,7 @@ function vmStab(s_,key,px,py){const now=VM.clk||0;let S_=s_.vst;
   /* where you were pointing the moment the trigger starts to move, before the pull can dip the controller */
   const tv=s_.src?.gamepad?.buttons?.[0]?.value??(s_.cur?.trig?1:0);if(tv>0.12){if(!s_.pullS||s_.pullS.key!==key)s_.pullS={key,px,py}}else if(tv<0.05)s_.pullS=null;return S_}
 function vmPre(s_){const S_=s_.vst;if(!S_)return null;const P_=s_.pullS;return P_&&P_.key===S_.key?{px:P_.px,py:P_.py}:{px:S_.px,py:S_.py}}
-function vmRowAt(py,n){let ri=Math.floor((py-VY0)/VRH);if(ri<0&&py>VY0-30)ri=0;if(ri>=n&&py<VY0+n*VRH+30)ri=n-1;
+function vmRowAt(py,n){if(vmTops){for(let i=0;i<n;i++)if(py>=vmTops[i]&&py<vmTops[i+1])return i;return -1}let ri=Math.floor((py-VY0)/VRH);if(ri<0&&py>VY0-30)ri=0;if(ri>=n&&py<VY0+n*VRH+30)ri=n-1;
   if(VM.hover>=0&&VM.hover<n){const top=VY0+VM.hover*VRH;if(py>=top-Math.min(18,VRH*0.22)&&py<top+VRH+Math.min(18,VRH*0.22))ri=VM.hover}/* stay on the row you're on until you're clearly into the next */
   return ri>=0&&ri<n?ri:-1}
 function vmHomeAt(px,py){let ri=(VM.hits||[]).findIndex(b=>b&&px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h);
@@ -4694,7 +4700,7 @@ function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(!VM.open){vmShow(true)}
   {const hp=headPos(),f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const to=VM.mesh.position.clone().sub(hp);to.y=0;const dist=to.length();to.normalize();
    if(!VM.drag&&!VM.sd&&(f.dot(to)<0.55||dist>3.2))VM.rc=true;// turned more than ~55° away, or walked off: bring it back in front
    if(VM.rc){vmPlace(false);const k=Math.min(1,dt*6);VM.mesh.position.lerp(VM.tp,k);VM.mesh.quaternion.slerp(VM.tq,k);gmSync();if(VM.mesh.position.distanceTo(VM.tp)<0.02)VM.rc=false}}
-  const _pk=VM.hover+'|'+VM.sel+'|'+VM.page+'|'+(VM.scroll|0)+'|'+VM.hb+'|'+(VM.stab|0);if(NET.on||gmOn()){VM.rt=(VM.rt||0)+dt;if(VM.rt>0.5){VM.rt=0;vmDraw();if(GMP.L&&GMP.L.m.visible){if(GMP.view&&!qvNrs().includes(GMP.view))GMP.view=null;socTouch();if(GMP.kb||GMP.view)gmDrawL();gmDrawR()}}}const rows=vmRows();vmFit(rows.length);let hov=-1,dotSet=false;VM.cd-=dt;
+  const _pk=VM.hover+'|'+VM.sel+'|'+VM.page+'|'+(VM.scroll|0)+'|'+VM.hb+'|'+(VM.stab|0);if(NET.on||gmOn()){VM.rt=(VM.rt||0)+dt;if(VM.rt>0.5){VM.rt=0;vmDraw();if(GMP.L&&GMP.L.m.visible){if(GMP.view&&!qvNrs().includes(GMP.view))GMP.view=null;socTouch();if(GMP.kb||GMP.view)gmDrawL();gmDrawR()}}}const rows=vmRows();vmFit(rows.length,rows);let hov=-1,dotSet=false;VM.cd-=dt;
   if(L_?.pr.b||R_?.pr.b){if(GMP.kb){gmKey('cancel');return}if(VM.page&&VM.page.startsWith('x:')){vmBack();return}setPause(false);return}
   for(const s_ of ctrls){if(!s_.src||!s_.laser)continue;const h=vmRay(s_);
     const trig=s_.src.hand?s_.sel:!!s_.cur.trig,trigP=s_.src.hand?(s_.sel&&!s_.vmSel):!!s_.pr.trig;s_.vmSel=s_.sel;
@@ -4715,7 +4721,7 @@ function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(!VM.open){vmShow(true)}
         const rp=vmRowAt(pp.py,rows.length);if(rp>=0){const r=rows[rp];VM.sel=rp;
           if(r.min!=null&&!r.off){buzz(s_.hand,0.35,28);VM.drag={s:s_,r:rp}}
           else{let bi=-1;if(r.btns){const n=r.btns.length;bi=r.pics?clamp(Math.floor((pp.px-(VX0-24))/((VX1-VX0+48)/n)),0,n-1):clamp(Math.floor((pp.px-VX0)/((VX1-VX0)/n)),0,n-1)}/* picture rows are drawn a little wider */VM.pend={s:s_,ri:rp,bi,page:VM.page,n:rows.length};buzz(s_.hand,0.12,12)}}}
-      if(VM.pend&&VM.pend.s===s_&&!trig){const pd=VM.pend;VM.pend=null;const top=VY0+pd.ri*VRH,still=pd.page===VM.page&&pd.n===rows.length&&st_.py>=top-VRH*0.6&&st_.py<top+VRH*1.6;
+      if(VM.pend&&VM.pend.s===s_&&!trig){const pd=VM.pend;VM.pend=null;const top=vmTop(pd.ri),vh_=vmHt(pd.ri),still=pd.page===VM.page&&pd.n===rows.length&&st_.py>=top-vh_*0.6&&st_.py<top+vh_*1.6;
         if(still){const r=rows[pd.ri];if(pd.bi>=0&&r.btns){const b=r.btns[pd.bi];if(b&&!b.off){buzz(s_.hand,0.35,28);uiSnd('click');b.fn();if(VM.open){vmDraw();try{gmDrawL()}catch(e){}}}else uiSnd('error')}
           else{buzz(s_.hand,r.off?0.08:0.35,r.off?12:28);vmDo(r)}if(!VM.open)return}}
       if(VM.drag&&VM.drag.s===s_){const r=rows[VM.drag.r];VM.drag.px=VM.drag.px==null?h.px:VM.drag.px+(h.px-VM.drag.px)*0.35;if(trig)vmSet(r,r.min+clamp((VM.drag.px-VX0)/(VX1-VX0),0,1)*(r.max-r.min));}}// smoothed so a shaky hand doesn't make the value jitter
@@ -4730,7 +4736,7 @@ function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(!VM.open){vmShow(true)}
   if(hov>=0&&hov!==VM.hover){VM.sel=hov;buzz('dom',0.12,14)}VM.hover=hov;
   if(R_?.pr.a||L_?.pr.a){vmDo(rows[VM.sel]);if(!VM.open)return}
   // redraw only when something on it changed (it used to redraw and re-upload the whole panel every frame)
-  VM.rd=(VM.rd||0)-dt;const pk=VM.hover+'|'+VM.sel+'|'+VM.page+'|'+(VM.scroll|0)+'|'+VM.hb+'|'+(VM.stab|0);if(pk!==_pk||VM.drag||VM.rd<=0){VM.rd=0.5;vmDraw()}}
+  VM.rd=(VM.rd||0)-dt;const pk=VM.hover+'|'+VM.sel+'|'+VM.page+'|'+(VM.scroll|0)+'|'+VM.hb+'|'+(VM.stab|0);if(menusAnim(dt)||pk!==_pk||VM.drag||VM.rd<=0){VM.rd=0.5;vmDraw()}}
 
 let turnCd=0,playCd=0;
 const qbHist=[];
@@ -4768,7 +4774,7 @@ function actionA(){
   if(G.state==='presnap'){if(NET.match&&NM.float)return;if(G.poss!=='away'||S.demo)snap()}
   else if(G.state==='wait'&&G.wait&&G.wait.then===advance&&G.mode==='match'&&(!NET.on||(NET.match&&!NET.client))&&G.poss==='home'&&G.next===G.poss&&!G.pat&&G.wait.t>0.6&&!G.hurry&&G.clock>0){G.hurry=true;G.wait.t=Math.max(G.wait.t,G.wait.dur-0.1);uiSnd('toggle');buzz('both',0.3,40)}
   else if(G.state==='wait'&&G.wait&&G.wait.t>0.6)G.wait.t=99;
-  else if(G.state==='final')restart();
+  else if(G.state==='final'){if(menusPG.d&&G.now-menusPG.at<1.5)return;if(xrOn&&menusPG.d&&!NET.on&&!VM.open){menusFinalVR();return}restart()}/* a button still held from the last play doesn't skip the result */
 }
 function timeout(){if(NET.match&&NET.client){mpSend({t:'to'});return}if(NET.match&&!NET.client){netTimeout(netTeamOf(mpMe()),mpMe());return}
   if(G.state!=='presnap'||G.timeouts<=0||!G.clockRun){uiSnd('error');if(G.state==='presnap'&&G.timeouts<=0)flash('No timeouts left','');return}
@@ -5932,11 +5938,11 @@ function finalScreen(){if(NET.match&&!NET.client){mpSend({t:'mend',h:G.home,a:G.
   $('fTitle').textContent=`FINAL · ${res}`;$('fScore').textContent=`${S.home} ${G.home} · ${AWAY.name} ${G.away}`;
   const ds=G.dst;const items=[...(skillOn()?[['Your catches',`${st.rec||0} for ${st.recY||0} yds`],['Your TDs',st.recTd||0]]:[]),['Completions',`${st.comp}/${st.att}`],['Pass yards',st.yds],['TD / INT',`${st.td} / ${st.int}`],['Sacks taken',st.sk],['Rushing',`${st.ra} for ${st.ry}`],['Avg read grade',letter],['Your tackles',ds.tk],['Your sacks / TFL',`${ds.sk} / ${ds.tfl}`],['Your INT / PBU',`${ds.int} / ${ds.pbu}`]];
   $('fStats').innerHTML=items.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
-  $('fRew').textContent=G.mode==='match'&&!S.demo?recordMatch():'';
+  menusPG.d=null;menusPG.at=G.now;$('fRew').textContent=G.mode==='match'&&!S.demo?CARG?recordMatch():menusRecord().txt:'';
   if(G.tour){if(G.tourMsg)lines.splice(lines.length-1,0,G.tourMsg);lines[lines.length-1]=G.tour.over?'A · new tournament':'A · next game'}$('fAgain').textContent=G.tour?(G.tour.over?(G.tour.champ?'Next tournament':'New tournament'):'Next game'):'Play again';
   if(CARG){lines[lines.length-1]='A · back to your career';$('fAgain').textContent='Back to career'}
-  if(xrOn)showPanel(lines,1e9);
-  if(!xrOn){$('final').classList.remove('hide');document.exitPointerLock?.()}
+  if(xrOn)showPanel(lines,1e9);if(xrOn&&menusPG.d&&!NET.on)setTimeout(menusFinalVR,3600);
+  if(!xrOn){menusFinalDom();$('final').classList.remove('hide');document.exitPointerLock?.()}
 }
 
 // ---------- messages / HUD
@@ -6409,7 +6415,7 @@ function inputFrame(dt){
     const R_=right(),L_=left(),dom=domCtrl(),off=offCtrl();
     if(VRUI.open){vruiTick(dt,R_,L_);gloveTick(dt);return}
     if(CALF.on){gloveTick(dt);return}// calibration owns the controllers; the menu stays shut until it ends
-    if(G.paused){vmTick(dt,R_,L_);gloveTick(dt);return}
+    if(G.paused||VM.open&&G.state==='final'&&!NET.on){vmTick(dt,R_,L_);gloveTick(dt);return}
     // buttons follow the throwing hand: lower button on the throwing hand = snap / continue, upper = recentre;
     // off hand: lower button (X for right-handers, A for left-handers) = jump, upper = menu. Right-handed = A/B/X/Y as before.
     if(G.replay&&(dom?.pr.a||dom?.pr.trig||off?.pr.a)){G.replay.skip=true;return}
@@ -8547,7 +8553,7 @@ function tutActor(home,pos,num,name){
   tObj(a.mesh);TUT.actors.push(a);return a;
 }
 const TSTEPS=[
-  {cat:'Movement',title:'Welcome to Gridlock',vr:'This is the practice arena. Look around, then look up at the big scoreboard at the far end.',dk:'Drag on the right side of the screen to look around, then look up at the scoreboard at the far end.',
+  {adv:1,cat:'Movement',title:'Welcome to Gridlock',vr:'This is the practice arena. Look around, then look up at the big scoreboard at the far end.',dk:'Drag on the right side of the screen to look around, then look up at the scoreboard at the far end.',
     setup(){beamAt(null)},done(){const d=new THREE.Vector3();camera.getWorldDirection(d);const to=board.position.clone().sub(headPos()).normalize();return d.dot(to)>0.93}},
   {cat:'Movement',title:'Run',vr:'Push the left stick to move, then pump your arms like a sprinter to go faster. Bigger, faster swings = more speed. Run to the glowing cone.',dk:'Push the joystick on the left to run the way you are looking. Run to the glowing cone.',
     setup(){resetOrigin();const p=fwdPos(16);addCone(p);beamAt(p);TUT.target=p},done(){return Math.hypot(QB.x-TUT.target.x,QB.z-TUT.target.z)<1.7}},
@@ -8576,7 +8582,7 @@ const TSTEPS=[
     setup(){resetOrigin();beamAt(null);const cb=tutActor(false,'CB',24,'Price'),p=fwdPos(8,1.5);cb.x=p.x;cb.z=p.z;TUT.pf={cb,home:p,bit:0,lunge:0};addRing(fwdPos(20,3,2.4),1.0);TUT.hit=false},
     done(){const f=TUT.pf;if(TUT.hit&&!f.bit){TUT.hit=false;TUT.ring.m.material.color.set(0xf2c230);TUT.ring.m.material.emissive.set(0xf2c230);tip('Pump fake first, then throw')}return f.bit>0&&TUT.hit},
     status(){return TUT.pf?(TUT.pf.bit?'He bit! Now throw it over him':'Pump fake first…'):''}},
-  {cat:'Receiver',title:'High-point it',vr:'Now you are the receiver. The quarterback throws it high · hold X, spring up to JUMP, and catch it at the top with both hands, squeezing grip.',dk:'Now you are the receiver. He throws it high · hold JUMP, let go to spring up, and tap the action button as it reaches you.',
+  {cat:'Receiver',title:'High-point it',vr:'Now you are the receiver. The quarterback throws it high · press A to JUMP and catch it at the top with both hands, squeezing grip.',dk:'Now you are the receiver. He throws it high · hold JUMP, let go to spring up, and tap the action button as it reaches you.',
     setup(){resetOrigin();beamAt(null);ball.state='none';const q=tutActor(true,'QB',12,'Hollis'),p=fwdPos(13);q.x=p.x;q.z=p.z;q.vx=q.vz=0;TUT.thr=q;TUT.thrT=1.8;TUT.picks=0;TUT.swats=0;TUT.thrDone=true;TUT.high=true;TUT.hp=0},
     done(){return TUT.hp>=1},status(){return TUT.hp?'High-pointed it!':TUT.picks?'Caught it · now do it in the air!':TUT.swats?'Squeeze grip as it hits your hands':'Watch the quarterback…'}},
   {adv:1,cat:'Ball carrier',rb:1,title:'Stiff arm',vr:'Carry the ball (press B for one). A defender comes at you: when he gets close, shove your free hand straight out at his chest.',dk:'Carry the ball. When the defender gets close, tap the action button to stiff arm him.',
@@ -8592,10 +8598,10 @@ const TSTEPS=[
   {adv:1,cat:'Defense',title:'Pick it off',vr:'Now you are on defense. The quarterback will throw right at you. Reach out and SQUEEZE GRIP as the ball hits your hands to intercept it. An open hand only knocks it down.',dk:'Now you are on defense. The quarterback throws right at you: tap the action button just as the ball reaches you to pick it off.',
     setup(){resetOrigin();beamAt(null);ball.state='none';const q=tutActor(false,'QB',7,'Hollis');const p=fwdPos(14);q.x=p.x;q.z=p.z;q.vx=q.vz=0;TUT.thr=q;TUT.thrT=1.8;TUT.picks=0;TUT.swats=0;TUT.thrDone=true},
     done(){return TUT.picks>=1},status(){return TUT.picks?'Picked off!':TUT.swats?`Knocked it down ×${TUT.swats} · now squeeze grip to catch it`:'Watch the quarterback…'}},
-  {cat:'Rules',title:'7-on-7 rules',ack:1,vr:'Drives start at the 40, first downs at the 25 and the 10, three downs each. 8-second pass clock. The QB can run, but no throwing once past the line. Two-hand touch. TD = 7 (the extra point is automatic), interception = 3 points. Hot route: before the snap hold your OTHER trigger, point at a receiver and flick the stick. Press A when you are ready.',
-    dk:'Drives start at the 40, first downs at the 25 and the 10, three downs each. 8-second pass clock. The QB can run, but no throwing once past the line. Two-hand touch. TD = 7 (the extra point is automatic), interception = 3 points. Hot route: look at a receiver and press R. Pump fake: F. Tap SNAP when you are ready.',
+  {cat:'Rules',title:'7-on-7 rules',ack:1,vr:'Move the ball, score, stop them. Throw it before the 8-second clock runs out. Get both hands on a runner to bring him down. Press A when you are ready.',
+    dk:'Move the ball, score, stop them. Throw it before the 8-second clock runs out. Get close to a runner and tap TAG. Tap SNAP when you are ready.',
     setup(){resetOrigin();beamAt(null);ball.state='none';TUT.ack=false},done(){return TUT.ack},status(){return 'Press A / SNAP to continue'}},
-  {cat:'Done',title:'Tutorial complete!',vr:'You are ready for game day. Press A for the main menu, then build your MyPlayer and play your first game. Moves like pump fakes and stiff arms are in the full Tutorial in the menu.',dk:'You are ready for game day. Tap SNAP for the main menu, then build your MyPlayer and play your first game. Moves like pump fakes and stiff arms are in the full Tutorial in the menu.',
+  {cat:'Done',title:'Tutorial complete!',vr:'That is all you need. Press A to go play. Moves like pump fakes and stiff arms are under Learn football in the menu.',dk:'That is all you need. Tap SNAP to go play. Moves like pump fakes and stiff arms are under Learn in the menu.',
     setup(){beamAt(null);try{localStorage.setItem('gvr_tut','1')}catch(e){}profTutDone()},done(){return false}}
 ];
 function ensureBall(){if(ball.state!=='held'){ball.state='held';ball.carrier=QB}}
@@ -8686,8 +8692,8 @@ function tutGo(i){
   tutClear();TUT.step=i;TUT.adv=0;TUT.bHint=false;const st=TSTEPS[i];st.setup();drawTut(false);
   const h=headPos();camera.getWorldDirection(_v);_v.y=0;_v.normalize();
   TUT.board.position.set(h.x+_v.x*3.6-_v.z*1.4,1.9,h.z+_v.z*3.6+_v.x*1.4);TUT.board.lookAt(h.x,1.9,h.z);TUT.tg1=false;TUT.tg2=false;TG.key='';
-  $('tT').textContent=st.title;$('tB').textContent=xrOn?st.vr:st.dk;$('tS').textContent=`Step ${tutNum(i)} of ${TUT.basic?tutBasicN():TSTEPS.length}`;
-  say(i===TSTEPS.length-1?'Tutorial complete. Head to the main menu and build your player.':st.title+'. '+(xrOn?st.vr:st.dk).split('. ')[0]);
+  $('tT').textContent=st.title;$('tB').textContent=menusTx(st);$('tS').textContent=`Step ${tutNum(i)} of ${TUT.basic?tutBasicN():TSTEPS.length}`;
+  say(i===TSTEPS.length-1?'Tutorial complete. Go play.':st.title+'. '+menusTx(st).split('. ')[0]);
   $('tC').textContent=(st.cat||'').toUpperCase();$('tP').style.width=((i+1)/TSTEPS.length*100)+'%';$('tSkip').classList.toggle('hide',i>=TSTEPS.length-1);
 }
 function drawTut(ok){
@@ -8697,7 +8703,7 @@ function drawTut(ok){
   x.textAlign='right';x.fillStyle='#3fd0ff';x.font='700 28px Oswald, Impact, sans-serif';x.fillText((st.cat||'').toUpperCase(),976,66);x.textAlign='left';
   if(!TUT.practice)for(let k=0;k<TSTEPS.length;k++){const w=(928-(TSTEPS.length-1)*6)/TSTEPS.length;x.fillStyle=k<TUT.step||(k===TUT.step&&ok)?'#5ee38a':k===TUT.step?'#f2c230':'rgba(255,255,255,.16)';x.fillRect(48+k*(w+6),84,w,8)}
   x.fillStyle=ok?'#5ee38a':'#f2c230';x.font='bold 62px Oswald, Impact, sans-serif';x.fillText(ok?'NICE! ✓':st.title.toUpperCase(),48,156);
-  const tx=xrOn?st.vr:st.dk,long=tx.length>240;x.fillStyle='#f4f1e8';x.font=`500 ${long?28:34}px Barlow, Arial, sans-serif`;wrap(tx,long?60:50).slice(0,long?9:6).forEach((l,i)=>x.fillText(l,48,212+i*(long?36:46)));
+  const tx=menusTx(st),long=tx.length>240;x.fillStyle='#f4f1e8';x.font=`500 ${long?28:34}px Barlow, Arial, sans-serif`;wrap(tx,long?60:50).slice(0,long?9:6).forEach((l,i)=>x.fillText(l,48,212+i*(long?36:46)));
   const s=st.status?.();if(s){x.fillStyle='#ffd23f';x.font='bold 40px Oswald, sans-serif';x.fillText(s,48,520)}
   TUT.tex.needsUpdate=true;
   $('tS').textContent=TUT.practice?(s||''):`Step ${TUT.step+1} of ${TSTEPS.length}`+(s?` · ${s}`:'')+(ok?' · Nice!':'');
@@ -8727,8 +8733,8 @@ const TGUIDE={
   'Tag the bag':{btn:'BOTH HANDS',say:'Let go of the ball, run at the bag, tag it with both hands.',chk:()=>[['Let go of the ball',ball.state!=='held'],['Run to the bag',nearT(TUT.bag?.pivot,1.6)||TUT.bagDown],['Tag it with both hands',TUT.bagDown]],tgt:()=>TUT.bag?.pivot},
   'Live tackle':{btn:'BOTH HANDS',say:'Take an angle in front of him and tag him.',chk:()=>[['Close in on him',nearT(TUT.run,3)||TUT.tackled],['Tag him with both hands',TUT.tackled]],tgt:()=>TUT.run},
   'Pick it off':{btn:'SQUEEZE GRIP',say:'Squeeze grip as the ball reaches your hands.',chk:()=>[['Get your hands on it',TUT.swats>0||TUT.picks>0],['Squeeze grip to intercept',TUT.picks>0]],tgt:()=>TUT.thr},
-  '7-on-7 rules':{btn:'A  to continue',say:'Three downs, 8-second pass clock, two-hand touch.',chk:()=>[['Read the rules on the board, press A',TUT.ack]],tgt:()=>null},
-  'Tutorial complete!':{btn:'A  for the main menu',say:'You are ready for game day.',chk:()=>[['Press A for the main menu',false]],tgt:()=>null}};
+  '7-on-7 rules':{btn:'A  to continue',say:'Throw it within 8 seconds. Two hands on a runner brings him down.',chk:()=>[['Read the rules on the board, press A',TUT.ack]],tgt:()=>null},
+  'Tutorial complete!':{btn:'A  to go play',say:'You are ready.',chk:()=>[['Press A to go play',false]],tgt:()=>null}};
 function tgBuild(){const cv=document.createElement('canvas');cv.width=1024;cv.height=360;TG.x=cv.getContext('2d');TG.tex=new THREE.CanvasTexture(cv);TG.tex.colorSpace=THREE.SRGBColorSpace;TG.tex.minFilter=THREE.LinearFilter;TG.tex.generateMipmaps=false;
   TG.m=new THREE.Mesh(new THREE.PlaneGeometry(0.52,0.183),new THREE.MeshBasicMaterial({map:TG.tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));TG.m.renderOrder=13;
   // world arrow: a gold chevron bobbing over the target
@@ -8866,7 +8872,7 @@ function tutTick(dt){
   boardT-=dt;if(boardT<=0){drawBoard();boardT=1}
   TUT.click=false;
 }
-function tutFinish(){if(xrOn){const first=!PROF.mguide;switchTo(()=>{startLobby();if(first)setTimeout(()=>{if(xrOn&&isHome())mgStart()},1200)});return}toMenu()}
+function tutFinish(){if(!PROF.player){if(xrOn)switchTo(()=>menusFirst());else{toMenu();menusFirst()}return}if(xrOn){switchTo(menusHomeVR);return}toMenu()}
 function tutSkip(){if(G.mode!=='tut'||TUT.practice||TUT.step>=TSTEPS.length-1)return;uiSnd('select');tutGo(TUT.step+1)}
 // ---------- the 3D main menu: you stand at midfield in the black arena, the menu floats in front of you and stays open; no walking around
 function startLobby(){if(xrOn&&!RV.on&&!NET.on){startHome();return}startLobby0()}
@@ -9732,7 +9738,7 @@ Object.assign(XPG,{
     return rows}});
 
 function startTutorial(prac){
-  TUT.basic=prac!==true&&isNewPlayer();
+  TUT.basic=prac!==true&&!PROF.tut;
   TUT.plaza=!!TUT.wantPlaza&&prac===true;TUT.field=!TUT.plaza&&!!TUT.wantField&&prac===true;TUT.wantPlaza=TUT.wantField=false;PLZ.game=null;
   {const kind=TUT.plaza?'plaza':TUT.field?'field':'';if(PZ.c&&PZ.kind!==kind)pzLeave();PZ.kind=kind}
   if(/^lk-/.test(NET.venue||''))NET.venue='practice';TUT.practice=prac===true;TUT.locker=false;TUT.lkStyle=null;if(TUT.locker)stopAmbience();else startAmbience();setTimeout(initPost,50);
@@ -9797,7 +9803,7 @@ const joy={id:null,x:0,y:0,cx:0,cy:0};let lookId=null,lkx=0,lky=0;
 function touchActive(){return !xrOn&&!S.demo&&G.state&&G.state!=='menu'}
 let tLbl='';
 function touchUI(){
-  const on=touchActive()&&G.state!=='final'&&!G.paused;$('touch').classList.toggle('hide',!on);if(!on)return;
+  const on=TOUCH&&touchActive()&&G.state!=='final'&&!G.paused;$('touch').classList.toggle('hide',!on);if(!on)return;
   const l=G.mode!=='tut'&&G.poss==='away'?(ball.state==='air'?'PICK':'TAG'):ball.state==='held'?'THROW':G.mode==='tut'?'TAG':'THROW';if(l!==tLbl){tLbl=l;$('tThrow').textContent=l}
   const pre=G.state==='presnap'&&(G.mode==='tut'||G.poss!=='away');$('tPlay').style.display=pre?'flex':'none';if(pre)$('tPlayName').textContent=PLAYS[G.pi].n;
   $('tSnap').textContent=G.mode==='tut'?(TUT.step===TSTEPS.length-1?'PLAY':'SNAP'):G.state==='wait'?'NEXT':G.poss==='away'?'-':'SNAP';
@@ -9853,9 +9859,9 @@ function draw(cam){if(CUR.scene&&CUR.a>=0.999){curDraw();return}if(renderer.xr.i
 
 // ---------- start / menu
 // you need a MyPlayer build before you can play a match (offline or online); practice and the tutorial stay open
-function needBuild(){uiSnd?.('error');const m='Make your MyPlayer build first · then you can play';tip(m);try{hbToast(m)}catch(e){}try{if(xrOn)homeHub('myplayer');else hbOpen('myplayer')}catch(e){}}
+function needBuild(play){const k=Object.keys(HBP).find(k=>!$(HBP[k]).classList.contains('hide'));menusFirst(play===true?null:null,play===true?null:xrOn?1:k||'modes')}
 function startGame(){
-  if(!demoMode&&!PROF.player&&!NET.match&&!S.demo){needBuild();return}
+  if(!demoMode&&!PROF.player&&!NET.match&&!S.demo){needBuild(true);return}
   stopAmbience();musicOff();setTimeout(initPost,50);
   readSettings();G.open=null;FLG.on=NET.match?!!MATCH.flag:FLAGON&&!demoMode;S.demo=demoMode;if(!S.demo&&PROF.player){PROF.player.last=Date.now();profSave()}
   let TS=null;if(CARG&&!CARG.done)carSetup();else if(!S.demo&&$('sMode').value==='tour'&&PROF.player){const t=tourCur()||tourNew();Object.assign(AWAY,OPPS[t.opps[t.res.length]]);S.diff=TOURS[t.tier].diff;TS=t}
@@ -9889,15 +9895,15 @@ async function xrStart(then){
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
     xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.5:1);if(QUEST&&S.gfx!=='high')try{if(s.frameRate>72&&s.updateTargetFrameRate)s.updateTargetFrameRate(72)}catch(e){}/* a steady 72 beats a 90 it can't hold */
     s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
-    if(isNewPlayer()&&then!==startTutorial)then=startTutorial;// first time ever: straight into the tutorial
-    then();if(!CAL.eye||!CAL.hand)setTimeout(()=>{if(xrOn&&!CALF.on&&!NET.on)calStart()},2600);
+    if(isNewPlayer()&&then!==startTutorial)then=()=>menusFirst();// first time ever: pick a position and play
+    then();
   }catch(e){$('vrNote').textContent='Could not start VR: '+(e.message||e)}
 }
 $('bVR').onclick=()=>{if(xrOn){vruiClose();curtain(startGame);return}xrStart(startGame)};
 $('bTutVR').onclick=()=>{if(xrOn){vruiClose();curtain(()=>startTutorial());return}xrStart(startTutorial)};
 $('bTutDesk').onclick=()=>{if(xrOn){vruiClose();curtain(()=>startTutorial());return}initAudio();xrOn=false;demoMode=false;curtain(()=>{startTutorial();$('cross').classList.add('hide')})};
 $('pResume').onclick=()=>setPause(false);$('pRec').onclick=()=>{rcdToggle();rcdUI()};$('pRestart').onclick=restart;$('pMenu').onclick=()=>curtain(toMenu);
-$('fAgain').onclick=restart;$('fMenu').onclick=()=>curtain(toMenu);
+$('fAgain').onclick=restart;$('fHard').onclick=()=>menusStepGo();$('mfLearn').onclick=menusLearn;$('fSetup').onclick=()=>curtain(()=>{toMenu();hbOpen('play')});$('fMenu').onclick=()=>curtain(toMenu);
 if(navigator.xr?.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{$('hbVR').classList.toggle('hide',!ok);$('bVR').disabled=$('bTutVR').disabled=!ok;if(!ok)$('vrNote').textContent='No VR headset detected here. Open this page in the Meta Quest Browser to play in VR.'}).catch(()=>{})}
 let tutDone=false;try{tutDone=localStorage.getItem('gvr_tut')==='1'}catch(e){}
 if(tutDone){$('bTutVR').classList.add('alt');$('bVR').classList.remove('alt')}
@@ -10103,8 +10109,122 @@ function recordNetMatch(d){if(recordNetMatch.last===d)return;recordNetMatch.last
   giveXP(xp);profSave();setTimeout(lbSubmit,500);const lv=lvlOf(bx());setTimeout(()=>tip(`+${xp} XP${lv>lv0?` · LEVEL UP · level ${lv}`:''}`),2500)}
 function profTutDone(){if(PROF.tut)return;PROF.tut=true;PROF.xp+=200;if(PROF.player)PROF.player.xp=(PROF.player.xp||0)+200;if(COINS)PROF.coins+=300;profSave();hbToast(COINS?'Tutorial complete · +300 coins · +200 XP':'Tutorial complete · +200 XP')}
 
+// ---------- first game in one tap: pick a position and you're playing. The full build editor stays in MyPlayer
+const MENUSP=[['QB','Quarterback','Throw every pass','gen'],['WR','Receiver','Run routes, make catches','rr'],['RB','Running back','Take it and run','all'],['LB','Linebacker','Hit whoever has the ball','enf'],['CB','Cornerback','Shut down their best man','man'],['S','Safety','Hunt interceptions','hyb']];
+const menusFX={then:null,back:null};
+function menusFirst(then,back){menusFX.then=typeof then==='function'?then:null;menusFX.back=back||null;
+  if(!xrOn){hbHideAll();$('menu').classList.add('hide');menusFirstDom();$('hbFirst').classList.remove('hide');uiSnd('open');return}
+  const go=()=>{if(xrOn&&!CALF.on)vmGo('first',true)};if(isHome())go();else{startHome();setTimeout(go,900)}}
+function menusFirstDom(){$('mfPick').innerHTML=MENUSP.map(([k,n,d])=>`<button class="hb-card hb-anim" data-pick="${k}"><div class="img mp-a-${k}"></div><span class="tagx">${POSDEF[k].side==='O'?'OFFENSE':'DEFENSE'}</span><div class="txt"><h3>${n}</h3><p>${d}</p></div></button>`).join('');
+  $('mfHand').innerHTML=['right','left'].map(h=>`<button class="hb-chip ${(S.lefty?'left':'right')===h?'on':''}" data-hand="${h}">${h==='right'?'Right-handed':'Left-handed'}</button>`).join('')}
+function menusHand(h){$('sHand').value=h;PROF.hand=h;S.lefty=h==='left';saveThrow()}
+function menusPick(k){const P_=MENUSP.find(p=>p[0]===k),first=!(PROF.builds||[]).some(Boolean);if(!P_)return;
+  Object.assign(MPW,{pos:k,arch:P_[3],body:'bal',step:0,hand:S.lefty?'left':'right'});PROF.hand=MPW.hand;PROF.player={pos:k,arch:P_[3],body:'bal',r:baseR(k,P_[3],'bal'),spent:0,best:60,xp:0,last:null};PROF.onboarded=true;
+  if(first&&!PROF.stats.games)$('sDiff').value='0';/* first games are on Rookie; the final screen offers the next step up */
+  saveThrow();mpSaved();try{hbRefresh()}catch(e){}uiSnd('confirm');buzz('both',0.4,60);
+  const f=menusFX.then,bk=menusFX.back;menusFX.then=menusFX.back=null;
+  if(f){f();return}
+  if(bk){if(xrOn)vmBack();else hbOpen(bk);tip(`${P_[1]} it is · you're ready to play online`);return}
+  menusPlay()}
+function menusPlay(){$('sMode').value='quick';if(xrOn){setPause(false);musicOff();switchTo(startGame)}else $('bDesk').click()}
+function menusLearn(){menusFX.then=null;if(xrOn){setPause(false);switchTo(startTutorial)}else $('bTutDesk').click()}
+// the headset home field with the menu already open in front of you
+function menusHomeVR(){startHome();setTimeout(()=>{if(xrOn&&isHome()&&!VM.open&&!CALF.on)homeOpen()},900)}
+// the choices that used to be forgotten between visits
+{try{const t=JSON.parse(localStorage.getItem('gvr_throw')||'null');if(t){if(t.df!=null)$('sDiff').value=t.df;if(t.ql)$('sQ').value=t.ql;if(t.tn)$('sHome').value=t.tn;if(t.tc)$('sColor').value=t.tc}}catch(e){}}
+// ---------- first match: one line at the moment you need it, once each, then never again
+const MENUSC={seen:{},tk:0};
+function menusCoach(){if(G.mode!=='match'||S.demo||NET.on||CARG||G.paused||!PROF.player||PROF.stats.games>0||G.replay)return;
+  const sd=badgeSide(PROF.player.pos),w=xrOn?0:TOUCH?1:2,A_=[S.lefty?'X':'A','SNAP','Space'][w],mv=['the left stick','the joystick','WASD'][w],off=G.poss==='home',st=G.state;let k='',m='';
+  if(st==='kick'&&G.kickR&&G.kickR.r&&G.kickR.r.isUser){k='kr';m=[`Kick return · reach up, squeeze grip to catch it, then run`,'Kick return · get under the ball, then run','Kick return · get under the ball, then run with WASD'][w]}
+  else if(st==='presnap'&&off&&!G.kAsk){if(sd==='QB'){k='snap';m=`${A_} snaps the ball`}else if(sd==='SK'){k='rt';m=`Follow the line on the grass · your quarterback throws it to you`}}
+  else if(st==='presnap'&&!off){k='def';m=sd==='DEF'?`Your turn · stay with your man, then go get the ball carrier`:`Defense · ${mv} to move, get to whoever has the ball`}
+  else if(st==='live'&&off&&sd==='QB'&&ball.state==='held'&&!QB.ai){k='thr';m=['Hold grip · swing your arm · let go to throw','Hold THROW to power up, let go to throw','Hold the mouse button to power up, let go to throw'][w]}
+  else if(st==='live'&&off&&sd==='SK'&&ball.state==='air'){k='cat';m=['Hands up · squeeze grip to catch','Get under it to make the catch','Get under it to make the catch'][w]}
+  else if(st==='live'&&!off&&ball.state==='carried'){k='tag';m=['Get both hands on him','Get close and tap TAG','Get close and click to tag him'][w]}
+  if(!k||MENUSC.seen[k])return;MENUSC.seen[k]=1;tip(m);flashT=Math.max(flashT,4)}
+setInterval(()=>{try{menusCoach()}catch(e){}},400);
+// ---------- after the final whistle: what you did, what you earned, what's next
+const menusPG={d:null,t:0,at:0};
+const menusSnap=()=>({xp:PROF.player?PROF.player.xp||0:PROF.xp,c:PROF.coins||0,rec:PROF.player?.rec||0});
+function menusNext(xp,gain){const lv=lvlOf(xp),L=[];if(lv>=50)return null;const pl=PROF.player;
+  if(pl)for(const b of BADGES[badgeSide(pl.pos)])for(let i=0;i<3;i++)if(b.lv+6*i>lv){L.push({lv:b.lv+6*i,n:`${b.n}${i?` ${['','Silver','Gold'][i]}`:''}`,d:b.d});break}
+  for(const t of TIERS)if(t[0]>lv){L.push({lv:t[0],n:`${t[1]} rank`,d:'A new title and stars over your name'});break}
+  L.sort((a,b)=>a.lv-b.lv);const n=L[0];if(!n)return null;const left=(n.lv-1)*400-xp;return{...n,left,g:Math.max(1,Math.ceil(left/Math.max(80,gain))),p:clamp(1-left/((n.lv-1)*400),0,1)}}
+function menusRecord(){const a=menusSnap(),st=G.st,ds=G.dst||{},pl=PROF.player,sd=pl?badgeSide(pl.pos):'QB',win=G.home>G.away,loss=G.home<G.away,df=Math.abs(G.home-G.away);
+  const txt=recordMatch(),d=daily(),tasks=d.ids.map(id=>{const T=TASKP.find(x=>x.id===id),v=Math.min(T.goal,d.prog[T.k]||0),done=v>=T.goal,fresh=done&&!d.claimed[id];
+    if(fresh){d.claimed[id]=true;PROF.coins+=T.c;PROF.toks+=T.t||0}return{n:T.n,v,g:T.goal,done,fresh,c:T.c}});// finished tasks pay out here, nothing to go and claim
+  const all=!d.bonus&&d.ids.every(i=>d.claimed[i]);if(all){d.bonus=true;PROF.toks+=2}
+  PROF.mws=win?(PROF.mws||0)+1:0;profSave();const b=menusSnap(),gain=b.xp-a.xp;
+  const tiles=sd==='QB'?[[`${st.comp}/${st.att}`,'Completions'],[st.yds,'Pass yards'],[st.td,'Touchdowns'],[st.int,'Intercepted']]:sd==='SK'?[[st.rec||0,'Catches'],[st.recY||0,'Yards'],[st.recTd||0,'Touchdowns'],[ds.tk||0,'Tackles']]:[[ds.tk||0,'Tackles'],[ds.int||0,'Interceptions'],[ds.pbu||0,'Passes broken up'],[ds.sk||0,'Sacks']];
+  const perf=((sd==='QB'?st.comp*4+st.yds*0.35+st.td*25-st.int*18:sd==='SK'?(st.rec||0)*13+(st.recY||0)*0.6+(st.recTd||0)*40:(ds.tk||0)*12+(ds.int||0)*50+(ds.pbu||0)*22+(ds.sk||0)*25)+(win?20:0))/Math.sqrt(Math.max(1,S.qlen/4));
+  const gr=perf>=150?'A+':perf>=110?'A':perf>=70?'B':perf>=35?'C':'D';
+  menusPG.t=0;return menusPG.d={txt,win,loss,df,tiles,gr,tasks,all,xp0:a.xp,xp1:b.xp,gain,coins:b.c-a.c,nx:menusNext(b.xp,gain),ws:PROF.mws,tour:G.tourMsg||'',lv0:lvlOf(a.xp),lv1:lvlOf(b.xp),
+    s0:starsOf(a.rec),s1:starsOf(b.rec),h:G.home,a:G.away,hn:S.home,an:AWAY.name,hc:S.homeColor||'#1f4fbf',ac:AWAY.color||'#b3122e',
+    hd:win?(df>=17?'Blowout win':df<=3?'Won it late':'You win'):loss?(df<=7?'So close':'They got you'):'All square'}}
+// one step harder after a win, one easier after a loss
+function menusStep(){const d=menusPG.d,v=+$('sDiff').value;if(!d||G.tour||CARG)return null;const n=d.win&&v<3?v+1:d.loss&&v>0?v-1:null;return n==null?null:{v:n,l:`${d.win?'Harder':'Easier'} · ${VMSEL.diffN[n]}`}}
+function menusStepGo(){const s=menusStep();if(!s)return;$('sDiff').value=String(s.v);saveThrow();if(xrOn)vmShow(false);restart()}
+function menusFinalVR(){if(!xrOn||G.state!=='final'||!menusPG.d||VM.open||NET.on)return;panel.visible=false;G.panelT=0;VM.pstack=[];VM.want='x:post';menusPG.t=0;vmShow(true)}
+function menusOut(){setPause(false);vmShow(false);panel.visible=false;switchTo(menusHomeVR)}
+const menusAnim=dt=>{if(VM.page!=='x:post'||menusPG.t>2.2)return false;const t0=menusPG.t;menusPG.t+=dt;if((t0<0.5&&menusPG.t>=0.5||t0<1.6&&menusPG.t>=1.6)&&menusPG.d?.gain)menusPG.t>=1.6&&menusPG.d.lv1>menusPG.d.lv0?sxLevel():uiSnd('tick');return true};
+function menusPostDraw(x,X,Y,W){const d=menusPG.d;if(!d)return;const T=(t,a,b,f,c,al='left',mw)=>{x.font=f;x.fillStyle=c;x.textAlign=al;mw?x.fillText(t,a,b,mw):x.fillText(t,a,b)},B=(s,w=700)=>`${w} ${s}px Barlow, Arial, sans-serif`,O=s=>`800 ${s}px Oswald, Impact, sans-serif`,R=(a,b,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
+  const X0=X-24,W0=W+48,u=clamp((menusPG.t-0.5)/1.1,0,1),e=1-Math.pow(1-u,3),GO='#f2c230',GR='#3ddc84';
+  // result and grade
+  const g=x.createLinearGradient(X0,0,X0+W0,0);g.addColorStop(0,d.win?d.hc:'#262a33');g.addColorStop(1,'#14171d');R(X0,Y,W0,176,18,g);
+  T(d.hd.toUpperCase(),X0+30,Y+80,O(70),'#fff','left',600);T(`${d.hn} ${d.h}   ·   ${d.an} ${d.a}`,X0+32,Y+124,B(30),'rgba(255,255,255,.9)','left',620);if(d.ws>1||d.tour)T(d.tour||`${d.ws} wins in a row`,X0+32,Y+158,B(22),GO,'left',640);
+  R(X0+W0-190,Y+18,166,140,14,'rgba(0,0,0,.35)');T(d.gr,X0+W0-107,Y+108,O(82),d.gr[0]==='A'?GO:'#fff','center');T('YOUR GRADE',X0+W0-107,Y+142,B(17),'#c9ced6','center');
+  // numbers
+  const tw=(W0-36)/4;d.tiles.forEach(([v,n],i)=>{const a=X0+i*(tw+12);R(a,Y+190,tw,112,14,'rgba(255,255,255,.06)');T(String(v),a+18,Y+248,O(50),'#fff');T(n,a+18,Y+284,B(20,600),'#a3aab5','left',tw-30)});
+  // level bar filling up
+  const xp=d.xp0+(d.xp1-d.xp0)*e,lv=lvlOf(xp),y=Y+316;R(X0,y,W0,122,14,'rgba(255,255,255,.06)');T(`LEVEL ${lv}`,X0+22,y+46,O(36),'#fff');if(lv>d.lv0)T('LEVEL UP!',X0+190,y+44,O(32),GO);
+  T(`+${Math.round(d.gain*e)} XP`,X0+W0-(d.coins>0?250:22),y+45,B(30),'#8fb6ff','right');if(d.coins>0)T(`+${Math.round(d.coins*e)} coins`,X0+W0-22,y+45,B(30),GO,'right');
+  R(X0+22,y+68,W0-44,20,10,'rgba(255,255,255,.1)');R(X0+22,y+68,Math.max(20,(W0-44)*(lv>=50?1:(xp%400)/400)),20,10,UIK.acc);
+  if(d.nx)T(`Next: ${d.nx.n} at level ${d.nx.lv} · about ${d.nx.g} more game${d.nx.g>1?'s':''}`,X0+22,y+112,B(20,600),'#c9ced6','left',W0-44);
+  // today's tasks
+  d.tasks.forEach((t,i)=>{const yy=y+136+i*54;R(X0,yy,W0,46,12,t.fresh?'rgba(61,220,132,.16)':'rgba(255,255,255,.04)');T(t.n,X0+22,yy+31,B(23,600),t.done?'#fff':'#c9ced6','left',470);
+    if(t.done)T(t.fresh?`Done · +${t.c} coins`:'Done today',X0+W0-22,yy+31,B(23),GR,'right');else{R(X0+W0-300,yy+18,190,10,5,'rgba(255,255,255,.1)');if(t.v)R(X0+W0-300,yy+18,Math.max(10,190*t.v/t.g),10,5,'#e8ebef');T(`${t.v} / ${t.g}`,X0+W0-22,yy+31,B(22,600),'#a3aab5','right')}})}
+function menusFinalDom(){$('help').classList.add('hide');const d=menusPG.d,on=!!d&&!CARG;$('final').classList.toggle('mpg',on);const h=$('fHard'),s=on?menusStep():null;h.classList.toggle('hide',!s);if(s)h.textContent=s.l;$('fSetup').classList.toggle('hide',!on||!!G.tour);if(!on)return;
+  const c=v=>String(v).replace(/</g,'&lt;');$('fTitle').textContent=d.hd;$('final').firstElementChild.style.setProperty('--tc',d.win?d.hc:'#2a2f39');
+  $('fScore').innerHTML=`<span>${c(d.hn)} <b>${d.h}</b></span><i>·</i><span>${c(d.an)} <b>${d.a}</b></span>${d.ws>1||d.tour?`<em>${c(d.tour||d.ws+' wins in a row')}</em>`:''}<u><b>${d.gr}</b>Your grade</u>`;
+  $('fStats').innerHTML=d.tiles.map(([v,n])=>`<div>${n}<b>${v}</b></div>`).join('');
+  const pc=v=>lvlOf(v)>=50?100:(v%400)/4,up=d.lv1>d.lv0;
+  $('fRew').innerHTML=`<div class="pg-x"><b id="pgLv">Level ${d.lv0}</b><strong id="pgUp" class="hide">Level up!</strong><span>+${d.gain} XP</span>${d.coins>0?`<span class="c">+${d.coins} coins</span>`:''}</div><div class="hb-prog"><i id="pgBar" style="width:${pc(d.xp0)}%"></i></div>${d.nx?`<p>Next: <b>${d.nx.n}</b> at level ${d.nx.lv} · about ${d.nx.g} more game${d.nx.g>1?'s':''}</p>`:''}`+
+    d.tasks.map(t=>`<div class="pg-t ${t.fresh?'new':''}"><span>${t.n}</span>${t.done?`<b>${t.fresh?`Done · +${t.c} coins`:'Done today'}</b>`:`<i><u style="width:${t.v/t.g*100}%"></u></i><small>${t.v} / ${t.g}</small>`}</div>`).join('');
+  const bar=$('pgBar');setTimeout(()=>{bar.style.width=(up?100:pc(d.xp1))+'%'},350);if(up)setTimeout(()=>{if(!bar.isConnected)return;bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;bar.style.transition='';bar.style.width=pc(d.xp1)+'%';$('pgLv').textContent=`Level ${d.lv1}`;$('pgUp').classList.remove('hide');sxLevel()},1150)}
+Object.assign(XPG,{
+  first(){return[...[0,3].map(o=>({pics:true,h:262,btns:MENUSP.slice(o,o+3).map(([k,n,d])=>({label:n,sub:d,art:'mp-a-'+k,fn:()=>menusPick(k)}))})),
+    {h:92,...pick('Throwing hand',S.lefty?'Left':'Right',menusHand,['right','left'],S.lefty?'left':'right')},{h:92,label:'Learn the basics first',val:'2 minutes  ›',fn:menusLearn}]},
+  post(){const s=menusStep(),t=G.tour;return[{h:624,info:' ',draw:menusPostDraw},{h:112,label:$('fAgain').textContent||'Play again',hero:true,go:true,fn:()=>{vmShow(false);restart()}},
+    {h:92,btns:[...(s?[{label:s.l,fn:menusStepGo}]:[]),...(t?[]:[{label:'Change stadium',fn:()=>{VM.mapsFor='quick';vmGo('maps')}}]),{label:'Main menu',fn:menusOut}]}]}});
+XTTL.first='PICK YOUR POSITION';XTTL.post='FINAL';
+// ---------- desktop: the match setup and settings lists become pictures and buttons (the original fields stay underneath)
+const MENUSG=['sMode','sOpp','sDiff','sQ','sWx','sPrec','sColor','sHand','sMove','sLoco','sTurn','sVig','sMic','sGfx'];
+function menusSegs(){for(const id of MENUSG){const s=$(id);if(!s)continue;let b=s.nextElementSibling;if(!b||!b.classList.contains('ms-seg')){b=document.createElement('span');b.className='ms-seg';s.after(b);s.classList.add('ms-raw')}
+    b.innerHTML=[...s.options].map((o,i)=>{const n=o.textContent.split(' · ')[0].replace(/ \(.*/,'');return id==='sColor'?`<button type="button" class="col ${o.selected?'on':''}" data-seg="${id}:${i}" style="--c:${o.value}" title="${n}" aria-label="${n}"></button>`:`<button type="button" class="${o.selected?'on':''}" data-seg="${id}:${i}">${n}</button>`}).join('')}
+  const v=$('msVen');if(v)v.innerHTML=VMSEL.venue.map(k=>`<button type="button" class="lb-ven ${$('sVenue').value===k?'on':''}" data-ven="${k}"><div class="pic ${MAPART[k]}"></div><div>${VMSEL.venueN[k]}</div></button>`).join('')}
+{let cur='';for(const e of[...document.querySelectorAll('#menu .grid>*')]){if(e.classList.contains('ms-h')){cur={'01':'match','02':'feel','03':'show'}[e.querySelector('b')?.textContent]||cur;e.classList.add('ms-raw');continue}e.dataset.ms=cur}$('sVenue').closest('label').classList.add('ms-raw');
+  $('menu').addEventListener('change',()=>{saveThrow();menusSegs()})}
+function menusTab(k){$('menu').dataset.tab=k;document.querySelectorAll('#msTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mst===k))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-seg],[data-ven],[data-mst],[data-pick],[data-hand]');if(!t)return;const D_=t.dataset;
+  if(D_.seg){const[id,i]=D_.seg.split(':'),s=$(id);e.preventDefault();s.selectedIndex=+i;s.dispatchEvent(new Event('change',{bubbles:true}));return}
+  if(D_.ven){$('sVenue').value=D_.ven;$('sVenue').dispatchEvent(new Event('change',{bubbles:true}));return}
+  if(D_.mst){menusTab(D_.mst);return}if(D_.hand){menusHand(D_.hand);menusFirstDom();return}if(D_.pick)menusPick(D_.pick)});
+// the main menu's own numbers: who you are, how far to the next thing, today's tasks
+function menusHub(){const pl=PROF.player,xp=pl?pl.xp||0:PROF.xp,lv=lvlOf(xp),n=menusNext(xp,300),e=$('mhMe');if(!e)return;const c=v=>String(v).replace(/</g,'&lt;');
+  e.innerHTML=pl?`<b>${ovrPl(pl)}</b><span><strong>${c(PROF.name)} <i>#${PROF.num} ${pl.pos}</i></strong><em class="hb-prog"><i style="width:${lv>=50?100:(xp%400)/4}%"></i></em><small>Level ${lv}${n?` · ${n.n} at ${n.lv}`:''}</small></span>`:'<b>?</b><span><strong>New player</strong><small>Pick a position and play</small></span>';
+  $('mhWhere').textContent=pl?`${VMSEL.venueN[$('sVenue').value]||'Stadium'} · ${VMSEL.diffN[+$('sDiff').value]}${PROF.mws>1?` · ${PROF.mws} wins in a row`:''}`:'Pick a position. Snap the ball.';
+  const t=pl?tourCur():null;$('mhTour').textContent=t?`${STAGEN[t.res.length]} · vs ${OPPS[t.opps[t.res.length]].name}`:'Five games. One trophy.';
+  const d=daily();$('mhTasks').innerHTML='<b>Today</b>'+d.ids.map(id=>{const T=TASKP.find(x=>x.id===id),v=Math.min(T.goal,d.prog[T.k]||0),dn=v>=T.goal;return`<span class="${dn?'dn':''}">${T.n}<i><u style="width:${v/T.goal*100}%"></u></i><small>${d.claimed[id]?'Done':dn?'Claim':`+${T.c}`}</small></span>`}).join('')}
+// keyboard and mouse wording for the lessons (the older text talks about the phone buttons)
+const MENUSKB={'Welcome to Gridlock':'Click the field, then move the mouse to look around. Find the big scoreboard at the far end.','Run':'Click the field, then hold W to run where you look. Run to the glowing cone.','Sprint':'Hold Shift while you run. Hit 7 metres per second.','Jump':'Hold J to crouch, let go to spring up. Jump over the hurdle.',
+  'Short pass':'Aim the dot at the ring. Hold the mouse button to power up, let go to throw.','Deep ball':'Aim higher and hold the mouse button longer to drop it through the far ring.','Lead your receiver':'Press Space to send your receiver deep, then throw ahead of him so he runs onto it.',
+  'High-point it':'Now you are the receiver. Hold J, let go to jump, and click as the ball reaches you.','Stiff arm':'Carry the ball. When the defender gets close, click to stiff arm him.','Tag the bag':'Run up to the bag and click.','Live tackle':'Cut the runner off, catch up to him and click.','Pick it off':'The quarterback throws right at you: click just as the ball arrives to pick it off.',
+  '7-on-7 rules':'Move the ball, score, stop them. Throw it before the 8-second clock runs out. Get two hands on a runner to bring him down. Press Space.','Tutorial complete!':'That is all you need. Press Space to pick your position and play.'};
+const menusTx=st=>xrOn?st.vr:!TOUCH&&MENUSKB[st.title]||st.dk;
+
 // ---------- hub screens
-const HBP={social:'hbSocial',boards:'hbBoards',replays:'hbReplays',modes:'hbPlay',lobbies:'hbPark',friend:'hbFriend',myplayer:'hbMyPlayer',tasks:'hbTasks',store:'hbStore',pass:'hbPass',profile:'hbProfile',learn:'hbLearn',credits:'hbCredits'};
+const HBP={first:'hbFirst',social:'hbSocial',boards:'hbBoards',replays:'hbReplays',modes:'hbPlay',lobbies:'hbPark',friend:'hbFriend',myplayer:'hbMyPlayer',tasks:'hbTasks',store:'hbStore',pass:'hbPass',profile:'hbProfile',learn:'hbLearn',credits:'hbCredits'};
 function hbHideAll(){$('hub').classList.add('hide');for(const k in HBP)$(HBP[k]).classList.add('hide');mpPreview(false)}
 function showHub(){stopAmbience();$('tut').classList.add('hide');$('lock').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();hbHideAll();$('menu').classList.add('hide');$('hub').classList.remove('hide');hbRefresh();musicOn()}
 // ---------- menu music: a laid-back synthesized loop (pad chords, sub bass, soft drums) scheduled ahead on the audio clock
@@ -10120,15 +10240,17 @@ function musicOn(){}// menu music was removed
 function musicOff(){songOff();if(!MUS.on)return;MUS.on=false;clearInterval(MUS.id);const g=MUS.g,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+0.8);setTimeout(()=>g.disconnect(),1000)}
 
 function hbOpen(k){
+  if(k==='play1'){menusPlay();return}if(k==='first'){menusFirst();return}if(k==='gear'){k=HBP.shop?'shop':'myplayer';if(k==='myplayer'){if(!PROF.player){menusFirst(null,'myplayer');return}hbHideAll();$('hbMyPlayer').classList.remove('hide');uiSnd('open');MPS.view='edit';renderMP();hbRefresh();return}}
+  if(k==='tour'){if(!PROF.player){menusFirst(()=>hbOpen('tour'));return}$('sMode').value='tour';hbOpen('play');return}
   if(k==='career'){carOpen();return}
   if(k==='practice'||k==='machine'){uiSnd('confirm');if(NET.on)netLeave();const was=MCH.on;MCH.on=k==='machine';const inP=isPractice();enterPractice();if(inP&&was!==MCH.on)pracGo();return}
-  if(k==='vr'){if(xrOn){enterPractice();return}$('hub').classList.add('hide');musicOff();xrStart(startPractice);return}
-  if(k==='play'||k==='settings'){readSettings();renderTour();hbHideAll();$('menu').classList.toggle('settings',k==='settings');$('menuTitle').textContent=k==='settings'?'SETTINGS':'MATCH SETUP';$('menu').classList.remove('hide');$('menu').scrollTop=0;uiSnd('open');return}
+  if(k==='vr'){if(xrOn){enterPractice();return}$('hub').classList.add('hide');musicOff();xrStart(menusHomeVR);return}
+  if(k==='play'||k==='settings'){menusSegs();menusTab('feel');readSettings();renderTour();hbHideAll();$('menu').classList.toggle('settings',k==='settings');$('menuTitle').textContent=k==='settings'?'SETTINGS':'MATCH SETUP';$('menu').classList.remove('hide');$('menu').scrollTop=0;uiSnd('open');return}
   hbHideAll();$(HBP[k]).classList.remove('hide');uiSnd('open');
   if(k==='myplayer')MPS.view='slots';
   ({social:socRender,boards:lbRender,replays:rpRender,modes:()=>{},lobbies:pkRender,friend:frRender,myplayer:renderMP,tasks:renderTasks,store:renderStore,pass:renderPass,profile:renderProfile,learn:renderLearn,credits:()=>{}})[k]();hbRefresh()}
 function hbRefresh(){
-  {const gate=!PROF.onboarded&&!(PROF.builds||[]).some(Boolean);$('hub').classList.toggle('gate',gate);$('hbGuide').classList.toggle('hide',!gate)}
+  menusHub();
   document.querySelectorAll('.hbCoins').forEach(e=>{e.textContent=PROF.coins.toLocaleString();e.parentNode.style.display=COINS?'':'none'});document.querySelectorAll('.hbToks').forEach(e=>e.textContent=PROF.toks);
   const d=daily();$('hbTaskDot').classList.toggle('hide',!d.ids.some(id=>{const T=TASKP.find(x=>x.id===id);return!d.claimed[id]&&(d.prog[T.k]||0)>=T.goal}));
 
@@ -10313,7 +10435,7 @@ function renderCreate(){mpCanvasHome();const s=MPW.step,steps=['Identity','Posit
       <label class="hb-field">Jersey number<input id="cwNum" type="number" min="0" max="99" value="${MPW.num}"></label>
       <div class="hb-field">Throwing hand<div class="hb-chips">${['right','left'].map(h=>`<button class="hb-chip ${MPW.hand===h?'on':''}" data-cw="hand:${h}">${h==='right'?'Right':'Left'}</button>`).join('')}</div></div></div></div><div class="hb-box mp-wiz" style="margin-top:12px"><div class="hb-h">Your look</div>${lookChips()}</div>`;
   if(s===1)h+=`<div class="mp-pick">${Object.entries(POSDEF).map(([k,p])=>`<button class="mp-opt ${MPW.pos===k?'on':''}" data-cw="pos:${k}"><span class="big">${k}</span><b>${p.n}</b><small>${p.d}</small><em>${p.side==='O'?'Offense':'Defense'}</em></button>`).join('')}</div>
-    <p class="mp-note">You play both sides in 7-on-7. On offense you're the quarterback · or, if you build a receiver or back, you line up there and the CPU quarterback throws to you. On defense you play your position if you build a defender. Whichever side you didn't build, you play as a standard 72-rated teammate.</p>`;
+    `;
   if(s===2){const pd=POSDEF[MPW.pos];h+=`<div class="mp-pick">${Object.entries(pd.arch).map(([k,a])=>{const st=baseR(MPW.pos,k,MPW.body||'bal');
     return`<button class="mp-opt build ${MPW.arch===k?'on':''}" data-cw="arch:${k}"><b>${a.n}</b><small>${a.d}</small><div class="mp-caps">${pd.attrs.map(r=>`<div><span>${RAT[r]}</span><i><u style="width:${st[r]}%"></u></i><em>${st[r]}</em></div>`).join('')}</div></button>`}).join('')}</div>
     <p class="mp-note">These are the ratings you play with. They never change: pick the build that fits how you want to play. Your body type, next, moves them a few points.</p>`}
@@ -10334,7 +10456,7 @@ function cwAction(v){const[a,b]=v.split(':');
   if(a==='hand')MPW.hand=b;else if(a==='pos'){MPW.pos=b;MPW.arch=Object.keys(POSDEF[b].arch)[0]}else if(a==='arch')MPW.arch=b;else if(a==='body'){MPW.body=b;uiSnd('toggle');renderCreate();mpModel?.();return}
   else if(a==='pbody'&&PROF.player){PROF.player.body=b;fixPl(PROF.player);PROF.builds[PROF.slot]=bSnap();profSave();uiSnd('toggle');renderMP();mpModel?.();return}
   else if(a==='prev')MPW.step=Math.max(0,MPW.step-1);
-  else if(a==='next'){if(MPW.step===0&&!MPW.name){hbToast('Enter a player name');return}
+  else if(a==='next'){if(MPW.step===0&&!MPW.name)MPW.name=PROF.name||'Rookie';
     if(MPW.step<4)MPW.step++;else{createPlayer();return}}
   uiSnd('toggle');renderCreate()}
 function createPlayer(){PROF.name=MPW.name||'Rookie';PROF.num=MPW.num;PROF.hand=MPW.hand;try{$('sHand').value=MPW.hand;readSettings()}catch(e){}
@@ -10425,7 +10547,7 @@ function renderLearn(){$('lnDone').textContent=PROF.tut?'You have finished it ·
 
 // wiring
 document.addEventListener('click',e=>{const t=e.target.closest('[data-commit],[data-del],[data-slot],[data-slots],[data-go],[data-back],[data-rate],[data-look],[data-cw],[data-eq],[data-claim],[data-buy],[data-tier]');if(!t)return;
-  if(t.dataset.go){if($('hub').classList.contains('gate')&&!['myplayer','settings','career'].includes(t.dataset.go)){uiSnd('error');hbToast('Create your MyPlayer build first');return}hbOpen(t.dataset.go);return}
+  if(t.dataset.go){hbOpen(t.dataset.go);return}
   if(t.dataset.commit){const pl=PROF.player;if(!pl)return;pl.commit=pl.commit===t.dataset.commit?null:t.dataset.commit;profSave();uiSnd('confirm');hbToast(pl.commit?`Committed to ${pl.commit}!`:'Decommitted · keep your options open');renderMP();return}
   if(t.dataset.del!=null){e.stopPropagation();delSlot(+t.dataset.del);return}
   if(t.dataset.slot!=null){pickSlot(+t.dataset.slot);return}
@@ -10798,8 +10920,8 @@ async function boot(){
   rig.position.set(18,9,zOf(G.los)+16);rig.rotation.y=0.75;camera.rotation.set(-0.35,0,0);
   try{warmShaders(true)}catch(e){}
   ldSet(100,'Ready for kickoff');
-  if(isNewPlayer()){$('ldGo').textContent='Start the tutorial';$('ldSkip').classList.remove('hide');$('ldStep').textContent='First time here? The tutorial teaches you everything in about 5 minutes.';
-    if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('ldGo').textContent='Tutorial on screen';$('ldGo').classList.add('alt')}}).catch(()=>{})}
+  if(isNewPlayer()){$('ldGo').textContent='Play now';$('ldStep').textContent='Pick a position and you are on the field.';
+    if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('ldGo').textContent='Play on this screen';$('ldGo').classList.add('alt')}}).catch(()=>{})}
   else $('ldGo').textContent='Continue';
   /* VR mode, for everyone: always on the start screen. A headset goes straight in; anywhere else it says what's needed */
   $('ldGoVR').classList.remove('hide');$('ldGo').classList.remove('hide');
@@ -10809,10 +10931,10 @@ async function boot(){
 function isNewPlayer(){return!PROF.tut&&!(PROF.builds||[]).some(Boolean)}
 const ldGoVR={ok:null};
 function ldLeave(){initAudio();loadUISounds();clearInterval(tipTimer);$('loading').classList.add('hide')}
-$('ldGo').onclick=()=>{ldLeave();if(isNewPlayer()){xrOn=false;demoMode=false;startTutorial();$('cross').classList.add('hide')}else{startPractice();showHub()}};
+$('ldGo').onclick=()=>{ldLeave();if(isNewPlayer()){xrOn=false;demoMode=false;startPractice();menusFirst()}else{startPractice();showHub()}};
 $('ldGoVR').onclick=()=>{
   if(!navigator.xr||ldGoVR.ok===false){$('ldStep').textContent=navigator.xr?'No VR headset found. Open this page in the Meta Quest Browser to play in VR.':window.isSecureContext?'No VR here. Open this page in the Meta Quest Browser to play in VR.':'VR needs a secure link: open the https:// address of the game in the Meta Quest Browser.';return}
-  ldLeave();xrStart(isNewPlayer()?startTutorial:startPractice).then(()=>{if(!xrOn){tip('Could not start VR · playing on screen');$('ldGo').onclick()}})};/* if the headset refuses, you land on screen instead of a blank page *//* straight into the headset: new players to the tutorial, everyone else onto the practice field */
+  ldLeave();xrStart(menusHomeVR).then(()=>{if(!xrOn){tip('Could not start VR · playing on screen');$('ldGo').onclick()}})};/* if the headset refuses, you land on screen instead of a blank page *//* straight into the headset: new players pick a position, everyone else gets the main menu */
 $('ldSkip').onclick=()=>{ldLeave();PROF.tut=true;profSave();startPractice();showHub()};
 $('tSkip').onclick=()=>tutSkip();
 boot();
