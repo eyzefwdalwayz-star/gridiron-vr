@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g419';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g420';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -12,7 +12,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Courier+Prime:wght@700&family=Noto+Serif:ital,wght@1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=g419">
+<link rel="stylesheet" href="css/game.css?v=g420">
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -73,7 +73,7 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
       </div>
     </header>
     <main class="mh-main">
-      <div class="mh-hero hb-anim"><button class="hb-card" data-go="play1"><div class="img mp-a-HERO"></div><div class="txt"><h3>Play</h3><p id="mhWhere">Pick a position. Snap the ball.</p></div></button><button class="mh-set" data-go="play">Stadium &amp; difficulty</button></div>
+      <div class="mh-hero hb-anim"><button class="hb-card" data-go="play1"><div class="img mp-a-HERO"></div><div class="txt"><h3>Play</h3><p id="mhWhere">Pick a position. Snap the ball.</p></div></button><button class="mh-set" data-go="play">Teams, stadium &amp; weather</button></div>
       <div class="mh-cards">
         <button class="hb-card hb-anim" style="animation-delay:.10s" data-go="lobbies"><div class="img hb-i-park"></div><div class="txt"><h3>Play online</h3><p>Pickup games with anyone</p></div></button>
         <button class="hb-card hb-anim" style="animation-delay:.14s" data-go="friend"><div class="img lv-backyard"></div><div class="txt"><h3>With friends</h3><p>Make a room or type a code</p></div></button>
@@ -220,12 +220,13 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
   <div id="msTabs"><button data-mst="feel">Controls</button><button data-mst="show">Display and help</button></div>
   <div class="grid">
     <div class="ms-h"><b>01</b>Match</div>
+    <label class="ms-tm">Play for<select id="sTeam"><option value="own" selected>My team</option><option value="titans">Titans</option><option value="vipers">Vipers</option><option value="bulldogs">Bulldogs</option><option value="mariners">Mariners</option><option value="storm">Storm</option><option value="kings">Kings</option><option value="wolves">Wolves</option><option value="sharks">Sharks</option></select></label>
+    <label class="ms-tm">Play against<select id="sOpp"><option value="rand" selected>Random</option><option value="own">My team</option><option value="titans">Titans</option><option value="vipers">Vipers</option><option value="bulldogs">Bulldogs</option><option value="mariners">Mariners</option><option value="storm">Storm</option><option value="kings">Kings</option><option value="wolves">Wolves</option><option value="sharks">Sharks</option></select></label>
     <div class="ms-wide"><span class="ms-l">Stadium</span><div id="msVen" class="lb-vens"></div></div>
-    <label>Your team<input id="sHome" type="text" value="Hawks" maxlength="12"></label>
+    <label>My team name<input id="sHome" type="text" value="Hawks" maxlength="12"></label>
     <label>Team colour<select id="sColor"><option value="#1f4fbf">Royal blue</option><option value="#0b6b3a">Forest green</option><option value="#6a1fa8">Purple</option><option value="#c2410c">Burnt orange</option><option value="#111827">Black</option><option value="#9f1239">Crimson</option></select></label>
     <label>Half length<select id="sQ"><option value="4" selected>4 min</option><option value="8">8 min</option><option value="12">12 min</option><option value="20">20 min (official)</option></select></label>
     <label>Mode<select id="sMode"><option value="quick">Quick match</option><option value="tour">7v7 Tournament</option></select></label>
-    <label>Opponent<select id="sOpp"><option value="rand">Random</option><option value="titans">Titans · balanced</option><option value="vipers">Vipers · air raid, deep shells</option><option value="bulldogs">Bulldogs · press man, quick game</option><option value="mariners">Mariners · zone, patient</option></select></label>
     <label>Difficulty<select id="sDiff"><option value="0">Rookie</option><option value="1" selected>Pro</option><option value="2">All-Pro</option><option value="3">Legend</option></select></label>
     <label>Venue<select id="sVenue"><option value="pro">Gridlock Stadium (pro)</option><option value="dome">Gridlock Dome (indoor)</option><option value="college">University Stadium (college)</option><option value="hs">Friday Night Lights (high school)</option><option value="indoor">Practice Facility (indoor, no crowd)</option><option value="roof">Rooftop Field (3v3–5v5)</option><option value="cage">Street Cage (1v1–2v2)</option><option value="backyard">Backyard (1v1–2v2)</option><option value="beach">Beach (1v1–2v2)</option></select></label>
     <label>Time of day<select id="sWx"><option value="day">Day</option><option value="dusk">Sunset (golden hour)</option><option value="night">Night game</option></select></label>
@@ -348,9 +349,9 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
 
 <script type="application/json" id="ballMeta">{"nv": 17994, "nl": 72432, "nc": 35328, "mn": [-0.079986, -0.07011, -0.131268], "mx": [0.079986, 0.084794, 0.131268]}</script>
 <script type="text/plain" id="helmData" data-src="assets/helmData.56ecc9a5.txt"></script>
-<script src="js/career.js?v=g419"></script>
-<script src="js/career-ui.js?v=g419"></script>
+<script src="js/career.js?v=g420"></script>
+<script src="js/career-ui.js?v=g420"></script>
 <script src="js/photon.c837c3bb.js"></script>
-<script type="module" src="js/game.js?v=g419"></script>
+<script type="module" src="js/game.js?v=g420"></script>
 </body>
 </html>
