@@ -861,10 +861,15 @@ function mergeParts(list,at,local){const gs=list.map(([g,c])=>{let x=idxd(g.clon
 
 // player shading: surfaces that face the ground get darker (under the chin, arms, pads and helmet) and edges catch a faint cool rim of light,
 // so players read as solid and lit instead of flat. Two lines of shader each, shared by every player material.
-function plyShade(m,rim=0.2){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWNy;').replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvWNy=normalize(mat3(modelMatrix)*objectNormal).y;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWNy;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(0.66,1.0,smoothstep(-0.75,0.55,gl_FrontFacing?vWNy:-vWNy));')
-    .replace('#include <opaque_fragment>','outgoingLight+=vec3(0.6,0.68,0.82)*pow(1.0-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.0,1.0),3.0)*'+rim.toFixed(2)+';\n#include <opaque_fragment>')};
-  m.customProgramCacheKey=()=>'ply'+rim;return m}
+// soft cartoon shading: a smooth, matte ramp from a cool violet shadow to a warm light, with a gentle edge light. No texture noise
+function plyShade(m,rim=0.2){const glossy=m.roughness<0.4;m.onBeforeCompile=sh=>{
+  sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`{vec3 W=vec3(0.3,0.59,0.11),al=diffuseColor.rgb;al=max(mix(vec3(dot(al,W)),al,1.3),vec3(0.0));al=min(al,vec3(0.84))+vec3(0.008);
+float d=dot(reflectedLight.directDiffuse,W)/max(dot(diffuseColor.rgb,W),0.004),nv=clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.0,1.0);
+float lit=smoothstep(0.05,0.75,d);vec3 o=al*mix(vec3(0.52,0.44,0.66),vec3(1.2,1.1,0.98),lit);
+o+=vec3(1.0,0.55,0.62)*(0.05+al*0.35)*pow(1.0-nv,2.5);
+${glossy?'o+=vec3(1.0,0.93,0.88)*0.45*smoothstep(0.25,0.7,dot(reflectedLight.directSpecular,W));':''}outgoingLight=o;}
+#include <opaque_fragment>`)};
+  m.customProgramCacheKey=()=>'soft'+rim+glossy;return m}
 const SWU={value:0};// sweat: 0 fresh, rises over a game's live play
 function sweaty(m){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.uSw=SWU;
   sh.fragmentShader='uniform float uSw;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
@@ -1091,7 +1096,7 @@ function skinParts(g,list){list=list.filter(([geo])=>geo);if(list.length<2){for(
 const PLOD=new Set(),_lodC=new THREE.Vector3();
 function makeModelMann(o){const g=new THREE.Group(),root=new THREE.Group();g.add(root);const V3=a=>new THREE.Vector3(a[0],a[1],a[2]);
   const jt=(parent,at,from)=>{const j=new THREE.Group();j.position.copy(V3(at)).sub(from?V3(from):new THREE.Vector3());parent.add(j);return j};
-  const body=jt(root,MJ.body),head=jt(body,MJ.neck,MJ.body),shL=jt(body,MJ.shL,MJ.body),elL=jt(shL,MJ.elL,MJ.shL),shR=jt(body,MJ.shR,MJ.body),elR=jt(shR,MJ.elR,MJ.shR);
+  const body=jt(root,MJ.body),head=jt(body,MJ.neck,MJ.body),_hs=head.scale.setScalar(1.24),shL=jt(body,MJ.shL,MJ.body),elL=jt(shL,MJ.elL,MJ.shL),shR=jt(body,MJ.shR,MJ.body),elR=jt(shR,MJ.elR,MJ.shR);
   const hipL=jt(root,MJ.hipL),kneeL=jt(hipL,MJ.kneeL,MJ.hipL),hipR=jt(root,MJ.hipR),kneeR=jt(hipR,MJ.kneeR,MJ.hipR),footL=jt(kneeL,[0,-0.38,0.004]),footR=jt(kneeR,[0,-0.38,0.004]);kneeL.userData.foot=footL;kneeR.userData.foot=footR;
   const P=mannParts(o),mk=(geo,par)=>{if(!geo)return null;const m=new THREE.Mesh(geo,MANNM);m.castShadow=true;par.add(m);return m};
   const own=!!(o.fp||o.vrb),SK=[[P.root,root],[P.body,body],[P.sl[0],shL],[P.sl[1],shR],[P.th[0],hipL],[P.th[1],hipR],[P.sh[0],kneeL],[P.sh[1],kneeR],...(own?[]:[[P.head,head],[P.gl[0],elL],[P.gl[1],elR],[P.hair,head]])];// head, hair and gloves are in the one skinned mesh too: fewer draws per player
@@ -1410,7 +1415,7 @@ function shellMat(base){const m=plyShade(base.clone()),fu={uSp:{value:0},uAmp:{v
   m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,fu);sh.vertexShader='uniform float uSp,uAmp,uHem,uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 {float fw=1.0-smoothstep(uHem,uHem+0.17,position.y);fw*=fw*uAmp;if(fw>0.0){float an=atan(position.x,-(position.z+0.035));
 float wv=sin(uT*7.0+an*3.0+position.y*18.0)*0.6+sin(uT*11.3-an*5.0)*0.4;transformed+=normal*fw*(0.003+0.013*uSp)*(0.55+0.45*wv)+vec3(0.0,0.0,fw*0.03*uSp);}}`)};
-  m.customProgramCacheKey=()=>'plyJ|dirtJ';return m}
+  m.customProgramCacheKey=()=>'softJ|dirtJ';return m}
 function shellFl(r,sc,cam,geo,mat){const u=mat.userData.fu,d=this.userData.fl;if(!u||!d)return;const now=G.now||performance.now()/1000;
   if(d.t!==now){const e=this.matrixWorld.elements,x=e[12],z=e[14],dt=now-d.t;if(dt>0&&dt<0.5){const v=Math.hypot(x-d.x,z-d.z)/dt;d.sp+=(Math.min(1,v/7)-d.sp)*Math.min(1,dt*5)}d.t=now;d.x=x;d.z=z}
   u.uSp.value=d.sp;u.uAmp.value=d.amp;u.uHem.value=d.hem;u.uT.value=now}
@@ -2722,7 +2727,7 @@ function grassDetail(m,amt=1,tex=GRASSD){const prev=m.onBeforeCompile;m.onBefore
   sh.fragmentShader='varying vec2 vGW;uniform sampler2D grD;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {float fd=smoothstep(45.0,6.0,length(vViewPosition));vec3 d1=texture2D(grD,vGW*0.6).rgb*1.27,d2=texture2D(grD,vGW*0.09+0.37).rgb*1.27;
  float lf=0.5+0.5*sin(vGW.x*0.07+sin(vGW.y*0.05)*1.9)*cos(vGW.y*0.043+0.8);
- diffuseColor.rgb*=mix(vec3(1.0),d1,${(0.62*amt).toFixed(2)}*mix(0.35,1.0,fd))*mix(vec3(1.0),d2,${(0.4*amt).toFixed(2)})*(0.93+0.12*lf);}`)};
+ diffuseColor.rgb*=vec3(0.62,1.12,1.0)*mix(vec3(1.0),d1,0.35*${(0.62*amt).toFixed(2)}*mix(0.35,1.0,fd))*mix(vec3(1.0),d2,${(0.4*amt).toFixed(2)})*(0.93+0.12*lf);}`)};
   const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|grassD'+amt+(tex===GRASSD?'':'s');return m}
 // sand detail: wind ripples (soft light crests, darker troughs), scattered grains and a few shell bits, tiling in world space
 let SANDD=null;function sandTex(){if(SANDD)return SANDD;const R=QUEST?256:512;SANDD=canvasTex(R,R,(x)=>{x.fillStyle='rgb(205,205,205)';x.fillRect(0,0,R,R);const k=R/512;
@@ -3240,10 +3245,13 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
   if(opt.arena){buildArena();worldTail(true);return}
   if(opt.locker){buildLocker();worldTail(true);STAD=[];return}
   if(opt.plaza){buildPlaza();worldTail(true);try{batchStatic(STAD,{groups:true,sec:3})}catch(e){console.warn('plaza batch',e)}return}// the 3D main menu: the black arena
-  const sc=hs?['#3f73c6','#ffb877','#4d4434']:dome?['#262a31','#3c424b','#262a31']:night?['#02040b','#1a2540','#07090c']:dusk?['#2b3d78','#f6a35c','#4a3a2c']:snow?['#8d97a2','#dfe4e8','#cfd4d8']:wet?['#4f5863','#99a2ab','#3d4436']:['#2f6fcb','#cfe2f2','#47563a'];
-  {const pk=dome?null:hs?'clear':night?'night':dusk?'dusk':snow?'snow':wet?'rain':'day',pm=pk?skyPhotoMat(pk):null;
+  const sc=hs?['#3f73c6','#ffb877','#4d4434']:dome?['#262a31','#3c424b','#262a31']:night?['#02040b','#1a2540','#07090c']:dusk?['#3a2a9e','#ff74a8','#ff9a62']:snow?['#8d97a2','#dfe4e8','#cfd4d8']:wet?['#4f5863','#99a2ab','#3d4436']:['#2f6fcb','#cfe2f2','#47563a'];
+  {const pk=dome?null:hs?'clear':night?'night':dusk?'dusk':snow?'snow':wet?'rain':'day',pm=pk&&!dusk?skyPhotoMat(pk):null;
     sky=new THREE.Mesh(new THREE.SphereGeometry(600,48,24),pm||skyMat(...sc));sky.userData.photo=!!pm;sky.userData.pk=pk;sky.renderOrder=-1;scene.add(sky)}
   scene.fog=new THREE.Fog(new THREE.Color(hs?'#f2c39a':sc[1]),hs?150:dome?260:snow?100:wet?120:night?160:dusk?110:200,hs?720:dome?800:snow?1100:wet?560:dusk?470:560);
+  if(dusk){// the city on the horizon: flat shapes in the colour of the haze, two layers
+    for(const[r,c,h0,h1,n]of[[330,'#e88a86',70,150,46],[270,'#b9617f',45,95,40]]){const gs=[];for(let i=0;i<n;i++){const a=i/n*6.283+rnd()*0.08,w=18+rnd()*24,h=h0+rnd()*(h1-h0),g=new THREE.BoxGeometry(w,h,4);g.translate(0,h/2-6,-r);g.rotateY(a);gs.push(g);if(rnd()<0.45){const t=new THREE.BoxGeometry(w*0.5,h*0.2,4);t.translate((rnd()-0.5)*w*0.3,h*1.1-6,-r);t.rotateY(a);gs.push(t)}}
+      scene.add(new THREE.Mesh(mergeGeometries(gs),new THREE.MeshBasicMaterial({color:c,fog:false,toneMapped:false})))}}
   if(!pmrem)pmrem=new THREE.PMREMGenerator(renderer);
   const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),skyMat(...sc)));
   const ring=new THREE.Mesh(new THREE.CylinderGeometry(40,40,hs?8:26,32,1,true),new THREE.MeshBasicMaterial({color:hs?0x4e5c3c:dome?0x8a919a:night?0x15181d:0x4d535b,side:THREE.BackSide}));ring.position.y=hs?2:8;es.add(ring);
