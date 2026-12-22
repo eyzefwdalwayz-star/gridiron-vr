@@ -4969,10 +4969,10 @@ function feelDeskTick(dt){MV.jukeT=Math.max(0,MV.jukeT-dt);if(FDM.t>0&&G.state==
    faster behind a black screen, so the score, the clock and where you take over are all honest. You come back when there is something for you to do */
 const FSK={t:0,h:0,a:0,note:'',vo:false};
 function feelWatching(){return G.poss==='home'&&G.mode==='match'&&!NET.on&&!NET.match&&!S.demo&&(G.state==='presnap'||G.state==='live'||G.state==='wait'||G.state==='kick')&&defOn()}
-function feelSkip(){if(G.ffw||FSK.go)return;FSK.go=true;FSK.t=0;FSK.h=G.home;FSK.a=G.away;uiSnd('confirm');buzz('both',0.35,60)}
+function feelSkip(){if(G.ffw||FSK.go)return;FSK.go=true;FSK.t=0;FSK.pl=G.state!=='kick'&&!(G.state==='wait'&&G.wait&&G.wait.ko);FSK.h=G.home;FSK.a=G.away;uiSnd('confirm');buzz('both',0.35,60)}
 function feelSkipEnd(){FSK.go=false;const h=G.home-FSK.h,a=G.away-FSK.a;STAM.v=Math.min(1,STAM.v+0.5);
-  FSK.note=h>=6?`Your offense scored a touchdown · ${G.home}–${G.away}`:h>=3?`Your offense kicked a field goal · ${G.home}–${G.away}`:a>0?`Your offense gave up points · ${G.home}–${G.away}`:'Your offense came up empty';
-  if(G.state!=='final'){cheer(h>0?0.6:0.2,2);if(G.state!=='presnap')tip(FSK.note)}}
+  FSK.note=h>=6?`Your offense scored a touchdown · ${G.home}–${G.away}`:h>=3?`Your offense kicked a field goal · ${G.home}–${G.away}`:a>0?`Your offense gave up points · ${G.home}–${G.away}`:FSK.pl?'Your offense came up empty':'';
+  if(G.state!=='final'){cheer(h>0?0.6:0.2,2);if(FSK.note&&G.state!=='presnap')tip(FSK.note)}}
 function feelSkipTick(dt){if(!FSK.go)return false;if(G.paused)return true;if(!feelWatching()){feelSkipEnd();return false}
   FH=0.12;if(fade<0.98)return false;/* dark first */
   const st=window.setTimeout,vo=S.voice,mg=AC&&AC.MASTER?AC.MASTER.gain:null;G.ffw=true;S.voice=false;window.setTimeout=()=>0;if(mg)mg.setValueAtTime(0,AC.currentTime);
@@ -6139,7 +6139,7 @@ function advance(){if(G.tntPen)tntPen();
 function menusFresh(team){if(realF())G.ko=other(team);else if(team===G.poss)changePossession(team,FS.start);advanceTo(team)}
 function advanceTo(team){
   if(realF()&&!G.ko&&team!==G.poss&&!G._fd){G._fd=true;FH=0.55;G.state='wait';G.wait={t:0,dur:0.34,then:()=>advanceTo(team)};return}G._fd=false;
-  if(realF()&&G.ko){const kt=G.ko;G.ko=null;G.state='wait';G.next=team;flash('KICKOFF',`${tname(kt)} kick off to ${tname(other(kt))}`,'');G.wait={t:0,dur:2.2,then:()=>kickStart('ko',kt)};updateHud();return}
+  if(realF()&&G.ko){const kt=G.ko;G.ko=null;G.state='wait';G.next=team;flash('KICKOFF',`${tname(kt)} kick off to ${tname(other(kt))}`,'');G.wait={t:0,dur:2.2,ko:1,then:()=>kickStart('ko',kt)};updateHud();return}
   if(team!==G.poss){
     if(S.demo&&team==='away'){oppDrive();return}
     changePossession(team,G.startY||25);
