@@ -16,7 +16,7 @@
 
 ## Rules
 
-Four downs, kickoffs, punts and returns, field goals, extra points and two-point tries, penalties, play clock and an 8-second pocket clock. The player always returns kicks for their team and gets a 4th-down choice as quarterback.
+Four downs, kickoffs, punts and returns, field goals, extra points and two-point tries, penalties, play clock and an 8-second pocket clock. The player always returns kicks for their team and gets a 4th-down choice as quarterback: go, punt, fake punt or field goal. Before your team's kickoff, B (P on a keyboard) switches to an onside kick.
 
 ## Controls (right-handed; mirrored for left-handed)
 
@@ -49,4 +49,4 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 
 ## Progress and shop
 
-Coins and match XP come from games, daily and weekly tasks. The player builds a position, archetype and body in MyPlayer. Shop prices are on (`FREE_SHOP=false`); old saves keep what they wear and have at least 1,500 coins. Rivals (`PROF.riv`) keep a record against each person played and show it before kickoff.
+Coins and match XP come from games, daily and weekly tasks. The player builds a position, archetype and body in MyPlayer. Shop prices are on (`FREE_SHOP=false`); old saves keep what they wear and have at least 1,500 coins. Against the computer, the opponent who keeps beating you becomes your rival for that team (`PROF.foes`). Rivals (`PROF.riv`) keep a record against each person played and show it before kickoff.
