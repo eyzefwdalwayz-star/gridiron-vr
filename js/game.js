@@ -1581,17 +1581,54 @@ function skyShapes(k){const K=STYSKY[k];let sd=91+k.charCodeAt(0)*7;const r=()=>
   const el=(a,e,w,h,lo=-90,n=28)=>{const o=pos.length/3;V(a,Math.max(lo,e));for(let i=0;i<=n;i++){const t=i/n*Math.PI*2;V(a+Math.cos(t)*w,Math.max(lo,e+Math.sin(t)*h));if(i)idx.push(o,o+i,o+i+1)}};
   if(K.stars)for(let i=0;i<K.stars;i++){const e=8+Math.pow(r(),0.8)*74,z=0.05+r()*r()*0.17,m=0.3+r()*0.7;C.copy(at(e)).lerp(new THREE.Color(r()<0.3?'#ffdcbe':'#ebe8ff'),m);el(r()*360-180,e,z*st(e),z,-90,6)}
   const orb=K.sun||K.moon;if(orb){const[e,c,q]=orb,w=st(e);C.set(c);el(0,e,q*0.5*w,q*0.5,-90,72);if(K.sun){C.set(c).lerp(new THREE.Color('#ffffff'),0.6);el(0,e,q*0.42*w,q*0.42,-90,72)}else{C.set(c).lerp(new THREE.Color('#d6bed6'),0.55);for(const[a,b,z]of[[-0.16,0.1,0.1],[0.12,-0.13,0.13],[0.17,0.16,0.06],[-0.05,-0.27,0.05],[-0.28,-0.08,0.045]])el(a*q*w,e+b*q,z*q*w,z*q,-90,36)}}
-  // flat-bottomed cartoon clouds: big puffs with small ones between them, in four tones from the shaded underside to the lit tops
-  const tone=[K.puff[2],K.puff[1],'#'+new THREE.Color(K.puff[1]).lerp(new THREE.Color(K.puff[0]),0.55).getHexString(),K.puff[0]],lay=[[-0.24,1.06],[0,1],[0.12,0.9],[0.25,0.76]],al=K.sun||K.np>18?0.93:0.78;
-  for(let i=0;i<K.np;i++){const e=(K.np>18?14:9)+r()*(K.np>18?34:24),u=(i+0.25+r()*0.5)/K.np*360-180,s=(2.2+r()*3.4)*(1-e/110),n=5+(r()*4|0),w=st(e),P=[];
-    for(let j=0;j<n;j++){const t=(j+0.5)/n*2-1,q=(1-t*t*0.8)*s*(0.65+r()*0.55),x=t*s*3.1+(r()-0.5)*s*0.5;P.push([x,q,0.45]);if(j&&r()<0.75)P.push([x-s*0.55+(r()-0.5)*s*0.3,q*(0.42+r()*0.2),1.15+r()*0.35])}
-    const sky_=at(e).clone();lay.forEach(([dy,q],l)=>{C.set(tone[l]).lerp(sky_,1-al);for(const[x,q0,up]of P)el(u+x*w,e+q0*up+dy*s*0.8,q0*q*1.25*w,q0*q,e-(l?0:s*0.3))})}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false,side:THREE.DoubleSide,depthWrite:false}));m.renderOrder=-0.9;m.frustumCulled=false;m.userData.noSnow=true;m.matrixAutoUpdate=false;return m}
+// ---------- clouds: eight puffy clouds are modelled once from lumps on lumps (which way each bit faces, how high it sits, how thick it is),
+// and the sky's own colours and sun light them. They drift slowly round the sky. One texture and one draw for all of them
+const CLD={rt:null,m:{},dr:0,t:0};
+function cloudBake(){if(CLD.rt)return CLD.rt.texture;const Q=QUEST,W=Q?2048:3072,TW=W/2,TH=W/4,rt=CLD.rt=new THREE.WebGLRenderTarget(W,W,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});rt.texture.anisotropy=2;
+  let sd=4211;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,N=72,P=Array.from({length:N},()=>new THREE.Vector4());
+  const mt=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{P:{value:P},n:{value:0},sd:{value:0},ws:{value:0}},vertexShader:'varying vec2 q;void main(){q=vec2(uv.x*4.-2.,uv.y*2.);gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`precision highp float;uniform vec4 P[${N}];uniform int n;uniform float sd,ws;varying vec2 q;
+float h(vec2 p){p=fract(p*vec2(.1031,.1030)+sd*.013);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float v(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return v(p)*.5+v(p*2.03+7.)*.27+v(p*4.1+3.)*.15+v(p*8.3+9.)*.08;}
+void main(){vec2 a=q+20.,w=vec2(fb(a*2.6),fb(a*2.6+31.))-.5,w2=vec2(fb(a*8.),fb(a*8.+17.))-.5;vec2 p=q+w*(.16+ws*.5)+w2*.07;float D=-9.,S=0.;vec3 M=vec3(0.);
+for(int i=0;i<${N};i++){if(i>=n)break;vec4 c=P[i];vec2 d=p-c.xy;float l=length(d),e=c.z-l;D=max(D,e);float z=sqrt(max(c.z*c.z-l*l,0.)),k=exp(clamp((c.w+z)*15.+min(e,0.)*30.,-60.,60.));S+=k;M+=k*vec3(d/c.z,z/c.z);}
+vec3 m=normalize(M/max(S,1e-20)+vec3(w2*.55,.12));float f=fb(a*3.1+50.),lo=smoothstep(.2,.52,q.y+(f-.5)*.34);float t=smoothstep(0.,mix(.022,.17,smoothstep(.42,.72,f)*(1.-.5*smoothstep(.5,1.4,q.y)))+ws*.3,D)*lo;
+if(ws>0.){vec2 b=vec2(a.x*.55+w.x*1.2,(a.y+(q.x*q.x)*.06)*5.5+w.y*2.);float c=fb(b)+.35*fb(b*vec2(2.,2.6)+9.);t=smoothstep(.62,1.05,c+.22*(1.-dot(q*vec2(.5,1.),q*vec2(.5,1.))))*smoothstep(1.,.15,length(vec2(q.x/1.95,(q.y-1.)/.8)));m=vec3(w2*.3,1.);}
+float edge=smoothstep(2.,1.8,abs(q.x))*smoothstep(2.,1.88,q.y)*smoothstep(0.02,.14,q.y);gl_FragColor=vec4(m.xy*.5+.5,clamp((q.y-.2)/1.5,0.,1.),t*edge);}`});
+  const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),pl=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mt);pl.frustumCulled=false;sc.add(pl);mt.blending=THREE.NoBlending;
+  const R=renderer,o=R.getRenderTarget(),xr=R.xr.enabled,ac=R.autoClear,sh=R.shadowMap.autoUpdate;R.xr.enabled=false;R.autoClear=false;R.shadowMap.autoUpdate=false;
+  for(let c=0;c<8;c++){const L=[];// 0-2 tall piles, 3-5 long low ones, 6-7 torn wisps
+    const tall=c<3,wsp=c>5,n=wsp?6:tall?5:7,sp=wsp?1.5:tall?0.95:1.4,pk=(r()-0.5)*0.7;
+    for(let i=0;i<n;i++){const t=(i+0.5)/n*2-1,x=t*sp+(r()-0.5)*0.16,g=Math.exp(-Math.pow((t-pk)*(tall?1.5:1.15),2)),R0=wsp?0.12+r()*0.1:(tall?0.2+0.2*g:0.15+0.15*g)*(0.85+r()*0.3),y=0.42+R0*0.35;L.push([x,y,R0,0]);
+      if(!wsp){let yy=y,k=R0;const up=tall?1+Math.round(g*2.4):g>0.6?1:0;for(let u=0;u<up;u++){yy+=k*0.78;k*=0.84;if(yy+k>1.72)break;L.push([x+(r()-0.5)*0.22,yy,k,-0.03])}}}
+    const big=L.length;for(let g=0;L.length<N&&g<400;g++){const b=L[(r()*big)|0],a=-0.35+r()*(Math.PI+0.7),k=b[2]*(0.28+r()*0.27),d=b[2]*(0.62+r()*0.4),x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d*0.95;if(y+k>1.8||Math.abs(x)+k>1.86||y<0.36)continue;L.push([x,y,k,b[3]+b[2]*(0.25+r()*0.45)])}
+    L.slice(0,N).forEach((e,i)=>P[i].set(...e));mt.uniforms.n.value=Math.min(N,L.length);mt.uniforms.sd.value=c*3.7+1;mt.uniforms.ws.value=wsp?0.55:0;
+    rt.viewport.set((c%2)*TW,(c>>1)*TH,TW,TH);rt.scissor.copy(rt.viewport);rt.scissorTest=true;rt.texture.generateMipmaps=c===7;R.setRenderTarget(rt);R.render(sc,cam)}
+  rt.viewport.set(0,0,W,W);rt.scissorTest=false;R.setRenderTarget(o);R.xr.enabled=xr;R.autoClear=ac;R.shadowMap.autoUpdate=sh;mt.dispose();pl.geometry.dispose();return rt.texture}
+function cloudMesh(k){const K=STYSKY[k],tex=cloudBake(),grey=K.np>18;let sd=917+k.charCodeAt(0)*31;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,pos=[],uv=[],sk=[],idx=[],R_=580,rad=Math.PI/180;
+  const L=[];const put=(a,e,w,c,o,f)=>L.push([a,e,w,c,o,f]);
+  // far small ones low on the horizon, the big ones in the middle, thin ones high up
+  if(grey){for(let i=0;i<16;i++)put(i/16*360+r()*14,6+r()*6,34+r()*18,3+(r()*3|0),0.9,r());for(let i=0;i<13;i++)put(i/13*360+r()*18,20+r()*10,52+r()*22,(r()*6)|0,0.92,r());for(let i=0;i<8;i++)put(i/8*360+r()*30,42+r()*12,62+r()*20,3+(r()*3|0),0.85,r())}
+  else{const n=k==='night'?6:k==='dusk'?7:8;for(let i=0;i<9;i++)put((i+r()*0.7)/9*360,4.5+r()*4,15+r()*13,(r()*6)|0,0.85,r());for(let i=0;i<n;i++)put((i+0.15+r()*0.55)/n*360,11+r()*13,30+r()*22,i%3===2?3+(r()*3|0):(r()*3)|0,1,r());for(let i=0;i<7;i++)put((i+r()*0.6)/7*360,30+r()*20,52+r()*26,6+(i&1),0.7,r())}
+  L.sort((a,b)=>b[1]-a[1]);
+  for(const[a,e,w,c,op,f]of L){const o=pos.length/3,st=1/Math.max(0.45,Math.cos((e+w*0.15)*rad)),nx=10,ny=5;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const u=i/nx,v=j/ny,A=(a+(u-0.5)*w*st)*rad,E=(e+(v-0.21)*w*0.5)*rad,q=Math.cos(E)*R_;pos.push(Math.cos(A)*q,Math.sin(E)*R_,Math.sin(A)*q);uv.push((c%2+(f<0.5?u:1-u))/2,((c>>1)+v)/4);sk.push(a*rad,e,op,f<0.5?1:-1);if(i&&j){const b=o+j*(nx+1)+i;idx.push(b,b-1,b-nx-2,b,b-nx-2,b-nx-1)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('sk',new THREE.Float32BufferAttribute(sk,4));g.setIndex(idx);
+  const orb=K.sun||K.moon,C=c=>({value:new THREE.Color(c)});
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,uniforms:{map:{value:tex},c0:C(K.puff[2]),c1:C(K.puff[1]),c2:C(K.puff[0]),hz:C(K.hz),su:{value:new THREE.Vector3(orb?orb[0]:70,orb?1:0,grey?0.35:1)},gl:C(orb?orb[1]:'#ffffff'),br:{value:1},dr:{value:0}},
+    vertexShader:`attribute vec4 sk;uniform float dr;uniform vec3 su;varying vec2 u;varying vec3 L;varying float nr,op,lo,fx;void main(){u=uv;fx=sk.w;op=sk.z;float c=cos(dr),s=sin(dr);vec3 p=vec3(position.x*c-position.z*s,position.y,position.x*s+position.z*c);vec3 d=normalize(p);
+float az=atan(sin(sk.x+dr),cos(sk.x+dr)),se=radians(su.x);nr=su.y*pow(max(dot(d,vec3(cos(se),sin(se),0.)),0.),7.);L=normalize(vec3(-sin(az)*.75,.72+.3*sin(se),.45-.35*cos(az)*su.y));lo=1.-smoothstep(.03,.34,d.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+    fragmentShader:`uniform sampler2D map;uniform vec3 c0,c1,c2,hz,gl,su;uniform float br;varying vec2 u;varying vec3 L;varying float nr,op,lo,fx;void main(){vec4 t=texture2D(map,u);if(t.a<.004)discard;vec2 n=t.xy*2.-1.;n.x*=fx;vec3 N=vec3(n,sqrt(max(0.,1.-dot(n,n))));float l=dot(N,L)*.72+t.z*.52-.1;l=mix(.42,l,.35+.65*su.z);
+vec3 c=mix(c0,c1,smoothstep(.06,.44,l));c=mix(c,c2,smoothstep(.44,.82,l));c+=gl*nr*(.05+.45*(1.-smoothstep(.15,.95,t.a)));c=mix(c,hz,lo*.5);gl_FragColor=vec4(min(c*br,vec3(1.)),t.a*op);
+#include <colorspace_fragment>
+}`}));
+  m.renderOrder=-0.8;m.frustumCulled=false;m.userData.noSnow=true;m.matrixAutoUpdate=false;return m}
 // the shapes follow whichever sky is up, and brighten with it when lightning flashes
 const SKYC={m:null,by:{}};
-function skyDeck(){if(!sky)return;const mt=sky.material,k=mt.userData?.sky;if(SKYC.m&&(SKYC.k!==k||SKYC.m.parent!==sky)){SKYC.m.parent?.remove(SKYC.m);SKYC.m=null}
-  if(!k)return;if(!SKYC.m){SKYC.k=k;SKYC.m=SKYC.by[k]||(SKYC.by[k]=skyShapes(k));sky.add(SKYC.m)}const b=mt.uniforms.br.value;if(SKYC.b!==b||SKYC.bk!==k){SKYC.b=b;SKYC.bk=k;SKYC.m.material.color.setScalar(b)}}
+function skyDeck(){if(!sky)return;const mt=sky.material,k=mt.userData?.sky;if(SKYC.m&&(SKYC.k!==k||SKYC.m.parent!==sky)){SKYC.m.parent?.remove(SKYC.m);SKYC.c?.parent?.remove(SKYC.c);SKYC.m=null}
+  if(!k)return;if(!SKYC.m){SKYC.k=k;SKYC.m=SKYC.by[k]||(SKYC.by[k]=skyShapes(k));sky.add(SKYC.m);SKYC.c=CLD.m[k]||(CLD.m[k]=cloudMesh(k));sky.add(SKYC.c)}SKYC.c.material.uniforms.dr.value=(performance.now()*2.6e-6)%6.28318;const b=mt.uniforms.br.value;if(SKYC.b!==b||SKYC.bk!==k){SKYC.b=b;SKYC.bk=k;SKYC.m.material.color.setScalar(b);SKYC.c.material.uniforms.br.value=b}}
 function skyPhotoMat(k){const K=STYSKY[k];if(!K)return null;let t=SKYP.tex[k];if(!t){t=SKYP.tex[k]=styleSkyTex(k);t.wrapS=THREE.RepeatWrapping;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false}
   const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{map:{value:t},h:{value:new THREE.Color(K.hz)},br:{value:1}},
     vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
