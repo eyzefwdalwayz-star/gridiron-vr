@@ -4,13 +4,24 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g423** on GitHub Pages (`main`).
+Build **g424** on GitHub Pages (`main`).
 
-## In build g423 (this release)
+## In build g424 (this release)
 
-| Work | State |
-| --- | --- |
-| Bug hunt | Simulated games in every position group, all nine venues and all weather, two headset games, a two-player online match, every menu page. One bug found and fixed: the scoreboard said "5th & 3" after a failed fourth down (`ddStr`) |
+How other real players look when they run online (owner: "it looked like a Naruto run while sliding"):
+
+- A head a little below standing height (slouching, or playing from a chair) used to fold the whole body forward by up to 64 degrees. On the run that is now almost ignored, and staying low for a while counts as that player's normal height. Standing still, a crouch is still a crouch.
+- Hands are smoothed and drawn as an offset from that player's own head, so they no longer drift away from a moving body.
+- When a player runs with the stick and just lets their hands rest, the arms pump with the stride. Reaching, lifting, gripping or swinging a hand makes it their real hand again.
+- Running one way while looking another (back for the ball) keeps the hips and shoulders on the run; only the head looks back.
+
+Street wear at the Backyard, Beach, Street Cage, Rooftop and Plaza (the stadiums stay in full uniform):
+
+- Shop group "Street wear": tops, shorts and joggers, shoes (sneakers, slides, strap sandals, foam clogs), socks, hats, chains. Tops, bottoms, shoes, socks and most hats come in any of 16 colours, picked with the colour buttons before or after buying (`SHOPCOL`, saved as `PROF.equip.<category>C`, sent to other players with the rest of `equip`).
+- Sides are told apart by a team-colour band on both arms, and by the computer's players wearing dark tops on one side and light tops on the other. Clothes themselves are not locked to team colours (owner's decision).
+- Computer players' socks are black or white everywhere, uniforms included. Real players can pick any colour.
+- Shoes are their own models (`streetShoe`), not cleats without studs.
+- Cost: about 12% more triangles per near player than a uniform, same number of draw calls; these venues draw no crowd.
 
 ## In build g422
 
@@ -98,7 +109,7 @@ Next: casual clothes for the street venues and the Plaza.
 
 ## Next
 
-1. Owner plays g423 on the headset; fix what they report first.
+1. Owner plays g424 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -110,6 +121,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
+- **g424:** how real players look running online; street wear.
 - **g423:** bug hunt, "5th down" fixed.
 - **g422:** adapting defense, jams, bait, fakes, flattening blocks, more tackles, player noises removed.
 - **g421:** people removed from the sidelines.
