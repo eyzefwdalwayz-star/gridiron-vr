@@ -6347,7 +6347,7 @@ function cpuAir(dt){for(const p of[...O,...D]){if(p.isUser||p.net||p.ghost)conti
    Be off the ground when he gets there (the jump button) and you go over him; half off the ground and he flips you; stay down and he has your legs.
    The launch is aimed once, so a sharp cut beats it too. Only computer players dive, and never in flag */
 const LOW={d:null,c:null,t:0,ph:0,cd:0,n:0,snap:-1,tips:0,wind:0.42,clear:0.28};
-function lowShow(i){const p=netList()[i|0];if(!p)return;p.lowT=LOW.wind+0.08;const m=meCarrier();if(m&&m!==p){buzz('both',0.45,70);if(LOW.tips++<4)tip(xrOn?"He's going low · press A to jump over him!":"He's going low · jump over him!")}}
+function lowShow(i){const p=netList()[i|0];if(!p)return;p.lowT=LOW.wind+0.08;const m=meCarrier();if(m&&m!==p){if(LOW.tips++<4)tip(xrOn?"He's going low · press A to jump over him!":"He's going low · jump over him!")}}
 function lowHurdle(c,d){d.hug=null;d.tkCd=Math.max(d.tkCd||0,1);c.mvT=G.now+0.5;youTip(c,'Hurdled him!',0.8);funMove(c);if(c===meCarrier())hlMark('Hurdle');else if(c.net)mpSend({t:'hl',to:c.net,k:'Hurdle'});cheer(0.7,2.4);ooh();PFX.turf(d.x,d.z,10,1.2)}
 function lowTick(c,dt){const L=LOW,on=c&&ball.state==='carried'&&!FLG.on&&(c!==QB||G.qbRun);if(!on||L.d&&(L.c!==c||!L.ph&&(L.d.down>0||L.d.stun>0||L.d.eng))){if(L.d)L.d.lowT=0;L.d=null;return false}
   if(L.snap!==G.snapT0){L.snap=G.snapT0;L.n=0;L.cd=0;L.d=null}

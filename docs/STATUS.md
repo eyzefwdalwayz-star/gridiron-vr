@@ -4,11 +4,15 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g433** on GitHub Pages (`main`).
+Build **g434** on GitHub Pages (`main`).
 
-## In build g433 (this release)
+## In build g434 (this release)
 
-- **Hurdles.** A computer defender in the runner's path sometimes goes low (`LOW`, `lowTick`): he drops his shoulders for 0.42 s (`p.lowT`, sent online as `SXO.low`), then launches at the legs, aimed once. About 0.7 s from cue to contact. Feet higher than 0.28 m when he arrives: hurdled (`lowHurdle`). Barely off the ground: flipped. On the ground: usually tackled. A sharp cut beats it too. Button jump only (A in the headset); the owner does not want physical jumps to count. The runner feels a buzz and gets a tip the first four times. Computer runners hurdle too. At most two per play, never in flag. Jumping also beats the last-ditch dive from behind (`cpuDive`).
+- **No buzz before a low tackle.** The owner asked for it out: the defender dropping his shoulders is the only cue.
+
+## In build g433
+
+- **Hurdles.** A computer defender in the runner's path sometimes goes low (`LOW`, `lowTick`): he drops his shoulders for 0.42 s (`p.lowT`, sent online as `SXO.low`), then launches at the legs, aimed once. About 0.7 s from cue to contact. Feet higher than 0.28 m when he arrives: hurdled (`lowHurdle`). Barely off the ground: flipped. On the ground: usually tackled. A sharp cut beats it too. Button jump only (A in the headset); the owner does not want physical jumps to count. The runner gets a tip the first four times. Computer runners hurdle too. At most two per play, never in flag. Jumping also beats the last-ditch dive from behind (`cpuDive`).
 - **Dives.** `dive` and `dcatch` falls now push off one leg, fly level (`R.fl`), land chest first with the feet kicking up, and slide (`dvSlow`) tearing up grass. Some reach with one arm; a diving catch is pulled in under the body.
 
 - **Loose gear is rarer** (`hardHit`): on a huge hit a mouthpiece flies about 1 time in 4, a helmet about 1 in 10 to 20 and never twice within 10 plays. It used to be something every time.
