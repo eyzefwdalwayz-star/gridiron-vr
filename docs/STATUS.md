@@ -4,9 +4,15 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g422** on GitHub Pages (`main`).
+Build **g423** on GitHub Pages (`main`).
 
-## In build g422 (this release)
+## In build g423 (this release)
+
+| Work | State |
+| --- | --- |
+| Bug hunt | Simulated games in every position group, all nine venues and all weather, two headset games, a two-player online match, every menu page. One bug found and fixed: the scoreboard said "5th & 3" after a failed fourth down (`ddStr`) |
+
+## In build g422
 
 | Work | State |
 | --- | --- |
@@ -92,7 +98,7 @@ Next: casual clothes for the street venues and the Plaza.
 
 ## Next
 
-1. Owner plays g422 on the headset; fix what they report first.
+1. Owner plays g423 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -104,6 +110,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
+- **g423:** bug hunt, "5th down" fixed.
 - **g422:** adapting defense, jams, bait, fakes, flattening blocks, more tackles, player noises removed.
 - **g421:** people removed from the sidelines.
 - **g420:** match setup with team choice.
