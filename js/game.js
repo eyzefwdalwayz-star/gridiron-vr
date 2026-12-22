@@ -89,7 +89,7 @@ function readSettings(){S.cosOff=!$('sCos').checked;
   S.home=($('sHome').value||'Hawks').trim().slice(0,12); S.homeColor=$('sColor').value;
   S.qlen=+$('sQ').value; S.diff=+$('sDiff').value; S.wx=$('sWx').value; S.prec=$('sPrec').value; S.lefty=$('sHand').value==='left'; S.venue=$('sVenue').value; if(INDOORV(S.venue)){S.wx='day';S.prec='clear'} S.wx=vTod(S.venue,S.wx); try{$('sWx').value=S.wx;for(const o of $('sWx').options)o.disabled=!!VTOD[S.venue]&&!VTOD[S.venue].includes(o.value)}catch(e){}// indoors: no weather
   S.move=+$('sMove').value; S.snapTurn=$('sTurn').value.startsWith('snap');S.snapAng=+($('sTurn').value.slice(4)||30); S.assist=+$('sAssist').value; S.wSnap=+$('sWSnap').value; S.wAng=+$('sWAng').value;
-  S.vig=+$('sVig').value;S.seated=$('sSeat').checked;S.perfMode=$('sPerfM').checked;S.tod=$('sTod').value;S.hl=$('sHL').checked;S.mic=$('sMic').value;S.hear=$('sHear').checked; S.gfx=$('sGfx').value;gfxDetail(); S.loco=$('sLoco').value; S.icons=$('sIcons').checked;S.outline=$('sOutline').checked;S.marker=$('sMarker').checked;S.readHint=$('sRead').checked;S.music=false;S.fps=$('sFps').checked;S.body=$('sBody').checked;{const k=$('sOpp').value;if(k!=='rand')Object.assign(AWAY,OPPS[k])} S.autoHand=$('sAuto').checked; S.voice=$('sVoice').checked;
+  S.vig=+$('sVig').value;S.seated=$('sSeat').checked;S.perfMode=$('sPerfM').checked;S.tod=$('sTod').value;S.hl=$('sHL').checked;S.mic=$('sMic').value;S.hear=$('sHear').checked; S.gfx=$('sGfx').value;gfxDetail(); S.loco=$('sLoco').value; S.icons=$('sIcons').checked;S.outline=$('sOutline').checked;S.marker=$('sMarker').checked;S.readHint=$('sRead').checked;S.music=false;S.fps=$('sFps').checked;S.body=$('sBody').checked;{const k=$('sOpp').value;if(k!=='rand')Object.assign(AWAY,OPPS[k])} S.autoHand=$('sAuto').checked; S.voice=true;
 }
 const fmtSnap=v=>v===0?'Off':v.toFixed(1)+'×',fmtAng=v=>(v>0?'+':'')+v+'°';
 function throwUI(){$('vAssist').textContent=(+$('sAssist').value).toFixed(2)+'×';$('vWSnap').textContent=fmtSnap(+$('sWSnap').value);$('vWAng').textContent=fmtAng(+$('sWAng').value)}
@@ -356,14 +356,7 @@ function ooh(sec=1.5){if(!AC)return;if(crowdShot('ooh',0.7,1.2))return;const t=A
   for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const n=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter();n.buffer=b;
   f.type='bandpass';f.Q.value=4;f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime(620,t+sec*0.6);f2.type='bandpass';f2.frequency.value=900;f2.Q.value=2;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.5,t+0.25);g.gain.linearRampToValueAtTime(0,t+sec);n.connect(f).connect(f2).connect(g).connect(AC.destination);n.start(t);n.stop(t+sec)}
-// QB cadence: "Set... hut!" called by your quarterback (or the opponent's)
-const CAD=['Blue 42','Black 19','Omaha','Green 80','Kill, kill','Red 22'];
-function cadence(part){if(!S.voice)return;if(!('speechSynthesis' in window)||!speechSynthesis.getVoices().length){const at={x:QB.x||0,y:1.6,z:QB.z||0},f=G.poss==='away'?135:155;if(part==='call'){jcVox('hey',at,0.5,f);jcVox('hut',at,0.45,f,0.7)}else{jcVox('set',at,0.6,f);jcVox('hut',at,0.8,f+12,0.42)}return}/* no built-in voices on this headset: he still calls it */try{const u=new SpeechSynthesisUtterance(part==='call'?`${CAD[(Math.random()*CAD.length)|0]}! ${CAD[(Math.random()*CAD.length)|0]}!`:'Set... hut!');
-  u.rate=part==='call'?1.15:1.25;u.pitch=0.8;u.volume=G.poss==='away'?0.55:0.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const HLAB=()=>G.np&&G.np!==2?(G.qtr>G.np?'OT':`Q${G.qtr||1}`):G.qtr>2?'OT':`H${Math.min(2,G.qtr||1)}`;// 7-on-7 plays two halves
-let PAV=null;function paVoice(){if(PAV!==null)return PAV;const vs=speechSynthesis.getVoices();if(!vs.length)return null;PAV=vs.find(v=>/en[-_]US/i.test(v.lang)&&/male|david|guy|daniel|alex|fred/i.test(v.name)&&!/female/i.test(v.name))||vs.find(v=>/en[-_]/i.test(v.lang))||vs[0];return PAV}
-function say(t){if(S.voice&&'speechSynthesis' in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.pitch=0.82;u.volume=0.95;const v=paVoice();if(v)u.voice=v;// stadium PA: a lower, steadier read
-      speechSynthesis.speak(u)}catch(e){}}}
 
 // ---------- materials & geometry
 const MC={};
@@ -1282,7 +1275,7 @@ function ballWetTick(dt){const H=BSK.hide;if(!H)return;if(BSK.r0==null){BSK.r0=H
 /* two-minute warning: when a half's clock passes 2:00 the clock stops (after the play, if one is running) and the crowd and the PA
    call it. The clock starts again on the snap. Hosts and joined players both see and hear it; only the host stops the clock. */
 const TMW={c:0,q:0,pend:false};
-function tmwShow(){flash('TWO-MINUTE WARNING','','');try{crowdShot('ooh',0.8)}catch(e){}try{say('Two minute warning')}catch(e){}}
+function tmwShow(){flash('TWO-MINUTE WARNING','','');try{crowdShot('ooh',0.8)}catch(e){}}
 function tmwTick(){if(G.mode!=='match'||G.state==='menu'){TMW.q=-1;TMW.pend=false;return}
   const crossed=TMW.q===G.qtr&&TMW.c>120&&G.clock<=120&&G.clock>0;TMW.c=G.clock;TMW.q=G.qtr;
   if(NET.client){if(crossed)tmwShow();return}
@@ -1309,7 +1302,7 @@ function jcSecret(id,msg){if(S.demo)return;const P_=PROF.jsec||(PROF.jsec={}),N=
   P_[id]=1;const n=Object.keys(JCS).filter(k=>P_[k]).length;addCoins(50,0,'');setTimeout(()=>{tip(`SECRET ${n}/${N} · ${JCS[id]} · +50 coins`);sxChal();buzz('both',0.5,120)},700);
   if(n===N)setTimeout(()=>{addCoins(500,0,'');tip('Every stadium secret found · +500 coins')},3600)}
 /* short shouts made from vowel shapes: hut, set, ball, go, hey, and the grunt of a man being hit. Always from where he is */
-const JCV={hut:{h:0.05,a:[650,1190,2390],b:[600,1080,2300],d:0.13,t:1},set:{s:1,a:[560,1770,2490],b:[520,1700,2500],d:0.12,t:1},ball:{a:[610,900,2410],b:[390,880,2600],d:0.34},go:{a:[500,920,2300],b:[330,760,2250],d:0.24},hey:{h:0.04,a:[540,1800,2480],b:[390,2000,2550],d:0.28},uh:{h:0.03,a:[620,1130,2300],b:[400,900,2200],d:0.17}};
+const JCV={uh:{h:0.03,a:[620,1130,2300],b:[400,900,2200],d:0.17}};
 let JCD=null;function jcVox(w,at,v=0.5,f0=165,dl=0){if(!AC||!S.voice||G.replay)return;const V=JCV[w];if(!V)return;let t=AC.currentTime+0.01+dl;const out=sfxOut(at,7,0.9),e=AC.createGain();e.connect(out);
   if(V.s){bsNoise(t,0.09,'highpass',4800,0.7,0.12*v,out,0.02);t+=0.08}if(V.h){bsNoise(t,V.h+0.03,'bandpass',1300,0.7,0.2*v,out,0.015);t+=V.h}
   if(!JCD){JCD=new Float32Array(257);for(let i=0;i<257;i++)JCD[i]=Math.tanh((i-128)/128*3)}
@@ -1529,7 +1522,7 @@ function netFlag(d,c){const H=netHd(d.net);if(!H)return false;const now=performa
 function meFlag(c){const hp=headPos();if(!xrOn)return G.tkT>0&&Math.hypot(hp.x-c.x,hp.z-c.z)<1.8?'both':null;
   if(!ctrls[0].src&&!ctrls[1].src)return Math.hypot(hp.x-c.x,hp.z-c.z)<0.85?'both':null;/* no tracked hands at all: getting there counts, the same as for everyone else */
   for(const s_ of ctrls){if(!s_.src)continue;const sq=s_.cur?.grip||G.now-(s_.gripT??-9)<0.25;if(!sq)continue;palmPos(s_,_pp);
-    if(juiceFlagD(c,_pp.x,_pp.y,_pp.z)<0.24)return s_}return null}
+    if(juiceFlagD(c,_pp.x,_pp.y,_pp.z)<0.3)return s_}return null}
 function makeModel0(o){return makeModelMann(o)}// the old (pre-mannequin) player builder was retired
 
 // ---------- world
@@ -5162,7 +5155,7 @@ function snap(){
   looksSet();
   if(G.kSel&&realF()){const k=G.kSel;G.kSel=null;G.kAsk=false;kickStart(k==='fg'?'fg':'punt',G.poss);return}G.kAsk=false;
   const pl=PLAYS[G.pi];REC.list=recList();REC.fr=[];
-  cadence('hut');
+  
   if(rnd()<0.012){G.state='live';endPlay({type:'offside'});return}
   defAssign();if(G.poss==='away'){ME.a={type:'user'}}G.state='live';G.t=0;G.clockRun=true;G.runPlay=false;G.hoOut=0;G.hoTip=false;G.bitePA=false;G.p4=0;G.pitched=false;G.qbRun=false;G.aiRun=null;G.aiLate=0;
   for(const d of D){d.job=d.a.type;d.readT=99;d.breakT=null;d.biteT=0;d.bitN=0}
@@ -6100,7 +6093,7 @@ function endPlay(res){
     G.next=next;G.lastMsg=title+(sub?' · '+sub:'');flash(title,sub,'');G.refSig=good?'td':'inc';G.repWant=false;REC.endT=G.now;G.state='wait';G.wait={t:0,dur:3.6,then:advance};updateHud();drawBand();return}
   if(turn&&turn.k==='int')addPts(other(off),res.six?7:realF()?0:3);else if(turn&&res.six)addPts(other(off),7);
   if(res.six){title=res.type==='int'?'PICK SIX!':res.type==='ret'?'RETURN TOUCHDOWN!':'SCOOP AND SCORE!';sub=`${name(res.c)} · ${res.type==='int'?'interception':res.type==='ret'?(G.retKind==='ko'?'kickoff':'punt'):'fumble'} return touchdown`;if(off==='away'){cheer(0.7,4);confetti(true)}}
-  if(score==='td'){addPts(off,6);if(realF())G.ko=off;tdCelebrate(res.c);if(res.c&&(res.c.isUser||(res.c===QB&&!QB.ai)||(off==='home'&&!QB.ai&&res.c.team==='O')))myTdFx(res.c);if(res.c)tdCallout(res.c,res.c.isUser||(res.c===QB&&!QB.ai)?'BY YOU':`#${res.c.num} ${res.c.name}`);sub+=tryStart(off);next=other(off);G.startY=FS.start;G.clockRun=false;say(`Touchdown ${tname(off)}!`);// then the try: kick for 1 or go for 2
+  if(score==='td'){addPts(off,6);if(realF())G.ko=off;tdCelebrate(res.c);if(res.c&&(res.c.isUser||(res.c===QB&&!QB.ai)||(off==='home'&&!QB.ai&&res.c.team==='O')))myTdFx(res.c);if(res.c)tdCallout(res.c,res.c.isUser||(res.c===QB&&!QB.ai)?'BY YOU':`#${res.c.num} ${res.c.name}`);sub+=tryStart(off);next=other(off);G.startY=FS.start;G.clockRun=false;// then the try: kick for 1 or go for 2
     if(off==='home'){confetti(true);boardFx('td',5);buzz('both',0.4,380)}else{cheer(0.02,3);aww(0.7);setTimeout(()=>boo(2.6),1500)}}
   else if(score==='safety'){addPts(other(off),2);title='SAFETY';sub='Two points, defense';next=other(off);G.startY=35+rnd()*10;if(realF()){G.ko=off;G.koFrom=20}if(off==='away')confetti(false)}
   else if(turn){next=other(off);G.startY=FS.start;if(realF()){if(res.six)G.ko=other(off);else{const ty=turn.k==='ret'?turn.y:(res.y??50);G.startY=ty>=100?20:clamp(100-ty,1,99)}}}
@@ -6114,7 +6107,6 @@ function endPlay(res){
   }
   G.next=next;G.lastMsg=title+(sub?' · '+sub:'');
   if(res.type==='inc'&&(G.dropBy||G.pbu)){if(off==='home')ooh();else cheer(0.4,2)}
-  if(G.result)say(callLine(res,title,gained,first,score,turn));
   flash(title,sub,grade);
   try{const f0=title.startsWith('FLAG'),oth_=other(off);if(!f0){if(res.six&&!score){tdCallout(res.c,res.c&&res.c.isUser?'BY YOU':name(res.c));tdCelebrate(res.c);flameJets(res.c&&res.c.z<0?1:-1)}
     else if(score==='td')flameJets(res.c&&zOf(100)>0?-1:1);
@@ -6197,7 +6189,7 @@ function fgLaunch(R_){R_.ph='fly';if(R_.K&&!(R_.K.kickT>0))R_.K.kickT=0.35;
   else{G.lastMsg='Extra point no good';flash('NO GOOD','Extra point missed','');if(off==='away')cheer(0.5,2);else aww(0.5)}
   G.next=other(off);G.startY=25;G.state='wait';G.refSig=null;G.repWant=false;G.wait={t:0,dur:4.4,then:advance};updateHud();drawBand()}
 function fgLive(dt,R_){R_.t+=dt;const t=R_.t,K_=R_.K,H=R_.H,C=R_.C,dir=R_.dir,bx=R_.bx,zl=zOf(G.los),hz=zOf(G.los-7);
-  if(t<0){ballMesh.position.set(bx,0.15,zl);ballMesh.rotation.set(0,0,0);if(t>-0.3&&!R_.hut){R_.hut=1;cadence('hut')}}
+  if(t<0){ballMesh.position.set(bx,0.15,zl);ballMesh.rotation.set(0,0,0);if(t>-0.3&&!R_.hut){R_.hut=1}}
   else{const ts=0.38;
     if(t<ts){const a=t/ts;ballMesh.position.set(lerp(bx,bx+0.05,a),lerp(0.3,0.45,a)+Math.sin(a*Math.PI)*0.25,lerp(zl,hz,a));ballMesh.rotation.set(0,0,t*30)}
     else{if(!R_.caught){R_.caught=1;catchSnd({x:bx,y:0.5,z:hz},'B',0.4)}const a=clamp((t-ts)/0.22,0,1);ballMesh.position.set(bx+0.05,lerp(0.45,0.2,a),hz);ballMesh.rotation.set(lerp(0,Math.PI/2-0.15,a),0,0)}
@@ -6265,7 +6257,7 @@ function kickLive(dt){if(NET.match&&NET.client){kickTick(dt);return}const R_=G.k
   if(R_.pend){R_.ft+=dt;for(const p of ALL)if(!p.isUser&&!p.net){p.vx*=0.85;p.vz*=0.85;p.x+=p.vx*dt;p.z+=p.vz*dt}if(R_.ft>=0.32){G.kickR=null;kickGo(R_.kind,R_.kt)}return}
   G.t+=dt;if(R_.kind==='fg'||R_.kind==='xp'){fgLive(dt,R_);return}const lx=R_.lx,lz=R_.lz,K_=R_.K,dir=R_.dir,bx=R_.bx;
   if(R_.ph==='pre'){R_.t+=dt;const t=R_.t;
-    if(t<0){ballMesh.position.set(bx,R_.kind==='ko'?0.2:0.15,zOf(G.los));ballMesh.rotation.set(R_.kind==='ko'?Math.PI/2-0.25:0,0,0);if(K_){K_.vx=K_.vz=0}for(const p of[...ALL,QB])if(p&&!p.isUser&&!p.net&&p!==K_){p.vx*=0.7;p.vz*=0.7;p.x+=p.vx*dt;p.z+=p.vz*dt}if(t>-0.25&&!R_.hut){R_.hut=1;if(R_.kind==='punt')cadence('hut')}return}
+    if(t<0){ballMesh.position.set(bx,R_.kind==='ko'?0.2:0.15,zOf(G.los));ballMesh.rotation.set(R_.kind==='ko'?Math.PI/2-0.25:0,0,0);if(K_){K_.vx=K_.vz=0}for(const p of[...ALL,QB])if(p&&!p.isUser&&!p.net&&p!==K_){p.vx*=0.7;p.vz*=0.7;p.x+=p.vx*dt;p.z+=p.vz*dt}if(t>-0.25&&!R_.hut){R_.hut=1}return}
     if(R_.kind==='ko'){const tl=1.05;// the kicker's run-up: a few steps, then the plant and the swing
       if(K_){const a=clamp(t/tl,0,1),x1=bx-0.3,z1=zOf(G.los)-dir*0.55,x0=bx-2.2,z0=zOf(G.los-7),nx=lerp(x0,x1,a),nz=lerp(z0,z1,a);K_.vx=(nx-K_.x)/dt;K_.vz=(nz-K_.z)/dt;K_.x=nx;K_.z=nz;if(t>tl-0.21&&!R_.sw){R_.sw=1;K_.kickT=0.56}}
       ballMesh.position.set(bx,0.2,zOf(G.los));ballMesh.rotation.set(Math.PI/2-0.25,0,0);
@@ -6888,9 +6880,9 @@ function animModel(p,dt){
     if(ty==='F')tg=fall?{shL:1.3+as,shR:1.25-as,shLz:-0.3,shRz:0.3,elL:0.3,elR:0.35,hipLx:0.6,hipRx:0.45,hipLz:-0.1,hipRz:0.1,kneeL:-1.0,kneeR:-0.8,lean:-0.2,twist:0,roll:0}
       :absorb?{shL:1.9,shR:1.8,shLz:-0.55,shRz:0.55,elL:1.2,elR:1.1,hipLx:0.25,hipRx:0.2,hipLz:-0.12,hipRz:0.12,kneeL:-0.5,kneeR:-0.4,lean:-0.1,twist:0,roll:0}
       :{shL:2.15+as,shR:1.95-as,shLz:-0.95,shRz:0.9,elL:1.35,elR:1.05,hipLx:0.12+(as>0?0.45:0),hipRx:0.1+(as>0?0:0.45),hipLz:-0.15,hipRz:0.15,kneeL:as>0?-0.95:-0.25,kneeR:as>0?-0.25:-0.95,lean:-0.05,twist:0.12*S_,roll:0};
-    else if(ty==='B')tg=fall?{shL:-0.45,shR:-0.4,shLz:-0.75,shRz:0.75,elL:0.25,elR:0.3,hipLx:1.15,hipRx:1.0,hipLz:-0.15,hipRz:0.15,kneeL:-1.35,kneeR:-1.2,lean:0.4,twist:0,roll:0}
-      :absorb?{shL:0.0,shR:0.05,shLz:-1.0,shRz:1.0,elL:0.5,elR:0.45,hipLx:0.6,hipRx:0.5,hipLz:-0.2,hipRz:0.2,kneeL:-1.1,kneeR:-0.9,lean:0.25,twist:0,roll:0}
-      :{shL:0.3+as,shR:0.2-as,shLz:-1.15,shRz:1.05,elL:0.45,elR:0.35,hipLx:as>0?0.45:0.08,hipRx:as>0?0.08:0.45,hipLz:-0.2,hipRz:0.22,kneeL:as>0?-0.95:-0.15,kneeR:as>0?-0.15:-0.95,lean:0.08,twist:0,roll:0};
+    else if(ty==='B')tg=fall?{shL:-0.45,shR:-0.4,shLz:-0.75,shRz:0.75,elL:0.25,elR:0.3,hipLx:1.15,hipRx:1.0,hipLz:-0.15,hipRz:0.15,kneeL:-1.35,kneeR:-1.2,lean:-0.12,twist:0,roll:0}
+      :absorb?{shL:0.0,shR:0.05,shLz:-1.0,shRz:1.0,elL:0.5,elR:0.45,hipLx:0.5,hipRx:0.4,hipLz:-0.2,hipRz:0.2,kneeL:-1.1,kneeR:-0.9,lean:-0.06,twist:0,roll:0}
+      :{shL:0.3+as,shR:0.2-as,shLz:-1.15,shRz:1.05,elL:0.45,elR:0.35,hipLx:as>0?0.45:0.08,hipRx:as>0?0.08:0.45,hipLz:-0.2,hipRz:0.22,kneeL:as>0?-0.95:-0.15,kneeR:as>0?-0.15:-0.95,lean:-0.03,twist:0,roll:0};
     else{const Lz=S_<0?-1.15:-0.2,Rz=S_<0?0.2:1.15;// the arm on the side he falls toward goes out to take it
       tg=fall?{shL:S_<0?0.7:1.1,shR:S_<0?1.1:0.7,shLz:Lz,shRz:Rz,elL:S_<0?0.25:0.9,elR:S_<0?0.9:0.25,hipLx:0.7,hipRx:0.55,hipLz:-0.15+0.15*S_,hipRz:0.15+0.15*S_,kneeL:-0.95,kneeR:-0.8,lean:-0.05,twist:0,roll:0}
         :{shL:S_<0?1.9:0.85,shR:S_<0?0.85:1.9,shLz:S_<0?-1.0:0.0,shRz:S_<0?0.0:1.0,elL:S_<0?0.6:1.3,elR:S_<0?1.3:0.6,hipLx:0.95,hipRx:0.7,hipLz:-0.1,hipRz:0.1,kneeL:-1.15,kneeR:-0.85,lean:0.2,twist:0.1*S_,roll:0}}
@@ -6903,6 +6895,7 @@ function animModel(p,dt){
     const tone=act==='dive'||act==='wrap'||act==='dcatch'?90:fall?75:absorb?40:lerp(55,32,clamp((R.hitT-0.18)/0.9,0,1)),cD=2*Math.sqrt(tone)*0.85;
     for(const k of RG_J){const L_=R.lim[k],t_=tg[k]??0;const acc=tone*(t_-L_[0])-cD*L_[1]+alpha*(RG_CPL[k]||0);L_[1]+=acc*dt;L_[0]+=L_[1]*dt;
       const lim=rgLim(k,R.lim);if(L_[0]<lim[0]){L_[0]=lim[0];if(L_[1]<0)L_[1]*=-0.15}else if(L_[0]>lim[1]){L_[0]=lim[1];if(L_[1]>0)L_[1]*=-0.15}T[k]=L_[0]}
+    {const m=1.56,rx=u.root.rotation.x;T.lean=clamp(T.lean,Math.min(0,-m-rx),Math.max(0,m-rx))}// the trunk never bends down through the turf
     if(p.hug)shkWrap(p,u,T);
     // head: braced up on a forward fall (face off the turf, then turned to the side), chin tucked going backward
     const hxT=ty==='F'?(R.hit?0.35:0.45):ty==='B'?-0.45:0.1,hyT=ty==='F'&&R.hit?R.hy:0;R.hx+=(hxT-R.hx)*Math.min(1,dt*9);R.hyc=(R.hyc||0)+(hyT-(R.hyc||0))*Math.min(1,dt*5);
@@ -6911,7 +6904,7 @@ function animModel(p,dt){
     {const sp_=Math.hypot(p.vx,p.vz),ac_=(sp_-(p.lastS||0))/Math.max(dt,0.001);p.lastS=sp_;// planting a foot hard: bursts and sharp cuts throw up turf
       if(sp_>3&&(ac_>6||Math.abs(as)>7)&&G.now-(p.fxT||0)>0.18){p.fxT=G.now;PFX.turf(p.x,p.z,3,0.55)}}
     if((S.prec==='snow'||S.wx==='night')&&G.now>(p.brT||0)){p.brT=G.now+1.3+rnd()*0.9;PFX.breath(p)}
-    const up=looksUp(p,u,T,dt,s);if(up)fast=true;
+    const up=looksUp(p,u,T,dt,s);if(up)fast=true;else if(!(p.stagT>0))u.root.rotation.x*=Math.exp(-dt*9);// back on his feet: whatever cut the get-up short, the body always finishes coming upright
     // after the whistle nobody stands like a statue: hands on hips, hands on knees catching a breath, or arms loose, and everyone breathing
     if(G.state==='wait'&&!up&&s<0.5&&!p.live&&!p.coach&&p.act!=='celebrate'&&!(p.hfUp>0)&&!p.help&&ball.carrier!==p){const st=Math.floor(gt-G.now)%3,b=Math.sin(gt*2.4),w=clamp(((G.wait&&G.wait.t)||0)/0.7,0,1)*clamp(1-s*2,0,1);
       if(st===0)Object.assign(T,{shL:lerp(T.shL,-0.4,w),shR:lerp(T.shR,-0.4,w),shLz:lerp(T.shLz,-0.5,w),shRz:lerp(T.shRz,0.5,w),elL:lerp(T.elL,1.25,w),elR:lerp(T.elR,1.25,w)});
@@ -7396,7 +7389,7 @@ function tick(dt){
   G.now+=dt;
   precipTick();snowTrailTick(dt);if(!snowDone)snowify();
   if(G.state==='presnap'){
-    G.pc-=dt;if(G.clockRun)G.clock-=dt;if(!G.cadT&&G.pc<21.5&&PLAYS[G.pi].t!=='fg'&&PLAYS[G.pi].t!=='punt'){G.cadT=1;cadence('call')}
+    G.pc-=dt;if(G.clockRun)G.clock-=dt;if(!G.cadT&&G.pc<21.5&&PLAYS[G.pi].t!=='fg'&&PLAYS[G.pi].t!=='punt'){G.cadT=1}
     for(const p of ALL){if(p.ghost){netGhost(p);continue}if(p.net&&NET.match){netDrive(p,dt);p.x+=p.vx*dt;p.z+=p.vz*dt;continue}const s=(p.team==='O'?G.sO:G.sD)[p.role];if(!s)continue;steer(p,s.x,s.z,dt,0.5);p.x+=p.vx*dt;p.z+=p.vz*dt}/* real players aren't dragged to their spot on the room maker's game (they were, until the snap) */
     if(G.clock<=0&&G.clockRun){G.clock=0;G.clockRun=false;G.state='wait';G.next=G.poss;G.wait={t:0,dur:1.5,then:advance};flash('Time expires','')}
     if(presnapFouls(dt)){}else if(G.pc<=0){whistle();delayOfGame();dropFlag(P.C);G.next=G.poss;G.state='wait';G.wait={t:0,dur:3.2,then:advance};updateHud()}
@@ -9777,7 +9770,6 @@ function tutGo(i){
   const h=headPos();camera.getWorldDirection(_v);_v.y=0;_v.normalize();
   TUT.board.position.set(h.x+_v.x*3.6-_v.z*1.4,1.9,h.z+_v.z*3.6+_v.x*1.4);TUT.board.lookAt(h.x,1.9,h.z);TUT.tg1=false;TUT.tg2=false;TG.key='';
   $('tT').textContent=st.title;$('tB').textContent=menusTx(st);$('tS').textContent=`Step ${tutNum(i)} of ${TUT.basic?tutBasicN():TSTEPS.length}`;
-  say(i===TSTEPS.length-1?'Tutorial complete. Go play.':st.title+'. '+menusTx(st).split('. ')[0]);
   $('tC').textContent=(st.cat||'').toUpperCase();$('tP').style.width=((i+1)/TSTEPS.length*100)+'%';$('tSkip').classList.toggle('hide',i>=TSTEPS.length-1);
 }
 function drawTut(ok){
@@ -9950,7 +9942,7 @@ function tutTick(dt){
   if(TUT.locker&&!NET.on){TUT.click=false;return}
   const st=TCUR();
   if(TUT.adv>0){TUT.adv-=dt;if(TUT.adv<=0)tutGo(TUT.step+1)}
-  else if(st.done()){chime();TUT.adv=st.ack?0.9:(xrOn?5:1.6);drawTut(true);say('Nice');coachCheer()}// in a headset the NEXT arrow waits a few seconds: A or the trigger moves on straight away
+  else if(st.done()){chime();TUT.adv=st.ack?0.9:(xrOn?5:1.6);drawTut(true);coachCheer()}// in a headset the NEXT arrow waits a few seconds: A or the trigger moves on straight away
   TUT.drawT-=dt;if(TUT.drawT<=0&&TUT.adv<=0){drawTut(false);TUT.drawT=0.25}tgTick(dt);
   bandT-=dt;if(bandT<=0&&xrOn){drawBand();bandT=0.3}
   boardT-=dt;if(boardT<=0){drawBoard();boardT=1}
