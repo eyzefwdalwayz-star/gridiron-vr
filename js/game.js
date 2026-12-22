@@ -5690,8 +5690,9 @@ function blockTo(b,d,goal,dt){
 }
 function passBlock(p,dt){
   if(p.blk&&(p.blk.down>0||p.blk.stun>0))p.blk=null;
+  if(p.blk&&!p.eng&&p.blk.eng==null){/* someone else is about to get to the quarterback first: take him instead */const m=dist(p.blk,QB);let b=null,bm=Math.min(m-1.2,4.5);for(const d of D){if(d===p.blk||d.down>0||d.stun>0||d.eng||d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!d.net||dist(d,p)>4.5||O.some(o=>o!==p&&o.blk===d))continue;const q=dist(d,QB);if(q<bm){bm=q;b=d}}if(b)p.blk=b}
   if(!p.blk||p.blk.eng&&p.blk.eng.b!==p){
-    let best=null,bd=4.5;for(const d of D){if(d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!(d.net&&dist(d,QB)<7))continue;const dd=dist(d,p);if(dd<bd&&(!d.eng||d.eng.n<2)&&dist(d,QB)<9){bd=dd;best=d}}
+    let best=null,bd=9;for(const d of D){if(d.a?.type!=='rush'&&d.job!=='rush'&&!d.isUser&&!(d.net&&dist(d,QB)<7))continue;const dq=dist(d,QB),dd=dist(d,p)+dq*0.7+(d.eng?3:0);/* the one closest to the quarterback, and a free one before one who's blocked */if(dist(d,p)<4.8&&dd<bd&&(!d.eng||d.eng.n<2)&&dq<9){bd=dd;best=d}}
     if(best){p.blk=best}else{const lz=zOf(G.los);steer(p,p.x,Math.max(p.z,lz+1.4*YD),dt,0.6);return}
   }
   blockTo(p,p.blk,c0(),dt);
@@ -5708,8 +5709,20 @@ function leadBlock(p,dt){
     for(const d of D){if(d.eng||d.down>0)continue;const dc=dist(d,c);if(dc>13)continue;const s=dist(d,p)+dc*0.6;if(s<bd){bd=s;best=d}}p.blk=best}
   if(p.blk)blockTo(p,p.blk,c,dt);else steer(p,c.x+(p.x>c.x?2:-2),c.z-3,dt,0.8);
 }
+/* the quarterback is running for his life outside the pocket: the routes are off. The deepest man stays deep on his side of the field, the rest
+   come back to him at different depths, away from each other and from defenders, where he can see them */
+const SCD={t:-1,a:0,on:false,snap:0,dep:new Map()},scdElig=p=>p&&p.route&&p.job==='route'&&!(p.down>0);
+function scrOn(){if(SCD.t===G.t&&SCD.snap===G.snapT0)return SCD.on;const dt=clamp(G.t-SCD.t,0,0.1);if(SCD.snap!==G.snapT0){SCD.snap=G.snapT0;SCD.a=0;SCD.dep.clear()}SCD.t=G.t;const pl=PLAYS[G.pi];
+  const out=qbHasBall()&&!G.qbRun&&!G.runPlay&&pl&&pl.t!=='run'&&!pl.scr&&!pl.trick&&!DU.on&&G.t>1.9&&(Math.abs(QB.x/YD-G.xBall)>5||G.aiRun);SCD.a=out?SCD.a+dt:Math.max(0,SCD.a-dt);
+  const on=qbHasBall()&&!G.qbRun&&SCD.a>0.25;if(on&&!SCD.on){SCD.a=0.6;SCD.dep.clear();const L=O.filter(scdElig).sort((a,b)=>a.z-b.z),n=L.length;L.forEach((p,i)=>{p.sd=null;p.sdT=0;SCD.dep.set(p,i===0&&n>1?clamp(yOf(p.z)-G.los+4,18,28):[15,10,6,8,12][(i-1+5)%5])})}
+  return SCD.on=on}
+function scrDrill(p,dt){if(!scrOn()||!SCD.dep.has(p))return false;
+  if(!p.sd||G.t-p.sdT>0.5){const sg=Math.sign(QB.x/YD-G.xBall)||1,dep=zOf(clamp(G.los+SCD.dep.get(p),G.los+3,107)),tx=clamp(QB.x/YD+sg*4,-HW+3,HW-3)*YD,o=p.sd;
+    p.sd=openSpot(p,7,(x,z)=>{let k=-Math.abs(z-dep)/YD*0.3-Math.abs(x-tx)/YD*0.24-Math.max(0,roomAt(x,z)-5)/* five yards of room is open enough: being near him matters more */;for(const q of O)if(q!==p&&q.sd&&SCD.dep.has(q)){const g=Math.hypot(q.sd.x-x,q.sd.z-z)/YD;if(g<7)k-=(7-g)*0.35}if(o&&Math.hypot(o.x-x,o.z-z)<2.5)k+=0.5;return k});p.sdT=G.t}
+  const l=dist(p,p.sd);steer(p,p.sd.x,p.sd.z,dt,l<1.2?0.6:1);p.settled=true;return true}
 function runRoute(p,dt){
   const r=p.route;if(!r){steer(p,p.x,p.z,dt);return}
+  if(scrDrill(p,dt))return;
   if(anmDrive(p,dt))return;/* in the middle of his break */
   let w=r.pts[p.wi],brk=1;
   // reached the cut, or ran just past it at speed: make the cut now instead of circling back round to touch the exact spot
@@ -6414,13 +6427,16 @@ function tackled(c,d){
 
 // after a teammate catches it (or the back gets it), everyone else turns into an escort: get your body between him and the closest
 // defender coming at him. No grabbing or engaging (it's 7-on-7), just being in the way, which slows the defender down
-function screenFor(p,dt){const c=ball.carrier;if(ball.state!=='carried'||!c||c===p||c.team!=='O'||G.ret||p.job==='carrier')return false;
+function screenFor(p,dt){const c=ball.carrier||(G.qbRun?QB:null),run=c===QB&&G.qbRun&&ball.state==='held';if(!run&&ball.state!=='carried'||!c||c===p||c!==QB&&c.team!=='O'||G.ret||p.job==='carrier')return false;
   if(p.eng)return true;/* already on his man */
-  let best=null,bs=99;for(const d of D){if(d.down>0||d.stun>0||d.eng||O.some(o=>o!==p&&!o.eng&&o.scrD===d&&!(o.down>0)&&o.scrT===G.now))continue;/* one man each, not all of them on the same one */const dd=Math.hypot(d.x-c.x,d.z-c.z);if(dd>14)continue;const ahead=c.z-d.z;// defenders in front of him matter most
-    const sc=dd-clamp(ahead,-3,6)*0.4+Math.hypot(d.x-p.x,d.z-p.z)*0.35;if(sc<bs){bs=sc;best=d}}
+  const real=c.isUser||c.net||c===QB&&!QB.ai;let best=null,bs=99,bt=9;for(const d of D){if(d.down>0||d.stun>0||d.eng||O.some(o=>o!==p&&!o.eng&&o.scrD===d&&!(o.down>0)&&o.scrT===G.now))continue;/* one man each, not all of them on the same one */
+    const rx=c.x-d.x,rz=c.z-d.z,dd=Math.hypot(rx,rz)||0.01;if(dd>14)continue;const cl=((d.vx-c.vx)*rx+(d.vz-c.vz)*rz)/dd,th=dd/Math.max(2.5,cl+1.5);/* how soon he gets there */
+    /* can I get in between before he goes by? */const px=d.x+rx*0.4-p.x,pz=d.z+rz*0.4-p.z,late=Math.max(0,Math.hypot(px,pz)/Math.max(4,p.spd)-th*0.6);
+    const sc=th*2.2+late*6+Math.hypot(d.x-p.x,d.z-p.z)*0.25-clamp(c.z-d.z,-3,6)*0.15-(p.scrD===d?0.8:0);if(sc<bs){bs=sc;best=d;bt=th}}
   p.scrD=best;p.scrT=G.now;if(!best){steer(p,c.x+(p.x>c.x?3:-3),c.z-4,dt,0.85);return true}
-  if(!FLG.on&&!best.isUser&&!best.net&&!(p.lostT>0)&&!(best.freeT>0)&&best.z<p.z+0.6&&dist(p,best)<1.05&&(G.runPlay||yOf(c.z)<G.los+3)){engage(p,best);return true}/* on a run or a screen; after a catch downfield he only gets in the way */
-  const k=0.42,tx=best.x+(c.x-best.x)*k,tz=best.z+(c.z-best.z)*k;steer(p,tx,tz,dt,1);
+  if(!FLG.on&&!best.isUser&&!best.net&&!(p.lostT>0)&&!(best.freeT>0)&&best.z<p.z+0.6&&dist(p,best)<1.05&&(G.runPlay||run||yOf(c.z)<G.los+3||real&&bt<0.9&&best.z<c.z)){engage(p,best);return true}/* on a run or a screen, or when he's about to hit a real player from the front; otherwise he only gets in the way */
+  /* step in front of where he'll be, not where he was */
+  const la=clamp(dist(p,best)/9,0,0.4),bx=best.x+best.vx*la,bz=best.z+best.vz*la,gx=c.x+c.vx*la-bx,gz=c.z+c.vz*la-bz,k=0.42,tx=bx+gx*k,tz=bz+gz*k;steer(p,tx,tz,dt,1);
   if(Math.hypot(best.x-p.x,best.z-p.z)<0.75&&!(best.slowT>0)&&(best.scrCd||0)<G.t){best.scrCd=G.t+1.2;best.slowT=0.1;best.vx*=0.9;best.vz*=0.9;try{padSnd({x:p.x,y:1.1,z:p.z},0.35)}catch(e){}}
   return true}
 // ---------- turnover returns: the defender who picks it off or picks it up runs it back the other way
