@@ -4,9 +4,15 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g416** on GitHub Pages (`main`).
+Build **g418** on GitHub Pages (`main`).
 
-## In build g417 (this release)
+## In build g418 (this release)
+
+| Work | State |
+| --- | --- |
+| Clouds | Puffy lit clouds and thin high streaks replace the flat oval ones. Eight clouds are drawn once into a texture on the headset (`cloudBake`), then lit with each sky's own colours and sun (`cloudMesh`) and drift slowly. One texture, one draw. Stars, sun and moon are still shapes (`skyShapes`); `skyDeck` swaps both when the sky changes |
+
+## In build g417
 
 | Work | State |
 | --- | --- |
@@ -16,7 +22,7 @@ Build **g416** on GitHub Pages (`main`).
 | Tackling | Closing both hands around the runner reaches further; one hand on him slows him and buzzes; the hit and the landing are felt separately and grow with speed (`feelTackle`) |
 | Popups in the headset | The messages at the bottom left are comic stickers now: round, plum outline, the game's lettering (`vtDraw`) |
 | Play hologram | Replaces the black play card on the off hand, the downs on the wrist and the printed wrist coach sheet. Turn your wrist toward your face like checking a watch and a small glowing field opens over it: routes with running light, yours in gold, read numbers for the quarterback, your spot and your man on defense, your speed in the tutorial. Stays shut when your fingers point up or a pass is in the air (`HOLO`, `holoBuild`, `holoTick`) |
-| Sky | Clouds, stars, sun and moon are shapes instead of a stretched picture, so they stay sharp in the headset (`skyShapes`, `skyDeck`); the painted picture only holds the soft fades. The skyline is unchanged |
+| Sky | Stars, sun and moon are shapes instead of a stretched picture, so they stay sharp in the headset (`skyShapes`, `skyDeck`); the painted picture only holds the soft fades. The skyline is unchanged |
 | "TOUCHDOWN" over the scorer | Small, about shoulder width, just above his head |
 | Your touchdowns | Flames, a second wave of fireworks over you, your name on the board, yards in the call-out (`myTdBig`) |
 
@@ -45,7 +51,7 @@ Build **g416** on GitHub Pages (`main`).
 
 ## Next
 
-1. Owner plays g417 on the headset; fix what they report first.
+1. Owner plays g418 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -57,6 +63,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
+- **g418:** new clouds.
 - **g417:** see the table above.
 - **g416:** smoother frames, catch feel, coverage feedback, defender habits, day streak, game nights.
 - **g415:** smooth legs and elbows in the headset, two-tone players, gloves, route line, grass, crowd, soft shadows, heavier hits, tougher defense.
