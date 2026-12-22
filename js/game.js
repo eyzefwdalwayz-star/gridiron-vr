@@ -774,8 +774,8 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
     const P_=[[o.foreSleeve&&o.sleeveP?sculpt(AKw([[0.03,0.034,0.034,0.034,dx,0],[0.0,0.044,0.045,0.045,dx,0],[-0.045,0.051,0.052,0.047,dx,0],[-0.09,0.0485,0.049,0.043,dx,0],[-0.14,0.0395,0.04,0.036,dx,0],[-0.19,0.0325,0.032,0.03,dx,0],[-0.245,0.028,0.028,0.026,dx,0],[-0.26,0.021,0.021,0.021,dx,0]]),{seg:22,n:2,col:slvPat(fs,o.sleeveP,0.03,-0.26)}):fa,o.foreSleeve&&o.sleeveP?null:fs]];if(o.pom){const h=new THREE.SphereGeometry(1,16,12);h.scale(0.028,0.05,0.042);h.translate(dx,-0.305,-0.004);P_.push([h,SK]);return mergeParts(P_,[0,0,0],true)}
     const gc=(o.ref||o.coach)?SK:(o.glove||'#f0f0f0');
     if(MLO<0.3){const h=new THREE.SphereGeometry(1,8,6);h.scale(0.03,0.075,0.045);h.translate(dx,-0.315,-0.006);P_.push([h,gc])}// far-away baked people: a simple hand shape
-    else{const hg=handForArm(s,0.93,dx,-0.262,-0.004);if(o.gloveD&&!(o.ref||o.coach)){hg.setAttribute('color',gloveCols(o.gloveD));P_.push([hg,null])}else P_.push([hg,gc])}// the rigged hand, relaxed: fingers down, thumb forward, back of the hand out
-    if(!(o.ref||o.coach)){const cf=sculpt(AKw([[-0.25,0.03,0.03,0.03,dx,0],[-0.265,0.033,0.033,0.033,dx,0],[-0.28,0.031,0.031,0.031,dx,0]]),{seg:20,n:2});P_.push([cf,o.tape||acc])}
+    else if(!o.vrb){const hg=handForArm(s,0.93,dx,-0.262,-0.004);if(o.gloveD&&!(o.ref||o.coach)){hg.setAttribute('color',gloveCols(o.gloveD));P_.push([hg,null])}else P_.push([hg,gc])}// the rigged hand, relaxed: fingers down, thumb forward, back of the hand out. Your own arms in a headset stop at the wrist: the hand there is the glove on your controller
+    if(!(o.ref||o.coach)){const cd=o.vrb?0.026:0,cf=sculpt(AKw([[-0.25+cd,0.03,0.03,0.03,dx,0],[-0.265+cd,0.033,0.033,0.033,dx,0],[-0.28+cd,0.031,0.031,0.031,dx,0]]),{seg:20,n:2});P_.push([cf,o.tape||acc])}
     if(!(o.ref||o.coach||o.pom)){
       if(o.band&&!o.band.only)P_.push([sculpt(AKw([[-0.19,0.033,0.034,0.031,dx,0],[-0.196,0.0365,0.0375,0.0345,dx,0],[-0.238,0.0335,0.0345,0.0315,dx,0],[-0.244,0.03,0.031,0.028,dx,0]]),{seg:20,n:2,capS:false,capE:false}),o.band.c]);// terry wristband
       if(o.elbow){P_.push([sculpt(AKw([[0.045,0.046,0.047,0.047,dx,0.002],[0.035,0.051,0.052,0.054,dx,0.004],[-0.005,0.054,0.055,0.06,dx,0.006],[-0.045,0.054,0.055,0.055,dx,0.004],[-0.056,0.0535,0.0545,0.0505,dx,0.002]]),{seg:24,n:2,capS:false,capE:false}),o.elbow]);
@@ -2662,7 +2662,18 @@ function hoAdj(h){if(!G.hoOut||!P.RB)return h;const dx=P.RB.x-QB.x,dz=P.RB.z-QB.
   h.set(lerp(h.x,QB.x+dx/l*0.5,k),lerp(h.y,1.02,k),lerp(h.z,QB.z+dz/l*0.5,k));return h}
 function rbTake(){const b=ballMesh.position;if(P.RB.isUser){for(const s of ctrls){if(!s.src)continue;palmPos(s,_co);if(_co.distanceTo(b)<0.34&&(s.cur.grip||G.now-(s.gripT??-9)<0.3)){buzz(s,0.6,60);return true}}return false}
   const H=netHd(P.RB.net);if(!H)return false;for(const h of H.h)if(h.grip&&Math.hypot(h.x-b.x,h.y-b.y,h.z-b.z)<0.4)return true;return false}
-function placeCarried(c){if(c&&c.isUser&&xrOn){const s=ctrls.find(s=>s.src&&s.cur&&s.cur.grip)||domCtrl();if(s){const ix=s.hand==='left'?1:-1;s.g.localToWorld(_co.set(ix*GLV.BALLC[0],GLV.BALLC[1],GLV.BALLC[2]));s.g.getWorldQuaternion(_cq);ballMesh.position.copy(_co);ballMesh.quaternion.copy(_cq);ball.x=_co.x;ball.y=_co.y;ball.z=_co.z;return}}
+/* which of your hands has the ball: the one that got to it, and it stays there. It changes hands only when you let go of it and squeeze the other hand by the ball
+   (squeezing your free hand used to pull the ball across to it, and letting go sent it back) */
+const FCH={s:null,t:-1,o:new THREE.Vector3(),q:new THREE.Quaternion(),k:0};
+function feelBallAt(s,o){return s.g.localToWorld(o.set((s.hand==='left'?1:-1)*GLV.BALLC[0],GLV.BALLC[1],GLV.BALLC[2]))}
+function feelCarryHand(){const now=performance.now(),fresh=now-FCH.t>400||!FCH.s||!FCH.s.src;FCH.t=now;let s=fresh?null:FCH.s;
+  if(!s){let bd=9;for(const c of ctrls){if(!c.src)continue;palmPos(c,_co);const d=_co.distanceTo(ballMesh.position)-(c.cur?.grip?1:0);if(d<bd){bd=d;s=c}}if(bd>0.8)s=ctrls.find(c=>c.src&&c.cur?.grip)||domCtrl()}
+  else if(!s.cur?.hold){for(const c of ctrls)if(c!==s&&c.src&&c.cur?.grip&&palmPos(c,_co).distanceTo(ballMesh.position)<0.4){s=c;break}}
+  if(s&&(s!==FCH.s||fresh)){FCH.s=s;feelBallAt(s,_co);FCH.o.copy(ballMesh.position).sub(_co);FCH.q.copy(ballMesh.quaternion);FCH.k=FCH.o.length()<1.2?1:0;FCH.t0=now}/* it slides into that hand in a tenth of a second instead of jumping */
+  return s}
+/* with a menu open the game stands still, but your hands don't: a ball you're holding stays in your hand */
+function feelPausedBall(){if(ball.state==='carried'&&ball.carrier?.isUser)placeCarried(ball.carrier);else if(ball.state==='held'&&!QB.ai&&!QB.net&&!(NET.match&&NET.client)){ballMesh.position.copy(handPos());ballMesh.quaternion.copy(handQuat())}}
+function placeCarried(c){if(c&&c.isUser&&xrOn){const s=feelCarryHand();if(s){feelBallAt(s,_co);s.g.getWorldQuaternion(_cq);if(FCH.k>0){const e=clamp((performance.now()-FCH.t0)/110,0,1);FCH.k=1-e*e*(3-2*e);_co.addScaledVector(FCH.o,FCH.k);if(FCH.k>0)_cq.slerp(FCH.q,FCH.k)}ballMesh.position.copy(_co);ballMesh.quaternion.copy(_cq);ball.x=_co.x;ball.y=_co.y;ball.z=_co.z;return}}
   if(c&&c.isUser&&!xrOn){camera.localToWorld(_co.set(0.16,-0.36,-0.38));ballMesh.position.copy(_co);camera.getWorldQuaternion(_cq);ballMesh.quaternion.copy(_cq);ball.x=_co.x;ball.y=_co.y;ball.z=_co.z;return}
   const u=c&&c.mesh&&c.mesh.userData;
   if(!u||!u.elR){const f=c?.mesh?.userData.face||0;ball.x=c.x+Math.cos(f)*0.22;ball.z=c.z-Math.sin(f)*0.22;ball.y=1.15;ballMesh.position.set(ball.x,ball.y,ball.z);ballMesh.rotation.set(0,f,0);return}
@@ -3851,7 +3862,7 @@ const CW={t0:-1,hands:0,hi:-9,grab:false,hand:null,has:false,px:0,py:0,pz:0},_pp
 function palmPos(s,out){return s.g.localToWorld(out.set(-(s.gl?.ix??0)*0.028,0.06,0))}
 function segDist(p,ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,l=dx*dx+dy*dy+dz*dz,t=l>1e-9?clamp(((p.x-ax)*dx+(p.y-ay)*dy+(p.z-az)*dz)/l,0,1):0;return Math.hypot(ax+dx*t-p.x,ay+dy*t-p.y,az+dz*t-p.z)}
 const _ctH=new THREE.Vector3();
-function ctrlTrack(){const now=performance.now()/1000,h=headPos();for(const s of ctrls){if(!s.src)continue;if(s.cur?.grip)s.gripT=G.now;palmPos(s,_pp);
+function ctrlTrack(){const now=performance.now()/1000,h=headPos();for(const s of ctrls){if(!s.src)continue;if(s.cur?.grip||s.cur?.trig)s.gripT=G.now;/* closing your hand with the trigger counts as a squeeze too */palmPos(s,_pp);
     const rx=_pp.x-h.x,ry=_pp.y-h.y,rz=_pp.z-h.z;/* palm relative to your head: running doesn't count as moving your hands */
     if(s.ppt!=null){const dt=now-s.ppt;if(dt>1e-3&&dt<0.1){const k=Math.min(1,dt/0.03);s.pvx=(s.pvx||0)+((rx-s.prx)/dt-(s.pvx||0))*k;s.pvy=(s.pvy||0)+((ry-s.pry)/dt-(s.pvy||0))*k;s.pvz=(s.pvz||0)+((rz-s.prz)/dt-(s.pvz||0))*k}}
     s.prx=rx;s.pry=ry;s.prz=rz;s.ppt=now}}
@@ -4194,6 +4205,7 @@ const right=()=>ctrls.find(s=>s.hand==='right'),left=()=>ctrls.find(s=>s.hand===
 const GLV={F:[[-0.027,0.034,0.026,0.020,0.0092],[-0.009,0.038,0.029,0.022,0.0096],[0.010,0.036,0.027,0.021,0.0093],[0.027,0.029,0.022,0.018,0.0083]],
   OPEN:[[0.22,0.3,0.18],[0.18,0.28,0.16],[0.2,0.3,0.18],[0.26,0.34,0.2]],FIST:[[1.25,1.5,1.0],[1.3,1.55,1.0],[1.3,1.5,1.0],[1.2,1.45,0.95]],TRIG:[0.95,1.15,0.75],
   BALL:[[0.6, 0.1, 0.25], [0.65, 0.0, 0.3], [0.65, 0.0, 0.25], [0.65, 0.1, 0.0]],TOPEN:[0.55,0.2,0.35,0.15],TFIST:[-0.4, 0.8, 0.4, 0.0],TBALL:[0.1, 0.9, 1.6, 0.3],BALLC:[0.085,0.032,-0.005]};
+/* closed at the forearm end and rounded, so the wrist never looks hollow however far it bends */const GLCUFF=new THREE.LatheGeometry([[0.0255,-0.018],[0.0282,-0.009],[0.0282,0.003],[0.0265,0.011],[0.021,0.018],[0.011,0.0225],[0.0001,0.024]].map(q=>new THREE.Vector2(...q)),20);
 const GLSEG=new THREE.SphereGeometry(1,10,7),GLCYL=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,16,1,true);
 function buildGlove(side){const ix=-side,root=new THREE.Group();root.position.set(-ix*0.028,0.112,0);
   const gm=new THREE.MeshStandardMaterial({color:profGlove(),roughness:0.55}),sm=new THREE.MeshStandardMaterial({color:S.homeColor||'#1f4fb3',roughness:0.78,side:THREE.DoubleSide}),
@@ -4208,8 +4220,9 @@ function buildGlove(side){const ix=-side,root=new THREE.Group();root.position.se
   const tb=new THREE.Group();tb.position.set(ix*0.012,-0.042,-0.03);root.add(tb);add(GLSEG,gm,[0,-0.016,0],[0.0108,0.0214,0.0108],tb);
   const tj=new THREE.Group();tj.position.y=-0.032;tb.add(tj);add(GLSEG,gm,[0,-0.014,0],[0.0098,0.0189,0.0098],tj);
   const H=buildHandSkin(ix,gm,profGloveD());root.traverse(o=>{if(o.isMesh&&(o.material===gm||o.material===lm))o.visible=false});root.add(H.g);
+  const cfm=new THREE.MeshStandardMaterial({color:profGlove(),roughness:0.75});// its own plain colour: a patterned glove paints its material white
   // the glove's cuff: a smooth elastic band that covers where the hand meets the wrist, narrowing into the forearm
-  {const cf=new THREE.Mesh(GLCYL(0.0298,0.0312,0.03),gm);cf.position.set(ix*0.0045,0.01,0.001);cf.scale.set(0.72,1,1.0);root.add(cf);const rb=new THREE.Mesh(GLCYL(0.0302,0.0302,0.003),new THREE.MeshStandardMaterial({color:0x1c1d21,roughness:0.8}));rb.position.set(ix*0.0045,0.0235,0.001);rb.scale.set(0.73,1,1.01);root.add(rb)}
+  {const cf=new THREE.Mesh(GLCUFF,cfm);cf.position.set(ix*0.0045,0.014,0.001);cf.scale.set(0.78,1,1.04);root.add(cf);const rb=new THREE.Mesh(GLCYL(0.0302,0.0302,0.003),new THREE.MeshStandardMaterial({color:0x1c1d21,roughness:0.8}));rb.position.set(ix*0.0045,0.0235,0.001);rb.scale.set(0.73,1,1.01);root.add(rb)}
   // wristband round the wrist, and the QB wrist coach on the inside of the forearm (you turn your wrist up to read your play)
   const bm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,side:THREE.DoubleSide}),band=add(GLCYL(0.0322,0.0306,0.022),bm,[ix*0.0045,0.017,0.001],[0.76,1,1.04]);band.visible=false;
   const wcg=new THREE.Group();root.add(wcg);wcg.visible=false;const wcm=new THREE.MeshStandardMaterial({color:0x17181c,roughness:0.7,side:THREE.DoubleSide});add(GLCYL(0.0372,0.0352,0.07),wcm,[ix*0.0065,0.05,0.001],[0.82,1,1],wcg);
@@ -4231,7 +4244,10 @@ const SLVT={};function sleeveTex(c,P){const k=c+JSON.stringify(P||0);if(SLVT[k])
 const VTINT={m:null};function visorTintTick(){const V=VRB.o?.hvis,on=xrOn&&!!V&&(V.op>0.5||V.mirror||V.irid)&&G.mode==='match'&&G.state!=='menu'&&!G.paused;
   if(on&&!VTINT.m){VTINT.m=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.24),new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));VTINT.m.position.z=-0.07;VTINT.m.renderOrder=11;camera.add(VTINT.m)}
   if(VTINT.m){VTINT.m.visible=on;if(on){VTINT.m.material.color.set(V.c);VTINT.m.material.opacity=V.mirror?0.1:V.irid?0.09:V.op>0.5?0.22:0.03}}}
-function gloveTick(dt){const dom=domCtrl();visorTintTick();slapMatchTick(dt);slapAITick(dt);
+/* new gloves (shop, team colour) go on your hands right away, not the next time you put the headset on */
+function feelGloveSwap(dt){FEELC.gt=(FEELC.gt||0)-dt;if(FEELC.gt>0)return;FEELC.gt=0.5;const D=profGloveD(),k=profGlove()+(D?JSON.stringify(D):'');if(FEELC.gk===k)return;const first=FEELC.gk==null;FEELC.gk=k;if(first)return;
+  for(const s of ctrls){if(!s.src||!s.gl)continue;const vis=s.gl.cut.visible;s.g.remove(s.gl.root);s.gl=buildGlove(s.hand==='left'?-1:1);s.gl.cut.visible=s.gl.sl.visible=vis;s.g.add(s.gl.root)}}
+function gloveTick(dt){const dom=domCtrl();feelGloveSwap(dt);visorTintTick();slapMatchTick(dt);slapAITick(dt);
   {const o=VRB.o||{},bd=o.band,wc=o.wc,fs=o.foreSleeve;for(const c of ctrls){const G_=c.gl;if(!G_||!G_.band)continue;
     G_.band.visible=!!bd&&!bd.only;if(bd)G_.bm.color.set(bd.c);const showWc=!!wc&&c!==dom;G_.wcg.visible=showWc;if(wc)G_.wcm.color.set(wc);
     if(showWc){const key=G.pi+'|'+G.poss+'|'+G.down;if(G_.wcK!==key){G_.wcK=key;wcDraw(G_)}}
@@ -4242,7 +4258,7 @@ function gloveTick(dt){const dom=domCtrl();visorTintTick();slapMatchTick(dt);sla
   for(const s of ctrls){const G_=s.gl;if(!G_||!G_.root)continue;
     if(G_.col!==S.homeColor){G_.col=S.homeColor;G_.sm.color.set(S.homeColor);G_.lm.color.set(S.homeColor)}
     const gp=s.src?.gamepad,hand=!!s.src?.hand,gv=hand?(s.sel?1:0):(gp?.buttons?.[1]?.value??(s.cur.grip?1:0)),tv=hand?0:(gp?.buttons?.[0]?.value??(s.cur.trig?1:0));
-    const hold=s===dom&&ball.state==='held'&&(NET.match&&NET.client?true:!QB.ai),P_=G_.p,k=Math.min(1,dt*13);
+    const hold=s===dom&&ball.state==='held'&&(NET.match&&NET.client?true:!QB.ai)||s===FCH.s&&performance.now()-FCH.t<200/* the hand you carry it in wraps round it too */,P_=G_.p,k=Math.min(1,dt*13);
     P_.b+=((hold?1:0)-P_.b)*k;P_.g+=((hold?0:gv)-P_.g)*k;P_.i+=((hold?0:tv)-P_.i)*Math.min(1,dt*18);   // eased, so poses blend instead of snapping
     const ix=G_.ix,b=P_.b,g=P_.g;
     G_.f.forEach((js,fi)=>js.forEach((j,ji)=>{let a=lerp(GLV.OPEN[fi][ji],GLV.FIST[fi][ji],g);if(fi===0)a=lerp(a,Math.max(a,GLV.TRIG[ji]),P_.i*(1-g));a=lerp(a,GLV.BALL[fi][ji],b);j.rotation.z=ix*a}));
@@ -5425,7 +5441,7 @@ function netCelTick(C,c){const H=netHd(c.net);if(!H)return;const g=H.h.find(h=>h
     if(spike){ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},1);cheer(0.75,2.5);youTip(c,'Spiked it!',0.9)}}}
 function celTick(){const C=G.cel;if(!C||C.done)return;if(C.net){const c=ball.carrier;if(ball.state!=='carried'||!c||!c.net){C.done=true;return}netCelTick(C,c);return}if(!xrOn)return;const c=ball.carrier;
   if(ball.state!=='carried'||!c||!(c.isUser||(c===QB&&!QB.ai))){C.done=true;return}
-  const gs=ctrls.find(s=>s.src&&s.cur&&s.cur.grip),s=gs||C.gh||domCtrl();if(!s||!s.src)return;palmPos(s,_clp);
+  const fh=FCH.s?.src&&performance.now()-FCH.t<400?FCH.s:null,gs=fh?.cur?.grip?fh:ctrls.find(s=>s.src&&s.cur&&s.cur.grip&&(!fh||palmPos(s,_clp).distanceTo(ballMesh.position)<0.4)),s=gs||C.gh||domCtrl();if(!s||!s.src)return;palmPos(s,_clp);
   const fresh=!C.pp||G.now-C.pt>0.1||C.ps!==s,dt=Math.max(G.now-(C.pt??0),1e-4),pv=fresh?0:(_clp.y-C.pp.y)/dt,hvx=fresh?0:(_clp.x-C.pp.x)/dt-rigV.x,hvz=fresh?0:(_clp.z-C.pp.z)/dt-rigV.z;
   if(!fresh){C.vx=lerp(C.vx||0,hvx,0.6);C.vy=lerp(C.vy||0,pv,0.6);C.vz=lerp(C.vz||0,hvz,0.6)}
   (C.pp||(C.pp=new THREE.Vector3())).copy(_clp);C.pt=G.now;C.ps=s;
@@ -6672,7 +6688,7 @@ function movesTick(dt){
   // juke: your head darts sideways fast
   if(MV.jcd<=0&&Math.abs(MV.lat)>1.15){MV.jcd=0.9;MV.jukeT=0.45;jukeAt(c,hp)}
   // stiff arm: the hand without the ball shoved out at a defender in front of it
-  if(MV.saCd<=0){const bh=ctrls.find(s=>s.src&&s.cur&&s.cur.grip)||domCtrl();
+  if(MV.saCd<=0){const bh=FCH.s?.src&&performance.now()-FCH.t<400?FCH.s:ctrls.find(s=>s.src&&s.cur&&s.cur.grip)||domCtrl();
     for(const s of ctrls){if(!s.src||s===bh)continue;s.g.getWorldPosition(_mvH);const had=!!s.saP,px=had?s.saP.x:0,pz=had?s.saP.z:0;s.saP=(s.saP||new THREE.Vector3()).copy(_mvH);if(!had||dt<=0)continue;
       const hvx=(_mvH.x-px)/dt-rigV.x,hvz=(_mvH.z-pz)/dt-rigV.z,hs=Math.hypot(hvx,hvz),ex=_mvH.x-hp.x,ez=_mvH.z-hp.z,ext=Math.hypot(ex,ez),rad=ext>0?(hvx*ex+hvz*ez)/ext:0;
       if(hs<2.2||ext<0.4||rad<1.8||_mvH.y<hp.y-0.62)continue;// a punch out from the body at chest height, not an arm pump
@@ -6702,7 +6718,18 @@ function blobRender(){const b=this,g0=b.parent;if(!g0||b.userData.f===SHL.f)retu
 const HKA={last:0};
 setInterval(()=>{try{if(!(NET.match&&!NET.client&&G.mode==='match'))return;const now=performance.now();if(!HKA.last||now-HKA.last<250)return;
   try{tick(0.05)}catch(e){}try{humanPoseTick(0.05)}catch(e){}}catch(e){}},50);/* with no frames everyone else froze on "Waiting for the room maker" */
-function loopBody(t,frame){HKA.last=performance.now();
+/* the headset hands over this frame's head pose before the game runs, but the game's own camera only picked it up when the picture was drawn:
+   everything hung on your head (body, arms, aim, catching) ran one frame behind your eyes. Read it first. */
+const FEELC={rs:null,n:0,px:0,pz:0,py:0,ok:false},_feA=new THREE.Vector3(),_feB=new THREE.Vector3(),_feQ=new THREE.Quaternion();
+function feelLocalYaw(){_feA.set(0,0,-1).applyQuaternion(camera.quaternion);_feB.set(0,1,0).applyQuaternion(camera.quaternion);return Math.atan2(-_feA.x+_feB.x*_feA.y,-_feA.z+_feB.z*_feA.y)}
+function feelCamSync(){if(!renderer.xr.isPresenting)return;const c=renderer.xr.getCamera().cameras;if(!c.length)return;
+  camera.position.copy(c[0].position);if(c.length>1)camera.position.add(c[1].position).multiplyScalar(0.5);camera.quaternion.copy(c[0].quaternion);camera.updateWorldMatrix(true,false);
+  /* holding the headset's own recentre button moves the room under you: turn and shift the rig by the same amount so you stay where you were on the field */
+  const rs=renderer.xr.getReferenceSpace();if(rs&&rs!==FEELC.rs){FEELC.rs=rs;FEELC.ok=false;rs.addEventListener?.('reset',()=>{FEELC.n=10})}
+  const y=feelLocalYaw(),x=camera.position.x,z=camera.position.z;
+  if(FEELC.n>0){FEELC.n--;const dy=angD(y,FEELC.py);if(FEELC.ok&&(Math.hypot(x-FEELC.px,z-FEELC.pz)>0.1||Math.abs(dy)>0.12)){FEELC.n=0;_feA.set(FEELC.px,camera.position.y,FEELC.pz);rig.updateMatrixWorld(true);rig.localToWorld(_feA);rig.rotation.y-=dy;rig.updateMatrixWorld(true);const h=headPos();rig.position.x+=_feA.x-h.x;rig.position.z+=_feA.z-h.z;rig.updateMatrixWorld(true);qbHist.length=0;SW.I=0;for(const s of ctrls){s.rp=null;s.wp=null;s.ppt=null}rigP.copy(rig.position)}}
+  FEELC.px=x;FEELC.pz=z;FEELC.py=y;FEELC.ok=true}
+function loopBody(t,frame){HKA.last=performance.now();if(xrOn)try{feelCamSync()}catch(e){}
   const dt=Math.min(0.05,clockEl.getDelta());try{curtainTick(dt)}catch(e){}try{warmTick(dt)}catch(e){}mpvShared(dt);try{shopTick(dt)}catch(e){console.warn('shop',e)}fpsTick(dt);try{downFadeTick(dt)}catch(e){}
   if(xrOn&&G.state&&G.state!=='menu'&&dt<0.25){PERF.acc+=dt;PERF.n++;if(PERF.acc>3){const avg=PERF.acc/PERF.n,tg=renderer.xr.getSession?.()?.frameRate||72;PERF.acc=PERF.n=0;if(avg>1.12/tg&&PERF.lvl<4)perfStep()}}// steps down when it runs about 10% under the headset's frame rate
   if(xrOn){readXR();mgTick(dt);if(needPlace&&renderer.xr.isPresenting){const[a,b,f]=needPlace;needPlace=false;placeQB(a,b,f||0)}}
@@ -6726,8 +6753,8 @@ function inputFrame(dt){
   if(xrOn){
     const R_=right(),L_=left(),dom=domCtrl(),off=offCtrl();
     if(VRUI.open){vruiTick(dt,R_,L_);gloveTick(dt);return}
-    if(CALF.on){gloveTick(dt);return}// calibration owns the controllers; the menu stays shut until it ends
-    if(G.paused||VM.open&&G.state==='final'&&!NET.on){vmTick(dt,R_,L_);gloveTick(dt);return}
+    if(CALF.on){gloveTick(dt);feelPausedBall();return}// calibration owns the controllers; the menu stays shut until it ends
+    if(G.paused||VM.open&&G.state==='final'&&!NET.on){vmTick(dt,R_,L_);gloveTick(dt);feelPausedBall();return}
     // buttons follow the throwing hand: lower button on the throwing hand = snap / continue, upper = recentre;
     // off hand: lower button (X for right-handers, A for left-handers) = jump, upper = menu. Right-handed = A/B/X/Y as before.
     if(G.replay&&(dom?.pr.a||dom?.pr.trig||off?.pr.a)){G.replay.skip=true;return}
@@ -10276,16 +10303,18 @@ const TNTX={bye:['You wave bye','waves bye'],point:['You point him out','points 
 function tntFoe(h){const red=(NET.match?MATCH.teams[mpMe()]||'red':'red')==='red',L=(G.poss==='home')===red?D:O;let b=null,bd=99;for(const p of L){if(!p||p.isUser||p===ME||p.ghost||!p.mesh?.visible)continue;const q=p.mesh.position,d=Math.hypot(q.x-h.x,q.z-h.z);if(d<bd){bd=d;b=p}}return{p:b,d:bd}}
 function tntWave(h){const now=G.now,W=TNT.wv;let up=null;for(const c of ctrls){if(!c.src)continue;c.g.getWorldPosition(_tv);if(_tv.y>h.y+0.02&&_tv.distanceTo(ballMesh.position)>0.3){up=_tv;break}}if(!up){W.length=0;return false}W.push([now,up.x-h.x,up.z-h.z]);while(W.length&&W[0][0]<now-1.2)W.shift();
   let rev=0,px=0,pz=0;for(let i=3;i<W.length;i++){const a=W[i-3],b=W[i],t=b[0]-a[0];if(t<=0)continue;const vx=(b[1]-a[1])/t,vz=(b[2]-a[2])/t;if(Math.hypot(vx,vz)<0.8)continue;if(vx*px+vz*pz<0)rev++;px=vx;pz=vz}if(rev>=2){W.length=0;return true}return false}
-function tntPoint(h,f){if(!f.p||f.d>8)return false;for(const c of ctrls){const gp=c.src?.gamepad;if(!gp||c.src.hand)continue;const b=gp.buttons;if(!b[1]?.pressed||b[0]?.touched||b[0]?.pressed)continue;c.g.getWorldPosition(_tv);if(_tv.distanceTo(ballMesh.position)<0.3)continue;const dx=_tv.x-h.x,dz=_tv.z-h.z,l=Math.hypot(dx,dz);if(l<0.38)continue;const q=f.p.mesh.position,ex=q.x-h.x,ez=q.z-h.z;if((dx*ex+dz*ez)/(l*(f.d||1))>0.92)return true}return false}
+function tntPoint(h,f){if(!f.p||f.d>8||MV.sa||f.d<1.6&&G.state==='live')return false;/* a stiff arm isn't pointing */for(const c of ctrls){const gp=c.src?.gamepad;if(!gp||c.src.hand)continue;const b=gp.buttons;if(!b[1]?.pressed||b[0]?.touched||b[0]?.pressed)continue;c.g.getWorldPosition(_tv);if(_tv.distanceTo(ballMesh.position)<0.3)continue;const dx=_tv.x-h.x,dz=_tv.z-h.z,l=Math.hypot(dx,dz);if(l<0.5||_tv.y<h.y-0.5)continue;/* a straight arm at chest height or higher, not hands left out in front of you */const q=f.p.mesh.position,ex=q.x-h.x,ez=q.z-h.z;if((dx*ex+dz*ez)/(l*(f.d||1))>0.92)return true}return false}
 function tntTick(dt){const key=TNT.key;TNT.key=false;if(G.mode!=='match'||S.demo||G.paused||NET.spec||DU.on&&G.state==='presnap')return;const cl=NET.match&&NET.client,live=cl?!!NM.last?.g?.[8]:G.state==='live';
   if(!cl&&G.tntPen&&!G.tntSaid&&G.state==='wait'&&G.wait&&(G.wait.t>1.8||G.wait.dur-G.wait.t<0.6)){G.tntSaid=true;G.wait.dur=Math.max(G.wait.dur,G.wait.t+3);flash('FLAG · Taunting',`15 yards on ${tname(G.tntPen)}`,'')}
   const c=ball.carrier,carry=cl?!!NM.iCarry:ball.state==='carried'&&!!c&&(c.isUser||c===ME||(c===QB&&!QB.ai&&!QB.net));if(TNT.was&&!live)TNT.end=G.now;if(live){TNT.carry=carry;TNT.was=true}else TNT.was=false;
-  TNT.cd-=dt;const after=!live&&G.now-TNT.end<6;if(!(live&&carry)&&!after){TNT.hold=TNT.pt=0;return}
+  TNT.cd-=dt;const after=!live&&G.now-TNT.end<6;if(live)TNT.std=false;if(!(live&&carry)&&!after){TNT.hold=TNT.pt=0;TNT.re=false;return}
   const h=headPos(),f=tntFoe(h);let k=null;
   if(live){if(f.d>2.5&&yOf(h.z)>=55&&((xrOn&&tntWave(h))||key))k='bye';else if(xrOn){TNT.pt=tntPoint(h,f)?TNT.pt+dt:0;if(TNT.pt>0.35)k='point'}}
   else{let low=false;if(f.p&&f.d<1.35){const hd=f.p.mesh.userData.head;if(hd){hd.getWorldPosition(_tv);low=_tv.y<0.95}}camera.getWorldDirection(_td);
-    TNT.hold=low&&(_td.y<-0.5||key)?TNT.hold+dt:0;if(TNT.hold>0.8||low&&key)k='stand';else if(xrOn){TNT.pt=tntPoint(h,f)?TNT.pt+dt:0;if(TNT.pt>0.35)k='point'}else if(key&&f.d<8)k='point'}
-  if(!k||TNT.cd>0)return;TNT.cd=2.6;TNT.hold=TNT.pt=0;buzz('both',0.4,60);if(cl)mpSend({t:'tnt',k});else tntApply(NET.match?mpMe():0,'home',k)}
+    TNT.hold=low&&!TNT.std&&(_td.y<-0.5||key)?TNT.hold+dt:0;if(TNT.hold>1.4||low&&key)k='stand';else if(xrOn){TNT.pt=tntPoint(h,f)?TNT.pt+dt:0;if(TNT.pt>0.35)k='point'}else if(key&&f.d<8)k='point'}
+  /* each one has to be a new gesture: looking down at the man you tackled, or leaving your arm out, can't add up to a flag by itself */
+  if(k==='point'&&TNT.re&&!key)k=null;if(!(TNT.pt>0))TNT.re=false;
+  if(!k||TNT.cd>0)return;if(k==='point')TNT.re=true;if(k==='stand')TNT.std=true;TNT.cd=2.6;TNT.hold=0;if(!TNT.re)TNT.pt=0;buzz('both',0.4,60);if(cl)mpSend({t:'tnt',k});else tntApply(NET.match?mpMe():0,'home',k)}
 function tntApply(nr,side,k){const r=TNT.rec[nr]||(TNT.rec[nr]={g:0,p:0,pn:-1,at:-9});if(G.now-r.at<2)return;r.at=G.now;if(r.pn!==TNT.pn){r.pn=TNT.pn;r.p=0}r.p++;r.g++;const mine=nr===0||NET.match&&nr===mpMe(),m=mine?TNTX[k][0]:`${mpName(nr)} ${TNTX[k][1]}`;
   if((r.p>=2||r.g>=5)&&!G.tntPen&&!DU.on&&!G.pat){r.g=0;G.tntPen=side;G.tntSaid=false;const h=mine?headPos():[...ALL,QB].find(p=>p&&p.net===nr)||headPos();dropFlag({x:h.x,z:h.z});whistle();return}
   tip(m);cheer(0.35,1.6);if(NET.match)mpSend({t:'tntm',m:mine?`${gmName()} ${TNTX[k][1]}`:m})}
@@ -11730,38 +11759,40 @@ function calTick(dt){calCardTick(dt);
 // ---------- your own body in VR: look down and you see your MyPlayer, sized from the calibration.
 // The arms reach to your controllers (two-bone IK, elbows down and out) and end inside the glove sleeves; legs bend when you crouch.
 // It sits on a layer only your own eyes render, so the TV camera and video board keep showing the stand-in body instead.
-const VRB_L=4;camera.layers.enable(VRB_L);renderer.localClippingEnabled=true;
-const VRB={m:null,o:null,dirty:false,by:0,ph:0,sp:0,pn:null,matL:null,matR:null,plL:new THREE.Plane(),plR:new THREE.Plane()};
+const VRB_L=4;camera.layers.enable(VRB_L);
+const VRB={m:null,o:null,dirty:false,by:0,ph:0,sp:0,pn:null};
 const _vb=[...Array(12)].map(()=>new THREE.Vector3()),_vbq=new THREE.Quaternion(),_vbq2=new THREE.Quaternion(),_vbm=new THREE.Matrix4();
 function vrbK(){const e=CAL.eye||(J.stand>1.2?J.stand+CAL.dy:1.65);return clamp(e/1.72,0.72,1.22)}
 function vrbKa(k){return CAL.span?clamp((CAL.span/2-0.2387*k-0.132)/(0.555*k)*0.99,0.7,1.2):0.82}
-function vrbBuild(){if(VRB.m)VRB.m.parent?.remove(VRB.m);const ml=MLO;MLO=1;VRB.ka0=vrbKa(vrbK());const m=makeModel(Object.assign({},VRB.o,{vrb:true,noHelm:true,armK:clamp(0.86/VRB.ka0,0.8,1.25)}));MLO=ml;const u=m.userData;
+function vrbBuild(){if(VRB.m)VRB.m.parent?.remove(VRB.m);const ml=MLO;MLO=1;VRB.ka0=vrbKa(vrbK());const m=makeModel(Object.assign({},VRB.o,{bulk:[(VRB.o.bulk||[1])[0],1,(VRB.o.bulk||[1,1,1])[2]]/* as tall as you are: a random extra height put your chest in your face or your shoulders too low */,vrb:true,noHelm:true,armK:clamp(0.86/VRB.ka0,0.8,1.25)}));MLO=ml;const u=m.userData;
   u.blob.visible=false;u.head.visible=false;// eyes, hair and headgear stay out of your face
   const nk=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.057,0.08,16),new THREE.MeshStandardMaterial({color:VRB.o.skin||'#c68b5f',roughness:0.7}));nk.position.set(0,0.585,-0.085);u.body.add(nk);// short neck so the collar isn't an open hole
-  VRB.matL=VRB.matL||MANNM.clone();VRB.matR=VRB.matR||MANNM.clone();VRB.matL.clippingPlanes=[VRB.plL];VRB.matR.clippingPlanes=[VRB.plR];VRB.matL.clipShadows=VRB.matR.clipShadows=true;// your gloves cast the hands' shadow
-  for(const[j,mt,pl]of[[u.elL,VRB.matL,VRB.plL],[u.elR,VRB.matR,VRB.plR]])for(const c of j.children)if(c.isMesh){if(c.userData.tat){c.material=c.material.clone();c.material.clippingPlanes=[pl]}else c.material=mt}// tattoos keep their own ink, clipped at the wrist too
   /* your whole body casts a shadow on the turf (the head too, through an invisible stand-in, since the real one is hidden from your eyes); it never shades itself */
   const hs=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));hs.scale.set(0.95,1.12,1.08);hs.position.set(0,0.75,-0.07);u.body.add(hs);
   m.traverse(c=>{c.layers.set(VRB_L);c.frustumCulled=false;if(c.isMesh){c.castShadow=true;c.receiveShadow=false}});scene.add(m);VRB.m=m;VRB.dirty=false}
 function vrbArm(u,side,k,ka){
-  const sh=side<0?u.shL:u.shR,el=side<0?u.elL:u.elR,pl=side<0?VRB.plL:VRB.plR,st=ctrls.find(s=>s.src&&s.hand===(side<0?'left':'right'));
-  if(!st){sh.scale.setScalar(ka);sh.quaternion.setFromEuler(new THREE.Euler(0.06,0,side*0.1));el.rotation.set(0.3,0,0);pl.set(_vb[0].set(0,1,0),1e3);return}
-  const[S_,W,D,P,E,U,F,X,Y,Z,T,C]=_vb,ix=side<0?1:-1,off=-side*0.042*k*ka;let L1=0.30*k*ka,L2=0.255*k*ka;
+  const sh=side<0?u.shL:u.shR,el=side<0?u.elL:u.elR,st=ctrls.find(s=>s.src&&s.hand===(side<0?'left':'right'));
+  if(!st){sh.matrixAutoUpdate=el.matrixAutoUpdate=true;if(sh.userData.p0)sh.position.copy(sh.userData.p0);sh.scale.setScalar(ka);sh.quaternion.setFromEuler(new THREE.Euler(0.06,0,side*0.1));el.rotation.set(0.3,0,0);return}
+  const[S_,W,D,P,E,U,F,X,Y,Z,T,C]=_vb,ix=side<0?1:-1,tk0=k*ka*0.9;let L1=0.30*k*ka,L2=0.255*k*ka;
   if(st.gl?.cut){st.gl.cut.visible=false;st.gl.sl.visible=false}// your own forearm replaces the glove's cut-off sleeve
-  sh.getWorldPosition(S_);st.g.localToWorld(W.set(-ix*0.028,0.132,0));T.copy(W);
+  st.g.localToWorld(W.set(-ix*0.028,0.132,0));T.copy(W);
+  /* the shoulder joint sits under your own, a little ahead of the model's, and rolls forward as you reach, before the arm has to stretch */
+  const p0=sh.userData.p0||(sh.userData.p0=sh.position.clone());sh.parent.localToWorld(S_.copy(p0));
+  S_.x-=Math.sin(VRB.by)*0.05*k;S_.z-=Math.cos(VRB.by)*0.05*k;D.subVectors(W,S_);{const l=D.length();if(l>1e-3)S_.addScaledVector(D,clamp(l-(L1+L2)*0.94,0,0.07*k)/l)}
   // stretchy arms: if your hand is further than the arm reaches, the arm stretches to stay joined to the glove
-  const st_=clamp(S_.distanceTo(W)/((L1+L2)*0.98),1,1.7),tw=ka*(1+(st_-1)*0.6);sh.scale.set(tw,ka*st_,tw);L1*=st_;L2*=st_;
+  const st_=clamp(S_.distanceTo(W)/((L1+L2)*0.98),1,1.7),tk=tk0*(1+(st_-1)*0.2),ln=k*ka*st_,off=-side*0.042*tk;L1*=st_;L2*=st_;
+  let dn=0;{const l=S_.distanceTo(W)||1;dn=clamp(((S_.y-W.y)/l-0.45)/0.45,0,1);dn=dn*dn*(3-2*dn)}// arm hanging down: the elbow points back instead of down, so it can't flip as your hand swings past
   for(let it=0;it<2;it++){D.subVectors(T,S_);const dist=clamp(D.length(),Math.abs(L1-L2)+0.02,(L1+L2)*0.999);D.normalize();
-    P.set(side*0.55,-1,0.35).applyQuaternion(VRB.m.quaternion);P.addScaledVector(D,-P.dot(D)).normalize();
+    P.set(side*lerp(0.55,0.4,dn),lerp(-1,-0.05,dn),lerp(0.35,1,dn)).applyQuaternion(VRB.m.quaternion);P.addScaledVector(D,-P.dot(D)).normalize();
     const a=(L1*L1+dist*dist-L2*L2)/(2*dist),h=Math.sqrt(Math.max(0,L1*L1-a*a));
     E.copy(S_).addScaledVector(D,a).addScaledVector(P,h);C.copy(S_).addScaledVector(D,dist);
     U.subVectors(E,S_).normalize();F.subVectors(C,E).normalize();
     Z.copy(F).addScaledVector(U,-F.dot(U));if(Z.lengthSq()<1e-6)Z.copy(P).negate();Z.normalize().negate();Y.copy(U).negate();X.crossVectors(Y,Z).normalize();
     T.copy(W).addScaledVector(X,-off)}
-  _vbm.makeBasis(X,Y,Z);_vbq.setFromRotationMatrix(_vbm);sh.parent.getWorldQuaternion(_vbq2);sh.quaternion.copy(_vbq2.invert().multiply(_vbq));
-  el.rotation.set(Math.acos(clamp(U.dot(F),-1,1)),0,0);
-  // cut the model's forearm where the glove's sleeve starts, so the real glove takes over from there
-  E.addScaledVector(X,off);D.subVectors(E,W).normalize();pl.setFromNormalAndCoplanarPoint(D,W.addScaledVector(D,-0.012))}
+  /* placed straight in the world: the body is narrower than it is tall, and an arm turned inside that squashed space came out too short and slanted, so the wrist missed the glove */
+  _vbm.makeBasis(X,Y,Z);_vbq.setFromRotationMatrix(_vbm);D.set(tk,ln,tk);
+  sh.matrixAutoUpdate=el.matrixAutoUpdate=false;sh.matrixWorld.compose(S_,_vbq,D);sh.matrix.copy(sh.parent.matrixWorld).invert().multiply(sh.matrixWorld);
+  _vbq.multiply(_vbq2.setFromAxisAngle(P.set(1,0,0),Math.acos(clamp(U.dot(F),-1,1))));_vbm.compose(E,_vbq,D);el.matrix.copy(sh.matrixWorld).invert().multiply(_vbm);sh.matrixWorldNeedsUpdate=true}// the forearm ends at the wrist, inside the glove's cuff
 function vrbTick(dt){
   const on=xrOn&&renderer.xr.isPresenting&&S.body!==false&&!!VRB.o&&camera.position.y>0.2;
   if(!on){if(VRB.m)VRB.m.visible=false;for(const c of ctrls)if(c.gl?.cut){c.gl.cut.visible=true;c.gl.sl.visible=true}return}
@@ -11769,8 +11800,9 @@ function vrbTick(dt){
   const g=VRB.m,u=g.userData,k=vrbK(),ka=vrbKa(k);g.visible=true;g.scale.set(k*0.92,k,k*0.86);
   {const xc=renderer.xr.getCamera();xc.layers.enable(VRB_L);for(const c of xc.cameras)c.layers.enable(VRB_L)}// the headset's eye cameras don't copy the main camera's layers
   const H=_vb[0],N=_vb[1],f=_vb[2];camera.getWorldPosition(H);camera.getWorldQuaternion(_vbq);
-  f.set(0,0,-1).applyQuaternion(_vbq);const hy=Math.atan2(-f.x,-f.z);
-  N.set(0,-0.15*k,0.125*k).applyAxisAngle(_vb[3].set(0,1,0),hy).add(H);// neck: under and just behind your eyes; turns with your head but ignores nodding, so your chest stays in view
+  f.set(0,0,-1).applyQuaternion(_vbq);_vb[3].set(0,1,0).applyQuaternion(_vbq);const hy=Math.atan2(-f.x+_vb[3].x*f.y,-f.z+_vb[3].z*f.y);/* the top of your head says which way you face when you look straight down, so your body doesn't spin */
+  const dwn=clamp((-f.y-0.45)/0.5,0,1);/* looking straight down your head goes out over your chest, so you see your jersey and not down your own collar */
+  N.set(0,-0.15*k,(0.125+0.075*dwn*dwn*(3-2*dwn))*k).applyAxisAngle(_vb[3].set(0,1,0),hy).add(H);// neck: under and just behind your eyes; turns with your head but ignores nodding, so your chest stays in view
   if(VRB.pn&&dt>0){const v=Math.hypot(N.x-VRB.pn.x,N.z-VRB.pn.z)/dt;if(v<14)VRB.sp=lerp(VRB.sp,J.air?0:Math.min(9.5,v),Math.min(1,dt*7))}/* a jump of the whole rig (a spot reset) is not running */VRB.pn=VRB.pn||new THREE.Vector3();VRB.pn.copy(N);
   const d=angD(hy,VRB.by);VRB.by+=d*Math.min(1,dt*(2.2+9*Math.min(1,Math.abs(d))+(VRB.sp>0.6?4:0)));{const e=angD(hy,VRB.by),m=0.45;if(Math.abs(e)>m)VRB.by=hy-Math.sign(e)*m}g.rotation.set(0,VRB.by,0);// shoulders follow your head lazily
   // crouch: hips drop and the torso leans, legs fold to keep the feet on the ground
