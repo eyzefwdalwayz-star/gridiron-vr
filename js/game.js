@@ -1211,8 +1211,8 @@ function divotMake(){if(DIV.m)return;const g=new THREE.PlaneGeometry(1,1);g.rota
     DIV.m=new THREE.InstancedMesh(g,m,DIV.N);DIV.m.frustumCulled=false;DIV.m.renderOrder=1;DIV.life=new Float32Array(DIV.N);const M=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<DIV.N;i++)DIV.m.setMatrixAt(i,M)}
 function divot(x,z,pw){if(!worldBuilt||isHome())return;divotMake();
   if(DIV.m.parent!==scene){scene.add(DIV.m);DIV.life.fill(0);DIV.aA.array.fill(0)}const i=DIV.i;DIV.i=(i+1)%DIV.N;const sz=0.16+0.16*Math.min(1.6,pw),M=new THREE.Matrix4().compose(new THREE.Vector3(x+(rnd()-0.5)*0.2,0.012,z+(rnd()-0.5)*0.2),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),rnd()*6.283),new THREE.Vector3(sz*(0.7+rnd()*0.3),1,sz*(1+rnd()*0.6)));
-  DIV.m.setMatrixAt(i,M);DIV.m.instanceMatrix.needsUpdate=true;DIV.life[i]=14;DIV.aA.array[i]=S.prec==='snow'?0.5:0.8;DIV.aA.needsUpdate=true}
-function divotTick(dt){if(!DIV.m||!DIV.m.parent)return;let ch=false;for(let i=0;i<DIV.N;i++)if(DIV.life[i]>0){DIV.life[i]-=dt;const a=Math.min(S.prec==='snow'?0.5:0.8,Math.max(0,DIV.life[i]/4)*0.8);if(Math.abs(DIV.aA.array[i]-a)>0.004){DIV.aA.array[i]=a;ch=true}}if(ch)DIV.aA.needsUpdate=true}
+  DIV.m.setMatrixAt(i,M);DIV.m.instanceMatrix.needsUpdate=true;DIV.life[i]=14;DIV.aA.array[i]=S.prec==='snow'?0.5:0.42;DIV.aA.needsUpdate=true}
+function divotTick(dt){if(!DIV.m||!DIV.m.parent)return;let ch=false;for(let i=0;i<DIV.N;i++)if(DIV.life[i]>0){DIV.life[i]-=dt;const a=Math.min(S.prec==='snow'?0.5:0.42,Math.max(0,DIV.life[i]/4)*0.8);if(Math.abs(DIV.aA.array[i]-a)>0.004){DIV.aA.array[i]=a;ch=true}}if(ch)DIV.aA.needsUpdate=true}
 /* soft contact shadows: a dark pool under every player's feet and under the ball, so bodies sit on the turf instead of
    hovering, and you can judge a ball's height from its shadow. One instanced draw; real shadows still do the rest. */
 const CSH={m:null,N:3,a:null,play:0};
@@ -1499,6 +1499,14 @@ function boardFeed(dt){if(!BRD.live||!BRD.rt||!board||G.venue==='hs'||NOCROWD(G.
   renderer.setRenderTarget(BRD.rt);renderer.clear();renderer.render(scene,c);renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa;
   for(const m of hid)m.visible=true;BRD.mat.uniforms.hasFeed.value=1}
 function boardFx(k,dur=4){BRD.fx={k,t0:G.now,dur};boardT=0}
+/* the big screen with no camera feed: the man who made the last play, how the two teams are doing, and the stadium's own card, in turn */
+function looksBoard(x,T,grad,now){const L=G.lkP,fresh=L&&now-L.t<7,st=G.st||{},os=G.ost||{},has=(st.att||0)+(st.ra||0)+(os.att||0)+(os.ra||0)>2,k=fresh?1:Math.floor(now/7)%3;
+  if(k===1&&L){const a=fresh?ease(clamp((now-L.t)*2.5,0,1)):1;grad(0,0,717,410,L.col,'#05080e');x.save();x.globalAlpha=0.16;x.fillStyle='#ffffff';for(let i=0;i<5;i++){x.beginPath();x.moveTo(430+i*90,0);x.lineTo(470+i*90,0);x.lineTo(310+i*90,410);x.lineTo(270+i*90,410);x.fill()}x.restore();
+    x.save();x.beginPath();x.rect(0,0,717,410);x.clip();T(L.num==null?'':String(L.num),250,'rgba(255,255,255,.95)',lerp(-160,166,a),165,'center',900,SPA);T(L.name.toUpperCase().slice(0,13),58,'#ffffff',lerp(900,346,a),140,'left',800);T(L.team.toUpperCase().slice(0,12),32,'#f2c230',lerp(900,348,a),196,'left',700);
+    x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,290,717,84);T(L.what.toUpperCase().slice(0,30),L.what.length>20?38:50,'#ffffff',358,334,'center',800);x.restore();return}
+  if(k===2&&has){grad(0,0,717,410,'#101a2a','#05080e');T('GAME STATS',34,'#f2c230',358,40,'center',800);teamMark(x,110,100,34,S.home,S.homeColor);teamMark(x,607,100,34,AWAY.name,AWAY.color);
+    const rows=[['PASSING',st.yds||0,os.yds||0],['RUSHING',st.ry||0,os.ry||0],['TOTAL',(st.yds||0)+(st.ry||0),(os.yds||0)+(os.ry||0)]];rows.forEach(([n,h,a],i)=>{const Y=178+i*82,m=Math.max(1,Math.abs(h)+Math.abs(a)),w=clamp(Math.max(0,h)/m,0.04,0.96)*420;T(String(Math.round(h)),46,'#ffffff',110,Y,'center',800);T(String(Math.round(a)),46,'#ffffff',607,Y,'center',800);T(n,24,'#b9c6d6',358,Y-18,'center',700);x.fillStyle=S.homeColor;x.fillRect(148,Y+4,w,16);x.fillStyle=AWAY.color;x.fillRect(148+w+4,Y+4,416-w,16)});return}
+  grad(0,0,717,410,'#0f1a2c','#05080e');teamMark(x,358,170,90*(1+0.02*Math.sin(now*2)),S.home,S.homeColor);T('GRIDLOCK STADIUM',44,'#ffffff',358,320,'center',800)}
 function drawBoard(){
   if(!boardCtx)return;const x=boardCtx;
   if(G.mode==='tut'||!BRD.mat||G.venue==='hs'){x.fillStyle='#0a0d12';x.fillRect(0,0,1024,512);if(G.mode!=='tut'&&G.venue==='hs')drawClassic(x);
@@ -1510,7 +1518,7 @@ function drawBoard(){
   const T=(t,px,c,X,Y,al='center',w=900,f=SPF)=>{x.font=`${w} ${px}px ${f}`;x.fillStyle=c;x.textAlign=al;x.textBaseline='middle';x.fillText(t,X,Y)};
   const grad=(X,Y,W,H,a,b)=>{const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(X,Y,W,H)};
   // video window (top-left, 70% x 80%): live feed or, without it, a stadium graphic
-  if(!BRD.live||BRD.mat.uniforms.hasFeed.value<0.5){grad(0,0,717,410,'#0f1a2c','#05080e');teamMark(x,358,170,90,S.home,S.homeColor);T('GRIDLOCK STADIUM',44,'#ffffff',358,320,'center',800)}
+  if(!BRD.live||BRD.mat.uniforms.hasFeed.value<0.5)looksBoard(x,T,grad,now);
   else{x.fillStyle='rgba(0,0,0,.55)';x.fillRect(16,14,G.replay?150:96,40);x.fillStyle=G.replay?'#f2c230':'#e63946';x.beginPath();x.arc(36,34,8,0,7);x.fill();T(G.replay?'REPLAY':'LIVE',26,'#ffffff',54,35,'left',700)}
   // right panel: score
   grad(717,0,307,410,'#121822','#070a10');x.fillStyle='rgba(255,255,255,.08)';x.fillRect(717,0,3,410);
@@ -1828,7 +1836,7 @@ const LKS={h:0,a:0,gh:0,ga:0,v:{value:new THREE.Vector2()}};
 BAKEM.onBeforeCompile=sh=>{sh.uniforms.uCt=CRWU.t;sh.uniforms.uSd=LKS.v;sh.vertexShader='attribute float aPh;uniform float uCt;uniform vec2 uSd;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 if(aPh>0.01){float up=smoothstep(0.1,1.5,position.y),ex=(modelMatrix*vec4(position,1.0)).x<0.0?uSd.x:uSd.y,on=step(0.18,aPh)*ex;
 transformed.z+=sin(uCt*(0.7+aPh)+aPh*50.0)*0.045*up;transformed.x+=cos(uCt*(0.5+aPh*0.6)+aPh*80.0)*0.03*up;transformed.y+=abs(sin(uCt*(4.6+aPh*2.2)+aPh*30.0))*0.3*on;}`)};BAKEM.customProgramCacheKey=()=>'bakeLife';
-function looksSideTick(dt){if(G.home>LKS.gh)LKS.h=1.6;if(G.away>LKS.ga)LKS.a=1.6;LKS.gh=G.home||0;LKS.ga=G.away||0;LKS.h=Math.max(0,LKS.h-dt*0.32);LKS.a=Math.max(0,LKS.a-dt*0.32);const w=ENV&&Math.abs(ENV.rotation.y)>1;LKS.v.value.set(Math.min(1,w?LKS.a:LKS.h),Math.min(1,w?LKS.h:LKS.a));looksChains(dt)}
+function looksSideTick(dt){if((G.now||0)<(LKS.nw||0)){G.lkP=null;LKS.gh=G.home||0;LKS.ga=G.away||0}LKS.nw=G.now||0;if(G.home>LKS.gh)LKS.h=1.6;if(G.away>LKS.ga)LKS.a=1.6;LKS.gh=G.home||0;LKS.ga=G.away||0;LKS.h=Math.max(0,LKS.h-dt*0.32);LKS.a=Math.max(0,LKS.a-dt*0.32);const w=ENV&&Math.abs(ENV.rotation.y)>1;LKS.v.value.set(Math.min(1,w?LKS.a:LKS.h),Math.min(1,w?LKS.h:LKS.a));looksChains(dt)}
 const POSES={stand:{shL:0.08,shR:0.08,elL:0.25,elR:0.25},crossed:{shL:0.45,shR:0.5,elL:2.1,elR:2.0,shLz:0.15,shRz:-0.15},hips:{shL:-0.1,shR:-0.1,shLz:0.6,shRz:-0.6,elL:1.4,elR:1.4},
   helmet:{shL:0.08,elL:0.25,shR:0.2,elR:0.35},board:{shL:0.1,elL:0.3,shR:0.45,elR:1.55},pole:{shL:0.9,shR:0.9,elL:0.5,elR:0.5,shLz:0.15,shRz:-0.15},
   kneel:{hipLx:1.45,kneeL:-1.55,hipRx:-0.15,kneeR:-1.95,ry:-0.42,shL:0.5,shR:0.5,elL:1.3,elR:1.3,lean:0.2}};
@@ -6081,8 +6089,10 @@ function looksFeet(u){if(!u||!u.footL)return;const r=u.root.rotation.x,lie=clamp
 /* breaking the huddle: everyone jogs the last few steps up to his spot and settles into his stance. A quick snap finds them all in place */
 function looksBreak(p,o){if(p.isUser||p.net||p.ghost||!p.mesh||p===P.C||(NET.match&&NM.oneVone)||(G.poss==='home'&&defOn())||G.motion)return;const hx=G.xBall*YD,hz=zOf(G.los)+(p.team==='O'?7:-9)*YD,dx=hx-o.x,dz=hz-o.z,l=Math.hypot(dx,dz);if(l<1)return;const m=Math.min(3.4,l*0.6)*(0.75+rnd()*0.25);p.x+=dx/l*m;p.z+=dz/l*m;p.vx=-dx/l*2.2;p.vz=-dz/l*2.2;p.lkS=true}
 function looksSet(){if(G.state!=='presnap')return;for(const p of ALL){if(!p.lkS)continue;p.lkS=false;if(p.isUser||p.net||p.ghost)continue;const o=(p.team==='O'?G.sO:G.sD)?.[p.role];if(o&&!(G.motion&&G.motion.p===p)&&Math.hypot(p.x-o.x,p.z-o.z)>0.45&&G.pc>21.5){p.x=o.x;p.z=o.z;p.vx=p.vz=0}}}
+function looksStar(res,score,gained,off,stop){const hero=score==='td'||res.type==='int'||res.type==='fumbleLost'?res.c:stop?res.d:res.type==='inc'?G.pbu:gained>=5?res.c:null;if(!hero||G.result&&G.result.title.startsWith('FLAG'))return;const on=O.includes(hero)||hero===QB,h=(on===(off==='home')),me=hero.isUser||(hero===QB&&!QB.ai&&!QB.net);
+  G.lkP={t:G.now||0,num:hero.num,name:me?(PROF.name||'Rookie'):String(NET.match&&hero.net?pbxName(hero):hero.name||''),team:h?S.home:AWAY.name,col:h?S.homeColor:AWAY.color,what:score==='td'?`${Math.max(1,Math.round(gained))}-yard touchdown`:res.type==='int'?'Interception':res.type==='fumbleLost'?'Fumble recovery':res.type==='sack'?'Sack':stop?'Tackle for loss':res.type==='inc'?'Pass broken up':`Gain of ${Math.round(gained)}`}}
 /* after the whistle: who reacts how, and where everybody goes. Same team's ball: back to the huddle. A score or a turnover: the beaten side trudges off */
-function looksAfter(res,score,turn,gained,first,off){const c=res.c,d=res.d,big=gained>=20,stop=res.type==='sack'||gained<0&&res.type==='tackle',lost=!!turn||score==='td'||score==='safety'||G.next!==off,hO=off==='home';G.lkW=true;
+function looksAfter(res,score,turn,gained,first,off){const c=res.c,d=res.d,big=gained>=20,stop=res.type==='sack'||gained<0&&res.type==='tackle';looksStar(res,score,gained,off,stop);const lost=!!turn||score==='td'||score==='safety'||G.next!==off,hO=off==='home';G.lkW=true;
   const g=(p,k,t=2.2,w=0)=>{if(p&&!p.isUser&&!p.net&&p.act!=='celebrate')p.ges={k,t,w}},cpuQB=QB.ai&&!QB.net,cel=(p,v)=>{if(p&&!p.isUser&&!p.net){if(p.down>0)p.celUp={v};else{p.act='celebrate';p.celT=0;p.celeb=v}}},near=(T_,q,n)=>q?T_.filter(p=>p!==q&&!p.isUser&&!p.net&&!(p.down>0)).sort((a,b)=>dist(a,q)-dist(b,q)).slice(0,n):[];
   let i=0;for(const T_ of[O,D]){const oT=T_===O,hx=G.xBall*YD,hz=zOf(G.los)+(oT?7:-7)*YD,n=T_.length+(oT?1:0),L=oT?[...T_,QB]:T_;let j=0;for(const p of L){const a=j++/n*6.283,r=oT?1.55:2.1,sd=(oT===hO)?-1:1;
       if(lost){const wins=turn||score==='safety'||G.next!==off&&score!=='td'?!oT:oT;p.wt={x:sd*(HW+1.5)*YD,z:clamp(p.z*0.6,-12,12)+(j-4)*1.1,v:wins?3.4:1.7,d:(wins?1.6:1.0)+(i%5)*0.22}}
@@ -6771,7 +6781,7 @@ function tick(dt){
     looksRef(r,tz,dt);r.x+=r.vx*dt;r.z+=r.vz*dt;
     animModel(r,dt)}
   if(REC.list&&(G.state==='live'||G.state==='dead'||G.state==='wait'))recFrame();
-  for(const s of icons){if(!s.visible||!s.userData.p)continue;const p=s.userData.p;s.position.set(p.x,2.45,p.z)}
+  for(const s of icons){if(!s.visible||!s.userData.p)continue;if(G.state==='wait'){s.visible=false;continue}/* the read numbers are gone once the play is over */const p=s.userData.p;s.position.set(p.x,2.45,p.z)}
   if(flashT>0){flashT-=dt;if(flashT<=0){$('mT').textContent='';$('mS').textContent=''}}
   boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.12:0.07):0.25}
   bandT-=dt;if(bandT<=0&&xrOn){drawBand();bandT=0.5}
@@ -7038,7 +7048,7 @@ function rvApply(){const R=RV.d,ts=R.ts,a=R.data,iQ=1/RCD.Q;let lo=0,hi=R.n-1;wh
   for(let e=0;e<RV.ms.length;e++){const g=RV.ms[e];if(e>=n){g.visible=false;continue}const b0=o0+1+e*28,b1=e<n1?o1+1+e*28:b0,v=k=>(a[b0+k]+(a[b1+k]-a[b0+k])*f)*iQ,u=g.userData;
     g.position.set(v(0),0,v(1));g.rotation.y=alerp(a[b0+2]*iQ,a[b1+2]*iQ,f);g.visible=a[b0+3]>0;
     u.root.rotation.set(v(4),v(5),v(6));u.root.position.y=v(7);u.body.rotation.x=v(8);u.body.rotation.y=v(9);u.head.rotation.x=v(10);u.head.rotation.y=v(11);
-    let k=12;for(const jn of JN){if(u[jn]){u[jn].rotation.x=v(k);u[jn].rotation.z=v(k+1)}k+=2}}
+    let k=12;for(const jn of JN){if(u[jn]){u[jn].rotation.x=v(k);u[jn].rotation.z=v(k+1)}k+=2}if(g.visible)looksFeet(u)}
   const c0=o0+1+n*28,c1=o1+1+n1*28,w=k=>(a[c0+k]+(a[c1+k]-a[c0+k])*f)*iQ;
   ballMesh.position.set(w(0),w(1),w(2));ballMesh.quaternion.set(w(3),w(4),w(5),w(6)).normalize();ballMesh.visible=a[c0+7]>0;
   RV.head.set(w(8),w(9),w(10));RV.hq.set(w(11),w(12),w(13),w(14)).normalize();
