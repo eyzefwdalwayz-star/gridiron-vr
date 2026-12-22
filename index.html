@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g406';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g408';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -12,20 +12,24 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Courier+Prime:wght@700&family=Noto+Serif:ital,wght@1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=g406">
+<link rel="stylesheet" href="css/game.css?v=g408">
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="loading" class="ov"><div class="ldbg" aria-hidden="true"><i class="s0"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div><div class="ldv" aria-hidden="true"></div>
-<div class="ld2">
+<div id="loading" class="ov"><div class="ld2">
   <div class="ldtag">7-ON-7 FOOTBALL</div>
-  <h1 class="ldh"><svg class="ldlogo" viewBox="0 0 581 100" role="img" aria-label="GRIDLOCK"><path fill="currentColor" fill-rule="evenodd" d="M14,0 L58,0 L72,14 L72,32 L50,32 L50,22 L22,22 L22,78 L50,78 L50,64 L38,64 L38,44 L72,44 L72,86 L58,100 L14,100 L0,86 L0,14 Z M81,0 L139,0 L153,14 L153,42 L144,51 L153,60 L153,100 L131,100 L131,62 L103,62 L103,100 L81,100 Z M103,22 L131,22 L131,41 L103,41 Z M162,0 L184,0 L184,100 L162,100 Z M193,0 L245,0 L265,20 L265,80 L245,100 L193,100 Z M215,22 L239,22 L243,26 L243,74 L239,78 L215,78 Z M274,0 L296,0 L296,78 L336,78 L336,100 L274,100 Z M359,0 L403,0 L417,14 L417,86 L403,100 L359,100 L345,86 L345,14 Z M381,21 Q408,50 381,79 Q354,50 381,21 Z M379.5,37 h3 v26 h-3 Z M375,41 h12 v3 h-12 Z M375,48.5 h12 v3 h-12 Z M375,56 h12 v3 h-12 Z M440,0 L484,0 L498,14 L498,32 L476,32 L476,22 L448,22 L448,78 L476,78 L476,68 L498,68 L498,86 L484,100 L440,100 L426,86 L426,14 Z M507,0 L529,0 L529,42 L554,0 L580,0 L550,50 L581,100 L555,100 L534,64 L529,70 L529,100 L507,100 Z"/></svg></h1>
-  <div class="ldbar" role="progressbar" aria-label="Loading"><div class="fill" id="ldFill"></div><div class="mk" id="ldBall"></div></div>
+  <h1 class="ldh ldmark" role="progressbar" aria-label="Loading Gridlock"><svg class="ldlogo" viewBox="0 0 581 100" role="img" aria-label="GRIDLOCK"><path fill="currentColor" fill-rule="evenodd" d="M14,0 L58,0 L72,14 L72,32 L50,32 L50,22 L22,22 L22,78 L50,78 L50,64 L38,64 L38,44 L72,44 L72,86 L58,100 L14,100 L0,86 L0,14 Z M81,0 L139,0 L153,14 L153,42 L144,51 L153,60 L153,100 L131,100 L131,62 L103,62 L103,100 L81,100 Z M103,22 L131,22 L131,41 L103,41 Z M162,0 L184,0 L184,100 L162,100 Z M193,0 L245,0 L265,20 L265,80 L245,100 L193,100 Z M215,22 L239,22 L243,26 L243,74 L239,78 L215,78 Z M274,0 L296,0 L296,78 L336,78 L336,100 L274,100 Z M359,0 L403,0 L417,14 L417,86 L403,100 L359,100 L345,86 L345,14 Z M381,21 Q408,50 381,79 Q354,50 381,21 Z M379.5,37 h3 v26 h-3 Z M375,41 h12 v3 h-12 Z M375,48.5 h12 v3 h-12 Z M375,56 h12 v3 h-12 Z M440,0 L484,0 L498,14 L498,32 L476,32 L476,22 L448,22 L448,78 L476,78 L476,68 L498,68 L498,86 L484,100 L440,100 L426,86 L426,14 Z M507,0 L529,0 L529,42 L554,0 L580,0 L550,50 L581,100 L555,100 L534,64 L529,70 L529,100 L507,100 Z"/></svg><span class="ldcl" id="ldFill"><span id="ldIn"><svg class="ldlogo" viewBox="0 0 581 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M14,0 L58,0 L72,14 L72,32 L50,32 L50,22 L22,22 L22,78 L50,78 L50,64 L38,64 L38,44 L72,44 L72,86 L58,100 L14,100 L0,86 L0,14 Z M81,0 L139,0 L153,14 L153,42 L144,51 L153,60 L153,100 L131,100 L131,62 L103,62 L103,100 L81,100 Z M103,22 L131,22 L131,41 L103,41 Z M162,0 L184,0 L184,100 L162,100 Z M193,0 L245,0 L265,20 L265,80 L245,100 L193,100 Z M215,22 L239,22 L243,26 L243,74 L239,78 L215,78 Z M274,0 L296,0 L296,78 L336,78 L336,100 L274,100 Z M359,0 L403,0 L417,14 L417,86 L403,100 L359,100 L345,86 L345,14 Z M381,21 Q408,50 381,79 Q354,50 381,21 Z M379.5,37 h3 v26 h-3 Z M375,41 h12 v3 h-12 Z M375,48.5 h12 v3 h-12 Z M375,56 h12 v3 h-12 Z M440,0 L484,0 L498,14 L498,32 L476,32 L476,22 L448,22 L448,78 L476,78 L476,68 L498,68 L498,86 L484,100 L440,100 L426,86 L426,14 Z M507,0 L529,0 L529,42 L554,0 L580,0 L550,50 L581,100 L555,100 L534,64 L529,70 L529,100 L507,100 Z"/></svg></span></span></h1>
   <div class="ldrow"><span id="ldStep">Loading…</span><span id="ldPct">0%</span></div>
-  <div class="note" id="ldTip"></div>
   <div class="ldbtns"><button id="ldGoVR" class="hide">VR mode</button><button id="ldGo" class="hide">Tap to continue</button><button id="ldSkip" class="hide ldlink">Skip the tutorial</button></div>
+  <p class="ldtip" id="ldTip"></p>
 </div></div>
+<script>/* loading screen: the wordmark fills up as the game's files arrive, then as the stadium is built. The fill is a transform, so it keeps gliding while the game is busy */
+(function(){var $=function(i){return document.getElementById(i)},P=0,T=0,G=window.GLTIPS=['Get both hands on the ball carrier to bring him down.','You have three downs to reach the next line: the 25, then the 10.','Eight seconds to throw. Know your first read before the snap.','A clean release and a tight spiral fly truer than a hard, wobbly throw.','Hold the ball high and tight in traffic. Loose hands lose the ball.','Point at a receiver’s number to see who’s about to come open.','Lead a deep route: throw to where he’ll be, not where he is.','An interception is worth three points to the defense.','Turn your head for a deep ball early, then reach late.','Both feet have to land in bounds for a catch to count.','Your cleats, ball and trail are all in the shop. See them on your own player first.','Daily tasks pay coins, and so do the Plaza’s mini games.','Fake high, throw low: a pump fake moves the defender in front of you.','On defense, watch the quarterback’s eyes. They give the throw away.'],k=Math.floor(Math.random()*G.length);
+window.ldTo=function(p,s){p=Math.max(P,Math.min(100,p));P=p;var f=$('ldFill'),n=$('ldIn'),d='transform '+(s||.45)+'s cubic-bezier(.2,.7,.3,1)';f.style.transition=n.style.transition=d;f.style.transform='translateX('+(p-100)+'%)';n.style.transform='translateX('+(100-p)+'%)';$('ldPct').textContent=Math.round(p)+'%';if(p>=100)$('loading').classList.add('done')};
+function tip(){var e=$('ldTip');e.classList.remove('in');setTimeout(function(){e.textContent=G[k++%G.length];e.classList.add('in')},T?380:0);T=1}tip();window.ldTips=setInterval(tip,5200);
+var W=[['three.module',25],['/game.js',30],['BufferGeometry',4],['game.css',4],['photon',8],['career',8],['helmData',5],['gridlock-ball',0]];
+var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=0,E=performance.getEntriesByType('resource');W.forEach(function(w){if(E.some(function(e){return e.responseEnd>0&&e.name.indexOf(w[0])>=0}))s+=w[1]});ldTo(3+s*.5)}catch(e){}},120)})();</script>
 <div id="fps" class="hide">-- FPS</div>
 <div id="tut" class="hide"><div class="tc"><span id="tC"></span><button id="tSkip" class="tskip">Skip step ›</button></div><div class="tp"><i id="tP"></i></div><div id="tT"></div><div id="tB"></div><div id="tS"></div></div>
 <script>setTimeout(function(){if(!window.__gvr){var e=document.getElementById('ldStep');if(e)e.textContent='Still loading… this needs an internet connection.'}},20000)</script>
@@ -47,19 +51,20 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
   <b>Turn your phone sideways</b>
   <span>Gridlock plays in landscape only. Rotate your phone to keep playing.</span>
 </div>
-<div id="hub" class="hide" aria-label="Main menu"><div id="hbGuide" class="hide"><b>NEXT STEP</b><span>Create your MyPlayer · pick a position, an archetype and your look. Everything else unlocks once you have a build.</span></div>
+<div id="hub" class="hide" aria-label="Main menu">
   <div class="hb-bg hb-i-bg"></div>
   <div class="hb-wrap">
     <header class="hb-head hb-anim">
       <div class="hb-brand">
         <svg class="hb-logo" viewBox="0 0 64 72" aria-hidden="true"><use href="#icLogo"/></svg>
-        <div><h1 class="hb-title">Main Menu</h1><div class="hb-sub">SELECT A GAMEMODE TO PLAY</div></div>
+        <div><h1 class="hb-title">Gridlock</h1><div class="hb-sub">7-ON-7 FOOTBALL</div></div>
       </div>
       <div class="hb-right">
         <div class="hb-cur" aria-label="Currencies"><span title="Coins"><svg><use href="#icCoin"/></svg><b class="hbCoins">0</b></span><span title="Tokens"><svg><use href="#icTok"/></svg><b class="hbToks">0</b></span></div>
         <nav class="hb-nav">
           <button class="hb-nb vr hide" data-go="vr" id="hbVR">Enter VR</button>
           <button class="hb-nb" data-go="replays">Replays</button>
+          <button class="hb-nb" data-go="credits">Credits</button>
           <button class="hb-nb" data-go="tasks">Daily Tasks<i class="dot hide" id="hbTaskDot"></i></button>
           <button class="hb-nb hb-ib" data-go="profile" aria-label="Profile" title="Profile"><svg><use href="#icUser"/></svg></button>
           <button class="hb-nb hb-ib" data-go="settings" aria-label="Settings" title="Settings"><svg><use href="#icGear"/></svg></button>
@@ -67,13 +72,19 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
         <div class="hb-starter" id="hbStarter">Starter pack<b id="hbStarterT">48:00:00</b></div>
       </div>
     </header>
-    <main class="hb-cards">
-      <button class="hb-card hb-anim" style="animation-delay:.05s" data-go="modes"><div class="img hb-i-play"></div><span class="tagx">7 ON 7</span><div class="txt"><div class="bar"></div><h3>Play Now</h3><p>Jump into a game.</p></div></button>
-      <button class="hb-card hb-anim" style="animation-delay:.12s" data-go="myplayer"><div class="img hb-i-mp"></div><div class="txt"><div class="bar"></div><h3>MyPlayer</h3><p>Create and develop your own player.</p></div></button>
-      <button class="hb-card hb-anim" style="animation-delay:.19s" data-go="learn"><div class="img hb-i-learn"></div><div class="txt"><div class="bar"></div><h3>Learn Football</h3><p>Learn the game.</p></div></button>
-      <button class="hb-card hb-anim" style="animation-delay:.26s" data-go="credits"><div class="img hb-i-credits"></div><div class="txt"><div class="bar"></div><h3>Credits</h3><p>Meet the team.</p></div></button>
+    <main class="mh-main">
+      <div class="mh-hero hb-anim"><button class="hb-card" data-go="play1"><div class="img mp-a-HERO"></div><div class="txt"><h3>Play</h3><p id="mhWhere">Pick a position. Snap the ball.</p></div></button><button class="mh-set" data-go="play">Stadium &amp; difficulty</button></div>
+      <div class="mh-cards">
+        <button class="hb-card hb-anim" style="animation-delay:.10s" data-go="lobbies"><div class="img hb-i-park"></div><div class="txt"><h3>Play online</h3><p>Pickup games with anyone</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.14s" data-go="friend"><div class="img lv-backyard"></div><div class="txt"><h3>With friends</h3><p>Make a room or type a code</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.18s" data-go="tour"><div class="img lv-college"></div><div class="txt"><h3>Tournament</h3><p id=mhTour>Five games. One trophy.</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.22s" data-go="myplayer"><div class="img mp-a-WR"></div><div class="txt"><h3>MyPlayer</h3><p>Position, build and badges</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.26s" data-go="gear"><div class="img mp-a-CB"></div><div class="txt"><h3>Gear</h3><p>Cleats, gloves, visors and more</p></div></button>
+        <button class="hb-card hb-anim" style="animation-delay:.30s" data-go="learn"><div class="img hb-i-learn"></div><div class="txt"><h3>Learn</h3><p>Drills, rules and moves</p></div></button>
+      </div>
     </main>
-    <footer class="hb-foot"><span id="hbLvlFoot">Level 1</span><span>Season 1 · Friday Night</span></footer>
+    <div class="mh-bar hb-anim" style="animation-delay:.34s"><button class="mh-me" id="mhMe" data-go="myplayer"></button><button class="mh-tasks" id="mhTasks" data-go="tasks"></button></div>
+    <span id="hbLvlFoot" class="hide"></span>
   </div>
 </div>
 
@@ -93,27 +104,15 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
         <label class="hb-field">Player name<input id="mpName" maxlength="14" autocomplete="off"></label>
         <label class="hb-field">Number<input id="mpNum" type="number" min="0" max="99"></label></div></div>
       <div class="hb-box"><div class="hb-h">Your look</div><div id="mpLook"></div></div>
-      <div class="hb-box"><div class="hb-h">Shades</div><div class="hb-chips" id="mpVisor"></div></div>
-      <div class="hb-box"><div class="hb-h">Gloves</div><div class="hb-chips" id="mpGlove"></div></div>
-      <div class="hb-box"><div class="hb-h">Trainers</div><div class="hb-chips" id="mpShoe"></div></div>
-      <div class="hb-box"><div class="hb-h">Arm sleeve</div><div class="hb-chips" id="mpSleeve"></div></div>
-      <div class="hb-box"><div class="hb-h">Wrist tape</div><div class="hb-chips" id="mpTape"></div></div>
-      <div class="hb-box"><div class="hb-h">Tattoos</div><div class="hb-chips" id="mpTat"></div></div>
-      <div class="hb-box"><div class="hb-h">Headwear</div><div class="hb-chips" id="mpHead"></div></div>
-      <div class="hb-box"><div class="hb-h">Mouthguard</div><div class="hb-chips" id="mpMouth"></div></div>
-      <div class="hb-box"><div class="hb-h">Legs</div><div class="hb-chips" id="mpLegs"></div></div>
-      <div class="hb-box"><div class="hb-h">Back plate</div><div class="hb-chips" id="mpBack"></div></div>
-      <div class="hb-box"><div class="hb-h">Wristbands &amp; bicep bands</div><div class="hb-chips" id="mpBand"></div></div>
-      <div class="hb-box"><div class="hb-h">Elbow pads</div><div class="hb-chips" id="mpElbow"></div></div>
-      <div class="hb-box"><div class="hb-h">QB wrist coach</div><div class="hb-chips" id="mpWc"></div></div>
-      <div class="hb-box"><div class="hb-h">Helmet visor</div><div class="hb-chips" id="mpHvis"></div></div>
-      <div class="hb-box"><div class="hb-h">Facemask</div><div class="hb-chips" id="mpMask"></div></div>
-      <div class="hb-box"><div class="hb-h">Helmet stripe &amp; stickers</div><div class="hb-chips" id="mpHdec"></div></div>
-      <div class="hb-box"><div class="hb-h">Eye black</div><div class="hb-chips" id="mpEyeb"></div></div>
-      <div class="hb-box"><div class="hb-h">Neck roll</div><div class="hb-chips" id="mpNeck"></div></div>
-      <div class="hb-box"><div class="hb-h">Towel</div><div class="hb-chips" id="mpTowel"></div></div>
+      <div class="hb-box"><div class="hb-h">What you’re wearing</div><div id="mpGear" class="sh-wear"></div></div>
     </div>
   </div></div>
+</div></div>
+
+<div id="hbFirst" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
+  <div class="hb-ph"><button class="hb-back" data-back>← Back</button><h2>Pick your position</h2><span class="mf-note">One tap and you're on the field. Change it any time in MyPlayer.</span></div>
+  <div class="mf-pick" id="mfPick"></div>
+  <div class="mf-foot"><div class="hb-chips" id="mfHand"></div><span style="flex:1"></span><button class="hb-btn ghost" id="mfLearn">Learn the basics first · 2 min</button></div>
 </div></div>
 
 <div id="hbTasks" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
@@ -125,6 +124,8 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <div id="hbStore" class="hb-panel hide"></div>
 
 <div id="hbPass" class="hb-panel hide"></div>
+
+<div id="hbShop" class="hb-panel hide"></div>
 
 <div id="hbProfile" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
   <div class="hb-ph"><button class="hb-back" data-back>← Back</button><h2>Profile</h2></div>
@@ -173,7 +174,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <div id="hbFriend" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
   <div class="hb-ph"><button class="hb-back" data-back>← Back</button><h2>Private Arena</h2></div>
   <div class="hb-body"><div class="hb-box" style="max-width:640px;margin:0 auto;text-align:center">
-    <p style="margin:0 0 12px;color:var(--hb-dim)">Private Game: pick teams and play a match. Private Practice: the same venues with targets, cones and ball launchers. Up to 20 friends. Both of you type the same 4-digit code and tap Enter code (or one of you taps Make a room for a random code). Whoever gets there first owns the room and picks the venue. Voice chat turns on when you connect.</p>
+    <p style="margin:0 0 12px;color:var(--hb-dim)">Make a room and send your friends the 4-digit code, or type theirs. Up to 20 people, with voice chat.</p>
     <div class="hb-h" style="margin:4px 0 8px">Room type</div>
     <div id="frKind" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 14px"></div>
     <div class="hb-h" style="margin:4px 0 8px">Venue</div>
@@ -188,7 +189,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <div id="hbLearn" class="hb-panel hide"><div class="hb-bg hb-i-bg"></div><div class="hb-wrap">
   <div class="hb-ph"><button class="hb-back" data-back>← Back</button><h2>Learn Football</h2></div>
   <div class="hb-body"><div class="hb-learn">
-    <div class="hb-box"><div class="hb-h">Tutorial</div><p style="margin:0 0 14px;color:var(--hb-dim)">Twelve short drills on the practice field: throwing, reading the defense, running, jumping, tagging and picking off passes. <span id="lnDone"></span></p>
+    <div class="hb-box"><div class="hb-h">Tutorial</div><p style="margin:0 0 14px;color:var(--hb-dim)">Short drills on the practice field: throwing, running, jumping, tagging and picking off passes. <span id="lnDone"></span></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="hb-btn big" id="lnVR">Tutorial in VR</button><button class="hb-btn big ghost" id="lnDesk">Tutorial on this screen</button></div>
       <p style="color:var(--hb-dim);font-size:12px;margin:10px 0 0" id="lnNote"></p></div>
     <div class="hb-box"><div class="hb-h">7-on-7 rules</div><div class="hb-list">
@@ -216,9 +217,10 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <div id="menu" class="ov hide"><div class="card">
   <div class="hb-setupbar"><button id="bSetupBack" class="alt" style="min-height:40px">← Main menu</button></div>
   <h1 id="menuTitle">MATCH SETUP</h1>
-  <div class="tag">7-on-7 · real reads, real throws · pick your venue and go</div>
+  <div id="msTabs"><button data-mst="feel">Controls</button><button data-mst="show">Display and help</button></div>
   <div class="grid">
     <div class="ms-h"><b>01</b>Match</div>
+    <div class="ms-wide"><span class="ms-l">Stadium</span><div id="msVen" class="lb-vens"></div></div>
     <label>Your team<input id="sHome" type="text" value="Hawks" maxlength="12"></label>
     <label>Team colour<select id="sColor"><option value="#1f4fbf">Royal blue</option><option value="#0b6b3a">Forest green</option><option value="#6a1fa8">Purple</option><option value="#c2410c">Burnt orange</option><option value="#111827">Black</option><option value="#9f1239">Crimson</option></select></label>
     <label>Half length<select id="sQ"><option value="4" selected>4 min</option><option value="8">8 min</option><option value="12">12 min</option><option value="20">20 min (official)</option></select></label>
@@ -260,13 +262,13 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
   <div class="btns">
     <button id="bTutVR" disabled>Tutorial in VR</button>
     <button id="bVR" class="alt" disabled>Play match in VR</button>
-    <button id="bTutDesk" class="alt">Tutorial on phone</button>
-    <button id="bDesk" class="alt">Play match on phone</button>
+    <button id="bTutDesk" class="alt">Tutorial</button>
+    <button id="bDesk">Play</button>
     <button id="bDemo" class="alt">Watch auto-play demo</button>
-    <button id="bCal" class="alt">Calibrate body (VR)</button>
+    <button id="bCal" class="alt">Fit my body in the headset</button>
   </div>
   <div class="note" id="vrNote">VR needs the Meta Quest Browser.</div>
-  <h2>Controls</h2>
+  <details class="ms-ctl"><summary>All controls</summary>
   <div class="ctl">
     <div><b>Quest controllers</b>
       <p>Right stick ↑↓ · change play (before the snap)</p>
@@ -296,7 +298,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
       <p><b>On defense:</b> TAG when you reach the ball carrier · PICK when a pass comes to you</p>
     </div>
   </div>
-  <div class="note">You play both sides of the ball: quarterback on offense, middle linebacker (#54) on defense against a CPU offense. 7-on-7: no kicking, every drive starts at the 40.</div>
+  </details>
 </div></div>
 
 
@@ -324,7 +326,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
   <div class="tag" id="fScore"></div>
   <div class="stats" id="fStats"></div>
   <div class="hb-rew" id="fRew"></div>
-  <div class="btns"><button id="fAgain">Play again</button><button id="fMenu" class="alt">Main menu</button></div>
+  <div class="btns"><button id="fAgain">Play again</button><button id="fHard" class="alt hide">Harder</button><button id="fSetup" class="alt">Change stadium</button><button id="fMenu" class="alt">Main menu</button></div>
 </div></div>
 
 <div id="recDot" class="hide"><i></i>REC <b>0:00</b></div>
@@ -339,7 +341,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <div id="rep" class="hide"><i></i>INSTANT REPLAY<small>tap to skip</small></div>
 <div id="hud" class="hide"><div class="sc" id="hScore"></div><div id="hDown"></div><div id="hClock"></div><div id="play"></div></div><div id="hSta" class="hide" title="Stamina"><i></i></div>
 <div id="msg"><div class="t" id="mT"></div><div class="s" id="mS"></div></div>
-<div id="help" class="hide">↑↓ play · Space snap · hold/release mouse to throw · F pump fake · R hot route (look at a receiver) · WASD move · Shift sprint · T timeout · Esc pause</div>
+<div id="help" class="hide">↑↓ play · Space snap · hold/release mouse to throw · F pump fake · R hot route (look at a receiver) · WASD move · Shift sprint · with the ball: Q/E juke, F stiff arm, G truck · T timeout · Esc pause</div>
 <div id="charge" class="hide"><i id="chargeBar"></i></div>
 <div id="cross" class="hide"></div>
 <div id="lock" class="hide">Click the field to look around</div>
@@ -347,9 +349,9 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 
 <script type="application/json" id="ballMeta">{"nv": 17994, "nl": 72432, "nc": 35328, "mn": [-0.079986, -0.07011, -0.131268], "mx": [0.079986, 0.084794, 0.131268]}</script>
 <script type="text/plain" id="helmData" data-src="assets/helmData.56ecc9a5.txt"></script>
-<script src="js/career.js?v=g406"></script>
-<script src="js/career-ui.js?v=g406"></script>
+<script src="js/career.js?v=g408"></script>
+<script src="js/career-ui.js?v=g408"></script>
 <script src="js/photon.c837c3bb.js"></script>
-<script type="module" src="js/game.js?v=g406"></script>
+<script type="module" src="js/game.js?v=g408"></script>
 </body>
 </html>
