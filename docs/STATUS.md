@@ -4,9 +4,17 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g419** on GitHub Pages (`main`).
+Build **g420** on GitHub Pages (`main`).
 
-## In build g419 (this release)
+## In build g420 (this release)
+
+| Work | State |
+| --- | --- |
+| Match setup | Play Now opens a setup page: your team, the other team, stadium, time, weather, difficulty, half length, tackle or flag (`XPG.setup`, `setupTeams`, `setupSet`, `setupGo`). The flat screen's Match setup has the same team choices (`sTeam`, `sOpp`). Choices are saved |
+| Teams | Any of the eight clubs or your own team can be yours or the opponent (`teamOf`, `TEAMK`, `TEAMD`). The computer players on your side call plays and coverages in that club's style (`HOMT`). Tournaments, online and career keep their own teams |
+| Your arms | Skin and sleeves in the headset are always the ones you picked; every position but quarterback used to get random ones. Gloves follow the team colour when it changes |
+
+## In build g419
 
 | Work | State |
 | --- | --- |
@@ -64,7 +72,7 @@ Build **g419** on GitHub Pages (`main`).
 
 ## Next
 
-1. Owner plays g419 on the headset; fix what they report first.
+1. Owner plays g420 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -76,6 +84,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
+- **g420:** match setup with team choice.
 - **g419:** stadiums, crowds, clouds in front of the skyline.
 - **g418:** new clouds.
 - **g417:** see the table above.
