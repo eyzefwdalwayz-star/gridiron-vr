@@ -1676,7 +1676,7 @@ function stripGeo(list,u0=0,scale=40){// quads along the bowl (plane facing the 
     g.applyMatrix4(M4(q.x,q.y,0,1,1,1,0,-Math.PI/2,0).premultiply(q.T));gs.push(g)}return gs.length?mergeGeometries(gs):null}
 function buildBowl(dens,cfg={}){
   const V=Object.assign({rows:24,rise:0.46,upper:true,roof:true,farEnd:true,college:false,dome:false},cfg);
-  const QF=(QUEST||dens<0.4)&&S.gfx!=='perf'?[[],[],[],[]]:null;// simple 3D fans in front of the painted ones
+  const QF=(QUEST||dens<0.4)&&S.gfx!=='perf'?[[],[],[],[],[],[],[],[]]:null;// simple 3D fans in front of the painted ones
   const PAINTED=QUEST||dens<0.4;// painted fans on the seats; no 3D figures on top of them
   const conc=V.college?'#8b8478':'#666c74',concD=V.college?'#746d62':'#50555c',concU='#5a6068',concUD='#474b52';
   const bodies=[[],[]],heads=[],caps=[],towels=[],plumes=[],press=[];
@@ -1698,8 +1698,8 @@ function buildBowl(dens,cfg={}){
         for(const[a,b]of cut.length?ivs(len,cut):[[-len/2,len/2]]){const pl=b-a;if(pl<0.05)continue;const sp=new THREE.PlaneGeometry(pl,0.44),uv=sp.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*pl/2.4);const rw=Math.floor(rnd()*4000);sp.setAttribute('aRow',new THREE.Float32BufferAttribute(new Array(uv.count).fill(rw),1));
           sp.applyMatrix4(M4(x+0.28,y+0.22,(a+b)/2,1,1,1,0,-Math.PI/2,0).premultiply(R));seats.push(sp)}
         for(const az of aisles)if(!inCut(az))add('#8a9098',M4(x,y+0.02,az,0.86,0.06,1.2));
-        if(QF)for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>(upper?0.3:r<12?0.55:0.4)||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
-          const v=new THREE.Vector3(x+0.1,y+0.42,zz+(rnd()-0.5)*0.14).applyMatrix4(R),c=rnd()<0.62?shirt[(rnd()*shirt.length)|0]:['#8d99a6','#2b2f36','#b33a3a','#7fb3e0','#3f8f4f','#e8dcc4','#5a4632','#c46a9a','#d9d4c7'][(rnd()*9)|0];QF[(v.x>0?1:0)+(v.z>0?2:0)].push([v,C(c,upper?0.85:1),yaw])}
+        if(QF&&!upper&&r<(QUEST?5:9))for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>0.42||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
+          const v=new THREE.Vector3(x+0.1,y+0.42,zz+(rnd()-0.5)*0.14).applyMatrix4(R),c=rnd()<0.62?shirt[(rnd()*shirt.length)|0]:['#8d99a6','#2b2f36','#b33a3a','#7fb3e0','#3f8f4f','#e8dcc4','#5a4632','#c46a9a','#d9d4c7'][(rnd()*9)|0];QF[(v.x>0?1:0)+2*Math.max(0,Math.min(3,Math.floor((v.z-zOf(50))/35)+2))].push([v,C(c,1),yaw])}
         if(!PAINTED)for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>dens||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
           const v=new THREE.Vector3(x+0.12,y+0.47,zz+(rnd()-0.5)*0.1).applyMatrix4(R),ph=rnd()<0.5?0:1;
           const band=!upper&&sg.kind==='end'&&(V.college?!sg.far:sg.far)&&Math.abs(zz)<(V.college?13:9)&&r<(V.college?10:8),stu=V.college&&sg.kind==='side'&&sg.ry===0&&Math.abs(zz)<32&&r<18;
@@ -1762,8 +1762,8 @@ function buildBowl(dens,cfg={}){
   const painted=QUEST||dens<0.4,st=painted?crowdSeatTexture(S.homeColor,Math.max(0.88,0.8-dens)):seatTexture(S.homeColor);st.wrapS=THREE.RepeatWrapping;if(painted)st.repeat.x=1/8;
   const sj=m=>painted?rowJitter(m):m;
   const lit=painted?{emissive:0xffffff,emissiveMap:st,emissiveIntensity:night?0.5:0.38}:{};// the painted crowd isn't left in the stand's shadow: it reads as people, not a dark smudge
-  scene.add(new THREE.Mesh(mergeGeometries(seatsL),sj(new THREE.MeshStandardMaterial({map:st,roughness:0.6,...lit}))));
-  if(seatsU.length)scene.add(new THREE.Mesh(mergeGeometries(seatsU),sj(new THREE.MeshStandardMaterial({map:st,roughness:0.7,color:painted?0xd8d8d8:0xb8b8b8,...(painted?{emissive:0xffffff,emissiveMap:st,emissiveIntensity:night?0.42:0.3}:{})}))));
+  scene.add(new THREE.Mesh(mergeGeometries(seatsL),sj(QUEST?new THREE.MeshLambertMaterial({map:st,...lit}):new THREE.MeshStandardMaterial({map:st,roughness:0.6,...lit}))));
+  if(seatsU.length)scene.add(new THREE.Mesh(mergeGeometries(seatsU),sj(new THREE[QUEST?'MeshLambertMaterial':'MeshStandardMaterial']({map:st,...(QUEST?{}:{roughness:0.7}),color:painted?0xd8d8d8:0xb8b8b8,...(painted?{emissive:0xffffff,emissiveMap:st,emissiveIntensity:night?0.42:0.3}:{})}))));
   const wt=canvasTex(512,64,(x)=>{x.fillStyle='#0d1626';x.fillRect(0,0,512,64);for(let i=0;i<16;i++){x.fillStyle=rnd()<0.75?`rgba(255,${200+rnd()*40|0},${140+rnd()*60|0},${0.5+rnd()*0.4})`:'#1a2433';x.fillRect(i*32+3,8,26,44)}
     x.fillStyle='#8a9098';for(let i=0;i<=16;i++)x.fillRect(i*32,0,3,64);x.fillRect(0,0,512,4);x.fillRect(0,60,512,4)});wt.wrapS=THREE.RepeatWrapping;
   if(suites.length)scene.add(new THREE.Mesh(stripGeo(suites,0,16),new THREE.MeshStandardMaterial({map:wt,emissive:0xffffff,emissiveMap:wt,emissiveIntensity:night?0.7:0.45,roughness:0.15,metalness:0.4})));
