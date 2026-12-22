@@ -18,6 +18,14 @@ Soft cartoon. Smooth matte characters with big heads (about 1.38× normal), big 
 
 Tried and dropped: realistic cloth and skin, comic book look with ink outlines.
 
+## Body types (decided)
+
+Players must not all look thin. Seven builds (lean, norm, cut, tall, stock, big, heavy) are dealt out by position so every team is a mix. The numbers are in `FRAMES`, the mix per position in `FRPOOL`, both in `js/game.js`.
+
+## Sound (decided)
+
+No spoken voices: no text to speech, announcer, or spoken snap count. Do not add them back.
+
 ## Menu (decided)
 
 - One menu everywhere. No separate pause, room or main-menu lists.
