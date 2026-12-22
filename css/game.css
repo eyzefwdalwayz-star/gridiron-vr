@@ -1,5 +1,6 @@
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.17/500.css');
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.17/700.css');
+@font-face{font-family:'Lilita One';src:url('../assets/lilita-one.woff2') format('woff2');font-weight:400 900;font-display:swap}
 :root{--turf:#14361c;--chalk:#f4f1e8;--gold:#f2c230;--ink:#0b1410}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--chalk);font:15px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
