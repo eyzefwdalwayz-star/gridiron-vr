@@ -4,9 +4,14 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g424** on GitHub Pages (`main`).
+Build **g425** on GitHub Pages (`main`).
 
-## In build g424 (this release)
+## In build g425 (this release)
+
+- **Standing players drawn sitting (online).** The crouch was measured against a height saved at set-up, so a headset whose floor was off, or that somebody else had set up, showed a person standing straight as if on a chair. `peerPose` now takes the height a player turns up at as standing (`p.low`, settled over `p.lowT`), bends only for going lower than that, and accepts a new height as standing once it has been held still for about 3 s (`p.lowH`). Trade-off: a crouch held for more than about 4 s is drawn standing up.
+- **More street wear:** jorts, cargo shorts, baggy mesh shorts, baggy jeans, cargo pants, camo cargos; plain, boxy, washed and star tees, baggy jersey, rugby shirt, zip hoodie, puffer vest, varsity jacket; puffy skate shoes, trucker hat, ice chain. Baggy bottoms are `cz.bot.bag` (`dn` denim, `cg` pockets), wide tees `cz.top.box`. `loud:1` items are worn less often by computer players.
+
+## In build g424
 
 How other real players look when they run online (owner: "it looked like a Naruto run while sliding"):
 
@@ -109,7 +114,7 @@ Next: casual clothes for the street venues and the Plaza.
 
 ## Next
 
-1. Owner plays g424 on the headset; fix what they report first.
+1. Owner plays g425 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -122,6 +127,7 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 ## History
 
 - **g424:** how real players look running online; street wear.
+- **g425:** standing players no longer drawn sitting; jorts, cargos, plain tees and more.
 - **g423:** bug hunt, "5th down" fixed.
 - **g422:** adapting defense, jams, bait, fakes, flattening blocks, more tackles, player noises removed.
 - **g421:** people removed from the sidelines.
