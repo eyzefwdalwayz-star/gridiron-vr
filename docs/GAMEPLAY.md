@@ -1,0 +1,41 @@
+# Gameplay
+
+7-on-7 football played with your own hands. The headset version is the real game; the flat screen is second.
+
+## Modes
+
+- **Quick match:** solo against the computer, two halves, four difficulty levels, nine venues.
+- **Tournament:** pool games, then a bracket.
+- **Route battle 1v1:** one receiver against one corner, first to 5. A catch scores for the receiver, a stop for the corner. Solo, or in a private room where others watch and take turns.
+- **Weekend event:** Saturday and Sunday, one odd rule (`EVS`): Snow Game, Giant Ball (twice the size), Turbo (everyone about 50% faster), One Hand. A solo win gives that weekend's ball.
+- **Public and private online games**, see ONLINE.md.
+- **Football Plaza:** walkable hub with shops, mini games, the Combine and other players.
+- **The Combine** (in the plaza): 40-yard dash by pumping the arms, three jumps, five throws, eight catches. 25 points each, score out of 100, leaderboard.
+- **Practice field and lessons.**
+- **Career:** hidden for now.
+
+## Rules
+
+Four downs, kickoffs, punts and returns, field goals, extra points and two-point tries, penalties, play clock and an 8-second pocket clock. The player always returns kicks for their team and gets a 4th-down choice as quarterback.
+
+## Controls (right-handed; mirrored for left-handed)
+
+| Action | Control |
+| --- | --- |
+| Snap | trigger or lower button on the throwing hand |
+| Throw | swing the arm, let go of grip |
+| Catch, take a handoff | reach and squeeze grip |
+| Tag or tackle | reach the runner |
+| Move | left stick, or pump the arms to run |
+| Jump | lower button on the off hand, or a real jump |
+| Menu | upper button on the off hand |
+
+## Moves
+
+- Juke: a quick real sidestep. Stiff arm: shove the free hand at a defender. Truck: dip the head. Pump fake: a throwing motion without letting go.
+- Hot route: point at a receiver before the snap.
+- Taunts: wave bye on the way to the end zone, point at the man you beat, stand over a tackle. A second on the same play, or five in a game, is a 15-yard penalty.
+
+## Progress and shop
+
+Coins and match XP come from games, daily and weekly tasks. The player builds a position, archetype and body in MyPlayer. Shop prices are on (`FREE_SHOP=false`); old saves keep what they wear and have at least 1,500 coins. Rivals (`PROF.riv`) keep a record against each person played and show it before kickoff.

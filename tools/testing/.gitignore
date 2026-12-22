@@ -1,0 +1,4 @@
+node_modules/
+site/
+*.png
+package-lock.json

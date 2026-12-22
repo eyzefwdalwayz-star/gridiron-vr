@@ -1,0 +1,6 @@
+// frame cost of a match: simulation time, draw calls and triangles
+(async()=>{const {b,p,errs}=await require('./boot.js')({url:process.env.URL,ua:'Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/35.0 Chrome/128.0 VR Safari/537.36'});
+ await p.waitForFunction(()=>window.__T&&!document.getElementById('ldGo').classList.contains('hide'),null,{timeout:70000});
+ console.log('cost',await p.evaluate(()=>{try{return window.__T(`PROF.player={pos:'CB',arch:Object.keys(POSDEF.CB.arch)[0],body:'bal',r:baseR('CB',Object.keys(POSDEF.CB.arch)[0],'bal'),spent:0,best:60,xp:0,last:null};PROF.tut=true;PROF.onboarded=true;demoMode=false;$('sMode').value='quick';startGame();renderer.setAnimationLoop(null);
+ const a=[],r=[];const t0=performance.now();for(let i=0;i<3000&&performance.now()-t0<14000;i++){const t=performance.now();tick(1/60);try{bodyLodTick();detailTick(1/60)}catch(e){}a.push(performance.now()-t);if(i%150===0){renderer.info.reset();camera.updateMatrixWorld();renderer.render(scene,camera);r.push(renderer.info.render.calls+'/'+Math.round(renderer.info.render.triangles/1000)+'k')}}
+ a.sort((x,y)=>x-y);const q=k=>a[Math.floor(a.length*k)].toFixed(2);'ticks '+a.length+' ms median '+q(.5)+' p95 '+q(.95)+' p99 '+q(.99)+' max '+q(.9999)+' draws '+r.join(' ')`)}catch(e){return e.stack}}));await b.close()})();
