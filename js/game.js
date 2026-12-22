@@ -1652,8 +1652,14 @@ function crowdSeatTexture(c,fill){const pal=[c,c,c,c,'#ffffff','#ffffff','#f2f2f
         x.restore()}}})}
 // each row of seats starts the painted pattern at a different place, so the same fans don't line up in columns up the stand
 const CRWU={t:{value:0},k:{value:0}};
-function rowJitter(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWy=(modelMatrix*vec4(transformed,1.)).y;');
-  sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWy;uniform float uCt,uCk;').replace('#include <map_fragment>','#ifdef USE_MAP\n vec2 cuv=vMapUv+vec2(floor(vWy/0.41)*0.618,0.);float fid=floor(cuv.x*32.0)+floor(vWy/0.41)*37.0;float hh=fract(sin(fid*12.9898)*43758.5453);float stand=step(0.0,uCk-0.25)*step(1.0-uCk*0.9,0.5+0.5*sin(uCt*2.2+hh*6.2832));float bob=stand*abs(sin(uCt*8.0+hh*20.0))*0.05;cuv.y=stand>0.5?clamp(cuv.y*0.5-bob,0.0,0.5):0.5+cuv.y*0.5;\n diffuseColor*=texture2D(map,cuv);diffuseColor.rgb*=1.3;\n#endif')};m.customProgramCacheKey=()=>'rowJitter3';return m}
+function rowJitter(m){/* every seat picks its own fan at random, so no two rows line up and no colours run up the stand */
+  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aRow;varying float vRow;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRow=aRow;');
+  sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRow;uniform float uCt,uCk;\nfloat cH(vec2 p){vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}')
+   .replace('#include <map_fragment>',`#ifdef USE_MAP
+ vec2 dX=dFdx(vMapUv)*vec2(1.0,0.5),dY=dFdy(vMapUv)*vec2(1.0,0.5);float sx=vMapUv.x*32.0,sid=floor(sx),rw=floor(vRow+0.5);float hh=cH(vec2(sid,rw)),pk=floor(cH(vec2(sid+7.0,rw+91.0))*31.999);
+ float stand=step(0.0,uCk-0.25)*step(1.0-uCk*0.9,0.5+0.5*sin(uCt*2.2+hh*6.2832));float bob=stand*abs(sin(uCt*8.0+hh*20.0))*0.05;vec2 cuv=vec2((pk+fract(sx))/32.0,vMapUv.y);cuv.y=stand>0.5?clamp(cuv.y*0.5-bob,0.0,0.5):0.5+cuv.y*0.5;
+ vec4 fc=textureGrad(map,cuv,dX,dY);fc.rgb*=0.85+0.6*cH(vec2(sid+3.0,rw));diffuseColor*=fc;
+#endif`).replace('#include <emissivemap_fragment>','#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance*=fc.rgb;\n#endif')};m.customProgramCacheKey=()=>'rowJitter4';return m}
 // ---------- pro stadium bowl: one continuous bowl on a rounded-rectangle footprint around the field.
 // Lower bowl all the way round; club level with suites, an upper deck and a cantilevered roof along both sidelines and through
 // all four corners; open ends with giant video boards, so the city skyline shows over the end-zone seats.
@@ -1670,6 +1676,7 @@ function stripGeo(list,u0=0,scale=40){// quads along the bowl (plane facing the 
     g.applyMatrix4(M4(q.x,q.y,0,1,1,1,0,-Math.PI/2,0).premultiply(q.T));gs.push(g)}return gs.length?mergeGeometries(gs):null}
 function buildBowl(dens,cfg={}){
   const V=Object.assign({rows:24,rise:0.46,upper:true,roof:true,farEnd:true,college:false,dome:false},cfg);
+  const QF=(QUEST||dens<0.4)&&S.gfx!=='perf'?[[],[],[],[]]:null;// simple 3D fans in front of the painted ones
   const PAINTED=QUEST||dens<0.4;// painted fans on the seats; no 3D figures on top of them
   const conc=V.college?'#8b8478':'#666c74',concD=V.college?'#746d62':'#50555c',concU='#5a6068',concUD='#474b52';
   const bodies=[[],[]],heads=[],caps=[],towels=[],plumes=[],press=[];
@@ -1688,9 +1695,11 @@ function buildBowl(dens,cfg={}){
     const deck=(rows,d0,y0,solid,shade,seats,upper,rz=0.46)=>{
       for(let r=0;r<rows;r++){const x=d0+r*0.86,y=y0+r*rz,len=L(x),f=shade(r),gs=upper?[]:gapsAt(x,0.43),cut=gs.filter(g=>g.top>y-0.1),inCut=zz=>cut.some(g=>zz>g.a-0.35&&zz<g.b+0.35);
         if(solid)boxCut(r%2?(upper?concU:conc):(upper?concUD:concD),x,0,y,len,0.86,gs);else add(r%2?concU:concUD,M4(x,y-0.6,0,0.86,1.2,len));
-        for(const[a,b]of cut.length?ivs(len,cut):[[-len/2,len/2]]){const pl=b-a;if(pl<0.05)continue;const sp=new THREE.PlaneGeometry(pl,0.44),uv=sp.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*pl/2.4);
+        for(const[a,b]of cut.length?ivs(len,cut):[[-len/2,len/2]]){const pl=b-a;if(pl<0.05)continue;const sp=new THREE.PlaneGeometry(pl,0.44),uv=sp.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*pl/2.4);const rw=Math.floor(rnd()*4000);sp.setAttribute('aRow',new THREE.Float32BufferAttribute(new Array(uv.count).fill(rw),1));
           sp.applyMatrix4(M4(x+0.28,y+0.22,(a+b)/2,1,1,1,0,-Math.PI/2,0).premultiply(R));seats.push(sp)}
         for(const az of aisles)if(!inCut(az))add('#8a9098',M4(x,y+0.02,az,0.86,0.06,1.2));
+        if(QF)for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>(upper?0.3:r<12?0.55:0.4)||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
+          const v=new THREE.Vector3(x+0.1,y+0.42,zz+(rnd()-0.5)*0.14).applyMatrix4(R),c=rnd()<0.62?shirt[(rnd()*shirt.length)|0]:['#8d99a6','#2b2f36','#b33a3a','#7fb3e0','#3f8f4f','#e8dcc4','#5a4632','#c46a9a','#d9d4c7'][(rnd()*9)|0];QF[(v.x>0?1:0)+(v.z>0?2:0)].push([v,C(c,upper?0.85:1),yaw])}
         if(!PAINTED)for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>dens||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
           const v=new THREE.Vector3(x+0.12,y+0.47,zz+(rnd()-0.5)*0.1).applyMatrix4(R),ph=rnd()<0.5?0:1;
           const band=!upper&&sg.kind==='end'&&(V.college?!sg.far:sg.far)&&Math.abs(zz)<(V.college?13:9)&&r<(V.college?10:8),stu=V.college&&sg.kind==='side'&&sg.ry===0&&Math.abs(zz)<32&&r<18;
@@ -1771,10 +1780,31 @@ function buildBowl(dens,cfg={}){
     let acc=0,bc=0;for(const l of roofL){acc+=l.len;if(acc<8)continue;acc=0;const P=new THREE.Vector3(l.x,l.y-0.3,0).applyMatrix4(l.T);const sp=new THREE.Sprite(FLARE);sp.scale.set(11,11,1);sp.position.copy(P);scene.add(sp);
       if(S.gfx!=='perf'&&(bc++)%2===0){const T_=new THREE.Vector3(P.x*0.15,0,P.z*0.55),d_=P.clone().sub(T_),h_=d_.length();
         const cone=new THREE.Mesh(new THREE.ConeGeometry(h_*0.16,h_,18,1,true),BEAMM());cone.position.copy(T_).addScaledVector(d_,0.5);cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d_.normalize());cone.renderOrder=4;scene.add(cone)}}}
+  if(QF)liteFans(QF);
   bowlCrowd({bodies,heads,caps,towels,plumes},night||V.dome);
 }
 // crowd: arms-down and arms-up versions per phase, swapped when the crowd gets loud
 /* fans: brighter than the seats around them, everyone shifting about in his own time, and jumping on his own beat when it gets loud */
+/* headset fans: about 24 triangles each, a quarter of the stadium per draw. The head, the arms and the shirt are one shape; the shader
+   gives each fan a skin and hair colour of his own, sways him, and throws his arms up and gets him jumping when it's loud */
+let LFG=null;function liteGeo(){if(LFG)return LFG;const P=[],K=[],I=[];// K: 0 shirt, 1 skin, 2 hair, 3/4 arm root, hand
+  const ring=(y,w,d,k,z=0)=>{const b=P.length/3;for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(a*w,y,z+c*d);K.push(k)}return b},wall=(a,b)=>{for(const i of[0,1,3]){const j=(i+1)%4;I.push(a+i,b+i,a+j,a+j,b+i,b+j)}},lid=a=>I.push(a,a+3,a+1,a+1,a+3,a+2);// no backs: nobody sees them
+  const a=ring(-0.1,0.17,0.1,0),b=ring(0.44,0.215,0.12,0),c=ring(0.54,0.1,0.08,0);wall(a,b);wall(b,c);
+  const h0=ring(0.55,0.08,0.085,1,-0.01),h1=ring(0.72,0.095,0.1,1,-0.01),h2=ring(0.722,0.1,0.105,2,-0.005),h3=ring(0.82,0.07,0.075,2);wall(h0,h1);wall(h2,h3);lid(h3);
+  for(const sd of[-1,1]){const q=P.length/3;for(const[x,y,k]of[[0.17,0.44,3],[0.27,0.4,3],[0.2,0.1,4],[0.28,0.1,4]]){P.push(sd*x,y,-0.13);K.push(k)}I.push(q,q+1,q+2,q+1,q+3,q+2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(K,1));g.setIndex(I);g.computeVertexNormals();return LFG=g}
+function liteFans(Q){const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;
+  sh.vertexShader='uniform float uCt,uCk;attribute float aK;\n'+sh.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+float fh=fract(sin(dot(floor(instanceMatrix[3].xz*2.0+0.5),vec2(12.9898,78.233)))*43758.5453),fg=fract(fh*37.7);
+if(aK>0.5&&aK<1.5||aK>3.5)vColor=mix(vec3(0.62,0.36,0.22),vec3(0.09,0.045,0.025),fg);else if(aK>1.5&&aK<2.5)vColor=fg>0.75?vColor:mix(vec3(0.02,0.015,0.012),vec3(0.2,0.1,0.04),fract(fh*91.0));`)
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+float up=smoothstep(0.0,0.6,position.y),ex=step(fh,uCk*1.15);
+if(aK>3.5)transformed.y=mix(transformed.y,0.98+0.1*sin(uCt*9.0+fh*30.0),ex);
+transformed.x+=sin(uCt*(1.1+fh*1.3)+fh*40.0)*0.05*up*(1.0+uCk);
+transformed.y+=ex*(0.14+abs(sin(uCt*(6.5+fh*3.0)+fh*20.0))*0.16);`);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.42;')};m.customProgramCacheKey=()=>'fanL1';
+  const q=new THREE.Quaternion(),o=new THREE.Vector3(1,1,1),M=new THREE.Matrix4(),c=new THREE.Color(),Y=new THREE.Vector3(0,1,0);
+  for(const L of Q){if(!L.length)continue;const im=new THREE.InstancedMesh(liteGeo(),m,L.length);L.forEach(([v,cl,yw],i)=>{q.setFromAxisAngle(Y,yw);M.compose(v,q,o);im.setMatrixAt(i,M);im.setColorAt(i,c.set(cl))});im.userData.ph=0;im.userData.lite=true;im.computeBoundingSphere();scene.add(im);crowdMeshes.push(im)}}
 function fanMat(o){const m=new THREE.MeshLambertMaterial(o);m.onBeforeCompile=sh=>{sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;
   sh.vertexShader='uniform float uCt,uCk;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
