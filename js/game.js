@@ -7031,7 +7031,7 @@ const PFX=(()=>{const N=1000,pos=new Float32Array(N*3),col=new Float32Array(N*4)
     vertexShader:'attribute vec4 aCol;attribute float aSize;varying vec4 vC;uniform float sc;void main(){vC=aCol;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=aSize*sc/max(0.2,-mv.z);gl_Position=projectionMatrix*mv;}',
     fragmentShader:'varying vec4 vC;void main(){vec2 d=gl_PointCoord-0.5;float r=dot(d,d)*4.0;if(r>1.0)discard;gl_FragColor=vec4(vC.rgb,vC.a*(1.0-r*r));}'});
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=5;let head=0,alive=0;
-  function emit(x,y,z,vx,vy,vz,r,gg,b,a,size,lt,k){const i=head;head=(head+1)%N;pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;vel[i*3]=vx;vel[i*3+1]=vy;vel[i*3+2]=vz;
+  function emit(x,y,z,vx,vy,vz,r,gg,b,a,size,lt,k){if(xrOn&&size>0.07){const e=camera.matrixWorld.elements;if(Math.hypot(e[12]-x,e[14]-z)<2)return}/* soft puffs right under your own eyes are just blobs */const i=head;head=(head+1)%N;pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;vel[i*3]=vx;vel[i*3+1]=vy;vel[i*3+2]=vz;
     col[i*4]=r;col[i*4+1]=gg;col[i*4+2]=b;col[i*4+3]=a;ba[i]=a;siz[i]=size;life[i]=lt;mx[i]=lt;kind[i]=k;alive=1}
   function near(x,z,r=45){const h=headPos();return Math.hypot(h.x-x,h.z-z)<r}
   function turf(x,z,n,pw=1){if(!near(x,z))return;const sn=S.prec==='snow',wet=S.prec==='rain';
