@@ -4,9 +4,17 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g437** on GitHub Pages (`main`).
+Build **g438** on GitHub Pages (`main`).
 
-## In build g437 (this release)
+## In build g438 (this release)
+
+- **Fixed:** the high school crowd disappeared when the headset lagged, and switching Crowd off and on did not bring it back. `perfSet` hides the 3D fans at step 3, which is fine where painted fans sit behind them, but the high school bleachers have none. Its crowd meshes now carry `userData.keep` and are thinned instead (75%, 55%, 40% at steps 2, 3, 4), never hidden.
+- The performance graphics setting uses the same light fans there, about 60% as many.
+- **New: padded caps**, a soft foam cover worn over the helmet (`COS.hcap`, one colour each: team, black, white, gold, pink; all free, in the shop with the head gear). Fat blocks on the crown and brow, a dark band and edge, a smooth side panel with the team mark (`capLogo`), and no chin strap or chin cup. `capGeo` reads its shape off the helmet's shell, and `helmGeoMann` merges it into the helmet, so it adds no draw call (about 4,100 triangles up close on the headset, 780 far away). Some computer players wear one, mostly linemen, linebackers and tight ends. Friends see yours, since it travels with the rest of the gear.
+- **Removed the band at the wrist.** The coloured cuff on your own gloves, the ball over the joint and the ring on every player's wrist are gone. Your own forearm (`wEnd` in `mannParts0`) carries on into the glove and ends round inside it, and the open rim of the hand model is evened out onto a smooth oval (`HANDG`). Wristbands, wrist tape and the wrist coach still show when someone picks them.
+- `ONLY=hcap,mask node tools/shop-pictures.cjs ...` redraws only the named shop sheets.
+
+## In build g437
 
 - **Arms no longer go through bodies** (`armClear`, `armOut`, `armFit`). After any player is posed, six points down each arm are tested against his own chest, hips, thighs, head and other arm, and against the chests of players he is touching. The shoulder and elbow turn just enough to bring them out. Sizes are measured from each body's real mesh, so every build and outfit gets its own.
 - It runs at the end of `animModel` (computer players), at the end of `peerPose` (friends' real hands) and in `figClear` (menu and shop figures). Small overlaps are ignored on players far from the camera.
