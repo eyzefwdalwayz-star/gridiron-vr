@@ -4,9 +4,13 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g431** on GitHub Pages (`main`).
+Build **g432** on GitHub Pages (`main`).
 
-## In build g431 (this release)
+## In build g432 (this release)
+
+- **Plain hoodie** (`ct_phood`, 350 coins): no print, any of the 16 colours. The one with the team name is now called Team hoodie.
+
+## In build g431
 
 - **Better frame in street wear.** Wider shoulders and chest, a tapered waist, fuller upper arms, about 6% more width for normal builds (2% for big ones), and a hem that covers the shorts. All in the `CZ` parts of `mannParts0`, `armS` in `frameGeo` and the `root.scale` line in `makeModelMann`. Football kit is unchanged. Shop pictures redrawn.
 
