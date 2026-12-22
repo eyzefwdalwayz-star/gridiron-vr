@@ -2648,7 +2648,7 @@ function buildHS(tut=true,dens=0.5){
   scene.add(new THREE.Mesh(fg,linkMat));
   path.forEach((p,i)=>{if(i%4===0)parts.push([CYL,'#9aa0a6',M4(p.x,0.65,-p.y,0.03,1.3,0.03)])});
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(p.x,1.27,-p.y)),true),200,0.025,6,true),std('#9aa0a6',0.4,0.7)))}
-  const QF=near&&(QUEST||dens<0.4)&&S.gfx!=='perf'?[[],[],[],[],[],[],[],[]]:null,tw_=[],sg_=[];
+  const QF=near&&(QUEST||dens<0.4)?[[],[],[],[],[],[],[],[]]:null,tw_=[],sg_=[];
   // ---- bleachers: closed treads and risers, benches in the school's colour, aisles with yellow edges, panelled ends and back
   const bleach=(side,len,rows,label)=>{
     const R=new THREE.Matrix4().makeRotationY(side<0?Math.PI:0),x0=near?HW*YD+11:r2+4,add=(g,c,m)=>parts.push([g,c,m.premultiply(R)]);
@@ -2670,7 +2670,7 @@ function buildHS(tut=true,dens=0.5){
     for(const h of[0.45,1.05])add(CYL,'#c3cad2',M4(tx+0.05,ty+h-0.2,0,0.03,len,0.03,Math.PI/2,0,0));for(let zz=-len/2;zz<=len/2+0.01;zz+=2.5)add(CYL,'#c3cad2',M4(tx+0.05,ty+0.3,zz,0.03,1.15,0.03));
     for(const e of[-1,1]){for(let r=1;r<rows;r+=2)add(CYL,'#c3cad2',M4(x0+r*0.8,0.48+r*0.42+0.4,e*len/2,0.025,1.1,0.025));add(CYL,'#c3cad2',M4(x0+L/2,0.48+H/2+0.95,e*len/2,0.03,Math.hypot(L,H),0.03,0,0,-Math.atan2(L,H)))}
     for(const z of ais)add(CYL,'#d3d9df',M4(x0+L/2-0.2,0.48+H/2+0.95,z,0.03,Math.hypot(L,H)*0.96,0.03,0,0,-Math.atan2(L,H)));
-    if(!tut){const homeSide=side<0,pal=homeSide?[S.homeColor,S.homeColor,S.homeColor,'#ffffff','#d9d4c7','#1f1f1f','#6b7280','#8b5e3c','#2f5d8a']:[AWAY.color,AWAY.color,AWAY.color,'#ffffff','#1f1f1f','#6b7280','#d9d4c7'],yaw=(side<0?Math.PI:0)+Math.PI/2,dn=QF?(homeSide?0.86:0.6):Math.max(homeSide?0.3:0.2,homeSide?dens:dens*0.7);
+    if(!tut){const homeSide=side<0,pal=homeSide?[S.homeColor,S.homeColor,S.homeColor,'#ffffff','#d9d4c7','#1f1f1f','#6b7280','#8b5e3c','#2f5d8a']:[AWAY.color,AWAY.color,AWAY.color,'#ffffff','#1f1f1f','#6b7280','#d9d4c7'],yaw=(side<0?Math.PI:0)+Math.PI/2,dn=QF?(homeSide?0.86:0.6)*(S.gfx==='perf'?0.6:1):Math.max(homeSide?0.3:0.2,homeSide?dens:dens*0.7);
       for(let r=0;r<rows;r++){const x=x0+r*0.8,y=0.48+r*0.42;for(let zz=-len/2+0.4;zz<len/2-0.3;zz+=0.62){if(rnd()>dn||(Math.abs(((zz+len/2+6)%14)-7)<0.75))continue;
         const v=new THREE.Vector3(x+0.15,y+0.47,zz+(rnd()-0.5)*0.12).applyMatrix4(R),ph=rnd()<0.5?0:1,sm=secMode(v.x,v.z,3),col=sm?secCol(sm,pal[(rnd()*pal.length)|0]):pal[(rnd()*pal.length)|0];
         if(rnd()<(sm?0.28:0.08))tw_.push([v.clone().setY(v.y+0.95),sm===2?S.homeColor:homeSide?'#ffffff':AWAY.color,yaw]);if(rnd()<(homeSide&&Math.abs(v.z-16)<13?0.05:0.008)&&r<rows-2)sg_.push([v.clone().setY(v.y+1.05),yaw]);
@@ -2698,7 +2698,9 @@ function buildHS(tut=true,dens=0.5){
       x.globalCompositeOperation='lighter';for(const a of[0,Math.PI/2]){const s=x.createLinearGradient(0,64,128,64);s.addColorStop(0,'rgba(255,240,210,0)');s.addColorStop(0.5,'rgba(255,240,210,.35)');s.addColorStop(1,'rgba(255,240,210,0)');x.save();x.translate(64,64);x.rotate(a);x.translate(-64,-64);x.fillStyle=s;x.fillRect(0,62,128,4);x.restore()}}),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false});
       const sp=new THREE.Sprite(FLARE);sp.scale.set(12,8,1);sp.position.set(x-sx*0.6,25.95,z);scene.add(sp)}}
   if(night)try{bugSwarm([-1,1].flatMap(sx=>[-1,1].map(sz=>[sx*(r2+12)-sx*2.2,25.2,sz*36])),2.6,QUEST?14:24)}catch(e){}
-  if(QF){liteFans(QF)}else if(!tut)bowlCrowd(CR,night);
+  /* these bleachers have no painted fans behind the 3D ones, so the crowd here is thinned when the game lags, never taken away. In a mixed order, so thinning is even */
+  if(QF){for(const L of QF)for(let i=L.length-1;i>0;i--){const j=(rnd()*(i+1))|0,t=L[i];L[i]=L[j];L[j]=t}liteFans(QF)}else if(!tut)bowlCrowd(CR,night);
+  for(const m of crowdMeshes)if(m.userData.ph===0&&!m.userData.still){m.userData.keep=true;if(QF)m.userData.full=m.count}
   if(near)try{fanTowels(tw_);fanSigns(sg_);hsNight(parts,night)}catch(e){console.warn('hs extras',e)}
   // ---- home sideline practice gear (tutorial only: in a real game the teams bring their own)
   const e=HW*YD;if(tut){propParts(parts,'cooler',-(e+4.5),-4,Math.PI);propParts(parts,'cups',-(e+4.5),4,Math.PI);propParts(parts,'bottles',-(e+3.4),0,Math.PI);
@@ -7668,7 +7670,7 @@ function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if((s
    shader mid-play), so going down or back up costs nothing. 1: player shadows go back to soft spots. 2: half the standing fans, no clouds, thinner
    rain. 3: painted crowd only, very slightly fewer pixels. 4: venue animations stop and the headset runs at 72, a last resort */
 function perfSet(l){l=clamp(l,0,4);const ch=l!==PERF.lvl;PERF.lvl=l;
-  for(const m of crowdMeshes){const off=l>=3||(l>=2&&m.userData.ph===1);if(off!==!!m.userData.off){m.userData.off=off;m.visible=!off&&!S.crowdOff&&!(S.perfMode&&!WOPT.arena)}}
+  for(const m of crowdMeshes){const off=!m.userData.keep&&(l>=3||(l>=2&&m.userData.ph===1));if(m.userData.full)m.count=Math.ceil(m.userData.full*(l>=4?0.4:l>=3?0.55:l>=2?0.75:1));if(off!==!!m.userData.off){m.userData.off=off;m.visible=!off&&!S.crowdOff&&!(S.perfMode&&!WOPT.arena)}}
   if(sky?.userData.clouds)sky.userData.clouds.visible=l<2;if(ch&&rain?.userData.n)rain.geometry.setDrawRange(0,Math.round(rain.userData.n*(l>=3?0.45:l>=2?0.7:1)));
   if(!xrOn)return;PERF.vs=l>=4?0.85:l>=3?0.94:1;/* a soft picture hurts your eyes more than a dropped frame, so sharpness is the last thing to go */
   const se=renderer.xr.getSession?.(),hz=l>=4?72:perfHz(se);if(se&&hz&&se.updateTargetFrameRate&&se.frameRate&&Math.abs(se.frameRate-hz)>1&&PERF.ask!==hz){PERF.ask=hz;try{se.updateTargetFrameRate(hz)?.catch?.(()=>{})}catch(e){}}}

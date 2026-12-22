@@ -4,9 +4,14 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g437** on GitHub Pages (`main`).
+Build **g438** on GitHub Pages (`main`).
 
-## In build g437 (this release)
+## In build g438 (this release)
+
+- **Fixed:** the high school crowd disappeared when the headset lagged, and switching Crowd off and on did not bring it back. `perfSet` hides the 3D fans at step 3, which is fine where painted fans sit behind them, but the high school bleachers have none. Its crowd meshes now carry `userData.keep` and are thinned instead (75%, 55%, 40% at steps 2, 3, 4), never hidden.
+- The performance graphics setting uses the same light fans there, about 60% as many.
+
+## In build g437
 
 - **Arms no longer go through bodies** (`armClear`, `armOut`, `armFit`). After any player is posed, six points down each arm are tested against his own chest, hips, thighs, head and other arm, and against the chests of players he is touching. The shoulder and elbow turn just enough to bring them out. Sizes are measured from each body's real mesh, so every build and outfit gets its own.
 - It runs at the end of `animModel` (computer players), at the end of `peerPose` (friends' real hands) and in `figClear` (menu and shop figures). Small overlaps are ignored on players far from the camera.
