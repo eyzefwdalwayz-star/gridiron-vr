@@ -4,15 +4,29 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g415** on GitHub Pages (`main`).
+Build **g416** on GitHub Pages (`main`).
 
-## In build g416 (this release)
+## In build g417 (this release)
+
+| Work | State |
+| --- | --- |
+| Gold markers | Gone: the blocking marker and the tutorial arrows. The only gold guide on the field in a match is your route line. Route drills keep their start and break rings |
+| Route line | Fades in before the snap, disappears behind you as you run it, dims away over about 4.5 seconds, fades out when the ball is thrown (`routeFade`, `RTF`) |
+| Throwing | Click when the ball is back by your ear, a snap off the fingers that grows with the throw, crisp tick for a clean spiral; a slightly crooked arm swing wobbles less; the game names a dime, a perfect lead or a bomb (`feelThrow`, `cockTick`, `throwTold`) |
+| Tackling | Closing both hands around the runner reaches further; one hand on him slows him and buzzes; the hit and the landing are felt separately and grow with speed (`feelTackle`) |
+| Popups in the headset | The messages at the bottom left are comic stickers now: round, plum outline, the game's lettering (`vtDraw`) |
+| Play hologram | Replaces the black play card on the off hand, the downs on the wrist and the printed wrist coach sheet. Turn your wrist toward your face like checking a watch and a small glowing field opens over it: routes with running light, yours in gold, read numbers for the quarterback, your spot and your man on defense, your speed in the tutorial. Stays shut when your fingers point up or a pass is in the air (`HOLO`, `holoBuild`, `holoTick`) |
+| Sky | Clouds, stars, sun and moon are shapes instead of a stretched picture, so they stay sharp in the headset (`skyShapes`, `skyDeck`); the painted picture only holds the soft fades. The skyline is unchanged |
+| "TOUCHDOWN" over the scorer | Small, about shoulder width, just above his head |
+| Your touchdowns | Flames, a second wave of fireworks over you, your name on the board, yards in the call-out (`myTdBig`) |
+
+## In build g416
 
 | Work | State |
 | --- | --- |
 | Smoothness | In the headset, players more than 14 m away are posed every other frame (they still move every frame), taking turns (`AMF`, `p.amD`). The flat-screen scoreboard, pylons and carts do less. Memory thrown away per frame in simulation: 183 KB to 76 KB |
 | Catching | Leather crack, thump and a second squeeze (`feelCatch`); light ticks in your hands as the pass arrives (`incomingTick`); fewer random drops and bobbles when you grab it cleanly; catches in a row called out |
-| A job on every play | When a teammate has the ball a gold marker sits over the defender to block (`jobTick`); you're told when you were wide open |
+| A job on every play | When a teammate has the ball your hands buzz when a defender you can block is closing on him (`jobTick`; its marker was removed in g417); you're told when you were wide open |
 | Coverage feedback | One line on why your man got 8 yards or more (`covSnap`, `covWhy`) |
 | Defender habits | Solo games: the man covering you bites on cuts, plays up close, or gives too much room, and you're told once you've seen it (`HAB`, `HABS`) |
 | Big moments | Up to four teammates run over after your touchdown or takeaway |
@@ -31,7 +45,7 @@ Build **g415** on GitHub Pages (`main`).
 
 ## Next
 
-1. Owner plays g416 on the headset; fix what they report first.
+1. Owner plays g417 on the headset; fix what they report first.
 2. Keep working on frame rate towards 90 on the headset.
 3. More small fun moments, remaining animations (tackle entries, celebrations), flat-screen menus in the new style.
 4. Feet of computer players on a friend's screen still slide about 10 cm a step.
@@ -43,7 +57,8 @@ Read DESIGN.md for the owner's rules first. The owner plays on a Quest, wants sh
 
 ## History
 
-- **g416:** see the table above.
+- **g417:** see the table above.
+- **g416:** smoother frames, catch feel, coverage feedback, defender habits, day streak, game nights.
 - **g415:** smooth legs and elbows in the headset, two-tone players, gloves, route line, grass, crowd, soft shadows, heavier hits, tougher defense.
 - **g414:** everyone-vanishing fix, blocking, high school rebuild, stadium lights, fewer triangles.
 - **g413:** Combine, route battles, one menu, cartoon style, seven body types, planted feet, falls, spoken voices removed.
