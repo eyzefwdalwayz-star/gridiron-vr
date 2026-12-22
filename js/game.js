@@ -3609,11 +3609,20 @@ function bigHit(pos,me){PFX.turf(pos.x,pos.z,PLO()?16:30,1.6);styleBurst(pos.x,1
 function txDraw(x,text,cx,top,maxW,maxH,col,left){let sz=Math.floor(maxH*0.8);x.font=`800 ${sz}px ${SPA}`;const w=x.measureText(text).width;if(w>maxW){sz=Math.floor(sz*maxW/w);x.font=`800 ${sz}px ${SPA}`}
   x.textAlign=left?'left':'center';x.textBaseline='middle';const y=top+maxH/2;x.lineJoin='round';x.lineWidth=Math.max(4,sz*0.16);x.strokeStyle='rgba(0,0,0,.85)';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=sz*0.12;x.shadowOffsetY=sz*0.05;
   x.strokeText(text,cx,y);x.shadowColor='transparent';x.fillStyle=col;x.fillText(text,cx,y)}
+// big-play lettering: fat round letters with a solid block edge under them, a short bar, then one small line (who, and the score or the down)
+const STYF='"Lilita One","Arial Black","Helvetica Neue",Arial,sans-serif';
+function styleWord(x,word,cx,top,maxW,maxH,col){let sz=Math.floor(maxH*0.86);const F=()=>x.font=`400 ${sz}px ${STYF}`;F();const w=x.measureText(word).width;if(w>maxW){sz=Math.floor(sz*maxW/w);F()}
+  const y=top+maxH*0.5,C=new THREE.Color(col),dk='#'+C.clone().multiply(new THREE.Color('#8a3f56')).getHexString(),n=Math.max(4,Math.round(sz*0.09));x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  x.lineWidth=sz*0.13;x.strokeStyle='rgba(38,18,58,.92)';x.fillStyle='rgba(38,18,58,.92)';for(let i=0;i<=n;i+=2)x.strokeText(word,cx,y+i);x.fillStyle=dk;for(let i=n;i>0;i-=2)x.fillText(word,cx,y+i);
+  const g=x.createLinearGradient(0,y-sz*0.42,0,y+sz*0.4);g.addColorStop(0,'#'+C.clone().lerp(new THREE.Color('#ffffff'),0.6).getHexString());g.addColorStop(0.55,col);g.addColorStop(1,col);x.fillStyle=g;x.fillText(word,cx,y);return Math.min(maxW,w)}
+function styleSub(word){const sc=`${S.home} ${G.home|0}  –  ${G.away|0} ${AWAY.name}`;if(G.mode!=='match'&&!NET.match)return'';return/SACK|FIRE|BIG/.test(word)&&G.down>0&&G.down<5?`${ord(G.down).toUpperCase()} DOWN`:sc}
 const tdCv=document.createElement('canvas');tdCv.width=1024;tdCv.height=300;const tdTex=new THREE.CanvasTexture(tdCv);tdTex.colorSpace=THREE.SRGBColorSpace;tdTex.generateMipmaps=false;tdTex.minFilter=THREE.LinearFilter;
 const tdBan=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.182),new THREE.MeshBasicMaterial({map:tdTex,transparent:true,depthTest:false,depthWrite:false}));tdBan.renderOrder=12;tdBan.visible=false;
 const TDB={t:0,off:new THREE.Vector3(0,-0.36,-1.05),p:new THREE.Vector3(),q:new THREE.Quaternion(),head:null,who:null};
-const tdHeadTex=canvasTex(512,128,(x)=>txDraw(x,'TOUCHDOWN',256,8,496,112,'#ffd84a'));tdHeadTex.generateMipmaps=false;tdHeadTex.minFilter=THREE.LinearFilter;
-function tdCallout(p,who,word='TOUCHDOWN',col='#ffd84a'){if(G.ffw)return;if(word==='TOUCHDOWN')try{sxHorn(false)}catch(e){}const x=tdCv.getContext('2d');x.clearRect(0,0,1024,300);txDraw(x,word,512,6,1000,180,col);txDraw(x,who,512,190,980,100,'#ffffff');tdTex.needsUpdate=true;
+const tdHeadTex=canvasTex(512,128,(x)=>styleWord(x,'TOUCHDOWN',256,6,480,104,'#ffc23a'));tdHeadTex.generateMipmaps=false;tdHeadTex.minFilter=THREE.LinearFilter;
+function tdCallout(p,who,word='TOUCHDOWN',col='#ffd84a'){if(G.ffw)return;if(word==='TOUCHDOWN')try{sxHorn(false)}catch(e){}const x=tdCv.getContext('2d');x.clearRect(0,0,1024,300);{const w=styleWord(x,word,512,4,980,178,col),bw=clamp(w*0.62,220,620),sub=styleSub(word),ln=[who,sub].filter(Boolean).join('   ·   ').toUpperCase();
+    x.fillStyle='rgba(38,18,58,.9)';x.beginPath();x.roundRect(512-bw/2-5,193,bw+10,20,10);x.fill();x.fillStyle='#fff0cf';x.beginPath();x.roundRect(512-bw/2,198,bw,10,5);x.fill();
+    if(ln){let z=52;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${z}px ${SPF}`;const m=x.measureText(ln).width;if(m>940){z=Math.floor(z*940/m);x.font=`700 ${z}px ${SPF}`}x.lineJoin='round';x.lineWidth=11;x.strokeStyle='rgba(38,18,58,.92)';x.strokeText(ln,512,252);x.fillStyle='#ffffff';x.fillText(ln,512,252)}}tdTex.needsUpdate=true;
   TDB.t=word==='TOUCHDOWN'?4.2:2.6;if(xrOn){if(!tdBan.parent)scene.add(tdBan);tdBan.visible=true;tdBan.material.opacity=1;tdPlace(1)}
   if(!TDB.head){TDB.head=new THREE.Sprite(new THREE.SpriteMaterial({map:tdHeadTex,depthTest:false,depthWrite:false,transparent:true,sizeAttenuation:false}));TDB.head.renderOrder=10;TDB.head.scale.set(0.38,0.095,1)}
   if(p&&p.mesh&&!p.isUser&&word==='TOUCHDOWN'){if(TDB.head.parent!==scene)scene.add(TDB.head);TDB.who=p;TDB.head.visible=true;TDB.head.material.opacity=1}else TDB.who=null}
@@ -10671,7 +10680,7 @@ const TRAILS=[{id:'tr_classic',n:'Classic white',c:['#ffffff']},{id:'tr_team',n:
   {id:'tr_gold',n:'Gold',c:['#fffbe0','#f5c542','#b07d16'],price:2200,lvl:10,fx:'gold'},{id:'tr_rainbow',n:'Rainbow',rainbow:1,price:3000,lvl:15,fx:'rainbow'}];
 // fonts drawn into canvases (menus, name tags, boards) only load when asked, so they're fetched before anything is drawn; one that
 // arrives late bumps FONTGEN, and the name tags and the menu redraw with it
-let FONTGEN=0;const FONTL=['500 40px Oswald','600 40px Oswald','700 40px Oswald','400 40px Barlow','500 40px Barlow','600 40px Barlow','700 40px Barlow','700 40px "Dancing Script"','700 40px "Courier Prime"','italic 700 40px "Noto Serif"'];
+let FONTGEN=0;const FONTL=['400 40px "Lilita One"','500 40px Oswald','600 40px Oswald','700 40px Oswald','400 40px Barlow','500 40px Barlow','600 40px Barlow','700 40px Barlow','700 40px "Dancing Script"','700 40px "Courier Prime"','italic 700 40px "Noto Serif"'];
 function fontsReady(){if(!document.fonts||!document.fonts.load)return Promise.resolve();
   try{document.fonts.addEventListener('loadingdone',()=>{FONTGEN++;try{mpMyName.last=null}catch(e){}try{if(VM.open)vmDraw()}catch(e){}})}catch(e){}
   return Promise.race([Promise.all(FONTL.map(f=>document.fonts.load(f).catch(()=>{}))),new Promise(r=>setTimeout(r,5000))])}
