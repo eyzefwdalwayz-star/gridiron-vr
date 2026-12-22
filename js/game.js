@@ -4734,7 +4734,7 @@ function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(!VM.open){vmShow(true)}
   if(sx&&VM.cd<=0){const r=rows[VM.sel];if(r.alt){r.alt(sx.cur.x>0?1:-1);uiSnd('tick');vmDraw();try{gmDrawL()}catch(e){}}else if(r.min!=null)vmSet(r,S[r.k]+(sx.cur.x>0?1:-1)*r.step);else if(r.k==='turn')vmDo(r);VM.cd=0.18}
   if(!st&&!sx)VM.cd=Math.min(VM.cd,0);
   if(hov>=0&&hov!==VM.hover){VM.sel=hov;buzz('dom',0.12,14)}VM.hover=hov;
-  if(R_?.pr.a||L_?.pr.a){vmDo(rows[VM.sel]);if(!VM.open)return}
+  if(R_?.pr.a||L_?.pr.a){vmDo(rows[rows[VM.sel]?.draw?VM.sel+1:VM.sel]);if(!VM.open)return}
   // redraw only when something on it changed (it used to redraw and re-upload the whole panel every frame)
   VM.rd=(VM.rd||0)-dt;const pk=VM.hover+'|'+VM.sel+'|'+VM.page+'|'+(VM.scroll|0)+'|'+VM.hb+'|'+(VM.stab|0);if(menusAnim(dt)||pk!==_pk||VM.drag||VM.rd<=0){VM.rd=0.5;vmDraw()}}
 
@@ -10127,7 +10127,7 @@ function menusPick(k){const P_=MENUSP.find(p=>p[0]===k),first=!(PROF.builds||[])
   if(bk){if(xrOn)vmBack();else hbOpen(bk);tip(`${P_[1]} it is · you're ready to play online`);return}
   menusPlay()}
 function menusPlay(){$('sMode').value='quick';if(xrOn){setPause(false);musicOff();switchTo(startGame)}else $('bDesk').click()}
-function menusLearn(){menusFX.then=null;if(xrOn){setPause(false);switchTo(startTutorial)}else $('bTutDesk').click()}
+function menusLearn(){menusFX.then=null;if(xrOn){setPause(false);switchTo(startTutorial)}else{hbHideAll();$('bTutDesk').click()}}
 // the headset home field with the menu already open in front of you
 function menusHomeVR(){startHome();setTimeout(()=>{if(xrOn&&isHome()&&!VM.open&&!CALF.on)homeOpen()},900)}
 // the choices that used to be forgotten between visits
@@ -10165,7 +10165,7 @@ function menusRecord(){const a=menusSnap(),st=G.st,ds=G.dst||{},pl=PROF.player,s
 // one step harder after a win, one easier after a loss
 function menusStep(){const d=menusPG.d,v=+$('sDiff').value;if(!d||G.tour||CARG)return null;const n=d.win&&v<3?v+1:d.loss&&v>0?v-1:null;return n==null?null:{v:n,l:`${d.win?'Harder':'Easier'} · ${VMSEL.diffN[n]}`}}
 function menusStepGo(){const s=menusStep();if(!s)return;$('sDiff').value=String(s.v);saveThrow();if(xrOn)vmShow(false);restart()}
-function menusFinalVR(){if(!xrOn||G.state!=='final'||!menusPG.d||VM.open||NET.on)return;panel.visible=false;G.panelT=0;VM.pstack=[];VM.want='x:post';menusPG.t=0;vmShow(true)}
+function menusFinalVR(){if(!xrOn||G.state!=='final'||!menusPG.d||VM.open||NET.on)return;panel.visible=false;G.panelT=0;VM.pstack=[];VM.want='x:post';menusPG.t=0;vmShow(true);VM.sel=1}
 function menusOut(){setPause(false);vmShow(false);panel.visible=false;switchTo(menusHomeVR)}
 const menusAnim=dt=>{if(VM.page!=='x:post'||menusPG.t>2.2)return false;const t0=menusPG.t;menusPG.t+=dt;if((t0<0.5&&menusPG.t>=0.5||t0<1.6&&menusPG.t>=1.6)&&menusPG.d?.gain)menusPG.t>=1.6&&menusPG.d.lv1>menusPG.d.lv0?sxLevel():uiSnd('tick');return true};
 function menusPostDraw(x,X,Y,W){const d=menusPG.d;if(!d)return;const T=(t,a,b,f,c,al='left',mw)=>{x.font=f;x.fillStyle=c;x.textAlign=al;mw?x.fillText(t,a,b,mw):x.fillText(t,a,b)},B=(s,w=700)=>`${w} ${s}px Barlow, Arial, sans-serif`,O=s=>`800 ${s}px Oswald, Impact, sans-serif`,R=(a,b,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
@@ -10226,7 +10226,7 @@ const menusTx=st=>xrOn?st.vr:!TOUCH&&MENUSKB[st.title]||st.dk;
 // ---------- hub screens
 const HBP={first:'hbFirst',social:'hbSocial',boards:'hbBoards',replays:'hbReplays',modes:'hbPlay',lobbies:'hbPark',friend:'hbFriend',myplayer:'hbMyPlayer',tasks:'hbTasks',store:'hbStore',pass:'hbPass',profile:'hbProfile',learn:'hbLearn',credits:'hbCredits'};
 function hbHideAll(){$('hub').classList.add('hide');for(const k in HBP)$(HBP[k]).classList.add('hide');mpPreview(false)}
-function showHub(){stopAmbience();$('tut').classList.add('hide');$('lock').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();hbHideAll();$('menu').classList.add('hide');$('hub').classList.remove('hide');hbRefresh();musicOn()}
+function showHub(){$('sMode').value='quick';stopAmbience();$('tut').classList.add('hide');$('lock').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();hbHideAll();$('menu').classList.add('hide');$('hub').classList.remove('hide');hbRefresh();musicOn()}
 // ---------- menu music: a laid-back synthesized loop (pad chords, sub bass, soft drums) scheduled ahead on the audio clock
 const MUS={on:false,next:0,step:0,g:null,id:null};
 // menu music: "Breath" (chill freestyle beat), embedded in the file and looped; the synthesized loop is only a fallback
