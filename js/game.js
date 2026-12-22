@@ -1619,7 +1619,7 @@ function drawRibbon(t){t=t||ribbon;if(!t)return;const x=t.image.getContext('2d')
 // ---------- end-zone video boards: live TV feed from the press-box camera, a score panel, a lower third with down & distance,
 // full-screen celebrations, all on a glowing LED panel
 const BRD={ui:null,cv:null,mat:null,rt:null,cam:null,n:0,live:false,fx:null,tx:0,tz:0,sig:''};
-function buildBoards(o={}){const ends=o.ends||[-1,1],zf=o.z||(e=>e*(BOWL.Z0+21.2));BRD.b2=null;const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const ui=new THREE.CanvasTexture(cv);boardCtx=smCanvas(cv.getContext('2d'),ui);ui.colorSpace=THREE.SRGBColorSpace;ui.anisotropy=8;BRD.ui=ui;BRD.cv=cv;
+function buildBoards(o={}){const ends=o.ends||[-1,1],zf=o.z||(e=>e*(BOWL.Z0+21.2));BRD.b2=null;const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const ui=new THREE.CanvasTexture(cv);boardCtx=smCanvas(cv.getContext('2d'),ui);ui.colorSpace=THREE.SRGBColorSpace;ui.anisotropy=8;BRD.ui=ui;BRD.cv=cv;if(QUEST){cv.width=768;cv.height=384;boardCtx.real.scale(0.75,0.75);ui.generateMipmaps=false;ui.minFilter=THREE.LinearFilter}/* the headset sees the big screen from far off: just over half the pixels to send each time the clock ticks */
   const lowP=xrOn||MOBILE||QUEST;BRD.live=S.gfx!=='perf'&&!QUEST;
   if(BRD.live&&!BRD.rt){BRD.rt=new THREE.WebGLRenderTarget(lowP?448:640,lowP?256:360,{depthBuffer:true});BRD.cam=new THREE.PerspectiveCamera(26,1.8,1,600);BRD.cam.layers.enable(3)}
   BRD.mat=new THREE.ShaderMaterial({uniforms:{ui:{value:ui},feed:{value:BRD.rt?BRD.rt.texture:null},hasFeed:{value:0},br:{value:S.wx==='night'||S.wx==='dusk'?0.9:1.15}},
@@ -3431,6 +3431,8 @@ const ball={state:'none',x:0,y:0,z:0,vx:0,vy:0,vz:0,carrier:null,spin:0,t:0,from
 const panelCv=document.createElement('canvas');panelCv.width=1024;panelCv.height=420;const panelCtx=panelCv.getContext('2d');
 const panelTex=new THREE.CanvasTexture(panelCv);panelTex.colorSpace=THREE.SRGBColorSpace;
 const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.7),new THREE.MeshBasicMaterial({map:panelTex,transparent:true,depthTest:false}));panel.renderOrder=10;panel.visible=false;
+const BWP={value:9999};/* the wipe that brings a card in: a slanted edge moved in the shader, so the card is drawn and sent to the graphics chip once instead of fifteen times */
+panel.material.onBeforeCompile=sh=>{sh.uniforms.uWp=BWP;sh.fragmentShader='uniform float uWp;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(vMapUv.x*1024.0>uWp-90.0+180.0*vMapUv.y)discard;')};panel.material.customProgramCacheKey=()=>'bigWipe';
 // ---------- big moments, in front of you: broadcast cards on charcoal with deep football green, condensed type, gold for the moment itself.
 // TOUCHDOWN (biggest: pop-in with overshoot, a light sweep across the title, the new score in team colours), INTERCEPTED (slides in from the side,
 // gold rule draws across), FIRST DOWN (small and quick), FINAL (both teams, winner big and bright, XP underneath). Everything else uses a compact
@@ -3448,8 +3450,8 @@ function fitFont(x,t,w,px,wt){x.font=OSW(wt||700,px);const m=x.measureText(t).wi
 const CH='#16181b',GLD='#f5c542';
 // layout grid: every panel hangs off one slanted left edge (and one right edge) so rows line up; text is vertically centred in its bar
 const capY=(top,h,px)=>top+h/2+px*0.36;// baseline that centres Oswald caps in a bar
-function bigDraw(t){const x=panelCtx,k=BIG.kind,d=BIG.d||{};x.clearRect(0,0,1024,420);x.save();
-  const wipe=(dur,dir)=>{const u=1-Math.pow(1-Math.min(1,t/dur),3);if(u>=1)return;const X=dir>0?-300+1500*u:1324-1500*u;x.beginPath();if(dir>0){x.moveTo(-300,0);x.lineTo(X+90,0);x.lineTo(X-90,420);x.lineTo(-300,420)}else{x.moveTo(1324,0);x.lineTo(X+90,0);x.lineTo(X-90,420);x.lineTo(1324,420)}x.clip()};
+function bigDraw(){const x=panelCtx,k=BIG.kind,d=BIG.d||{};x.clearRect(0,0,1024,420);x.save();
+  const wipe=dur=>{BIG.wd=dur};
   // slanted grid: left edge passes through (L, B) at the bottom of the main banner
   const grid=(L,B)=>(yBot)=>L+(B-yBot)*SK;
   if(k==='td'){wipe(0.38,1);const tc=d.side==='a'?d.ac:d.hc,Y=64,H=168,W=880,L=52,gx=grid(L,Y+H);
@@ -3477,7 +3479,7 @@ function bigDraw(t){const x=panelCtx,k=BIG.kind,d=BIG.d||{};x.clearRect(0,0,1024
     slab(x,L,top,tw,TH,gold?GLD:'#ffffff',false,true);itxt(x,HD,L+34,capY(top,TH,54),OSW(700,fitFont(x,HD,tw-60,54)),CH,'left',0);
     if(BH){const bY=top+TH+8,bx=gx(bY+BH);slab(x,bx,bY,Math.max(bw,tw),BH,CH,true,false);x.font=INTR(500,30);x.fillStyle='#e3e6ea';x.textAlign='left';x.textBaseline='middle';rest.forEach((l,i)=>x.fillText(l,bx+40,bY+15+LH/2+i*LH))}}
   x.restore();panelTex.needsUpdate=true}
-function bigMoment(kind,d,hold){if(kind==='gen'&&BIG.kind==='gen'&&panel.visible&&G.panelT>0&&xrOn){BIG.d=d;G.panelT=hold;bigDraw(1);return}BIG.kind=kind;BIG.d=d;BIG.t=0;BIG.hold=hold;bigDraw(0);
+function bigMoment(kind,d,hold){if(kind==='gen'&&BIG.kind==='gen'&&panel.visible&&G.panelT>0&&xrOn){BIG.d=d;G.panelT=hold;bigDraw();return}BIG.kind=kind;BIG.d=d;BIG.t=0;BIG.hold=hold;bigDraw();BWP.value=-300;
   if(xrOn){const p=new THREE.Vector3(),dd=new THREE.Vector3();camera.getWorldPosition(p);camera.getWorldDirection(dd);dd.y=0;dd.normalize();const dist=kind==='fd'?2.4:2.2;
     if(panel.parent!==camera)camera.add(panel);BIG.base.set(0,kind==='fd'?0.2:0.26,-2.0);panel.position.copy(BIG.base);panel.quaternion.identity();BIG.right.set(1,0,0);panel.visible=true;panel.material.opacity=0;G.panelT=hold}}
 function showPanel(lines,hold){if(G.ffw)return;if(String(lines[0]||'').startsWith('FINAL ·')){const xp=($('fRew')?.textContent||'').trim();
@@ -3487,8 +3489,7 @@ function showPanel(lines,hold){if(G.ffw)return;if(String(lines[0]||'').startsWit
 function bigTick(dt){if(!panel.visible||G.panelT<=0)return;BIG.t+=dt;const t=BIG.t,k=BIG.kind,e=u=>1-Math.pow(1-Math.min(1,Math.max(0,u)),3),back=u=>{u=Math.min(1,Math.max(0,u));const c=1.6;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
   let sc=1,off=0,op=1;if(k==='int')off=-0.12*(1-e(t/0.34));else off=0.12*(1-e(t/(k==='fd'?0.22:0.38)));op=e(t/0.08);
   const left=G.panelT;if(left<0.4)op*=Math.max(0,left/0.4);panel.scale.setScalar((k==='fd'?0.92:1)*(panel.parent===camera?0.7:1));panel.position.copy(BIG.base).addScaledVector(BIG.right,off);panel.material.opacity=op;
-  // the entrance redraws a 1024px canvas, and each redraw is a full texture upload: 30 a second is plenty for the wipe, and halves the cost in the headset
-  if(t<0.45){BIG.acc=(BIG.acc||0)+dt;if(BIG.acc>=1/30||!xrOn){BIG.acc=0;bigDraw(t)}}else if(t-dt<0.45)bigDraw(0.45)}
+  {const u=1-Math.pow(1-Math.min(1,t/(BIG.wd||0.3)),3);BWP.value=u>=1?9999:-300+1500*u}}
 
 // ---------- VR pop-ups: the same short messages as the flat screen, small, in the bottom-left corner of your view; they ride with your head and fade
 const vtipCv=document.createElement('canvas');vtipCv.width=1024;vtipCv.height=160;const vtipCtx=vtipCv.getContext('2d');
@@ -4104,14 +4105,15 @@ function curtain(fn,fast){if(CUR.fn){const a=CUR.fn;CUR.fn=()=>{a();fn()};return
   if(CUR.busy||!curOk()){fn();return}try{curBuild()}catch(e){fn();return}
   CUR.busy=true;CUR.fn=fn;CUR.tgt=1;CUR.full=0;CUR.hold=-1;CUR.t0=performance.now();curTip();if(fast){CUR.a=1;curApply()}
   setTimeout(()=>{if(CUR.fn&&CUR.busy)curRun()},fast?250:600)}// the loop stalled: go anyway
-function curRun(){const fn=CUR.fn;CUR.fn=null;if(!fn)return;CUR.a=1;curApply();try{fn()}catch(e){console.warn('transition',e)}
+function curRun(){const fn=CUR.fn;CUR.fn=null;if(!fn)return;CUR.a=1;curApply();try{fn()}catch(e){console.warn('transition',e)}try{selfTick(0)}catch(e){}
   try{curUpload()}catch(e){}CUR.hold=3}// draw three more black frames (the first real frame's leftover work lands there), then fade out
 function curUpload(){// send the new world's models, textures and shaders to the graphics chip now, behind the black screen
   try{warmShaders(true)}catch(e){}
+  const hid=[];for(const g of scene.children)if(g.userData.root)g.traverse(o=>{if(!o.visible){o.visible=true;hid.push(o)}});// the other line-ups and every detail level too: they were sent the first time they showed up, mid-play
   const cul=[];scene.traverse(o=>{if(o.frustumCulled&&(o.isMesh||o.isPoints||o.isLine)&&o.visible){cul.push(o);o.frustumCulled=false}});
   const xr=renderer.xr.enabled,cur=renderer.getRenderTarget(),sa=renderer.shadowMap.autoUpdate;
-  try{if(!CUR.rt)CUR.rt=new THREE.WebGLRenderTarget(1,1);renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(CUR.rt);renderer.render(scene,camera)}catch(e){}
-  finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa;renderer.shadowMap.needsUpdate=true;for(const o of cul)o.frustumCulled=true}}
+  try{if(!CUR.rt){CUR.rt=new THREE.WebGLRenderTarget(1,1,{colorSpace:THREE.SRGBColorSpace});CUR.rt.isXRRenderTarget=true}/* counts as the headset's own picture, so the shaders made here are the very ones the first real frame needs (it used to make a second set, and then look everything up again) */renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(CUR.rt);renderer.render(scene,camera)}catch(e){}
+  finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa;renderer.shadowMap.needsUpdate=true;for(const o of cul)o.frustumCulled=true;for(const o of hid)o.visible=false}}
 function curApply(){const a=CUR.a;if(CUR.el){CUR.el.style.opacity=a.toFixed(3);CUR.el.style.visibility=a>0.001?'visible':'hidden'}
   if(CUR.veil){const v=xrOn&&a>0.001&&a<0.999;CUR.veil.visible=v;CUR.veil.material.opacity=a;CUR.logoA.material.opacity=Math.min(1,a*1.4)}}
 function curtainTick(dt){if(!CUR.scene||(!CUR.busy&&CUR.a<=0))return;
@@ -4562,7 +4564,7 @@ function gmDrawR(){GMP.rT=performance.now();if(VM.root==='home'&&!NET.on)return 
     if(!me){[[1,'YES',60],[0,'NO',330]].forEach(([y,t,bx])=>{const on=mine===y;x.fillStyle=on?(y?'#e0453a':'#3a4048'):'rgba(255,255,255,.08)';x.beginPath();x.roundRect(bx,by+48,254,70,12);x.fill();x.fillStyle='#fff';x.font='700 28px Barlow, Arial, sans-serif';x.textAlign='center';x.fillText(on?'✓ '+t:t,bx+127,by+93);GMP.rhits.push({x:bx,w:254,y:by+48,h:70,vk:y})})}
     else{x.textAlign='center';x.fillStyle='#a7adb5';x.font='500 22px Barlow, Arial, sans-serif';x.fillText('The other players are voting',w/2,by+92)}}
   P.tex.needsUpdate=true}
-function gmShow(on){if(on&&!GMP.L){GMP.L=gmPanel(-1);GMP.R=gmPanel(1)}if(!GMP.L)return;GMP.L.m.visible=GMP.R.m.visible=on;if(on){gmSync();GMP.kb=false;GMP.view=null;gmDrawL();gmDrawR()}}
+function gmShow(on){if(on&&!GMP.L){GMP.L=gmPanel(-1);GMP.R=gmPanel(1)}if(!GMP.L)return;GMP.L.m.visible=GMP.R.m.visible=on;if(on){gmSync();GMP.kb=false;GMP.view=null;gmDrawL();gmDrawR();/* one panel a frame: three big pictures sent at once was a hitch every time the menu opened */GMP.L.m.material.visible=GMP.R.m.material.visible=false;GMP.wk=0}}
 function gmKey(k){if(k==='mp'){vmGo('mp',true);return}if((k==='kick'||k==='vkick')&&GMP.view){vkStart(GMP.view);gmDrawL();gmDrawR();return}if(k==='follow'&&GMP.view){socFollow(GMP.view);uiSnd('click');gmDrawL();gmDrawR();return}if(k==='friend'&&GMP.view){socFriend(GMP.view);uiSnd('click');gmDrawL();gmDrawR();return}if(k==='decline'&&GMP.view){socDecline(GMP.view);gmDrawL();gmDrawR();return}
   if(k==='back'){GMP.view=null;uiSnd('back');gmDrawL();gmDrawR();return}if(k==='rename'){GMP.kb=true;GMP.txt=gmName();uiSnd('click');gmDrawL();return}
   if(k==='cancel'){GMP.kb=false;GMP.kbQ=false;GMP.kbC=null;uiSnd('close');gmDrawL();return}
@@ -4909,7 +4911,7 @@ function vmRay(s_){s_.c.getWorldPosition(_vo);s_.c.getWorldQuaternion(_vq);_vd.s
   VM.mesh.updateMatrixWorld();_vinv.copy(VM.mesh.matrixWorld).invert();const o=_vo.clone().applyMatrix4(_vinv),e=_vo.clone().add(_vd).applyMatrix4(_vinv),d=e.sub(o);
   if(Math.abs(d.z)<1e-5)return null;const t=-o.z/d.z;if(t<=0)return null;const lx=o.x+d.x*t,ly=o.y+d.y*t,u=lx/VM.W+0.5,v=0.5-ly/VM.H;
   return{t,u,v,px:u*(VM.page==='home'?HCW:1024),py:v*1100,hit:u>=0&&u<=1&&v>=0&&v<=1,lx,ly}}
-function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(!VM.open){vmShow(true)}
+function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(GMP.wk<3&&GMP.L){GMP.wk++;if(GMP.wk===2)GMP.L.m.material.visible=true;if(GMP.wk===3)GMP.R.m.material.visible=true}if(!VM.open){vmShow(true)}
   if(VM.mesh.parent!==scene)scene.add(VM.mesh);if(VM.dot.parent!==scene)scene.add(VM.dot);VM.mesh.visible=true;for(const s_ of ctrls)if(s_.laser&&s_.src)s_.laser.visible=true;if(gmOn()&&GMP.L&&!GMP.L.m.visible)gmShow(true);
   {const hp=headPos(),f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const to=VM.mesh.position.clone().sub(hp);to.y=0;const dist=to.length();to.normalize();
    if(!VM.drag&&!VM.sd&&(f.dot(to)<0.55||dist>3.2))VM.rc=true;// turned more than ~55° away, or walked off: bring it back in front
@@ -6610,8 +6612,20 @@ const PERF={lvl:0,js:0,vs:1,ask:0};
 // warm-up only saw what was visible then, so the standing crowd, towels, effects, shadow passes and swapped player models were
 // built mid-play. This compiles everything in the scene, hidden or not (shadow versions too), and re-runs in quiet moments
 // (pre-snap, menus, between plays) whenever the scene has changed
-const WARM={k:'',t:0,rt:null};
-function warmShaders(force){const mi=renderer.info.memory,k=mi.geometries+':'+mi.textures+':'+scene.children.length+':'+renderer.shadowMap.enabled;if(!force&&k===WARM.k)return;WARM.k=k;
+const WARM={k:'',t:0,rt:null,seen:new WeakMap(),kit:null};
+const warmBit=o=>1<<((o.isSkinnedMesh?1:0)|(o.isInstancedMesh?2:0)|(o.instanceColor?4:0)|(o.geometry?.attributes.color?.itemSize===4?8:0));
+// between plays: only what is new since the last look, a few materials at a time (going over the whole stadium took a visible moment)
+function warmNew(k){let n=0;const see=o=>{const ms=o.material;if(!ms||n>3)return;const b=warmBit(o);let nw=false;for(const m of Array.isArray(ms)?ms:[ms]){const v=WARM.seen.get(m)|0;if(!(v&b)){WARM.seen.set(m,v|b);nw=true}}if(nw){n++;const c=o.children;o.children=[];try{renderer.compile(o,camera,scene)}catch(e){}finally{o.children=c}}};
+  scene.traverse(see);if(n>3)WARM.t=0.12;else WARM.k=k}
+/* looks that only show up in the middle of a play (the first muddy uniform, fireworks, rings) had their shader built right then. One of each is kept here
+   for good, so it is built behind the loading screen and never thrown away when the last firework burns out */
+function warmKit(){if(!WARM.kit){const g=WARM.kit=new THREE.Group(),bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));bg.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(9),3));bg.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(6),2));bg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(9),3));
+    const P=o=>new THREE.PointsMaterial({transparent:true,depthWrite:false,...o}),B=o=>new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,...o}),sk=dirtify(plyShade(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,side:THREE.DoubleSide})),dirtU(),DIRT_BODY,'dirtB');
+    for(const m of[P({map:pTex(),vertexColors:true,toneMapped:false}),P({vertexColors:true}),P({map:pTex(),color:0xfff0c0})])g.add(new THREE.Points(bg,m));
+    for(const m of[B({side:THREE.DoubleSide,toneMapped:false}),B({}),B({toneMapped:false}),B({map:pTex()}),B({map:pTex(),toneMapped:false}),sk])g.add(new THREE.Mesh(bg,m));
+    const s_=new THREE.SkinnedMesh(bg,sk);s_.isSkinnedMesh=true;g.add(s_)}
+  try{renderer.compile(WARM.kit,camera,scene)}catch(e){console.warn('kit',e)}}
+function warmShaders(force){const mi=renderer.info.memory,k=mi.geometries+':'+mi.textures+':'+scene.children.length+':'+renderer.shadowMap.enabled;if(!force&&k===WARM.k)return;if(!force)return warmNew(k);WARM.k=k;WARM.seen=new WeakMap();warmKit();
   const hid=[],cul=[],cs=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}if(o.frustumCulled&&(o.isMesh||o.isPoints||o.isLine)){cul.push(o);o.frustumCulled=false}if(o.isMesh&&!o.castShadow&&!o.material?.transparent){cs.push(o);o.castShadow=true}});// players switch their shadows on and off with distance
   const n0=renderer.info.programs.length;
   try{renderer.compile(scene,camera)}catch(e){}
@@ -6622,6 +6636,7 @@ function warmShaders(force){const mi=renderer.info.memory,k=mi.geometries+':'+mi
     renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa;renderer.shadowMap.needsUpdate=true}
   for(const o of hid)o.visible=false;for(const o of cul)o.frustumCulled=true;for(const o of cs)o.castShadow=false;
   try{if(worldBuilt&&!isHome()){divotMake();if(DIV.m.parent!==scene)renderer.compile(DIV.m,camera,scene)}}catch(e){}
+  scene.traverse(o=>{const ms=o.material;if(ms)for(const m of Array.isArray(ms)?ms:[ms])WARM.seen.set(m,(WARM.seen.get(m)|0)|warmBit(o))});
   return renderer.info.programs.length-n0}
 // graphics memory: three.js keeps a model's shapes and textures on the graphics chip until they are disposed. Whole worlds
 // (scene.clear) and player models were dropped without that, so every world switch and every match piled up more until the
@@ -7042,7 +7057,7 @@ function tick(dt){
     animModel(r,dt)}
   for(const s of icons){if(!s.visible||!s.userData.p)continue;if(G.state==='wait'){s.visible=false;continue}/* the read numbers are gone once the play is over */const p=s.userData.p;s.position.set(p.x,2.45,p.z)}
   if(flashT>0){flashT-=dt;if(flashT<=0){$('mT').textContent='';$('mS').textContent=''}}
-  boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.12:0.07):0.25}
+  boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.18:0.07):0.25}
   bandT-=dt;if(bandT<=0&&xrOn){drawBand();bandT=0.5}
   if(!xrOn&&G.state!=='menu')updateHud();
 }
@@ -8479,7 +8494,7 @@ function netClientAmb(dt){const g=NM.last&&NM.last.g,live=!!(g&&g[8]),pres=!!(g&
   if(live){const h=headPos();for(const p of NM.list||[]){const m=p.mesh;if(!m||!m.visible||p.cDown||m===NM.meMesh)continue;const dd=Math.hypot(p.x-h.x,p.z-h.z);if(dd>16)continue;const sp=Math.hypot(p.vx||0,p.vz||0);if(sp<1.5)continue;
       p.stepD=(p.stepD||0)+sp*dt;const sd=0.75+sp*0.09;if(p.stepD>sd){p.stepD=0;if(AC&&dd<12)stepSnd(p,sp);if(sp>5.6)PFX.step(p,sp)}}}
   if(flashT>0){flashT-=dt;if(flashT<=0){$('mT').textContent='';$('mS').textContent=''}}
-  boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.12:0.07):0.25}
+  boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.18:0.07):0.25}
   bandT-=dt;if(bandT<=0&&xrOn){drawBand();bandT=0.5}}
 function netTeamKit(team){if(!VRB.o)return;VRB.o=Object.assign({},VRB.o,teamKit(team!=='blue'));VRB.dirty=true}
 function netTeamOf(nr){return nr===mpMe()?(MATCH.teams[nr]||'red'):(NM.asg?.[nr]?.team||MATCH.teams[nr]||'red')}
@@ -11670,9 +11685,9 @@ const SELF_L=3;tvCam.layers.enable(SELF_L);
 const SELFA={mesh:null,key:'',p:{x:0,z:0,vx:0,vz:0,down:0,team:'O',stam:1,selfYaw:0,mesh:null}};
 const _sd=new THREE.Vector3();
 function selfWho(){if(GD.on&&G.mode==='match')return LKR.me;if(G.mode!=='match'||S.demo||(NET.match&&NET.client))return null;if(G.poss==='away')return ME;if(skillOn()&&USR)return USR;if(!QB.ai)return QB;return null}
-function selfTick(dt){const u=selfWho();
+function selfTick(dt){if(xrOn&&dt>0&&!CAMH.on&&!GD.on&&SELFA.mesh){/* only a camera, a mirror or a replay ever sees this body: a quarter of the frames is plenty */SELFA.dt=(SELFA.dt||0)+dt;if((SELFA.n=(SELFA.n||0)+1)%4)return;dt=Math.min(0.1,SELFA.dt);SELFA.dt=0}const u=selfWho();
   if(!u){if(SELFA.mesh)SELFA.mesh.visible=false;return}
-  const num=u===QB?QB.num:u.num,key=[G.poss,u.role||'QB',num,S.homeColor,NET.match?MATCH.teams[mpMe()]:'',JSON.stringify(PROF.equip),JSON.stringify(PROF.look),!!S.cosOff].join('|');
+  const num=u===QB?QB.num:u.num,key=[num,S.homeColor,NET.match?MATCH.teams[mpMe()]:'',JSON.stringify(PROF.equip),JSON.stringify(PROF.look),!!S.cosOff].join('|');
   if(!SELFA.mesh||SELFA.key!==key||SELFA.mesh.parent!==scene){if(SELFA.mesh)SELFA.mesh.parent?.remove(SELFA.mesh);SELFA.key=key;
     const tc=NET.match?mTeam(MATCH.teams[mpMe()]||'red').c:S.homeColor;const o=applyProf({jersey:tc,trim:'#ffffff',helm:tc,pants:'#25282e',pstripe:tc,legging:'#1b1c20',cleat:'#f4f4f4',sole:tc,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num,name:''},true);o.num=num;
     if(NET.match)Object.assign(o,teamKit((MATCH.teams[mpMe()]||'red')!=='blue'));const m=makeModel(o);m.traverse(c=>c.layers.set(SELF_L));if(m.userData.blob)m.userData.blob.layers.set(SELF_L);scene.add(m);SELFA.mesh=m;SELFA.p.mesh=m}
