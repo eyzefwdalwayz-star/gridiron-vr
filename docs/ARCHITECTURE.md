@@ -40,7 +40,7 @@ Coordinates: metres. `yOf(z)`/`zOf(yard)` convert between field yards and world 
 - `startGame()` starts a solo match. `buildWorld()` builds a venue. `setupPlay()` lines up a play, `snap()` starts it, `endPlay(res)` ends it, `advance()` works out the next down.
 - `tick(dt)` runs the simulation. The frame function also calls `detailTick(dt)`, which runs details, route battles and taunts. **A test that only calls `tick()` skips those.**
 - `curtain(fn)` / `switchTo(fn)` fade to the logo, run heavy work, then fade back. Use them for anything that builds a world.
-- `animModel(p,dt)` poses a player. All animation is code, there are no animation files.
+- `animModel(p,dt)` poses a player (`animPose`), then `armClear` keeps his arms out of every body. Code that sets arm joints anywhere else must call `armClear` or `figClear` afterwards. All animation is code, there are no animation files.
 - `fpBodyTick(dt)` draws the player's own body in first person.
 
 ## Headset menu

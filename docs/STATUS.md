@@ -4,9 +4,16 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g436** on GitHub Pages (`main`).
+Build **g437** on GitHub Pages (`main`).
 
-## In build g436 (this release)
+## In build g437 (this release)
+
+- **Arms no longer go through bodies** (`armClear`, `armOut`, `armFit`). After any player is posed, six points down each arm are tested against his own chest, hips, thighs, head and other arm, and against the chests of players he is touching. The shoulder and elbow turn just enough to bring them out. Sizes are measured from each body's real mesh, so every build and outfit gets its own.
+- It runs at the end of `animModel` (computer players), at the end of `peerPose` (friends' real hands) and in `figClear` (menu and shop figures). Small overlaps are ignored on players far from the camera.
+- **Your own body:** the hand stays on the controller, so the elbow swings round the chest and the other forearm (`vrbSwing`), and the drawn chest gives way to a hand held close to it (`vrbYield`).
+- Measured on the final pose in simulated games: arms more than 1.5 cm inside a body went from about a third or more of all arm frames to about 0.2%, for players near the camera.
+
+## In build g436
 
 - **Pitching the ball** (`PIT`, `pitchTry`, `pitchGo`, `pitFly`, `pitGot`). Any runner can toss it to a teammate beside or behind him (up to 10 m, not more than 1.3 m ahead), as often as he likes: runs, catches, quarterback keepers, kick and turnover returns. Headset: swing the ball at him and let go of grip (`pitHands`). Keyboard: X. No phone button yet.
 - In flight it is `ball.state='loose'` with `G.pit` set. If it touches the grass it is a normal live ball. A defender in its path can take it. Teammates catch about 85 to 90%.
