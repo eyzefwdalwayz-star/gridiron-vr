@@ -1094,7 +1094,7 @@ function makeModelMann(o){const g=new THREE.Group(),root=new THREE.Group();g.add
   const P=mannParts(o),mk=(geo,par)=>{if(!geo)return null;const m=new THREE.Mesh(geo,MANNM);m.castShadow=true;par.add(m);return m};
   const own=!!(o.fp||o.vrb),SK=[[P.root,root],[P.body,body],[P.sl[0],shL],[P.sl[1],shR],[P.th[0],hipL],[P.th[1],hipR],[P.sh[0],kneeL],[P.sh[1],kneeR],...(own?[]:[[P.head,head],[P.gl[0],elL],[P.gl[1],elR],[P.hair,head]])];// head, hair and gloves are in the one skinned mesh too: fewer draws per player
   if(own){mk(P.head,head);if(P.hair){const hm=new THREE.Mesh(P.hair,HAIRM);hm.castShadow=true;head.add(hm)}mk(P.gl[0],elL);mk(P.gl[1],elR)}// your own body keeps them separate: the head hides from your eyes and the forearms are cut at the wrist
-  if(!o.ref&&!o.coach&&!o.pom&&!o.noHelm){const lo=MLO<0.6,hc=o.helm||o.jersey||'#888',hm=new THREE.Mesh(helmGeoMann(hc,lo,o.maskC,o.cage),VCH);hm.castShadow=true;head.add(hm);
+  if(!o.ref&&!o.coach&&!o.pom&&!o.noHelm){const lo=MLO<0.6,hc=o.helm||o.jersey||'#888',hm=new THREE.Mesh(helmGeoMann(hc,lo,o.maskC,o.cage),VCH);hm.castShadow=true;head.add(hm);if(!lo&&!o.noLod)g.userData.fsw=[[hm,hm.geometry,helmGeoMann(hc,true,o.maskC,o.cage)]];
     if(o.hdec){const d=helmDecal(o.hdec,lo);if(d)head.add(d)}
     if(!lo||!QUEST){const lg=helmLogo(o);if(lg)head.add(lg)}
     if(o.hvis){const v=new THREE.Mesh(VISG,visMat(o.hvis));v.renderOrder=2;head.add(v)}
@@ -1115,12 +1115,14 @@ function makeModelMann(o){const g=new THREE.Group(),root=new THREE.Group();g.add
   const hiM=skinParts(g,SK);let loM=null,midM=null;
   if(hiM&&!own&&!o.noLod&&MLO>0.3){const sv=MLO;let PL=null;MLO=0.2;try{PL=mannParts(o)}catch(e){}finally{MLO=sv}// the same player at far-away detail, on the same bones
     if(PL){loM=skinParts(g,[[PL.root,root],[PL.body,body],[PL.sl[0],shL],[PL.sl[1],shR],[PL.th[0],hipL],[PL.th[1],hipR],[PL.sh[0],kneeL],[PL.sh[1],kneeR],[PL.head,head],[PL.gl[0],elL],[PL.gl[1],elR],...(o.noHelm||o.ref||o.coach||o.pom?[[PL.hair,head]]:[])]);/* far away, hair under a helmet isn't drawn at all */if(loM){loM.visible=false;loM.castShadow=true;PLOD.add(g)}}}
-  g.userData={root,body,head,shL,shR,elL,elR,hipL,hipR,kneeL,kneeR,footL,footR,blob,ph:rnd()*6,face:0,visor:vm,tw:g.userData.tw,lod:loM?{hi:hiM,mid:midM,lo:loM,far:false,lv:0}:null};
+  g.userData={root,body,head,shL,shR,elL,elR,hipL,hipR,kneeL,kneeR,footL,footR,blob,ph:rnd()*6,face:0,visor:vm,tw:g.userData.tw,fsw:g.userData.fsw,lod:loM?{hi:hiM,mid:midM,lo:loM,far:false,lv:0}:null};
   return g}
 // far-away players switch to their light mesh (Quest: past 12 m, otherwise 18 m), with a metre of slack so they don't flicker at the edge
+const FAR2=QUEST?11:24;
 function bodyLodTick(){if(!PLOD.size)return;camera.getWorldPosition(_lodC);const D_=QUEST&&S.gfx!=='high'?5.5:QUEST?9:xrOn?12:18,M_=QUEST?4.5:xrOn?6:8;
   for(const g of PLOD){const L=g.userData.lod;if(!L||!g.parent){PLOD.delete(g);continue}const d=Math.hypot(g.position.x-_lodC.x,g.position.z-_lodC.z),lv0=L.lv||0;
     if(d<(QUEST?22:45))looksFeet(g.userData);let lv=d>(lv0===2?D_-0.8:D_+0.8)?2:L.mid&&d>(lv0>=1?M_-0.6:M_+0.6)?1:0;if(lv===1&&!L.mid)lv=0;
+    const sw=g.userData.fsw;if(sw){const fr=d>(L.f2?FAR2-1:FAR2+1);if(fr!==!!L.f2){L.f2=fr;for(const e of sw)e[0].geometry=fr?e[2]:e[1]}}// further out: plain helmet and jersey shapes
     if(lv!==lv0){L.lv=lv;L.far=lv===2;L.hi.visible=lv===0;if(L.mid)L.mid.visible=lv===1;L.lo.visible=lv===2}}}
 
 // jersey ripple: the hem of a loose shirt flutters and trails back as you run (looks only). Each player's shirt gets its own copy of
@@ -11575,7 +11577,7 @@ const VRB={m:null,o:null,dirty:false,by:0,ph:0,sp:0,pn:null,matL:null,matR:null,
 const _vb=[...Array(12)].map(()=>new THREE.Vector3()),_vbq=new THREE.Quaternion(),_vbq2=new THREE.Quaternion(),_vbm=new THREE.Matrix4();
 function vrbK(){const e=CAL.eye||(J.stand>1.2?J.stand+CAL.dy:1.65);return clamp(e/1.72,0.72,1.22)}
 function vrbKa(k){return CAL.span?clamp((CAL.span/2-0.2387*k-0.132)/(0.555*k)*0.99,0.7,1.2):0.82}
-function vrbBuild(){if(VRB.m)VRB.m.parent?.remove(VRB.m);const ml=MLO;MLO=1;VRB.ka0=vrbKa(vrbK());const m=makeModel(Object.assign({},VRB.o,{vrb:true,armK:clamp(1.14/VRB.ka0,1,1.6)}));MLO=ml;const u=m.userData;
+function vrbBuild(){if(VRB.m)VRB.m.parent?.remove(VRB.m);const ml=MLO;MLO=1;VRB.ka0=vrbKa(vrbK());const m=makeModel(Object.assign({},VRB.o,{vrb:true,noHelm:true,armK:clamp(0.86/VRB.ka0,0.8,1.25)}));MLO=ml;const u=m.userData;
   u.blob.visible=false;u.head.visible=false;// eyes, hair and headgear stay out of your face
   const nk=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.057,0.08,16),new THREE.MeshStandardMaterial({color:VRB.o.skin||'#c68b5f',roughness:0.7}));nk.position.set(0,0.585,-0.085);u.body.add(nk);// short neck so the collar isn't an open hole
   VRB.matL=VRB.matL||MANNM.clone();VRB.matR=VRB.matR||MANNM.clone();VRB.matL.clippingPlanes=[VRB.plL];VRB.matR.clippingPlanes=[VRB.plR];VRB.matL.clipShadows=VRB.matR.clipShadows=true;// your gloves cast the hands' shadow
@@ -11606,13 +11608,13 @@ function vrbTick(dt){
   const on=xrOn&&renderer.xr.isPresenting&&S.body!==false&&!!VRB.o&&camera.position.y>0.2;
   if(!on){if(VRB.m)VRB.m.visible=false;for(const c of ctrls)if(c.gl?.cut){c.gl.cut.visible=true;c.gl.sl.visible=true}return}
   if(VRB.dirty||!VRB.m||VRB.m.parent!==scene||Math.abs(vrbKa(vrbK())-(VRB.ka0||0))>0.06)vrbBuild();
-  const g=VRB.m,u=g.userData,k=vrbK(),ka=vrbKa(k);g.visible=true;g.scale.setScalar(k);
+  const g=VRB.m,u=g.userData,k=vrbK(),ka=vrbKa(k);g.visible=true;g.scale.set(k*0.92,k,k*0.86);
   {const xc=renderer.xr.getCamera();xc.layers.enable(VRB_L);for(const c of xc.cameras)c.layers.enable(VRB_L)}// the headset's eye cameras don't copy the main camera's layers
   const H=_vb[0],N=_vb[1],f=_vb[2];camera.getWorldPosition(H);camera.getWorldQuaternion(_vbq);
   f.set(0,0,-1).applyQuaternion(_vbq);const hy=Math.atan2(-f.x,-f.z);
-  N.set(0,-0.115*k,0.07*k).applyAxisAngle(_vb[3].set(0,1,0),hy).add(H);// neck: under and just behind your eyes; turns with your head but ignores nodding, so your chest stays in view
+  N.set(0,-0.15*k,0.125*k).applyAxisAngle(_vb[3].set(0,1,0),hy).add(H);// neck: under and just behind your eyes; turns with your head but ignores nodding, so your chest stays in view
   if(VRB.pn&&dt>0){const v=Math.hypot(N.x-VRB.pn.x,N.z-VRB.pn.z)/dt;if(v<14)VRB.sp=lerp(VRB.sp,J.air?0:Math.min(9.5,v),Math.min(1,dt*7))}/* a jump of the whole rig (a spot reset) is not running */VRB.pn=VRB.pn||new THREE.Vector3();VRB.pn.copy(N);
-  const d=angD(hy,VRB.by);VRB.by+=d*Math.min(1,dt*(Math.abs(d)>0.7||VRB.sp>0.6?6:1.2));g.rotation.set(0,VRB.by,0);// shoulders follow your head lazily
+  const d=angD(hy,VRB.by);VRB.by+=d*Math.min(1,dt*(2.2+9*Math.min(1,Math.abs(d))+(VRB.sp>0.6?4:0)));{const e=angD(hy,VRB.by),m=0.45;if(Math.abs(e)>m)VRB.by=hy-Math.sign(e)*m}g.rotation.set(0,VRB.by,0);// shoulders follow your head lazily
   // crouch: hips drop and the torso leans, legs fold to keep the feet on the ground
   const fl=J.y||0,hipS=0.98*k,drop=Math.max(0,fl+1.6018*k-N.y),hh=clamp(hipS-drop*0.6,0.42*k,hipS);
   u.body.rotation.set(-Math.acos(clamp((N.y-fl-hh)/(0.62*k),0.25,1)),0,0);u.root.position.y=(hh-hipS)/k;
