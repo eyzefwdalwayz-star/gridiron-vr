@@ -4,9 +4,18 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g429** on GitHub Pages (`main`).
+Build **g430** on GitHub Pages (`main`).
 
-## In build g429 (this release)
+## In build g430 (this release)
+
+- **Fake punt.** 4th-down choice `fake` (B or P cycles Go / Punt / Fake punt / Field goal). It lines up as a punt (`kickR.fake`), then `fakeGo` starts a normal pass play; defenders react 0.45-1.05 s late (`fkT`). The computer does it now and then in midfield with 9 or less to go, more when behind (`aiFake`).
+- **Onside kick.** B or P before your team's kickoff (`koCycle`, `koCan`). `onsideGo`/`onsideTick`/`onsideEnd`: short kick, high hop, the kicking team may take it after 10 yards, dead where it is recovered. It is aimed near a real player on the kicking team. Computer teams get about 3 or 4 in 10 back; they try it when behind late (`aiOnside`). The room maker's game runs it online.
+- **Bigger hits.** Over 6.5 m/s closing speed a mouthpiece flies, and sometimes a helmet comes off (`gearFly`, at most once every 4 plays, computer players only, back on by the next play, sent online as `SXO.gear`). Two teammates come over, two opponents put their hands on their heads, the crowd reacts. The camera never moves.
+- **Computer rivals.** `foe*` functions, saved per opposing team in `PROF.foes`. The man who keeps stopping you (or beating you, on defense) becomes your rival: he points at you before the snap, defensive backs swap places to line up across from you, and the count shows when it changes. Beating him pays 15 coins. Games against the computer only. (`PROF.riv` is a different thing: your record against real people.)
+- **Street wear shoulders.** They looked like pads. Shoulders now slope (`slope`, the `sl` table in `mannParts0`), and a big build thickens the upper arm instead of the top of the shoulder (`armS` in `frameGeo`). Shop pictures redrawn.
+- **Quarterbacks have bare hands** (`bareQB`): yours, friends' and the computer's. The shop still shows gloves on the model.
+
+## In build g429
 
 - **Computer quarterback.** He looks at his first read on the drop (`QB.eyeR`), then turns his feet and shoulders to each man he reads (`qbSet`, `faceTarget`), takes a small step that way, and whips his body round as the arm comes up. (Do not make him wait to turn: a 0.16 s pause cut computer scoring drives by half.) Head aim now counts the hips (`root.rotation.y`): it used to point about 40 degrees off for anybody standing side on.
 - **Computer stiff arm.** `saTick`/`SAT`: load at the shoulder, punch to the chest, hold the man at arm's length for a few steps, push off. Only with the free arm, at a man on that side. The defender turns to him and grabs at the arm. Real players are never moved by it. On returns the timer never ran down, so the arm stayed out for good: fixed.
