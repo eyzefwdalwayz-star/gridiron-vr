@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g425';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g426';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -12,7 +12,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Courier+Prime:wght@700&family=Noto+Serif:ital,wght@1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=g425">
+<link rel="stylesheet" href="css/game.css?v=g426">
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -28,7 +28,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 (function(){var $=function(i){return document.getElementById(i)},P=0,T=0,G=window.GLTIPS=['Get both hands on the ball carrier to bring him down.','You have three downs to reach the next line: the 25, then the 10.','Eight seconds to throw. Know your first read before the snap.','A clean release and a tight spiral fly truer than a hard, wobbly throw.','Hold the ball high and tight in traffic. Loose hands lose the ball.','Point at a receiver’s number to see who’s about to come open.','Lead a deep route: throw to where he’ll be, not where he is.','An interception is worth three points to the defense.','Turn your head for a deep ball early, then reach late.','Both feet have to land in bounds for a catch to count.','Your cleats, ball and trail are all in the shop. See them on your own player first.','Daily tasks pay coins, and so do the Plaza’s mini games.','Fake high, throw low: a pump fake moves the defender in front of you.','On defense, watch the quarterback’s eyes. They give the throw away.'],k=Math.floor(Math.random()*G.length);
 window.ldTo=function(p,s){p=Math.max(P,Math.min(100,p));P=p;var f=$('ldFill'),n=$('ldIn'),d='transform '+(s||.45)+'s cubic-bezier(.2,.7,.3,1)';f.style.transition=n.style.transition=d;f.style.transform='translateX('+(p-100)+'%)';n.style.transform='translateX('+(100-p)+'%)';$('ldPct').textContent=Math.round(p)+'%';if(p>=100)$('loading').classList.add('done')};
 function tip(){var e=$('ldTip');e.classList.remove('in');setTimeout(function(){e.textContent=G[k++%G.length];e.classList.add('in')},T?380:0);T=1}tip();window.ldTips=setInterval(tip,5200);
-var W=[['three.module',25],['/game.js',30],['BufferGeometry',4],['game.css',4],['photon',8],['career',8],['helmData',5],['gridlock-ball',0]];
+var W=[['three.module',25],['/game.js',30],['BufferGeometry',4],['game.css',4],['photon',8],['career',8],['helmData',5]];
 var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=0,E=performance.getEntriesByType('resource');W.forEach(function(w){if(E.some(function(e){return e.responseEnd>0&&e.name.indexOf(w[0])>=0}))s+=w[1]});ldTo(3+s*.5)}catch(e){}},120)})();</script>
 <div id="fps" class="hide">-- FPS</div>
 <div id="tut" class="hide"><div class="tc"><span id="tC"></span><button id="tSkip" class="tskip">Skip step ›</button></div><div class="tp"><i id="tP"></i></div><div id="tT"></div><div id="tB"></div><div id="tS"></div></div>
@@ -347,11 +347,10 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
 <div id="lock" class="hide">Click the field to look around</div>
 
 
-<script type="application/json" id="ballMeta">{"nv": 17994, "nl": 72432, "nc": 35328, "mn": [-0.079986, -0.07011, -0.131268], "mx": [0.079986, 0.084794, 0.131268]}</script>
 <script type="text/plain" id="helmData" data-src="assets/helmData.56ecc9a5.txt"></script>
-<script src="js/career.js?v=g425"></script>
-<script src="js/career-ui.js?v=g425"></script>
+<script src="js/career.js?v=g426"></script>
+<script src="js/career-ui.js?v=g426"></script>
 <script src="js/photon.c837c3bb.js"></script>
-<script type="module" src="js/game.js?v=g425"></script>
+<script type="module" src="js/game.js?v=g426"></script>
 </body>
 </html>

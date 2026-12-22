@@ -4,11 +4,9 @@ window.__gvr=true;
 // re-downloads this page). They're fetched before anything else runs; each file name carries a fingerprint of its contents
 // sounds and sky photos are real files now (assets/audio, assets/sky): the browser decodes them itself, off the main thread,
 // and only when they're first needed, so the game starts sooner and doesn't stall turning text back into sound
-const AUD={"ui":{"back":"assets/audio/ui-back.b5876e26.wav","click":"assets/audio/ui-click.045225c3.wav","close":"assets/audio/ui-close.b7e8be15.wav","confirm":"assets/audio/ui-confirm.7fd663ef.wav","error":"assets/audio/ui-error.7a9753ac.wav","final":"assets/audio/ui-final.d60356bd.wav","open":"assets/audio/ui-open.1391e822.wav","select":"assets/audio/ui-select.6a6581d9.wav","tick":"assets/audio/ui-tick.6f328409.wav","toggle":"assets/audio/ui-toggle.34323b03.wav","catchF1":"assets/audio/ui-catchF1.1257a9b2.wav","catchS1":"assets/audio/ui-catchS1.132e6c2e.wav","catchF2":"assets/audio/ui-catchF2.609519c3.wav","catchS2":"assets/audio/ui-catchS2.7b734fc9.wav","catchF3":"assets/audio/ui-catchF3.011498ab.wav","catchS3":"assets/audio/ui-catchS3.364552b5.wav","clockT":"assets/audio/ui-clockT.645b0aa9.wav","clockK":"assets/audio/ui-clockK.74b1fa7e.wav"},"crowd":{"bed":"assets/audio/crowd-bed.77e41286.mp3","roar":"assets/audio/crowd-roar.a46f95ae.mp3","clap":"assets/audio/crowd-clap.abc92f62.mp3","ooh":"assets/audio/crowd-ooh.0891acaf.mp3","aww":"assets/audio/crowd-aww.9782af53.mp3","boo":"assets/audio/crowd-boo.27f8acaf.mp3","erupt":"assets/audio/crowd-erupt.42f684d4.mp3","chant":"assets/audio/crowd-chant.d40bfcee.mp3"},"park":"assets/audio/park.95b86ba3.mp3","sky":{"day":{"src":"assets/sky/day.4b291094.jpg","su":0.499755859375,"hz":"#daf7ff"},"clear":{"src":"assets/sky/clear.b3e1c4e3.jpg","su":0.497802734375,"hz":"#c9cbc6"},"dusk":{"src":"assets/sky/dusk.d7e34a5d.jpg","su":0.496337890625,"hz":"#ac4c27"},"night":{"src":"assets/sky/night.e7a11941.jpg","su":null,"hz":"#665a6b"},"rain":{"src":"assets/sky/rain.d86ec593.jpg","su":0.497802734375,"hz":"#6c706f"},"snow":{"src":"assets/sky/snow.ab5b05b9.jpg","su":0.498291015625,"hz":"#9092ad"}},"ball":"assets/ball.4303c0fd.bin"};
+const AUD={"ui":{"back":"assets/audio/ui-back.b5876e26.wav","click":"assets/audio/ui-click.045225c3.wav","close":"assets/audio/ui-close.b7e8be15.wav","confirm":"assets/audio/ui-confirm.7fd663ef.wav","error":"assets/audio/ui-error.7a9753ac.wav","final":"assets/audio/ui-final.d60356bd.wav","open":"assets/audio/ui-open.1391e822.wav","select":"assets/audio/ui-select.6a6581d9.wav","tick":"assets/audio/ui-tick.6f328409.wav","toggle":"assets/audio/ui-toggle.34323b03.wav","catchF1":"assets/audio/ui-catchF1.1257a9b2.wav","catchS1":"assets/audio/ui-catchS1.132e6c2e.wav","catchF2":"assets/audio/ui-catchF2.609519c3.wav","catchS2":"assets/audio/ui-catchS2.7b734fc9.wav","catchF3":"assets/audio/ui-catchF3.011498ab.wav","catchS3":"assets/audio/ui-catchS3.364552b5.wav","clockT":"assets/audio/ui-clockT.645b0aa9.wav","clockK":"assets/audio/ui-clockK.74b1fa7e.wav"},"crowd":{"bed":"assets/audio/crowd-bed.77e41286.mp3","roar":"assets/audio/crowd-roar.a46f95ae.mp3","clap":"assets/audio/crowd-clap.abc92f62.mp3","ooh":"assets/audio/crowd-ooh.0891acaf.mp3","aww":"assets/audio/crowd-aww.9782af53.mp3","boo":"assets/audio/crowd-boo.27f8acaf.mp3","erupt":"assets/audio/crowd-erupt.42f684d4.mp3","chant":"assets/audio/crowd-chant.d40bfcee.mp3"},"park":"assets/audio/park.95b86ba3.mp3","sky":{"day":{"src":"assets/sky/day.4b291094.jpg","su":0.499755859375,"hz":"#daf7ff"},"clear":{"src":"assets/sky/clear.b3e1c4e3.jpg","su":0.497802734375,"hz":"#c9cbc6"},"dusk":{"src":"assets/sky/dusk.d7e34a5d.jpg","su":0.496337890625,"hz":"#ac4c27"},"night":{"src":"assets/sky/night.e7a11941.jpg","su":null,"hz":"#665a6b"},"rain":{"src":"assets/sky/rain.d86ec593.jpg","su":0.497802734375,"hz":"#6c706f"},"snow":{"src":"assets/sky/snow.ab5b05b9.jpg","su":0.498291015625,"hz":"#9092ad"}}};
 async function fetchRetry(u,kind){for(let k=0;k<4;k++){try{const r=await fetch(u);if(r.ok)return kind==='buf'?await r.arrayBuffer():await r.text()}catch(_){}await new Promise(r=>setTimeout(r,400*(k+1)))}console.warn('could not load',u);return null}
-let BALLBIN=null;
-await Promise.all([...[...document.querySelectorAll('script[type="text/plain"][data-src]')].map(async e=>{if(e.textContent.trim())return;const t=await fetchRetry(e.dataset.src);if(t)e.textContent=t}),
-  fetchRetry(AUD.ball,'buf').then(b=>BALLBIN=b)]);
+await Promise.all([...[...document.querySelectorAll('script[type="text/plain"][data-src]')].map(async e=>{if(e.textContent.trim())return;const t=await fetchRetry(e.dataset.src);if(t)e.textContent=t})]);
 // ---------- VR hands: "Low Poly Hand (Rigged)" by erik90mx (Blend Swap #4598, CC0 public domain), converted from the .blend:
 // 542 verts, a wrist bone, 4 metacarpals with 3 phalanges each and a 4-bone thumb, skinned and driven by the same finger
 // poses as the old glove (open, fist, trigger, holding the ball). Coloured with your glove colour.
@@ -3741,44 +3739,22 @@ function worldTail(hs,wet,snow){
 const ballMesh=new THREE.Group();
 // ball designs (Ball Room in the Plaza shops): one shader, a handful of uniforms; every copy of the ball shares the material
 const BLO={geo:null,hi:null,lo:null,d:0};
-const BSK={hide:null,lace:null,key:'',u:{bPat:{value:0},bAcc:{value:new THREE.Color(0)},bAcc2:{value:new THREE.Color(0)},bStr:{value:new THREE.Color().setRGB(0.8,0.77,0.7)},bGlow:{value:new THREE.Color(0)},bInk:{value:new THREE.Color().setRGB(0.035,0.018,0.01)}}};
-// regulation-shaped football: pointed prolate leather body (28 cm x 17 cm), pebbled grain, panel seams and raised laces
-const BALLR=z=>0.085*Math.pow(Math.max(0,1-(z/0.142)**2),0.78);
-{const pts=[];for(let i=0;i<=28;i++){const y=-0.142+i*0.284/28;pts.push(new THREE.Vector2(Math.max(0.0015,BALLR(y)),y))}
- const g=new THREE.LatheGeometry(pts,40);g.rotateX(Math.PI/2);
- const grain=canvasTex(512,256,(x)=>{x.fillStyle='#8a4a22';x.fillRect(0,0,512,256);const gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'rgba(0,0,0,.25)');gr.addColorStop(0.5,'rgba(255,190,140,.06)');gr.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=gr;x.fillRect(0,0,512,256);
-   for(let i=0;i<14000;i++){x.fillStyle=rnd()<0.5?'rgba(40,15,5,.22)':'rgba(190,110,60,.16)';x.fillRect(rnd()*512,rnd()*256,1.5,1.5)}
-   x.strokeStyle='#2a1206';x.lineWidth=3;for(const u of[0,128,256,384,512]){x.beginPath();x.moveTo(u,10);x.lineTo(u,246);x.stroke()}
-   x.strokeStyle='rgba(240,220,200,.35)';x.lineWidth=1;for(const u of[0,128,384,512])for(let v=14;v<242;v+=7){x.beginPath();x.moveTo(u-3,v);x.lineTo(u+3,v+2);x.stroke()}});
- const bump=canvasTex(256,128,(x)=>{x.fillStyle='#808080';x.fillRect(0,0,256,128);for(let i=0;i<9000;i++){const v=60+rnd()*140|0;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.arc(rnd()*256,rnd()*128,0.9,0,7);x.fill()}});bump.colorSpace=THREE.NoColorSpace;
- const leather=new THREE.MeshStandardMaterial({map:grain,bumpMap:bump,bumpScale:2,roughness:0.62}),laceM=new THREE.MeshStandardMaterial({color:0x958c7a,roughness:0.9});
- // your football model (converted from Football.abc): 18k-vertex mesh with modelled laces and seams
- let ok=false;
- try{const meta=JSON.parse($('ballMeta').textContent),u8=new Uint8Array(BALLBIN);
-   const nv=meta.nv,q=new Uint16Array(u8.buffer,0,nv*3),uq=new Uint16Array(u8.buffer,nv*6,nv*2),il=new Uint16Array(u8.buffer,nv*10,meta.nl),ic=new Uint16Array(u8.buffer,nv*10+meta.nl*2,meta.nc);
-   const pos=new Float32Array(nv*3);for(let i=0;i<nv;i++)for(let k=0;k<3;k++)pos[i*3+k]=meta.mn[k]+q[i*3+k]/65535*(meta.mx[k]-meta.mn[k]);
-   const uv=new Float32Array(nv*2);for(let i=0;i<nv*2;i++)uv[i]=uq[i]/65535;
-   const idx=new Uint16Array(meta.nl+meta.nc);idx.set(il);idx.set(ic,meta.nl);
-   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));bg.setAttribute('uv',new THREE.BufferAttribute(uv,2));bg.setIndex(new THREE.BufferAttribute(idx,1));
-   bg.addGroup(0,meta.nl,0);bg.addGroup(meta.nl,meta.nc,1);bg.computeVertexNormals();
-   // the model file carries shape only (Alembic has no textures), so the white stripes are painted in the shader, 1 inch wide, a quarter of the way in from each tip
-   // fine pebble grain: small, low-contrast dimples (the old grain was coarse enough to read as orange peel)
-   const peb=canvasTex(512,256,(x)=>{x.fillStyle='#808080';x.fillRect(0,0,512,256);for(let i=0;i<26000;i++){const v=96+rnd()*64|0;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.arc(rnd()*512,rnd()*256,0.55+rnd()*0.35,0,7);x.fill()}});peb.colorSpace=THREE.NoColorSpace;
+const BSK={hide:null,lace:null,key:'',u:{bPat:{value:0},bAcc:{value:new THREE.Color(0)},bAcc2:{value:new THREE.Color(0)},bStr:{value:new THREE.Color('#fbf6ea')},bGlow:{value:new THREE.Color(0)},bInk:{value:new THREE.Color().setRGB(0.035,0.018,0.01)}}};
+// the football, in the same style as everything else: chunky and smooth, warm leather, bold white bands and fat, puffy laces. Drawn from numbers, so there is no model to download
+const BYC=0.0073,BALLL=0.134,BALLR=z=>0.0835*Math.pow(Math.max(0,1-(z/BALLL)**2),0.66);// its middle sits a touch above the group's origin (the laces are on top, +y)
+{const lathe=(n,seg)=>{const P=[];for(let i=0;i<=n;i++){const z=-Math.cos(i/n*Math.PI)*BALLL;P.push(new THREE.Vector2(i===0||i===n?0.0001:BALLR(z),z))}const g=new THREE.LatheGeometry(P,seg);g.rotateX(Math.PI/2);g.translate(0,BYC,0);return g};
    // GRIDLOCK stamp on the side panel, pressed in dark ink like a maker's mark
    const GLP=["M14,0 L58,0 L72,14 L72,32 L50,32 L50,22 L22,22 L22,78 L50,78 L50,64 L38,64 L38,44 L72,44 L72,86 L58,100 L14,100 L0,86 L0,14 Z", "M81,0 L139,0 L153,14 L153,42 L144,51 L153,60 L153,100 L131,100 L131,62 L103,62 L103,100 L81,100 Z M103,22 L131,22 L131,41 L103,41 Z", "M162,0 L184,0 L184,100 L162,100 Z", "M193,0 L245,0 L265,20 L265,80 L245,100 L193,100 Z M215,22 L239,22 L243,26 L243,74 L239,78 L215,78 Z", "M274,0 L296,0 L296,78 L336,78 L336,100 L274,100 Z", "M359,0 L403,0 L417,14 L417,86 L403,100 L359,100 L345,86 L345,14 Z M381,21 Q408,50 381,79 Q354,50 381,21 Z", "M379.5,37 h3 v26 h-3 Z M375,41 h12 v3 h-12 Z M375,48.5 h12 v3 h-12 Z M375,56 h12 v3 h-12 Z", "M440,0 L484,0 L498,14 L498,32 L476,32 L476,22 L448,22 L448,78 L476,78 L476,68 L498,68 L498,86 L484,100 L440,100 L426,86 L426,14 Z", "M507,0 L529,0 L529,42 L554,0 L580,0 L550,50 L581,100 L555,100 L534,64 L529,70 L529,100 L507,100 Z"];
    const stamp=canvasTex(1024,196,(x)=>{x.clearRect(0,0,1024,196);x.save();x.translate(12,12);x.scale(1000/581,1000/581);x.fillStyle='#fff';for(const d of GLP)x.fill(new Path2D(d),'evenodd');x.restore()});
    stamp.colorSpace=THREE.NoColorSpace;stamp.anisotropy=4;
-   const hide=new THREE.MeshStandardMaterial({color:0x5c2b14,bumpMap:peb,bumpScale:0.9,roughness:0.56});
+   const hide=new THREE.MeshStandardMaterial({color:0x84421f,roughness:0.3});plyShade(hide);hide.roughness=0.56;const ply=hide.onBeforeCompile;
    // the stamp sits in the middle of the panel beside the laces, reading along the ball with its top toward the laces
-   const BYC=((meta.mn[1]+meta.mx[1])/2);let lx=0,ly=0;for(let i=0;i<meta.nl;i++){const v=il[i];lx+=pos[v*3];ly+=pos[v*3+1]-BYC}
-   const thL=Math.atan2(ly,lx),th=thL-Math.PI/4,LD=`vec2(${Math.cos(th).toFixed(4)},${Math.sin(th).toFixed(4)})`,LT=`vec2(${(-Math.sin(th)).toFixed(4)},${Math.cos(th).toFixed(4)})`;
-   BSK.hide=hide;hide.onBeforeCompile=sh=>{sh.uniforms.stampT={value:stamp};Object.assign(sh.uniforms,BSK.u);
+   const th=Math.PI/4,LD=`vec2(${Math.cos(th).toFixed(4)},${Math.sin(th).toFixed(4)})`,LT=`vec2(${(-Math.sin(th)).toFixed(4)},${Math.cos(th).toFixed(4)})`;
+   hide.customProgramCacheKey=()=>'ball2';BSK.hide=hide;hide.onBeforeCompile=sh=>{ply(sh);sh.uniforms.stampT={value:stamp};Object.assign(sh.uniforms,BSK.u);
      sh.vertexShader='varying vec3 vBp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBp=position;');
      sh.fragmentShader='varying vec3 vBp;uniform sampler2D stampT;uniform float bPat;uniform vec3 bAcc,bAcc2,bStr,bGlow,bInk;\nfloat bhash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat bvn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(bhash(i),bhash(i+vec3(1.0,0.0,0.0)),f.x),mix(bhash(i+vec3(0.0,1.0,0.0)),bhash(i+vec3(1.0,1.0,0.0)),f.x),f.y),mix(mix(bhash(i+vec3(0.0,0.0,1.0)),bhash(i+vec3(1.0,0.0,1.0)),f.x),mix(bhash(i+vec3(0.0,1.0,1.0)),bhash(i+vec3(1.0,1.0,1.0)),f.x),f.y),f.z);}\n'+sh.fragmentShader
-      // bump fades out toward the tips so the pinched texture there can't smear the light
-      .replace('#include <bumpmap_pars_fragment>',THREE.ShaderChunk.bumpmap_pars_fragment.replace(/bumpScale \*/g,'bumpScale*(1.0-smoothstep(0.085,0.115,abs(vBp.z)))*'))
       .replace('#include <color_fragment>',`#include <color_fragment>
-float az=abs(vBp.z),n=bhash(floor(vBp*900.0)),n2=bhash(floor(vBp*260.0));
+float az=abs(vBp.z);
 vec3 bc=diffuseColor.rgb,gl=vec3(0.0);float ang=atan(vBp.y-(${BYC.toFixed(4)}),vBp.x);
 if(bPat>0.5&&bPat<1.5){bc=mix(bc,bAcc,smoothstep(-0.0012,0.0012,vBp.z));bc=mix(bc,bStr,1.0-smoothstep(0.0016,0.0028,abs(vBp.z)));}// two-tone: one half each, split by a thin line
 else if(bPat>1.5&&bPat<2.5){bc=mix(bc,bAcc,smoothstep(0.1035,0.1055,az));}// painted tips
@@ -3787,25 +3763,22 @@ else if(bPat>3.5&&bPat<4.5){float u=ang*3.8197,v=vBp.z*150.0,ck=mod(floor(u)+flo
 else if(bPat>4.5&&bPat<5.5){bc*=0.9+0.16*bvn(vBp*120.0);gl+=vec3(0.85,0.95,1.0)*step(0.988,bhash(floor(vBp*1300.0)))*0.9;}// frosted, glinting
 else if(bPat>6.5&&bPat<7.5){float c=bvn(vBp*28.0)*0.7+bvn(vBp*70.0)*0.3,cr=1.0-smoothstep(0.0,0.032,abs(c-0.5));bc=mix(bc,bGlow*0.35,cr);gl+=bGlow*cr*1.4;}// magma cracks
 else if(bPat>8.5&&bPat<9.5){bc=mix(bc,bAcc,smoothstep(0.35,0.75,bvn(vBp*22.0)*0.7+bvn(vBp*55.0)*0.3));gl+=vec3(1.0,0.96,0.9)*step(0.993,bhash(floor(vBp*650.0)));}// galaxy
-diffuseColor.rgb=bc*(0.93+0.1*n2);
-float st=smoothstep(0.0640,0.0648,az)*(1.0-smoothstep(0.0778,0.0786,az));
-vec3 stc=bStr*(0.9+0.1*n);st*=0.82+0.18*step(0.12,n);
-diffuseColor.rgb=mix(diffuseColor.rgb,stc,st);if(bPat>5.5&&bPat<6.5)gl+=bGlow*st*1.6;
-vec2 lq=vBp.xy-vec2(0.0,${BYC.toFixed(4)});vec2 lu=vec2((vBp.z+0.044)/0.088,dot(lq,${LT})/0.01684+0.5);
-if(dot(lq,${LD})>0.03&&lu.x>0.0&&lu.x<1.0&&lu.y>0.0&&lu.y<1.0){float a=texture2D(stampT,lu).r*(0.72+0.28*step(0.2,n));diffuseColor.rgb=mix(diffuseColor.rgb,bInk,a*0.95);if(bPat>5.5&&bPat<6.5)gl+=bGlow*a*0.9;}
-totalEmissiveRadiance+=gl;`)};
-   const laceW=new THREE.MeshStandardMaterial({color:0x958c7a,roughness:0.9});BSK.lace=laceW;// worn, off-white laces
-   hide.side=THREE.DoubleSide;laceW.side=THREE.DoubleSide;// the model is wound inside-out: draw both sides so the ball is always solid, never see-through
-    const b=new THREE.Mesh(bg,[hide,laceW]);b.castShadow=false;ballMesh.add(b);ok=true;
-    // the model is 36k triangles. Further than a few metres a 2k-triangle copy of the same shape (same paint) is drawn instead,
-    // and the shadow comes from that copy too (drawn into the shadow map only)
-    const lo=g.clone();lo.scale(0.08/0.085,0.0775/0.085,0.1313/0.142);lo.translate(0,BYC,0);BLO.geo=lo;
-    const bl=new THREE.Mesh(lo,hide);bl.visible=false;bl.userData.lo=true;bl.castShadow=false;ballMesh.add(bl);BLO.hi=b;BLO.lo=bl;
-    const bs=new THREE.Mesh(lo,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));bs.castShadow=true;bs.userData.lo=true;bs.renderOrder=-5;ballMesh.add(bs)}catch(e){console.warn('football model',e)}
- if(!ok){const b=new THREE.Mesh(g,leather);b.castShadow=true;ballMesh.add(b);
-   const L=[];L.push([BOX,'#f3efe6',M4(0,BALLR(0)+0.002,0,0.007,0.004,0.1)]);
-   for(let i=0;i<8;i++){const z=-0.042+i*0.012;L.push([BOX,'#f3efe6',M4(0,BALLR(z)+0.003,z,0.026,0.005,0.0055)])}
-   ballMesh.add(new THREE.Mesh(merged(L),VC))}}
+float sa=abs(sin(2.0*(ang-1.5708)))*0.5*length(vBp.xy-vec2(0.0,${BYC.toFixed(4)})),fz=fwidth(sa)*0.8;
+diffuseColor.rgb=bc*(1.0-0.42*(1.0-smoothstep(0.0009,0.0014+fz,sa)));// the four seams, as soft dark grooves
+float fs=max(fwidth(az),0.0004),st=smoothstep(0.0640-fs,0.0640+fs,az)*(1.0-smoothstep(0.0830-fs,0.0830+fs,az));// a bold painted band near each tip
+diffuseColor.rgb=mix(diffuseColor.rgb,bStr,st);if(bPat>5.5&&bPat<6.5)gl+=bGlow*st*1.6;
+vec2 lq=vBp.xy-vec2(0.0,${BYC.toFixed(4)});vec2 lu=vec2((0.044-vBp.z)/0.088,dot(lq,${LT})/0.01684+0.5);
+if(dot(lq,${LD})>0.03&&lu.x>0.0&&lu.x<1.0&&lu.y>0.0&&lu.y<1.0){float a=texture2D(stampT,lu).r*0.8;diffuseColor.rgb=mix(diffuseColor.rgb,bInk,a*0.95);if(bPat>5.5&&bPat<6.5)gl+=bGlow*a*0.9;}
+totalEmissiveRadiance+=gl;`).replace('outgoingLight=o;}','outgoingLight=o+totalEmissiveRadiance;}')};
+   const laceW=plyShade(new THREE.MeshStandardMaterial({color:0xfbf6ea,roughness:0.85}));BSK.lace=laceW;
+   // laces: one long cord down the middle and seven fat ones across it, each following the curve of the ball
+   const L=[],cord=(pts,r,n)=>{const c=new THREE.CatmullRomCurve3(pts),t=new THREE.TubeGeometry(c,n,r,8,false);L.push(t);for(const q of[pts[0],pts[pts.length-1]]){const s=new THREE.SphereGeometry(r,8,6);s.translate(q.x,q.y,q.z);L.push(s)}},on=(a,z,h)=>{const r=BALLR(z)+h;return new THREE.Vector3(Math.sin(a)*r,BYC+Math.cos(a)*r,z)};
+   cord([-0.049,-0.033,-0.016,0,0.016,0.033,0.049].map(z=>on(0,z,0.0012)),0.0036,16);
+   for(let i=0;i<7;i++){const z=-0.039+i*0.013;cord([-0.215,-0.11,0,0.11,0.215].map(a=>on(a,z,0.0012+0.0026*Math.cos(a/0.215*1.5708))),0.0042,8)}
+   const b=new THREE.Mesh(lathe(34,44),hide),lc=new THREE.Mesh(mergeGeometries(L),laceW);b.castShadow=lc.castShadow=false;
+   // further than a few metres a lighter copy (same paint) is drawn instead, and the shadow comes from that copy too (drawn into the shadow map only)
+   const lo=lathe(18,20),bl=new THREE.Mesh(lo,hide);ballMesh.add(b,lc);BLO.geo=lo;bl.visible=false;bl.userData.lo=true;bl.castShadow=false;ballMesh.add(bl);BLO.hi=b;BLO.lc=lc;BLO.lo=bl;
+   const bs=new THREE.Mesh(lo,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));bs.castShadow=true;bs.userData.lo=true;bs.renderOrder=-5;ballMesh.add(bs)}
 const ball={state:'none',x:0,y:0,z:0,vx:0,vy:0,vz:0,carrier:null,spin:0,t:0,from:null};
 
 // ---------- VR panel (messages / pause / final)
@@ -11597,13 +11570,13 @@ const CASK=['ctop','cbot','cshoe','csock','hat','chain'];
 COS.jfit=[{id:'jf_loose',n:'Loose',kind:'loose',price:0},{id:'jf_tuck',n:'Tucked in',kind:'tuck',price:300},{id:'jf_crop',n:'Crop',kind:'crop',price:700,lvl:3}];
 COS.jslv=[{id:'js_std',n:'Standard',kind:'std',price:0},{id:'js_roll',n:'Rolled up',kind:'roll',price:250},{id:'js_cut',n:'Cut off',kind:'cut',price:500,lvl:2}];
 // football designs (Ball Room): base = the leather, str = the two stripes, pat = painted pattern, glow = what lights up at night
-COS.ball=[{id:'b_classic',n:'Classic leather',base:'#5c2b14',price:0},
+COS.ball=[{id:'b_classic',n:'Classic leather',base:'#84421f',price:0},
   {id:'b_mid',sw:'#4a4444',n:'Midnight',base:'#1c1a1a',str:'#f2f2f2',lace:'#f2f2f2',ink:'#8a8a8a',price:400},
-  {id:'b_team',sw:'team',n:'Team stripes',base:'#5c2b14',str:'team',price:450},
+  {id:'b_team',sw:'team',n:'Team stripes',base:'#84421f',str:'team',price:450},
   {id:'b_vint',n:'Vintage tan',base:'#b98d57',str:'#5a2f14',lace:'#efe4cf',ink:'#3a1c0a',rough:0.7,price:500},
   {id:'b_snow',n:'Snow white',base:'#ecebe6',str:'#151515',lace:'#151515',ink:'#2a2a2a',price:600},
-  {id:'b_tips',sw:'#f2f2f2',n:'Painted tips',base:'#5c2b14',pat:2,acc:'#f2f2f2',price:650},
-  {id:'b_two',sw:'team',n:'Two-tone',base:'#5c2b14',pat:1,acc:'team',str:'#f2f2f2',price:750},
+  {id:'b_tips',sw:'#f2f2f2',n:'Painted tips',base:'#84421f',pat:2,acc:'#f2f2f2',price:650},
+  {id:'b_two',sw:'team',n:'Two-tone',base:'#84421f',pat:1,acc:'team',str:'#f2f2f2',price:750},
   {id:'b_camo',n:'Camo',base:'#4b5320',pat:3,acc:'#2b2f1d',acc2:'#8a845e',str:'#d8d2b0',lace:'#d8d2b0',ink:'#1c1f12',price:900,lvl:4},
   {id:'b_carbon',sw:'#e0303a',n:'Carbon',base:'#2c2f35',pat:4,acc:'#121316',str:'#e0303a',lace:'#e8e8e8',ink:'#8a8f98',rough:0.38,price:1200,lvl:6},
   {id:'b_frost',n:'Frosted',base:'#d9ecf7',pat:5,str:'#6cc4ff',lace:'#ffffff',ink:'#4a7ea8',rough:0.34,price:1500,lvl:8},
@@ -11618,9 +11591,9 @@ COS.cfx=[{id:'fx_none',n:'None',kind:'',price:0},{id:'fx_conf',n:'Confetti pop',
   {id:'fx_spark',n:'Sparks',kind:'spark',c:'#ffb15a',price:800},{id:'fx_ring',n:'Shockwave',kind:'ring',c:'#4fc3ff',price:1100,lvl:5},{id:'fx_frost',n:'Frost burst',kind:'frost',c:'#bfe9ff',price:1300,lvl:7},
   {id:'fx_flame',n:'Fire ring',kind:'flame',c:'#ff6a1a',price:1800,lvl:10},{id:'fx_bolt',n:'Lightning',kind:'bolt',c:'#cfe3ff',price:2400,lvl:14}];
 function ballSkinTick(force){if(!BSK.hide)return;const it=eqC('ball'),k=it.id+'|'+S.homeColor;if(!force&&k===BSK.key)return;BSK.key=k;
-  const tc=v=>v==='team'?S.homeColor:v,U=BSK.u,H=BSK.hide;H.color.set(tc(it.base||'#5c2b14'));U.bPat.value=it.pat||0;U.bAcc.value.set(tc(it.acc||'#000000'));U.bAcc2.value.set(it.acc2||'#000000');
-  if(it.str)U.bStr.value.set(tc(it.str));else U.bStr.value.setRGB(0.8,0.77,0.7);U.bGlow.value.set(it.glow||'#000000');if(it.ink)U.bInk.value.set(it.ink);else U.bInk.value.setRGB(0.035,0.018,0.01);
-  H.metalness=it.metal||0;H.roughness=it.rough??0.56;BSK.r0=H.roughness;BSK.c0=H.color.clone();BWET.lw=1;H.bumpScale=it.metal?0.2:0.9;BSK.lace.color.set(it.lace||'#958c7a');BSK.lace.emissive.set(it.pat===6?it.glow:'#000000');BSK.lace.emissiveIntensity=0.45}
+  const tc=v=>v==='team'?S.homeColor:v,U=BSK.u,H=BSK.hide;H.color.set(tc(it.base||'#84421f'));U.bPat.value=it.pat||0;U.bAcc.value.set(tc(it.acc||'#000000'));U.bAcc2.value.set(it.acc2||'#000000');
+  if(it.str)U.bStr.value.set(tc(it.str));else U.bStr.value.set('#fbf6ea');U.bGlow.value.set(it.glow||'#000000');if(it.ink)U.bInk.value.set(it.ink);else U.bInk.value.setRGB(0.035,0.018,0.01);
+  H.metalness=it.metal||0;H.roughness=it.rough??0.56;BSK.r0=H.roughness;BSK.c0=H.color.clone();BWET.lw=1;BSK.lace.color.set(it.lace||'#fbf6ea');BSK.lace.emissive.set(it.pat===6?it.glow:'#000000');BSK.lace.emissiveIntensity=0.45}
 // new drip, sold only in the Plaza
 for(const[k,list]of Object.entries({
   glove:[{id:'g_royal',n:'Royal tips',c:'#f4f4f4',acc:'#7a3dff',pat:'tip',price:650},{id:'g_ember',n:'Ember fade',c:'#141414',acc:'#ff5a1e',pat:'fade',price:1200,lvl:5},{id:'g_neon_tip',n:'Neon tips',c:'#141414',acc:'#39ff88',pat:'tip',price:700},{id:'g_ice_skel',n:'Ice skeleton',c:'#e8f4ff',acc:'#4fc3ff',pat:'skel',price:900,lvl:6},
@@ -11769,7 +11742,7 @@ function shopSeen(id){PROF.shopSeen=PROF.shopSeen||[];if(!PROF.shopSeen.includes
 function shopPick(k,it,quiet){const was=shopS.sel;shopS.sel=[k,it];shopS.msg='';if(!was||was[0]!==k){shopS.yaw=0;shopS.yv=0}shopS.idle=9;if(!quiet){uiSnd('select');shopSeen(it.id)}shopFresh()}
 function shopGo(k){if(!SHOPN[k])k='glove';shopS.cat=k;shopS.grp=SHOPG.find(g=>g[2].includes(k))[0];shopS.scroll=0;const L=shopList(),c=k==='feat'?L[0]:L.find(e=>shopSt(...e).on)||L[0]||[k,shopItems(k)[0]];shopS.sel=null;shopPick(c[0],c[1],true)}
 function shopEnter(k){if(!shopS.open){shopS.open=true;unlockFree();if(PROF.shopLv==null)PROF.shopLv=myLvl()}shopGo(k||shopS.want||shopS.cat||'glove');shopS.want=null}
-function shopLeave(){if(!shopS.open)return;shopS.open=false;PROF.shopLv=myLvl();profSave();shopS.idleOut=20;if(shopS.quad)shopS.quad.visible=false}
+function shopLeave(){if(!shopS.open)return;shopS.open=false;PROF.shopLv=myLvl();profSave();shopS.idleOut=20;if(shopS.quad)shopS.quad.visible=false;if(shopS.hm)shopS.hm.visible=false}
 
 // ---- the little studio everything is photographed in: three lights, a backdrop in the rarity's colour
 const shopC=new THREE.Color(),shopV=new THREE.Vector3();
@@ -11808,7 +11781,7 @@ function shopThing(k,it){const g=new THREE.Group(),q=QUEST?0.41:0.6,eq=shopEq(k,
   else if(k==='cfx'){const m=shopMann(shopWith(PROF.equip,()=>applyProf(shopBase(),true)),q);shopPose(m.userData,1);m.rotation.y=Math.PI+0.3;g.add(m);f=[0,1.15,2.9,0,0.05]}
   else{const o=shopKit(k==='kit'?it.c:null,()=>shopWith(eq,()=>applyProf(shopBase(),true)));if(['visor','head','eyeb','mouth'].includes(k)){o.noHelm=true}const m=shopMann(CASK.includes(k)?street(o,true):o,['visor','head','eyeb','mouth'].includes(k)?Math.max(q,0.55):q);shopPose(m.userData);const F=SHOPF[k]||[0.95,2.1,0.3,0];m.rotation.y=Math.PI+F[2];g.add(m);f=[F[3],F[0],F[1],0,0]}
   return{g,f}}
-function shopBall(){const g=new THREE.Group(),c=shopV;for(const o of ballMesh.children)if(o.isMesh&&!o.userData.lo){const m=new THREE.Mesh(o.geometry,o.material);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);g.add(m);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();o.geometry.boundingBox.getCenter(c);m.position.sub(c)}return g}
+function shopBall(){const g=new THREE.Group(),c=shopV;for(const o of ballMesh.children)if(o.isMesh&&!o.userData.lo){const m=new THREE.Mesh(o.geometry,o.material);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);g.add(m);m.position.sub(c.set(0,BYC,0))}return g}
 // draws with another football design (or team colour) for a moment, then puts yours back
 function shopSkin(id,fn){const e=PROF.equip,b=e.ball,pv=COSPV;if(!id||(b===id&&!S.cosOff)){fn();return}COSPV=true;e.ball=id;ballSkinTick(true);try{fn()}finally{e.ball=b;if(b===undefined)delete e.ball;COSPV=pv;ballSkinTick(true)}}
 // a ribbon in the trail's own moving colours, streaming away to the left
@@ -11859,14 +11832,21 @@ function shopTarget(w,h){const r=new THREE.WebGLRenderTarget(w,h,{samples:4});r.
 function shopShoot(rt){const xr=renderer.xr.enabled,sa=renderer.shadowMap.autoUpdate,cur=renderer.getRenderTarget();renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;try{renderer.setRenderTarget(rt);renderer.clear();renderer.render(shopS.sc,shopS.cam)}finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa}}
 // shaders for something new are built in the background; the callback runs when it can be drawn without a hitch
 function shopWarm(done){let d=false;const go=()=>{if(!d){d=true;done()}},xr=renderer.xr.enabled,cur=renderer.getRenderTarget();try{renderer.xr.enabled=false;renderer.setRenderTarget(shopS.tRT);renderer.compileAsync(shopS.sc,shopS.cam).then(go,go)}catch(e){go()}finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr}setTimeout(go,1500)}
+// ---- ready-made pictures: one sheet per category, drawn ahead of time by tools/shop-pictures.cjs. Building a player for every picture while the shop was open is what made it stutter.
+// An item that isn't on a sheet yet is still drawn live, below
+const SHOPA=/*SHOPA*/{"ctop":["0353db44","ct_tee ct_plain ct_boxy ct_wash ct_star ct_jers ct_rugby ct_zip ct_puff ct_vars ct_tank ct_clean ct_stripe ct_long ct_split ct_hood ct_tie ct_bolt ct_flame ct_drip"],"cbot":["84044dd1","cb_short cb_jort cb_cargo cb_mesh cb_jean cb_cpant cb_camoc cb_stripe cb_camo cb_jog cb_track"],"cshoe":["62ca4c81","cs_low cs_slide cs_sandal cs_clog cs_gum cs_skate cs_hi cs_run cs_glow cs_gold"],"csock":["c3f77b67","ck_crew ck_ankle ck_long ck_none"],"hat":["8ea9685a","ha_none ha_cap ha_back ha_cap2 ha_truck ha_bean ha_bucket"],"chain":["c65bdbec","cn_none cn_silver cn_gold cn_tennis cn_ball cn_ice cn_thick"],"glove":["8f58359a","g_white g_black g_team g_red g_volt g_gold g_skel g_skel_t g_two g_tip g_ice g_knuck g_camo g_fade g_royal g_ember g_neon_tip g_ice_skel g_lava g_gold_fade"],"sleeve":["899f99b2","a_none a_black a_white a_team a_grad a_stripe a_carbon a_full_grad a_full_str a_full a_full_w a_full_t a_red a_neon_str a_full_carb"],"tape":["59bcb47c","t_none t_white t_black t_team t_gold"],"band":["b7bdbf5b","wb_none wb_w wb_b wb_t wb_wb wb_bb wb_tb wb_bic"],"elbow":["00c375ba","el_none el_b el_w el_t"],"wc":["e902d1db","wc_none wc_b wc_w wc_t"],"tat":["13ba706a","k_none k_band k_tribal k_stars k_script k_sleeve"],"shoe":["096b080e","s_white s_black s_cyan s_red s_hi_b s_hi_w s_hi_t s_lace_t s_spk_g s_spk_c s_volt s_gold s_sunset s_neon s_ice2 s_hi_gold"],"cmodel":["a9635909","cm_classic cm_mid cm_speed cm_high cm_line cm_knit"],"legs":["447cf1f1","l_tights l_bare l_sleeve_w l_sleeve_b l_sleeve_t l_socks_w l_tights_w"],"hvis":["dc07c61e","hv_none hv_clear hv_smoke hv_irid hv_gold hv_ice hv_red hv_sun"],"mask":["589c6516","fm_auto fm_black fm_white fm_chrome fm_gold fm_team fm_cage_b fm_cage_w fm_cage_t"],"hdec":["fe165498","hd_none hd_w hd_b hd_g hd_ww hd_stars hd_gstars hd_both"],"visor":["87c0950d","v_none v_team v_purple v_ice v_crimson v_emerald v_smoke v_gold v_champ v_neon v_sunset"],"head":["ee0bc07d","h_none h_band_w h_band_b h_band_t h_halo_b h_halo_w h_halo_t h_scrum_b h_scrum_r h_scrum_t h_scrum_g"],"eyeb":["096b2728","eb_none eb_classic eb_sticker eb_num eb_team"],"mouth":["9de139b7","m_none m_white m_black m_team m_clear m_gold"],"neck":["d5d377ee","nr_none nr_b nr_w nr_t"],"kit":["58b89fdd","kit_1f4fbf kit_0b6b3a kit_6a1fa8 kit_c2410c kit_111827 kit_9f1239"],"jfit":["ebbdd789","jf_loose jf_tuck jf_crop"],"jslv":["2d721992","js_std js_roll js_cut"],"back":["84b0664a","bp_none bp_black bp_white bp_team bp_bolt bp_bolt_b bp_carbon bp_hex bp_split bp_fade bp_chrome bp_gold bp_ice bp_neon"],"towel":["aeaa23e6","tw_none tw_white tw_black tw_team tw_red tw_str tw_edge tw_check tw_fade tw_camo tw_two tw_two_t tw_sun tw_gold_e tw_neon"],"ball":["67edc5cb","b_classic b_mid b_team b_vint b_snow b_tips b_two b_camo b_carbon b_frost b_glow b_galaxy b_chrome b_lava ev_snow ev_big ev_fast ev_hand st_3 st_7"],"trail":["32510b2f","tr_classic tr_team tr_fire tr_ice tr_neon tr_plasma tr_comet tr_chain tr_magma tr_gold tr_rainbow"],"cfx":["0f8ca8b5","fx_conf fx_smoke fx_spark fx_ring fx_frost fx_flame fx_bolt"]}/*END*/,SHOPAC=6,SHOPAP=192;
+function shopSheet(k,it){const A=SHOPA[k];if(!A)return;const i=(A.L||(A.L=A[1].split(' '))).indexOf(it.id);if(i<0)return;const key='a|'+shopKey(k,it);let c=shopS.map.get(key);if(c){shopS.map.delete(key);shopS.map.set(key,c);return c}
+  if(A.im){c=document.createElement('canvas');c.width=c.height=SHOPAP;c.getContext('2d').drawImage(A.im,i%SHOPAC*SHOPAP,(i/SHOPAC|0)*SHOPAP,SHOPAP,SHOPAP,0,0,SHOPAP,SHOPAP);return shopKeep(key,c)}
+  if(!A.rq){A.rq=1;fetch(`assets/shop-${k}.${A[0]}.webp`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b)).then(im=>{A.im=im}).catch(()=>{delete SHOPA[k]}).then(()=>{if(xrOn){shopVmSoon();return}for(const e of document.querySelectorAll('canvas[data-sp^="'+k+':"]:not(.in)'))if(e.clientWidth)shopAsk(e)})}
+  return null}
 // ---- small pictures: asked for by the screens, made one at a time
 const shopTK=(k,it)=>shopKey(k,it)+'|'+(k==='kit'?'':S.homeColor)+(shopTint(k,it)?shopCol(k)||'':'')+(['trail','ball','cfx'].includes(k)?'':PROF.look.skin+(['visor','head','eyeb','mouth',...CASK].includes(k)?PROF.look.hstyle+PROF.look.hair+PROF.look.beard:''));
-function shopPic(k,it){const key=shopTK(k,it),c=shopS.map.get(key);if(c){shopS.map.delete(key);shopS.map.set(key,c);return c}if(k==='nfont'||shopNone(it)&&k==='cfx')return shopKeep(key,shopPic2D(k,it));if(!shopS.q.some(e=>e.key===key))shopS.q.push({key,k,it});return null}
+function shopPic(k,it){const a=shopSheet(k,it);if(a!==undefined)return a;const key=shopTK(k,it),c=shopS.map.get(key);if(c){shopS.map.delete(key);shopS.map.set(key,c);return c}if(k==='nfont'||shopNone(it)&&k==='cfx')return shopKeep(key,shopPic2D(k,it));if(!shopS.q.some(e=>e.key===key))shopS.q.push({key,k,it});return null}
 function shopKeep(key,c){shopS.map.set(key,c);while(shopS.map.size>shopS.cap)shopS.map.delete(shopS.map.keys().next().value);return c}
 function shopPic2D(k,it){const n=shopS.px,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),q=new THREE.Color(SHOPR[shopRar(it)][1]),g=x.createRadialGradient(n/2,n*0.42,4,n/2,n/2,n*0.75),f=(a,b)=>`rgb(${(a+q.r*b)*255|0},${(a+q.g*b)*255|0},${(a+q.b*b)*255|0})`;g.addColorStop(0,f(0.13,0.45));g.addColorStop(1,f(0.03,0.08));x.fillStyle=g;x.fillRect(0,0,n,n);
   if(k==='nfont')nameDraw(x,PROF.name||'Rookie',n/2,n/2,n*0.24,it.id,n*0.86);else{x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=n*0.045;x.beginPath();x.arc(n/2,n/2,n*0.2,0,7);x.moveTo(n*0.36,n*0.64);x.lineTo(n*0.64,n*0.36);x.stroke()}return c}
 function shopMake(){// one step at a time: build it, wait for its shaders, photograph it, wait for the pixels
-  const J=shopS.job;if(!J){if(shopS.gap>0||!shopS.q.length)return;const e=shopS.q.shift();shopS.gap=QUEST?4:1;shopStudio();if(!shopS.tRT)shopS.tRT=shopTarget(shopS.px,shopS.px);const j=shopS.job={...e,ok:false};try{j.o=shopThing(e.k,e.it)}catch(er){console.warn('shop picture',e.key,er);shopKeep(e.key,shopPic2D('',e.it));shopS.job=null;return}
+  const J=shopS.job;if(!J){if(shopS.gap>0||!shopS.q.length)return;const e=shopS.q.shift();shopS.gap=QUEST?20:1;shopStudio();if(!shopS.tRT)shopS.tRT=shopTarget(shopS.px,shopS.px);const j=shopS.job={...e,ok:false};try{j.o=shopThing(e.k,e.it)}catch(er){console.warn('shop picture',e.key,er);shopKeep(e.key,shopPic2D('',e.it));shopS.job=null;return}
     shopS.th.add(j.o.g);shopS.pvG.visible=false;shopS.th.visible=true;shopWarm(()=>j.ok=true);shopS.th.visible=false;shopS.pvG.visible=true;return}
   if(!J.ok||J.shot)return;J.shot=true;const[x,y,h,,pt]=J.o.f,F=shopS.fp;shopS.th.visible=true;shopS.pvG.visible=false;shopBack(shopRar(J.it));shopAim(shopS.cam,x,y,h,1,pt);F.show(false);
   const draw=()=>shopShoot(shopS.tRT);if(J.k==='cfx'||J.k==='trail'){F.clear();F.show(true);F.scale(shopS.px,shopS.cam.fov);const fl=shopS.flame,n={conf:26,smoke:26,spark:14,ring:13,frost:12,flame:26,bolt:3}[J.it.kind]||24;if(J.k==='cfx')shopFx(J.it.kind);for(let i=0;i<n;i++){if(J.k==='trail')shopSpray(J.it,1/30);else shopFlame(1/30);F.tick(1/30)}shopS.flame=0;draw();F.clear();void fl}
@@ -11904,7 +11884,7 @@ function shopTick(dt){const S_=shopS;if(S_.open&&(xrOn?!(VM.open&&VM.page==='x:s
   S_.t+=dt;S_.gap--;S_.msgT=(S_.msgT||0)-dt;if(S_.msg&&S_.msgT<=0){S_.msg='';if(xrOn)shopVmSoon();else shopDom()}
   try{shopPoll();shopMake()}catch(e){console.warn('shop pictures',e);S_.job=null}
   if(!S_.open||!S_.sel)return;
-  if(xrOn){shopQuad();if(shopPvTick(dt)&&((S_.odd=!S_.odd)||!QUEST))shopPvDraw(S_.rt,S_.rt.width,S_.rt.height);S_.quad.visible=S_.pvOK||S_.quad.visible;return}
+  if(xrOn){shopQuad();if(shopPvTick(dt)&&(!QUEST||(S_.odd=((S_.odd|0)+1)%3)===1))shopPvDraw(S_.rt,S_.rt.width,S_.rt.height);S_.quad.visible=S_.pvOK||S_.quad.visible;return}
   const c=$('shCv'),dp=Math.min(QUEST?1:1.5,devicePixelRatio||1),w=Math.min(720,c.clientWidth*dp|0),h=Math.min(900,c.clientHeight*dp|0);if(w<16||h<16||!shopPvTick(dt)||S_.busy)return;
   if(!S_.rt||S_.vr||S_.rt.width!==w||S_.rt.height!==h){S_.vr=0;S_.rt?.dispose();S_.rt=shopTarget(w,h)}if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   shopPvDraw(S_.rt,w,h);S_.busy=1;shopRead(S_.rt,w,h,t=>{S_.busy=0;shopFlip(t,c);c.classList.add('in')})}
@@ -11938,8 +11918,13 @@ const shopVP={x:824,y:204,w:372,h:520},SHOPW=180,SHOPH=218;
 function shopVmSoon(){shopS.vd=Math.min(shopS.vd>0?shopS.vd:1,0.09)}
 function shopQuad(){const S_=shopS;shopStudio();if(!S_.rt||S_.vr!==1){S_.rt?.dispose();S_.rt=shopTarget(shopVP.w*(QUEST?1.15:1.4)|0,shopVP.h*(QUEST?1.15:1.4)|0);S_.vr=1;if(S_.quad)S_.quad.material.map=S_.rt.texture}
   if(!S_.quad){const w=shopVP.w/HCW*VM.W,h=shopVP.h/1100*VM.H;S_.quad=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:S_.rt.texture,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));S_.quad.renderOrder=(VM.mesh.renderOrder||0)+0.5;S_.quad.position.set(((shopVP.x+shopVP.w/2)/HCW-0.5)*VM.W,(0.5-(shopVP.y+shopVP.h/2)/1100)*VM.H,0.001);S_.quad.visible=false;VM.mesh.add(S_.quad)}}
+// the outline round whatever you point at: a thin frame of its own over the menu, so moving your hand doesn't redraw the whole page
+function shopHov(){const S_=shopS,b=S_.hov&&S_.hov!=='pv'?S_.hits.find(q=>q.id===S_.hov):null;let m=S_.hm;if(!b){if(m)m.visible=false;return}
+  if(!m){m=S_.hm=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{z:{value:new THREE.Vector2()}},vertexShader:'varying vec2 q;uniform vec2 z;void main(){q=uv*z-z*.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 q;uniform vec2 z;void main(){vec2 d=abs(q)-z*.5+16.;float e=length(max(d,0.))+min(max(d.x,d.y),0.)-14.,w=fwidth(e),o=smoothstep(w,-w,e),i=smoothstep(-5.-w,-5.+w,e);gl_FragColor=vec4(1.,.645,.05,o*(i+.1*(1.-i)));}'}));m.renderOrder=(VM.mesh.renderOrder||0)+0.6;VM.mesh.add(m)}
+  const w=b.w+4,h=b.h+4;m.material.uniforms.z.value.set(w,h);m.scale.set(w/HCW*VM.W,h/1100*VM.H,1);m.position.set(((b.x+b.w/2)/HCW-0.5)*VM.W,(0.5-(b.y+b.h/2)/1100)*VM.H,0.0015);m.visible=true}
 function shopVmDraw(){vmHomeCv();const S_=shopS,x=VM.ctxH;if(!S_.open)shopEnter();if(VM.mesh.material.map!==VM.texH){VM.mesh.material.map=VM.texH;VM.mesh.material.needsUpdate=true}{const K=msK(),w=HCW/1024*K;if(VM.mesh.scale.x!==w||VM.mesh.scale.y!==K)VM.mesh.scale.set(w,K,K)}gmSync();S_.vd=0;
-  gmBg(x,HCW,1100);const H=S_.hits=[],hv=S_.hov||'',F=(w,s,f='Barlow, Arial, sans-serif')=>`${w} ${s}px ${f}`,OS='"Lilita One", Oswald, Impact, sans-serif';
+  gmBg(x,HCW,1100);const H=S_.hits=[],hv='',F=(w,s,f='Barlow, Arial, sans-serif')=>`${w} ${s}px ${f}`,OS='"Lilita One", Oswald, Impact, sans-serif';
   const pill=(id,t,X,Y,W,h,on,dot)=>{const hi=hv===id;x.beginPath();x.roundRect(X,Y,W,h,h*0.28);x.fillStyle=on?'#fff6e3':hi?'rgba(91,152,255,.34)':'rgba(255,255,255,.07)';x.fill();if(hi&&!on){x.strokeStyle='#ffd23f';x.lineWidth=3;x.stroke()}x.textAlign='center';x.textBaseline='middle';x.fillStyle=on?'#0c0f14':'#ffe9bd';x.font=F(700,h>50?24:22);x.fillText(t,X+W/2,Y+h/2+1,W-14);if(dot){x.fillStyle='#ffb02e';x.beginPath();x.arc(X+W-12,Y+12,6,0,7);x.fill()}x.textBaseline='alphabetic';H.push({id,x:X,y:Y,w:W,h})};
   pill('back','‹ Back',44,36,128,58,false);x.textAlign='left';x.fillStyle='#fff6e3';x.font=F(800,52,OS);x.letterSpacing='3px';x.fillText('SHOP & LOCKER',196,84);x.letterSpacing='0px';
   x.textAlign='right';x.fillStyle='#ffd35a';x.font=F(700,40,OS);const ct=(PROF.coins||0).toLocaleString();x.fillText(ct,HCW-44,82);const cw=x.measureText(ct).width;shopCoin(x,HCW-44-cw-26,68,17);x.fillStyle='#a5cdd0';x.font=F(600,22);x.fillText(`Level ${myLvl()}`,HCW-44-cw-62,80);
@@ -11962,7 +11947,7 @@ function shopVmDraw(){vmHomeCv();const S_=shopS,x=VM.ctxH;if(!S_.open)shopEnter(
     if(shopTint(k,it)&&!S_.msg){const cu=shopColOf(k,it).toLowerCase(),n=SHOPCOL.length/2,g=7,w=(V.w-g*(n-1))/n;SHOPCOL.forEach((c,i)=>{const X=V.x+(i%n)*(w+g),Y=V.y+V.h+98+(i/n|0)*(w-2),on=c===cu,hi=hv==='k:'+c;x.beginPath();x.roundRect(X+2,Y+2,w-4,w-8,9);x.fillStyle=c;x.fill();x.lineWidth=on?5:hi?4:1.5;x.strokeStyle=on?'#fff6e3':hi?'#ffd23f':'rgba(255,255,255,.35)';x.stroke();if(on){x.fillStyle=streetLum(c)>0.42?'#15171c':'#fff';x.beginPath();x.arc(X+w/2,Y+w/2-2,5,0,7);x.fill()}H.push({id:'k:'+c,x:X,y:Y,w,h:w-4})})}
     if(k!=='ball'&&k!=='trail')pill('wide',S_.wide?'Close up':'Whole player',V.x,902,176,48,false);x.textAlign='right';x.font=F(700,24);if(s.free&&it.price){x.fillStyle='#93bcc2';const t=it.price.toLocaleString();x.fillText(t,V.x+V.w-62,934);const w=x.measureText(t).width;x.fillRect(V.x+V.w-62-w,925,w,2);x.fillStyle='#58c98a';x.fillText('Free',V.x+V.w,934)}else{x.fillStyle=s.own?'#58c98a':s.lock?'#b4d6d6':'#ffd35a';x.fillText(shopTag(k,it),V.x+V.w,934)}
     const hi=hv==='buy',c={on:'#1c5468',own:'#ff683a',buy:'#ffb92e',lock:'#1c5468',short:'#1c5468'}[s.st];x.beginPath();x.roundRect(V.x,964,V.w,92,18);x.fillStyle=c;x.fill();if(hi){x.strokeStyle='#fff';x.lineWidth=5;x.stroke()}x.textAlign='center';x.fillStyle=s.st==='buy'?'#17110a':s.st==='own'?'#fff':'#c3c8d0';x.font=F(800,34,OS);x.fillText(shopBtn(k,it).toUpperCase(),V.x+V.w/2,1022,V.w-24);H.push({id:'buy',x:V.x,y:964,w:V.w,h:92})}
-  VM.texH.needsUpdate=true}
+  shopHov();VM.texH.needsUpdate=true}
 function shopCoin(x,cx,cy,r){x.fillStyle='#f0a400';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#ffd35a';x.beginPath();x.arc(cx,cy,r*0.74,0,7);x.fill()}
 function shopLock(x,cx,cy,r){x.strokeStyle='#e8ebef';x.lineWidth=r*0.28;x.beginPath();x.arc(cx,cy-r*0.35,r*0.5,Math.PI,0);x.stroke();x.fillStyle='#e8ebef';x.beginPath();x.roundRect(cx-r*0.8,cy-r*0.3,r*1.6,r*1.2,r*0.2);x.fill()}
 function shopVmDo(h){const id=h.id;if(id==='back'){vmBack();return}if(id==='buy'){shopAct();return}if(id==='wide'){shopS.wide=!shopS.wide;uiSnd('toggle')}else if(id==='pv')return;else if(id[1]===':'){const a=id.slice(2);if(id[0]==='g'){uiSnd('click');shopGo(SHOPG.find(g=>g[0]===a)[2][0])}else if(id[0]==='c'){uiSnd('click');shopGo(a)}else if(id[0]==='f'){uiSnd('toggle');shopS.filt=a;shopS.scroll=0}else if(id[0]==='i'){shopPick(h.k,h.it)}else if(id[0]==='k')shopSetCol(a)}shopVmSoon()}
@@ -11976,7 +11961,7 @@ function shopVmTick(dt,R_,L_){const S_=shopS;if(!S_.open||VM.mesh.material.map!=
     else if(S_.dr&&S_.dr.s===s_&&!trig)S_.dr=null}
   if(!dot)VM.dot.visible=false;if((R_?.pr.a||L_?.pr.a)&&hov){const b=S_.hits.find(q=>q.id===hov);if(b){buzz('dom',0.35,28);shopVmDo(b);if(!VM.open||VM.page!=='x:shop')return}}
   if(sy){const o=S_.scroll||0;S_.scroll=clamp(o+sy*dt*900,0,S_.smax||0);if(S_.scroll!==o)shopVmSoon()}if(sx&&Math.abs(sx)>Math.abs(sy)){S_.yaw+=sx*dt*2.6;S_.idle=0}
-  if(hov!==(S_.hov||'')){S_.hov=hov;if(hov&&hov!=='pv')buzz('dom',0.1,12);shopVmDraw()}else if(S_.vd>0&&(S_.vd-=dt)<=0)shopVmDraw()}
+  if(hov!==(S_.hov||'')){S_.hov=hov;if(hov&&hov!=='pv')buzz('dom',0.1,12);shopHov()}else if(S_.vd>0&&(S_.vd-=dt)<=0)shopVmDraw()}
 if(!document.querySelector('#hub [data-go="shop"]')){const b=document.createElement('button');b.className='hb-nb';b.dataset.go='shop';b.textContent='Shop';document.querySelector('#hub .hb-nav')?.prepend(b)}
 function addCoins(c=0,t=0,why=''){let x=0;if(!COINS&&c){x=c;giveXP(c);c=0}PROF.coins+=c;if(c>0)setTimeout(()=>sxCoins(c),400);PROF.toks+=t;profSave();hbRefresh();
   const parts=[c?`+${c} coins`:'',x?`+${x} XP`:'',t?`+${t} token${t>1?'s':''}`:''].filter(Boolean);if(parts.length)hbToast(`${why?why+' · ':''}${parts.join(' · ')}`)}
@@ -12505,7 +12490,7 @@ function buildBallFx(){if(BFX.ol){if(BFX.g&&BFX.g.parent!==scene)scene.add(BFX.g
       vol+=ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx)}}
   // drawn just before the ball itself and without writing depth, so the ball always paints over it and only the rim around its silhouette shows (whatever the model's winding)
   const m=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,depthWrite:false});
-  for(const o of[...ballMesh.children])if(o.isMesh&&!o.userData.lo){o.renderOrder=6;if(BLO.lo)BLO.lo.renderOrder=6;const h=new THREE.Mesh(BLO.geo||o.geometry,m);h.renderOrder=5;h.position.copy(o.position).sub(c);h.quaternion.copy(o.quaternion);h.scale.copy(o.scale);h.castShadow=false;h.raycast=()=>{};wrap.add(h)}
+  if(BLO.lc)BLO.lc.renderOrder=6;for(const o of[...ballMesh.children])if(o.isMesh&&!o.userData.lo&&o!==BLO.lc){o.renderOrder=6;if(BLO.lo)BLO.lo.renderOrder=6;const h=new THREE.Mesh(BLO.geo||o.geometry,m);h.renderOrder=5;h.position.copy(o.position).sub(c);h.quaternion.copy(o.quaternion);h.scale.copy(o.scale);h.castShadow=false;h.raycast=()=>{};wrap.add(h)}
   ballMesh.add(wrap);BFX.ol=wrap;
   // (a thin black edge used to sit outside the white rim; the ball now has a white outline only)
   const mb=new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide,depthWrite:false}),wb=new THREE.Group();wb.position.copy(c);
@@ -12656,7 +12641,7 @@ function catchFxTick(dt){if(!CFX.length)return;camera.getWorldPosition(_bfv);for
 function oppHasBall(){if(G.mode!=='match'||!ball.carrier||(ball.state!=='carried'&&ball.state!=='held'&&ball.state!=='snap'))return false;
   const c=ball.carrier,offT=G.poss,team=c===QB||O.includes(c)?offT:D.includes(c)?(offT==='home'?'away':'home'):null;if(!team)return false;
   let mine='home';try{if(NET.match&&NET.client)mine=(MATCH.teams[mpMe()]||'red')==='blue'?'away':'home'}catch(e){}return team!==mine}
-function ballFxTick(dt){ballSkinTick();if(BLO.lo){camera.getWorldPosition(_twC);const far=ballMesh.getWorldPosition(_twP).distanceTo(_twC)>(xrOn?4.5:7);if(far!==BLO.lo.visible){BLO.lo.visible=far;BLO.hi.visible=!far}}readHintTick();trailTick(dt);catchFxTick(dt);cpxTick(dt);if(!BFX.ol)return;
+function ballFxTick(dt){ballSkinTick();if(BLO.lo){camera.getWorldPosition(_twC);const far=ballMesh.getWorldPosition(_twP).distanceTo(_twC)>(xrOn?9:14);if(far!==BLO.lo.visible){BLO.lo.visible=far;BLO.hi.visible=BLO.lc.visible=!far}}readHintTick();trailTick(dt);catchFxTick(dt);cpxTick(dt);if(!BFX.ol)return;
   // outline: roughly constant on screen at any distance, off when the ball is right in front of your face
   camera.getWorldPosition(_bfv);const d=_bfv.distanceTo(ballMesh.position),k=clamp(0.03+d*0.0042,0.03,0.32);
   BFX.ol.scale.setScalar(1+k);BFX.ol.visible=S.outline!==false&&d>0.9&&!oppHasBall();if(BFX.ol2){BFX.ol2.scale.setScalar(1+k*1.55);BFX.ol2.visible=BFX.ol.visible}
