@@ -15,7 +15,7 @@ Build **g408** on GitHub Pages (`main`).
 | Soft cartoon art style, bigger heads, new faces with bigger eyes | Checked in pictures and in play |
 | Seven body types mixed across both teams | Checked front, side and in line-up |
 | Jukes, cuts, running and backpedal with planted feet | Measured: feet slide about 2 cm a step, was about 50 to 80 |
-| Falls and getting up | Fixed: players no longer run while tipped over, or bend down through the turf |
+| Falls and getting up | Fixed: players no longer run while tipped over, sink into the turf, hover while getting up, or kick their legs up when they rise off their back. Sprinting feet stay within about 9 cm of the turf |
 | Online: ball and player movement, tagging | Simulated: 209 of 209 tagger and runner pairs work, no ball or player jumps on a stuttering connection |
 | Flag pulls | The room maker now has the same reach as everyone else |
 | Spoken voices | Removed (owner's request). Whistles, hits, crowd and grunts stay |

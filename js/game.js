@@ -6450,7 +6450,7 @@ function rgLim(k,L){switch(k){case'kneeL':case'kneeR':return[-2.3,-0.03];case'el
 // after the pose is applied: keep hands, elbows, knees and feet on top of the turf by nudging the joint that lifts them
 const _rgV=new THREE.Vector3();
 function rgGround(p){const u=p.mesh.userData,R=p.rg;if(!R)return;p.mesh.updateMatrixWorld(true);
-  const pts=[['elL',0,-0.29,0,'shL'],['elR',0,-0.29,0,'shR'],['shL',0,-0.3,0,'shL'],['shR',0,-0.3,0,'shR'],['kneeL',0,-0.46,0,'hipLx'],['kneeR',0,-0.46,0,'hipRx'],['kneeL',0,0,0,'hipLx'],['kneeR',0,0,0,'hipRx']];
+  const pts=[['elL',0,-0.29,0,'shLz'],['elR',0,-0.29,0,'shRz'],['shL',0,-0.3,0,'shLz'],['shR',0,-0.3,0,'shRz'],['elL',0,-0.29,0,'shL'],['elR',0,-0.29,0,'shR'],['shL',0,-0.3,0,'shL'],['shR',0,-0.3,0,'shR'],['kneeL',0,-0.46,0,'hipLx'],['kneeR',0,-0.46,0,'hipRx'],['kneeL',0,0,0,'hipLx'],['kneeR',0,0,0,'hipRx']];
   for(let it=0;it<3;it++)for(const[b,x,y,z,j]of pts){const bone=u[b];if(!bone)continue;_rgV.set(x,y,z);bone.localToWorld(_rgV);const pen=0.035-_rgV.y;if(pen<=0)continue;
     // which way lifts it? try a small turn of the joint and keep the better direction
     const B=RG_B[j],o=bone===u[B[0]]?bone:u[B[0]],v0=o.rotation[B[1]];o.rotation[B[1]]=v0+0.08;o.updateMatrixWorld(true);_rgV.set(x,y,z);bone.localToWorld(_rgV);const up=0.035-_rgV.y<pen;
@@ -6462,11 +6462,11 @@ function gsProbes(geo){if(geo.userData.gsp)return geo.userData.gsp;const P=geo.a
   for(let i=0;i<P.count;i++){const b=SI?SI.getX(i):0,x=P.getX(i),y=P.getY(i),z=P.getZ(i);let a=best.get(b);if(!a){a=GSD.map(()=>[-1e9,-1]);best.set(b,a)}
     for(let k=0;k<GSD.length;k++){const D=GSD[k],v=x*D[0]+y*D[1]+z*D[2];if(v>a[k][0]){a[k][0]=v;a[k][1]=i}}}
   const all=new Set(),byB=new Map();for(const[b,a]of best){const s_=new Set();for(const[,i]of a)if(i>=0){all.add(i);s_.add(i)}byB.set(b,[...s_])}return geo.userData.gsp={all:[...all],byB}}
-function gndSnap(p,dt,dn){const g=p.mesh,u=g.userData;let sm=null;if(u.lod)sm=u.lod.lv===2?u.lod.lo:u.lod.lv===1&&u.lod.mid?u.lod.mid:u.lod.hi;if(!sm)g.traverse(o=>{if(!sm&&o.isSkinnedMesh)sm=o});if(!sm)return;
+function gndSnap(p,dt,dn){const g=p.mesh,u=g.userData;if(p.gu||Math.abs(u.root.rotation.x)>0.3)dn=true;/* getting up he is on his hands and knees: the whole body counts, not only the feet */let sm=null;if(u.lod)sm=u.lod.lv===2?u.lod.lo:u.lod.lv===1&&u.lod.mid?u.lod.mid:u.lod.hi;if(!sm)g.traverse(o=>{if(!sm&&o.isSkinnedMesh)sm=o});if(!sm)return;
   u.gsN=(u.gsN||0)+1;if(!dn&&u.gsOk&&u.gsN%3){u.root.position.y+=u.gsOff||0;return}/* standing players: every third frame, near or far (a frozen old offset is what made far players float) */
   g.updateMatrixWorld(true);const G_=gsProbes(sm.geometry);let ids=G_.all;
   if(!dn){if(!u.gsLeg||u.gsLeg.sm!==sm){const B=sm.skeleton.bones,l=[...(G_.byB.get(B.indexOf(u.footL||u.kneeL))||[]),...(G_.byB.get(B.indexOf(u.footR||u.kneeR))||[])];u.gsLeg={sm,l}}if(u.gsLeg.l.length)ids=u.gsLeg.l}/* on your feet the lowest point is always on the lower legs */let mn=1e9;for(const i of ids){sm.getVertexPosition(i,_gsV);_gsV.applyMatrix4(sm.matrixWorld);if(_gsV.y<mn)mn=_gsV.y}
-  if(mn>1e8){u.root.position.y+=u.gsOff||0;return}const need=(g.position.y-mn)/(g.scale.y||1),k=Math.min(1,dt*(dn?14:20));
+  if(mn>1e8){u.root.position.y+=u.gsOff||0;return}const need=(g.position.y-mn)/(g.scale.y||1),k=Math.min(1,dt*(dn?(p.gu?44:need>(u.gsOff||0)?34:20):20));
   u.gsOff=u.gsOk?(u.gsOff||0)+(need-(u.gsOff||0))*k:need;u.gsOk=1;u.root.position.y+=u.gsOff}
 /* gait: one stride cycle covers more ground the faster you go, so cadence rises with speed but not linearly; stopping finishes the step instead of freezing mid-stride */
 function gaitAdv(u,s,dt){const L=clamp(0.95+0.36*s,1.25,4.4),mov=s>((u.gw||0)>0.05?0.25:0.45);
@@ -6518,7 +6518,7 @@ function anmEnter(u,S,so,g){const A=ANM,yr=u.root.position.y;S.y=yr;S.on=1;S.mv=
 /* setting off, or coming out of a cut: whichever foot is behind (or already in the air) goes first */
 function anmStart(u,S,vx,vz){const F=S.F,D=u.sd||0.5;let k;for(let i=0;i<2;i++){const f=F[i];if(f.sw&&!f.fz){if(f.q>0.55)anmDrop(f,0);else if(F[1-i].sw&&!F[1-i].fz&&f.q>F[1-i].q){anmLift(f);f.fz=2}else anmLift(f)}}const a=F[0].sw&&!F[0].fz,b=F[1].sw&&!F[1].fz;if(a!==b)k=a?0:1;else k=(F[0].x-F[1].x)*vx+(F[0].z-F[1].z)*vz<0?0:1;const t=D+(1-D)*0.02;u.ph=6.2832*(t-D/2+(k?0:0.5));F[0].t=F[1].t=0;F[0].ld=F[1].ld=0}
 /* how a foot rides through the air: h = how high the ball of the foot comes up, pk = how far the toes drop behind */
-function anmSwing(f,tx,tz,tw,h,pk,ln){const q=f.q,sq=Math.sin(Math.PI*q*q),e=anmS(q)-(ln||0)*sq*sq;if(f.tx>1e8){f.tx=tx;f.tz=tz}else{/* the spot he's stepping to can still move early in the step, hardly at all just before it lands */const X=tx-f.tx,Z=tz-f.tz,l=Math.hypot(X,Z),m=ANM.dt*(q<0.45?25:7*(1-q)+0.2),j=l>m?m/l:1;f.tx+=X*j;f.tz+=Z*j;tx=f.tx;tz=f.tz}const d=angD(tw,f.lw);f.x=f.lx+(tx-f.lx)*e;f.z=f.lz+(tz-f.lz)*e;f.yw=f.lw+d*e;const s=Math.pow(Math.sin(Math.PI*Math.pow(q,0.82)),h<0.14?0.62:1);f.y=ANM.gy+Math.max(0,(f.ly-ANM.gy)*(1-q)*(1-q)+h*s*ANM.ky);f.f=q<0.2?lerp(f.lf,Math.max(pk,f.lf*0.8),q*5):Math.max(pk,f.lf*0.8)*(1-anmS((q-0.2)/0.62))}
+function anmSwing(f,tx,tz,tw,h,pk,ln){const q=f.q,sq=Math.sin(Math.PI*q*q),e=anmS(q)-(ln||0)*sq*sq;if(f.tx>1e8){f.tx=tx;f.tz=tz}else{/* the spot he's stepping to can still move early in the step, hardly at all just before it lands */const X=tx-f.tx,Z=tz-f.tz,l=Math.hypot(X,Z),m=ANM.dt*(q<0.45?25:7*(1-q)+0.2),j=l>m?m/l:1;f.tx+=X*j;f.tz+=Z*j;tx=f.tx;tz=f.tz}const d=angD(tw,f.lw);f.x=f.lx+(tx-f.lx)*e;f.z=f.lz+(tz-f.lz)*e;f.yw=f.lw+d*e;const s=Math.pow(Math.sin(Math.PI*Math.pow(q,0.82)),h<0.14?0.62:1)*(h>0.1?1-(1-0.1/h)*anmS((q-0.4)/0.27):1);/* the leading foot comes down early: at a sprint he skims the turf between steps instead of running on air */f.y=ANM.gy+Math.max(0,(f.ly-ANM.gy)*(1-q)*(1-q)+h*s*ANM.ky);f.f=q<0.2?lerp(f.lf,Math.max(pk,f.lf*0.8),q*5):Math.max(pk,f.lf*0.8)*(1-anmS((q-0.2)/0.62))}
 /* a foot caught in the air behind him: one quick little step to get it under him */
 function anmQuick(f,k,vx,vz,py,dt){const A=ANM;if(f.fz!==2){anmLift(f);f.fz=2}f.q=Math.min(1,f.q+dt/0.11);const l=0.11*(1-f.q),c=Math.cos(py),s=Math.sin(py),w=(k?0.13:-0.13)*A.kx;anmSwing(f,A.gx+vx*(l+0.04)+c*w,A.gz+vz*(l+0.04)-s*w,py,0.07,0.3);if(f.q>=1)anmLand(f)}
 function anmLand(f){f.sw=0;f.fz=0;f.ld=f.t>0.75?1:0;f.q=0;f.y=ANM.gy;f.f=0;f.due=0;f.fr=0}
@@ -6645,13 +6645,14 @@ function looksRef(r,tz,dt){let tx=r===REFS[2]?(HW+0.4)*YD:r.x,f=0.5;/* just off 
    He is on a hand, a knee or a foot the whole way, and slower after the whistle than in the middle of a play */
 const LK_UP={F1:{hipLx:1.35,hipRx:1.3,hipLz:-0.1,hipRz:0.1,kneeL:-1.5,kneeR:-1.45,shL:1.5,shR:1.45,elL:0.15,elR:0.2,shLz:-0.08,shRz:0.08,lean:0,twist:0,roll:0},
   F2:{hipLx:1.5,hipRx:0.2,hipLz:-0.08,hipRz:0.08,kneeL:-1.5,kneeR:-1.8,shL:1.0,shR:0.75,elL:0.35,elR:0.3,shLz:0.05,shRz:0,lean:-0.55,twist:0,roll:0},
-  B1:{hipLx:1.5,hipRx:0.95,hipLz:-0.12,hipRz:0.15,kneeL:-2.2,kneeR:-0.3,shL:-0.75,shR:-0.7,elL:0.15,elR:0.15,shLz:-0.3,shRz:0.3,lean:-0.5,twist:0,roll:0},
+  B1:{hipLx:1.3,hipRx:0.85,hipLz:-0.12,hipRz:0.15,kneeL:-1.35,kneeR:-0.2,shL:-0.75,shR:-0.7,elL:0.15,elR:0.15,shLz:-0.3,shRz:0.3,lean:-0.5,twist:0,roll:0},
   B2:{hipLx:1.75,hipRx:1.6,hipLz:-0.18,hipRz:0.18,kneeL:-2.05,kneeR:-1.95,shL:1.0,shR:0.2,elL:0.4,elR:0.2,shLz:-0.1,shRz:0.35,lean:-0.75,twist:0.15,roll:0}};
 function looksUp(p,u,T,dt,s){const g=p.gu;if(!g)return false;g.t+=dt/(G.state==='live'?0.62:p.helped?0.95:1.35);const t=g.t;
   if(t>=1||s>4.5){if(p.celUp&&G.state==='wait'){p.act='celebrate';p.celT=0;p.celeb=p.celUp.v;p.celUp=null}p.gu=null;p.fallAng=null;u.root.rotation.x*=0.5;u.root.rotation.z*=0.5;return false}
   const back=g.rx>0.5,A=back?LK_UP.B1:LK_UP.F1,B=back?LK_UP.B2:LK_UP.F2,m1=back?0.72:g.rx<-0.5?-1.28:-0.75,m2=back?0.05:-0.12,e=ease,k=(a,b)=>e(clamp((t-a)/(b-a),0,1)),q1=k(0,0.34),q2=k(0.34,0.68),q3=k(0.68,1);
   u.root.rotation.x=lerp(lerp(lerp(g.rx,m1,q1),m2,q2),0,q3);u.root.rotation.z=lerp(g.rz,0,back||Math.abs(g.rz)<0.6?q1:k(0,0.5));
-  for(const j in A){const w=lerp(A[j],B[j],q2);T[j]=q3>0?lerp(w,T[j]||0,q3):w}T.ry=0;T.hipYaw=0;return true}
+  for(const j in A){const w=lerp(A[j],B[j],q2);T[j]=q3>0?lerp(w,T[j]||0,q3):w}
+  if(back&&q1<1){/* his legs stay down on the turf while the trunk sits up, and the hands go back behind him as it does */const d=u.root.rotation.x-m1;if(d>0){T.hipLx-=d;T.hipRx-=d}T.shL=lerp(0.25,T.shL,q1);T.shR=lerp(0.25,T.shR,q1);T.lean*=q1}T.ry=0;T.hipYaw=0;return true}
 /* pre-snap: every position has its own stance and its own habits while it waits. Feet are set wide or staggered, hips loaded, the head on the ball */
 function looksStance(p,u,T){const t=G.now,o=(u.pO||0)*3.7,cyc=(t*0.55+o)%7,sh=Math.sin(t*0.8+o),br=Math.sin(t*2+o),late=G.pc<22?1:0.4;T.roll=0;T.twist=0;T.hipYaw=0;T.ry=0;
   if(p===P.C||p.pos==='OL'||p.pos==='DL'||p.pos==='TE'){// three points down; the center's hand is on the ball
