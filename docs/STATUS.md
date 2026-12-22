@@ -10,8 +10,10 @@ Build **g439** on GitHub Pages (`main`).
 
 - **Throwing.** The same arm swing now gives the same throw. `vrRelease` works out the moment your hand is fastest from the whole top of the swing instead of from one frame, which cuts the random up-and-down from about 5 degrees to 1 or 2 (simulated swings). `relReady` keeps the ball with your hand until the swing has topped out, at most 46 ms, so letting go slightly early no longer sails it; letting go well early still lofts it. Friends' headsets use the same code.
 - Aim help (`aimAssist`, `aimAhead`) follows a receiver round the corner of his route, prefers the man you are looking at, adds up to 10% speed to a throw that would come up a little short, and fades out toward its edge. The random miss added to a real player's throw is smaller.
-@@HITS@@
-@@MATES@@
+- **Hits** (`tacklePhys`, `looksTackle`) depend on the weight gap, speed and angle. A heavy tackler launches a light runner; a light tackler can bounce off a heavy runner, who falls forward; equal head-on hits sometimes put both down.
+- **Carrying a tackler** (`dragOK`, `dragStart`, `dragTick`, state in `c.drg`): a heavier computer runner caught by a lighter man keeps going for about two yards with him hanging on. The play stays live and he can score; anyone else arriving ends it. Real runners are never carried, and a real tackler is never moved. Big runners can also run over a man whose tackle they break (`tackleCheck`).
+- **Scramble drill** (`scrOn`, `scrDrill`): once the quarterback has been outside the pocket for a quarter second, routes are off. The deepest man stays deep on his side, the others come back toward him at different depths.
+- **Blocking**: `screenFor` picks the defender who will reach the runner first and that the blocker can actually cut off, and also blocks for a quarterback past the line. `passBlock` leaves its man only for a free rusher about to reach the quarterback.
 
 ## In build g438
 

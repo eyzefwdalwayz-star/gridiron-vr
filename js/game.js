@@ -6246,7 +6246,7 @@ function dragOK(c,d){if(FLG.on||G.ret||c===QB||c.isUser||c.net||c.ghost||!c.mesh
   if(rnd()>clamp(0.2+(m-1.06)*1.6+(v-3.6)*0.05,0.2,0.65))return 0;return clamp(0.42+(m-1.06)*0.9+rnd()*0.2,0.45,0.9)}
 function dragTick(c,dt){const Q=c.drg,d=Q.d;if(c.down>0||c.eng){c.drg=null;return false}Q.t-=dt;
   const f=Math.exp(-dt*(Q.h?2.9:1.2));c.vx*=f;c.vz*=f;let hit=null;
-  if(Q.h){const v=Math.hypot(c.vx,c.vz)||1,k=1-Math.exp(-dt*15);Q.ox+=(-c.vx/v*1.3-Q.ox)*k;Q.oz+=(-c.vz/v*1.3-Q.oz)*k/* far enough back that his hands, not his chest, are at the legs */;d.x=c.x+Q.ox;d.z=c.z+Q.oz;d.vx=c.vx;d.vz=c.vz;d.down=Math.max(d.down,0.9)}
+  if(Q.h){const v=Math.hypot(c.vx,c.vz)||1,k=1-Math.exp(-dt*22);Q.ox+=(-c.vx/v*1.62-Q.ox)*k;Q.oz+=(-c.vz/v*1.62-Q.oz)*k/* far enough back that his hands, not his chest, are at the legs */;d.x=c.x+Q.ox;d.z=c.z+Q.oz;d.vx=c.vx;d.vz=c.vz;d.down=Math.max(d.down,0.9)}
   for(const q of D){if(q===d||q.down>0||q.stun>0||q.eng||q.ghost||q.tkCd>0)continue;if(q.isUser){if(meTackle(c)){q.tkCd=0.45;feelTackle(c);G.dst.tk++;buzz('both',0.7,90);hit=q;break}}else if(q.net&&netHd(q.net)){if(netTackle(q,c)!=null){q.tkCd=0.45;hit=q;break}}else if(dist(q,c)<0.95){q.tkCd=0.45;hit=q;break}}
   if(!hit&&Q.t>0&&Math.hypot(c.vx,c.vz)>1.1)return true;
   c.drg=null;const ft=d.fallT||0,vx=c.vx,vz=c.vz;tackled(c,hit||d);
@@ -6421,7 +6421,7 @@ function tacklePhys(c,d){const mc=massOf(c),md=massOf(d),rvx=d.vx-c.vx,rvz=d.vz-
 function looksTackle(c,d,big,soft,nx,nz,chase,W=0,k=0){const cm=c.mesh&&!c.isUser&&!c.net,dm=d.mesh&&!d.isUser&&!d.net;c.wrap=null;d.wrap=null;c.hug=null;d.hug=d.mesh?c:null;d.hugHi=true;
   /* a small man flying into a big one comes off worst: he bounces away the way he came, and the runner tips forward over his own feet */
   const bounce=dm&&!chase&&!soft&&!FLG.on&&(W<-0.1&&rnd()<0.6||big&&Math.abs(W)<=0.1&&rnd()<0.35);
-  if(bounce){const v=1.6+k*0.22+Math.max(0,-W)*3;d.act='fall';d.hug=null;d.fallAng=Math.atan2(-nx,-nz);d.fallK=1.15;d.vx=-nx*v;d.vz=-nz*v;if(big){d.jy=0.02;d.jv=1.2+Math.max(0,-W)*2.5;d.boom=1;if(cm&&W>-0.1){c.jy=0.02;c.jv=1.4+rnd()*0.5;c.boom=1}}}
+  if(bounce){const v=1.6+k*0.22+Math.max(0,-W)*3;d.act='fall';d.hug=null;d.fallAng=Math.atan2(-nx,-nz);d.fallK=1.15;d.vx=-nx*v;d.vz=-nz*v;if(cm&&W<-0.1){const f=1.2-W*2.4;c.vx=-nx*f;c.vz=-nz*f;c.fallAng=Math.atan2(-nx,-nz);c.fallK=1}/* his weight carries him on through the hit */if(big){d.jy=0.02;d.jv=1.2+Math.max(0,-W)*2.5;d.boom=1;if(cm&&W>-0.1){c.jy=0.02;c.jv=1.4+rnd()*0.5;c.boom=1}}}
   /* a big hit: how far he leaves the ground depends on who hit him and how fast */
   else if(big&&cm&&rnd()<clamp(0.72+W,0.35,0.97)){c.jy=0.02;c.jv=clamp(1.45+(k-6.2)*0.22+W*3.2+rnd()*0.55,1.1,3.4);c.fallK=1.3+Math.max(0,W)*0.6;c.boom=1;if(dm&&rnd()<0.5){d.down=0;d.hug=null;d.act=null;d.fallAng=null;d.vx*=0.45;d.vz*=0.45;d.stagT=0;hitImp(d,-nx,-nz,0.5);d.ges={k:'arms4',t:2.2,w:0.35}}}
   else if(dm&&c.mesh&&!FLG.on&&rnd()<(chase?0.5:0.22)){d.act='dive';d.hugHi=false;d.fallK=1;d.vx*=0.6;d.vz*=0.6;const s=Math.hypot(c.vx,c.vz)||1;c.vx*=1+0.9/s;c.vz*=1+0.9/s;c.fallK=1.2}/* a shoestring grab: his feet stop and he goes down over them */
