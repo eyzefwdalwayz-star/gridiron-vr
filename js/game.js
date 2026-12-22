@@ -6524,9 +6524,11 @@ function anmDrop(f,dt){if(!f.fz){f.fz=1;f.q=0;f.ly=f.y;f.lf=f.f}f.q+=dt/0.07;con
 function anmEnter(u,S,so,g){const A=ANM,yr=u.root.position.y;S.y=yr;S.on=1;S.mv=0;for(let k=0;k<2;k++){const f=S.F[k],hip=k?u.hipR:u.hipL,o=anmFK(k,hip.rotation.x,hip.rotation.z,(k?u.kneeR:u.kneeL).rotation.x,f.a),y=o[1]+yr,ph=clamp(anmTip(so,y),0,0.95),b=so.f*Math.cos(ph)-so.h*Math.sin(ph),x=o[0]*A.kx,z=o[2]*A.kz;
     f.yw=g.rotation.y+u.root.rotation.y;f.x=A.gx+x*A.c+z*A.s-Math.sin(f.yw)*b*A.kx;f.z=A.gz-x*A.s+z*A.c-Math.cos(f.yw)*b*A.kx;f.f=ph;f.y=A.gy+Math.max(0,y-so.h*Math.cos(ph)-so.f*Math.sin(ph))*A.ky;f.sw=0;f.si=-1;if(f.y>A.gy+0.015){anmLift(f,0.2);f.q=0.4}else f.y=A.gy}}
 /* setting off, or coming out of a cut: whichever foot is behind (or already in the air) goes first */
-function anmStart(u,S,vx,vz){const F=S.F,D=u.sd||0.5;let k;for(let i=0;i<2;i++){const f=F[i];if(f.sw&&!f.fz){if(f.q>0.55||F[1-i].sw&&f.q>F[1-i].q)anmDrop(f,0);else anmLift(f)}}const a=F[0].sw&&!F[0].fz,b=F[1].sw&&!F[1].fz;if(a!==b)k=a?0:1;else k=(F[0].x-F[1].x)*vx+(F[0].z-F[1].z)*vz<0?0:1;const t=D+(1-D)*0.02;u.ph=6.2832*(t-D/2+(k?0:0.5));F[0].t=F[1].t=0;F[0].ld=F[1].ld=0}
+function anmStart(u,S,vx,vz){const F=S.F,D=u.sd||0.5;let k;for(let i=0;i<2;i++){const f=F[i];if(f.sw&&!f.fz){if(f.q>0.55)anmDrop(f,0);else if(F[1-i].sw&&!F[1-i].fz&&f.q>F[1-i].q){anmLift(f);f.fz=2}else anmLift(f)}}const a=F[0].sw&&!F[0].fz,b=F[1].sw&&!F[1].fz;if(a!==b)k=a?0:1;else k=(F[0].x-F[1].x)*vx+(F[0].z-F[1].z)*vz<0?0:1;const t=D+(1-D)*0.02;u.ph=6.2832*(t-D/2+(k?0:0.5));F[0].t=F[1].t=0;F[0].ld=F[1].ld=0}
 /* how a foot rides through the air: h = how high the ball of the foot comes up, pk = how far the toes drop behind */
 function anmSwing(f,tx,tz,tw,h,pk,ln){const q=f.q,sq=Math.sin(Math.PI*q*q),e=anmS(q)-(ln||0)*sq*sq;if(f.tx>1e8){f.tx=tx;f.tz=tz}else{/* the spot he's stepping to can still move early in the step, hardly at all just before it lands */const X=tx-f.tx,Z=tz-f.tz,l=Math.hypot(X,Z),m=ANM.dt*(q<0.45?25:7*(1-q)+0.2),j=l>m?m/l:1;f.tx+=X*j;f.tz+=Z*j;tx=f.tx;tz=f.tz}const d=angD(tw,f.lw);f.x=f.lx+(tx-f.lx)*e;f.z=f.lz+(tz-f.lz)*e;f.yw=f.lw+d*e;const s=Math.pow(Math.sin(Math.PI*Math.pow(q,0.82)),h<0.14?0.62:1);f.y=ANM.gy+Math.max(0,(f.ly-ANM.gy)*(1-q)*(1-q)+h*s*ANM.ky);f.f=q<0.2?lerp(f.lf,Math.max(pk,f.lf*0.8),q*5):Math.max(pk,f.lf*0.8)*(1-anmS((q-0.2)/0.62))}
+/* a foot caught in the air behind him: one quick little step to get it under him */
+function anmQuick(f,k,vx,vz,py,dt){const A=ANM;if(f.fz!==2){anmLift(f);f.fz=2}f.q=Math.min(1,f.q+dt/0.11);const l=0.11*(1-f.q),c=Math.cos(py),s=Math.sin(py),w=(k?0.13:-0.13)*A.kx;anmSwing(f,A.gx+vx*(l+0.04)+c*w,A.gz+vz*(l+0.04)-s*w,py,0.07,0.3);if(f.q>=1)anmLand(f)}
 function anmLand(f){f.sw=0;f.fz=0;f.ld=f.t>0.75?1:0;f.q=0;f.y=ANM.gy;f.f=0;f.due=0;f.fr=0}
 function anmLegs(p,u,T,dt,vx,vz,chop,fixY){const g=p.mesh,A=ANM;A.dt=dt;const S=u.st||(u.st=anmNew()),so=u.sole||anmSole(u,g),F=S.F;anmFrame(u,g);if(!S.on)anmEnter(u,S,so,g);
   const s=Math.hypot(vx,vz),J=p.an&&p.an.on&&!fixY?p.an:null,mv=!J&&(chop||!!u.mov),run=clamp((s-1)/8,0,1),py=g.rotation.y+u.root.rotation.y,fx=-Math.sin(py),fz=-Math.cos(py),rx=Math.cos(py),rz=-Math.sin(py),L=u.sl||1,D=u.sd||0.6,fo=u.sfo??1,la=u.sla||0,K=A.kx,rr=u.root.rotation.x;
@@ -6538,23 +6540,23 @@ function anmLegs(p,u,T,dt,vx,vz,chop,fixY){const g=p.mesh,A=ANM;A.dt=dt;const S=
   /* a foot left far behind by a reset spot is simply put down under him again */
   if(Math.hypot(F[0].x-A.gx,F[0].z-A.gz)>1.5*K||Math.hypot(F[1].x-A.gx,F[1].z-A.gz)>1.5*K)for(let k=0;k<2;k++){const f=F[k];anmSpot(f,so,T,k,py);f.x=A.v[0];f.z=A.v[1];f.yw=py;anmLand(f);f.t=0}
   if(J)anmSteps(J,F,py,vx,vz,dt);
-  else if(mv){const ux=s>0.02?vx/s:0,uz=s>0.02?vz/s:0,cyc=chop?1/1.75:L/Math.max(s,0.25),ah=(fo<0?0.33-0.17*fo:0.33)*D*L,wd=(chop?0.2:lerp(lerp(0.13,0.065,run),0.19,la))*A.sx,hB=chop?0.045:lerp(lerp(0.05,0.4,run*Math.max(0,fo)),0.05,la*la)+(fo<0?0.1*-fo*Math.min(1,s/3):0),pk=lerp(0.3,1.0,run)*Math.max(0,fo)+0.15;
+  else if(mv){const ux=s>0.02?vx/s:0,uz=s>0.02?vz/s:0,cyc=chop?1/1.75:L/Math.max(s,0.25),ah=(fo<0?0.33-0.08*fo:0.33)*D*L,wd=(chop?0.2:lerp(lerp(0.13,0.065,run),0.19,la))*A.sx,hB=chop?0.045:lerp(lerp(0.05,0.4,run*Math.max(0,fo)),0.05,la*la)+(fo<0?0.1*-fo*Math.min(1,s/3):0),pk=lerp(0.3,1.0,run)*Math.max(0,fo)+0.15;
     for(let k=0;k<2;k++){const f=F[k],sd=k?1:-1,t=anmFrac(u.ph/6.2832+(k?0:0.5)+D/2),wrap=t<f.t-0.5;f.t=t;
       if(t<D)f.ld=0;if(!f.sw&&t>=D&&!f.ld)anmLift(f);
-      if(f.fz)anmDrop(f,dt);else if(f.sw){if(wrap)f.due=1;const rem=f.due?0:1-t,dq=f.due?dt/0.1:Math.min(dt/0.1,(1-f.q)*dt/Math.max(rem*cyc,dt));f.q+=dq;const Tl=rem*cyc,tx=A.gx+vx*Tl+(ux*ah+fx*0.17+rx*sd*wd)*K,tz=A.gz+vz*Tl+(uz*ah+fz*0.17+rz*sd*wd)*K;
+      if(f.fz===2)anmQuick(f,k,vx,vz,py,dt);else if(f.fz)anmDrop(f,dt);else if(f.sw){if(wrap)f.due=1;const rem=f.due?0:1-t,dq=f.due?dt/0.1:Math.min(dt/0.1,(1-f.q)*dt/Math.max(rem*cyc,dt));f.q+=dq;const Tl=rem*cyc,tx=A.gx+vx*Tl+(ux*ah+fx*0.17+rx*sd*wd)*K,tz=A.gz+vz*Tl+(uz*ah+fz*0.17+rz*sd*wd)*K;
         if(f.q>=0.999||f.due&&f.q>0.97){f.q=1;anmSwing(f,tx,tz,py-sd*0.1*(1-run),hB,pk,0.075*run);anmLand(f)}else anmSwing(f,tx,tz,py-sd*0.1*(1-run),hB,pk,0.075*run)}
       else{const c=t/D,ft=fo<-0.3?0.4*(1-anmS(c*1.6))*Math.min(1,s/3):(0.2+0.6*run)*anmS((c-0.5)*2)*Math.max(0,fo)*Math.min(1,s);f.f+=clamp(Math.max(ft,f.pv>0?0.3:0)-f.f,-dt*9,dt*9)}}}
   else{/* standing: finish the step he's in, then shift one foot at a time to where the pose wants it */
     let b=-1,be=0;const tol=G.state==='presnap'?0.05:0.085;for(let k=0;k<2;k++){const f=F[k],up=anmSpot(f,so,T,k,py,yr),tx=A.v[0],tz=A.v[1];
       if(up>0.05){/* the pose holds this foot in the air */if(!f.fr){f.fr=1;f.sw=1}const q=Math.min(1,dt*13);f.x+=(tx-f.x)*q;f.z+=(tz-f.z)*q;f.y+=(A.gy+up*A.ky-f.y)*q;f.f+=(0.35-f.f)*q;f.yw+=angD(py,f.yw)*q;f.q=0.5;continue}
       if(f.fr){f.fr=0;anmLift(f,0.24);f.q=0.35}
-      if(f.fz){anmDrop(f,dt);continue}
+      if(f.fz){if(f.fz===2)anmQuick(f,k,vx,vz,py,dt);else anmDrop(f,dt);continue}
       if(f.sw){f.q+=dt/Math.max(0.12,f.du);const er=Math.hypot(tx-f.lx,tz-f.lz);if(f.q>=1){f.q=1;anmSwing(f,tx,tz,py,0,0);anmLand(f)}else anmSwing(f,tx,tz,py,clamp(0.02+er*0.22,0.02,0.11),0.25)}
       else{const er=Math.hypot(tx-f.x,tz-f.z)/K+Math.max(0,Math.abs(angD(py,f.yw))-0.35)*0.4;f.f+=clamp(clamp(anmTip(so,f.r[1]+yr),0,0.9)-f.f,-dt*4,dt*4);if(er>be){be=er;b=k}}}
     if(b>=0&&be>tol&&!F[1-b].sw)anmLift(F[b],be>0.35?0.16:0.21)}
   /* can he reach? first the heel comes up, then the hips sink, then the foot has to leave the ground */
   for(let it=0;it<5;it++){let bad=-1;for(let k=0;k<2;k++){const f=F[k];if(f.sw)continue;const d=angD(py,f.yw);if(it===0){f.pv-=dt;if(Math.abs(d)>0.55)f.pv=0.12;if(J&&f.pv>0)f.f=Math.max(f.f,Math.min(0.35,f.f+dt*9))}/* turning over a planted foot: up on the ball of it */if(Math.abs(d)>0.8)f.yw+=d-Math.sign(d)*0.8;let ph=f.f,w_=anmAnkle(f,so,Y,ph),r=anmReach(k,w_[0],w_[1],w_[2]);while(r>A.MAX&&ph<0.96){ph=Math.min(0.97,ph+0.08);w_=anmAnkle(f,so,Y,ph);r=anmReach(k,w_[0],w_[1],w_[2])}f.f=ph;if(r>A.MAX)bad=k}
-    if(bad<0)break;if(!fixY&&it<4){Y-=0.015;S.y=Y}else if(mv&&!F[1-bad].sw||it===4&&!J){anmLift(F[bad],0.16);if(mv)F[bad].due=0;break}}
+    if(bad<0)break;if(!fixY&&it<4){Y-=dt*0.28;S.y=Y}else if(mv&&!F[1-bad].sw||it===4&&!J){anmLift(F[bad],0.16);if(mv)F[bad].due=0;break}}
   if(!fixY){u.gsOff=Y-u.root.position.y;u.gsOk=1;u.root.position.y=Y}anmSolve(u,so,Y);S.fn=G.now}
 /* bend both legs so the feet are where they belong */
 function anmSolve(u,so,Y){const F=u.st.F,gy=u.root.parent.rotation.y;for(let k=0;k<2;k++){const f=F[k],w=anmAnkle(f,so,Y,f.f);anmIK(u,k,w[0],w[1],w[2],f.sw?Math.min(1,f.q*6)*(1-anmS((f.q-0.75)*4)):0);anmFoot(u,k,f.f,f.yw-gy)}}
@@ -6578,7 +6580,7 @@ function anmVel(J,t){const D_=J.D,v=ANM.v;if(D_.bl){const f=anmS((t-D_.bl[0])/(D
 function anmMove(p,k,X,Z,Fx,Fz){const J=p.an||(p.an={}),D_=ANJ[k];J.on=1;J.k=k;J.D=D_;J.t=0;J.X=X;J.Z=Z;J.Fx=Fx;J.Fz=Fz;J.s0=Math.hypot(p.vx,p.vz);J.vl=D_.vl;J.own=0;J.i=0;J.def=null;J.gd=0;J.big=0;
   const u=p.mesh&&p.mesh.userData;J.sd=-Fz*X+Fx*Z>=0?1:-1;/* +1: his right */J.y0=u?u.face:0;if(u&&u.st)u.st.F[0].si=u.st.F[1].si=-1;return J}
 function anmSteps(J,F,py,vx,vz,dt){const D_=J.D,A=ANM,ou=J.sd>0?0:1;for(let i=0;i<D_.st.length;i++){const q=D_.st[i],k=q[0]?1-ou:ou,f=F[k];if(J.t<q[1]||f.si>=i)continue;f.si=i;anmLift(f)}
-  for(let k=0;k<2;k++){const f=F[k];if(!f.sw){if(!(f.pv>0))f.f=Math.max(0,f.f-dt*5);continue}if(f.si<0){anmDrop(f,dt);continue}
+  for(let k=0;k<2;k++){const f=F[k];if(!f.sw){if(!(f.pv>0))f.f=Math.max(0,f.f-dt*5);continue}if(f.si<0){if(f.fz===2||!f.fz&&f.q<0.55)anmQuick(f,k,vx,vz,py,dt);else anmDrop(f,dt);continue}
     const q=D_.st[f.si],left=Math.max(0,q[2]-J.t);let dx=0,dz=0;if(J.own){for(let i=0;i<4;i++){const v=anmVel(J,J.t+left*(i+0.5)/4);dx+=v[0]*left/4;dz+=v[1]*left/4}}else{dx=vx*left*0.6;dz=vz*left*0.6}
     f.q=clamp((J.t-q[1])/(q[2]-q[1]),0,1);const tx=A.gx+dx+(J.X*q[3]+J.Fx*q[4])*A.kx,tz=A.gz+dz+(J.Z*q[3]+J.Fz*q[4])*A.kz;anmSwing(f,tx,tz,py,q[5],0.35);if(f.q>=0.999)anmLand(f)}}
 /* takes over a computer player's speed while the move lasts, so his body goes exactly where his feet push it */
