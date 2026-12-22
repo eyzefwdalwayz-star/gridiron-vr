@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g434';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g435';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -12,7 +12,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Courier+Prime:wght@700&family=Noto+Serif:ital,wght@1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=g434">
+<link rel="stylesheet" href="css/game.css?v=g435">
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -285,6 +285,7 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
       <p><b style="color:#3fd0ff">Hot route:</b> hold the off-hand trigger, point at a receiver, flick that stick · up Go · down Curl · outside Out · inside Slant (flick the same way again to cancel)</p>
       <p><b style="color:#3fd0ff">As a receiver:</b> catch with your hands up · jump and catch at the top for contested balls</p>
       <p><b style="color:#3fd0ff">With the ball:</b> sidestep fast to juke · shove your free hand at a defender to stiff-arm · dip your head and lower your shoulder into him to truck</p>
+      <p><b style="color:#3fd0ff">Blocked on defense:</b> swim one hand up and over his shoulder · or drive both hands into his chest to shove him back</p>
       <p>Hand tracking: pinch throwing hand to hold, release to throw; pinch other hand to snap</p>
     </div>
     <div><b>Phone (turn it sideways)</b>
@@ -341,16 +342,16 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
 <div id="rep" class="hide"><i></i>INSTANT REPLAY<small>tap to skip</small></div>
 <div id="hud" class="hide"><div class="sc" id="hScore"></div><div id="hDown"></div><div id="hClock"></div><div id="play"></div></div><div id="hSta" class="hide" title="Stamina"><i></i></div>
 <div id="msg"><div class="t" id="mT"></div><div class="s" id="mS"></div></div>
-<div id="help" class="hide">↑↓ play · Space snap · hold/release mouse to throw · F pump fake · R hot route (look at a receiver) · WASD move · Shift sprint · with the ball: Q/E juke, F stiff arm, G truck · T timeout · Esc pause</div>
+<div id="help" class="hide">↑↓ play · Space snap · hold/release mouse to throw · F pump fake · R hot route (look at a receiver) · WASD move · Shift sprint · with the ball: Q/E juke, F stiff arm, G truck · blocked on defense: Q/E swim, F shove · T timeout · Esc pause</div>
 <div id="charge" class="hide"><i id="chargeBar"></i></div>
 <div id="cross" class="hide"></div>
 <div id="lock" class="hide">Click the field to look around</div>
 
 
 <script type="text/plain" id="helmData" data-src="assets/helmData.56ecc9a5.txt"></script>
-<script src="js/career.js?v=g434"></script>
-<script src="js/career-ui.js?v=g434"></script>
+<script src="js/career.js?v=g435"></script>
+<script src="js/career-ui.js?v=g435"></script>
 <script src="js/photon.c837c3bb.js"></script>
-<script type="module" src="js/game.js?v=g434"></script>
+<script type="module" src="js/game.js?v=g435"></script>
 </body>
 </html>

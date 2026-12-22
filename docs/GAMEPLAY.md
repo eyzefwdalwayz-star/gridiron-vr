@@ -16,7 +16,7 @@
 
 ## Rules
 
-Four downs, kickoffs, punts and returns, field goals, extra points and two-point tries, penalties, play clock and an 8-second pocket clock. The player always returns kicks for their team and gets a 4th-down choice as quarterback: go, punt, fake punt or field goal. Before your team's kickoff, B (P on a keyboard) switches to an onside kick. With the ball, jump (A) over a defender who dives at your legs.
+Four downs, kickoffs, punts and returns, field goals, extra points and two-point tries, penalties, play clock and an 8-second pocket clock. The player always returns kicks for their team and gets a 4th-down choice as quarterback: go, punt, fake punt or field goal. Before your team's kickoff, B (P on a keyboard) switches to an onside kick. With the ball, jump (A) over a defender who dives at your legs. Rushing the quarterback on defense, a back steps up to block you: swim one hand up and over him, or shove him back with both hands.
 
 ## Controls (right-handed; mirrored for left-handed)
 

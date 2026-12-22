@@ -4,9 +4,16 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g434** on GitHub Pages (`main`).
+Build **g435** on GitHub Pages (`main`).
 
-## In build g434 (this release)
+## In build g435 (this release)
+
+- **Pass rush moves** (`RMV`, `rushMove`, `rushHands`). When a real player rushes the quarterback on a pass play, the back (or the center) stays in to block him about 5 times in 6 if one is close enough (`protTick`). While blocked: one hand up above head height then down past him is a swim, both hands driven out together is a shove. A swim works about 3 in 4 and is best on heavy blockers; a shove is about strength and a running start and can put him on his back. Repeating the same move is 20 points worse. 0.75 s between tries.
+- Friends' headsets read the same gestures and send `mv` with `swim` or `shove`; the room maker decides. A real blocker loses the block but is never moved or knocked down.
+- The computer quarterback trusts the block (`protOn`, `protHold`): he keeps reading while you are held up, for 0.7 s, and takes 0.65 s to notice you beat it. A real rusher is held for 2.1 s at most on a pass play (1.1 s otherwise, or for a friend without a headset).
+- Keyboard: Q or E swims, F shoves (not in online matches). No blocking in flag football.
+
+## In build g434
 
 - **No buzz before a low tackle.** The owner asked for it out: the defender dropping his shoulders is the only cue.
 
