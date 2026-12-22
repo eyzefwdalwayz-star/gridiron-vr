@@ -4,9 +4,23 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g435** on GitHub Pages (`main`).
+Build **g436** on GitHub Pages (`main`).
 
-## In build g435 (this release)
+## In build g436 (this release)
+
+- **Pitching the ball** (`PIT`, `pitchTry`, `pitchGo`, `pitFly`, `pitGot`). Any runner can toss it to a teammate beside or behind him (up to 10 m, not more than 1.3 m ahead), as often as he likes: runs, catches, quarterback keepers, kick and turnover returns. Headset: swing the ball at him and let go of grip (`pitHands`). Keyboard: X. No phone button yet.
+- In flight it is `ball.state='loose'` with `G.pit` set. If it touches the grass it is a normal live ball. A defender in its path can take it. Teammates catch about 85 to 90%.
+- One computer teammate trails a real runner, a step behind and about 3 m to the side (`pitTick`, `pitTrail`, `G.pitM`).
+- The computer pitches to a real teammate who holds a hand up (headset only) when a tackler is close, and keeps pitching on a last play it is losing (`pitLast`).
+- Friends send `mv` with `pitch` and the hand's direction; the room maker decides.
+- **Fixed:** friends without a headset could never pick up a loose ball (`humanPick`).
+
+## Next, when the owner asks
+
+- **Quest store version:** package the web game as a store app. The owner wants to do this later and will need a Meta developer account.
+- Dropped by the owner: spin move, 2-on-2, recorded touchdown dances, weather that changes mid-game.
+
+## In build g435
 
 - **Pass rush moves** (`RMV`, `rushMove`, `rushHands`). When a real player rushes the quarterback on a pass play, the back (or the center) stays in to block him about 5 times in 6 if one is close enough (`protTick`). While blocked: one hand up above head height then down past him is a swim, both hands driven out together is a shove. A swim works about 3 in 4 and is best on heavy blockers; a shove is about strength and a running start and can put him on his back. Repeating the same move is 20 points worse. 0.75 s between tries.
 - Friends' headsets read the same gestures and send `mv` with `swim` or `shove`; the room maker decides. A real blocker loses the block but is never moved or knocked down.
