@@ -6664,7 +6664,7 @@ function loopBody(t,frame){HKA.last=performance.now();
     if(xrOn)movesTick(dt);
     if(!G.paused||NET.on){const ts=timeScale(dt);tick(dt*ts);if(G.state==='presnap'&&G.poss==='home'&&!NET.on&&G.down<4&&!G.kSel&&defOn())for(let i=0;i<3&&G.state==='presnap';i++)tick(dt*ts);/* you play defense: your offense lines up 4x faster while you wait */try{stamTick(dt*ts)}catch(e){}PFX.tick(dt*ts);try{towelTick(dt*ts);divotTick(dt*ts);cshTick(dt*ts);venTick(dt*ts);bodyLodTick()}catch(e){}detailTick(dt*ts)}flightTick();groundTick();boardFeed(dt);ballFxTick(dt);
   }
-  rcdTick(dt);hlTick(dt);if(RV.on)rvTick(dt);if(!NET.client)try{humanPoseTick(dt)}catch(e){}try{nmTick()}catch(e){}if(NET.client)try{humanPoseTick(dt)}catch(e){}try{ringTick()}catch(e){}try{if(xrOn)camTick(dt);else if(CAMH.on)camToggle(false)}catch(e){console.warn(e)}comfortTick(dt);voiceTick(dt);gsTick(dt);crowdSwell();
+  rcdTick(dt);hlTick(dt);if(RV.on)rvTick(dt);if(!NET.client){try{netSeeTick()}catch(e){}try{humanPoseTick(dt)}catch(e){}}try{nmTick()}catch(e){}if(NET.client){try{netSeeTick()}catch(e){}try{humanPoseTick(dt)}catch(e){}}try{ringTick()}catch(e){}try{if(xrOn)camTick(dt);else if(CAMH.on)camToggle(false)}catch(e){console.warn(e)}comfortTick(dt);voiceTick(dt);gsTick(dt);crowdSwell();
   touchUI();if(TOUCH&&!xrOn)$('cross').classList.toggle('hide',!touchActive()||S.demo);
   if(FH>0){FH-=dt;fade=Math.min(1,fade+dt*5)}else if(fade>0){fade=Math.max(0,fade-dt*2.2)}fadeMesh.material.opacity=fade;
   if(G.panelT>0){G.panelT-=dt;bigTick(dt);if(G.panelT<=0){panel.visible=false;panel.scale.setScalar(1)}}
@@ -8446,6 +8446,23 @@ const _cd=new THREE.Vector3();function camDir(){camera.getWorldDirection(_cd);re
 // a friend at QB hands off with his real hand (no hand data, e.g. a phone: just walk it to him)
 function netHandNear(nr,rb){const t=NM.in[nr];if(!t)return false;if(!t.hd)return Math.hypot(t.x-rb.x,t.z-rb.z)<1.2;
   for(let o=0;o<6;o+=3){const y=t.hd[o+1];if(y>0.7&&y<1.5&&Math.hypot(t.hd[o]-rb.x,t.hd[o+2]-rb.z)<0.55)return true}return false}
+/* nobody goes missing: every frame, everyone on the field must have one whole body you can see. The room maker checks the real game state; everyone else
+   checks what arrived, and a friend with no body at all is stood where his own headset says he is */
+function bodyWhole(g,x,z){if(!g)return;if(!g.parent)scene.add(g);if(!(g.scale.x>0.5&&g.scale.x<2))g.scale.setScalar(1);
+  if(!isFinite(g.position.x+g.position.y+g.position.z))g.position.set(isFinite(x)?x:0,0,isFinite(z)?z:0);if(!isFinite(g.rotation.x+g.rotation.y+g.rotation.z))g.rotation.set(0,0,0);
+  const u=g.userData,L=u.lod;if(u.root&&!u.root.visible)u.root.visible=true;if(L&&!L.hi.visible&&!(L.mid&&L.mid.visible)&&!L.lo.visible){L.lv=0;L.far=false;L.hi.visible=true}}
+function netSeeTick(){if(!NET.match||G.mode!=='match'||!worldBuilt)return;const me=mpMe(),L=netList();
+  if(!NET.client){const sp=q=>(q.team==='O'?G.sO:G.sD)?.[q.role];
+    for(const p of[...O,...D]){if(!isFinite(p.x+p.z)){const s=sp(p)||{x:0,z:0};p.x=s.x;p.z=s.z}if(!isFinite((p.vx||0)+(p.vz||0)))p.vx=p.vz=0;
+      const mine=p===ME||p.isUser,qbHim=p.net&&QB.net===p.net&&QB.mesh&&QB.mesh.visible&&G.state!=='kick'&&!G.ret;
+      if(p.net&&p.ghost&&!qbHim){p.ghost=false;p.ghostQB=false;NM.ghosts=(NM.ghosts||[]).filter(q=>q!==p);const t=NM.in[p.net],s=sp(p);if(Math.abs(p.x)>(HW+4)*YD){p.x=t?t.x:s?s.x:0;p.z=t?t.z:s?s.z:0}}
+      if(p.ghost||mine||!p.mesh)continue;p.mesh.visible=true;bodyWhole(p.mesh,p.x,p.z)}
+    if(!isFinite(QB.x+QB.z)){const s=G.sO?.QB||{x:0,z:0};QB.x=s.x;QB.z=s.z;QB.vx=QB.vz=0}
+    return}
+  const F=NM.last;if(!F||!F.n)return;const seen=new Map();
+  for(let i=0;i+1<F.n.length;i+=2){const nr=F.n[i+1],p=L[F.n[i]];if(nr===me||!p||!p.mesh)continue;const v=p.mesh.visible&&p.mesh!==NM.meMesh;if(!seen.has(nr)||(v&&!seen.get(nr).v))seen.set(nr,{v,p})}
+  for(const[nr,o]of seen){const pe=MP.peers.get(nr),g=o.p.mesh;if(!o.v){if(!pe||!pe.rx||G.now-(pe.rxAt||0)>1.5)continue;g.visible=true;g.position.set(pe.rx[0],0,pe.rx[2])}}
+  for(const p of L)if(p.mesh&&p.mesh.visible)bodyWhole(p.mesh,p.x,p.z)}
 function netGhost(p){p.vx=p.vz=0;p.x=Math.sign(p.x||1)*(HW+8)*YD;if(p.mesh)p.mesh.visible=false}// parked well off the field, out of every play
 function netDrive(p,dt){const t=NM.in[p.net];if(!t||p.down>0){p.vx*=0.8;p.vz*=0.8;if(p.down>0)p.jy=0;return}/* down: the body stays where it fell, then catches up once he's up */p.jy=lerp(p.jy||0,t.jy||0,Math.min(1,dt*15));
   const age0=(performance.now()-t.at)/1000,age=Math.min(0.15,age0),st=age0>0.3,evx=st?0:(t.ex??t.vx),evz=st?0:(t.ez??t.vz),tx=t.x+evx*age,tz=t.z+evz*age,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);/* no word from them for a while: hold still instead of running on */
