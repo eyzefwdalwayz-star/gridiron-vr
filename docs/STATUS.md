@@ -4,9 +4,13 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g430** on GitHub Pages (`main`).
+Build **g431** on GitHub Pages (`main`).
 
-## In build g430 (this release)
+## In build g431 (this release)
+
+- **Better frame in street wear.** Wider shoulders and chest, a tapered waist, fuller upper arms, about 6% more width for normal builds (2% for big ones), and a hem that covers the shorts. All in the `CZ` parts of `mannParts0`, `armS` in `frameGeo` and the `root.scale` line in `makeModelMann`. Football kit is unchanged. Shop pictures redrawn.
+
+## In build g430
 
 - **Fake punt.** 4th-down choice `fake` (B or P cycles Go / Punt / Fake punt / Field goal). It lines up as a punt (`kickR.fake`), then `fakeGo` starts a normal pass play; defenders react 0.45-1.05 s late (`fkT`). The computer does it now and then in midfield with 9 or less to go, more when behind (`aiFake`).
 - **Onside kick.** B or P before your team's kickoff (`koCycle`, `koCan`). `onsideGo`/`onsideTick`/`onsideEnd`: short kick, high hop, the kicking team may take it after 10 yards, dead where it is recovered. It is aimed near a real player on the kicking team. Computer teams get about 3 or 4 in 10 back; they try it when behind late (`aiOnside`). The room maker's game runs it online.
