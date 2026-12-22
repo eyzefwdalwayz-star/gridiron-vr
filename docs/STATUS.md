@@ -10,6 +10,7 @@ Build **g425** on GitHub Pages (`main`).
 
 - **Standing players drawn sitting (online).** The crouch was measured against a height saved at set-up, so a headset whose floor was off, or that somebody else had set up, showed a person standing straight as if on a chair. `peerPose` now takes the height a player turns up at as standing (`p.low`, settled over `p.lowT`), bends only for going lower than that, and accepts a new height as standing once it has been held still for about 3 s (`p.lowH`). Trade-off: a crouch held for more than about 4 s is drawn standing up.
 - **More street wear:** jorts, cargo shorts, baggy mesh shorts, baggy jeans, cargo pants, camo cargos; plain, boxy, washed and star tees, baggy jersey, rugby shirt, zip hoodie, puffer vest, varsity jacket; puffy skate shoes, trucker hat, ice chain. Baggy bottoms are `cz.bot.bag` (`dn` denim, `cg` pockets), wide tees `cz.top.box`. `loud:1` items are worn less often by computer players.
+- **Better shoes and cloth.** Street shoes are about a third taller and a sixth wider (one rescale at the end of `streetShoe`), and the front of a shoe follows the foot bone completely, so a lifted toe is no longer squashed flat. `sculpt` takes `rip(a,y)` (a ripple in the radius) and `fs` (forced rows): shirts hang in folds, the puffer has real quilted rolls, trousers bunch at the shoe. Tees have a ribbed collar and stitched hem, hoodies a hood down the back, cargos raised pockets, denim back pockets and stitching.
 
 ## In build g424
 
