@@ -1603,7 +1603,7 @@ const CROWD=(()=>{const LQ=QUEST;// standalone headsets: about a quarter of the 
   return{down,up,head:LQ?new THREE.IcosahedronGeometry(0.1,0):new THREE.SphereGeometry(0.1,8,6),cap:capL};
 })();
 function seatTexture(c){return canvasTex(256,64,(x)=>{x.fillStyle='#2b2f36';x.fillRect(0,0,256,64);
-  for(let i=0;i<4;i++){const g=x.createLinearGradient(0,6,0,58);g.addColorStop(0,c);g.addColorStop(1,'#111');x.fillStyle=g;x.beginPath();x.roundRect(i*64+5,6,54,50,10);x.fill();
+  for(let i=0;i<4;i++){const g=x.createLinearGradient(0,6,0,58);g.addColorStop(0,'#'+new THREE.Color(c).multiplyScalar(0.45).getHexString());g.addColorStop(1,'#0c0d10');x.fillStyle=g;x.beginPath();x.roundRect(i*64+5,6,54,50,10);x.fill();
     x.fillStyle='rgba(255,255,255,.18)';x.fillRect(i*64+10,10,44,5)}})}
 
 // on Quest the 3D crowd is thinned for frame rate, so the seats themselves get painted fans: 32 seats per tile, most of them
@@ -1652,8 +1652,14 @@ function crowdSeatTexture(c,fill){const pal=[c,c,c,c,'#ffffff','#ffffff','#f2f2f
         x.restore()}}})}
 // each row of seats starts the painted pattern at a different place, so the same fans don't line up in columns up the stand
 const CRWU={t:{value:0},k:{value:0}};
-function rowJitter(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWy=(modelMatrix*vec4(transformed,1.)).y;');
-  sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWy;uniform float uCt,uCk;').replace('#include <map_fragment>','#ifdef USE_MAP\n vec2 cuv=vMapUv+vec2(floor(vWy/0.41)*0.618,0.);float fid=floor(cuv.x*32.0)+floor(vWy/0.41)*37.0;float hh=fract(sin(fid*12.9898)*43758.5453);float stand=step(0.0,uCk-0.25)*step(1.0-uCk*0.9,0.5+0.5*sin(uCt*2.2+hh*6.2832));float bob=stand*abs(sin(uCt*8.0+hh*20.0))*0.05;cuv.y=stand>0.5?clamp(cuv.y*0.5-bob,0.0,0.5):0.5+cuv.y*0.5;\n diffuseColor*=texture2D(map,cuv);\n#endif')};m.customProgramCacheKey=()=>'rowJitter2';return m}
+function rowJitter(m){/* every seat picks its own fan at random, so no two rows line up and no colours run up the stand */
+  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aRow;varying float vRow;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRow=aRow;');
+  sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRow;uniform float uCt,uCk;\nfloat cH(vec2 p){vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}')
+   .replace('#include <map_fragment>',`#ifdef USE_MAP
+ vec2 dX=dFdx(vMapUv)*vec2(1.0,0.5),dY=dFdy(vMapUv)*vec2(1.0,0.5);float sx=vMapUv.x*32.0,sid=floor(sx),rw=floor(vRow+0.5);float hh=cH(vec2(sid,rw)),pk=floor(cH(vec2(sid+7.0,rw+91.0))*31.999);
+ float stand=step(0.0,uCk-0.25)*step(1.0-uCk*0.9,0.5+0.5*sin(uCt*2.2+hh*6.2832));float bob=stand*abs(sin(uCt*8.0+hh*20.0))*0.05;vec2 cuv=vec2((pk+fract(sx))/32.0,vMapUv.y);cuv.y=stand>0.5?clamp(cuv.y*0.5-bob,0.0,0.5):0.5+cuv.y*0.5;
+ vec4 fc=textureGrad(map,cuv,dX,dY);fc.rgb*=0.85+0.6*cH(vec2(sid+3.0,rw));diffuseColor*=fc;
+#endif`).replace('#include <emissivemap_fragment>','#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance*=fc.rgb;\n#endif')};m.customProgramCacheKey=()=>'rowJitter4';return m}
 // ---------- pro stadium bowl: one continuous bowl on a rounded-rectangle footprint around the field.
 // Lower bowl all the way round; club level with suites, an upper deck and a cantilevered roof along both sidelines and through
 // all four corners; open ends with giant video boards, so the city skyline shows over the end-zone seats.
@@ -1670,6 +1676,7 @@ function stripGeo(list,u0=0,scale=40){// quads along the bowl (plane facing the 
     g.applyMatrix4(M4(q.x,q.y,0,1,1,1,0,-Math.PI/2,0).premultiply(q.T));gs.push(g)}return gs.length?mergeGeometries(gs):null}
 function buildBowl(dens,cfg={}){
   const V=Object.assign({rows:24,rise:0.46,upper:true,roof:true,farEnd:true,college:false,dome:false},cfg);
+  const QF=(QUEST||dens<0.4)&&S.gfx!=='perf'?[[],[],[],[]]:null;// simple 3D fans in front of the painted ones
   const PAINTED=QUEST||dens<0.4;// painted fans on the seats; no 3D figures on top of them
   const conc=V.college?'#8b8478':'#666c74',concD=V.college?'#746d62':'#50555c',concU='#5a6068',concUD='#474b52';
   const bodies=[[],[]],heads=[],caps=[],towels=[],plumes=[],press=[];
@@ -1688,9 +1695,11 @@ function buildBowl(dens,cfg={}){
     const deck=(rows,d0,y0,solid,shade,seats,upper,rz=0.46)=>{
       for(let r=0;r<rows;r++){const x=d0+r*0.86,y=y0+r*rz,len=L(x),f=shade(r),gs=upper?[]:gapsAt(x,0.43),cut=gs.filter(g=>g.top>y-0.1),inCut=zz=>cut.some(g=>zz>g.a-0.35&&zz<g.b+0.35);
         if(solid)boxCut(r%2?(upper?concU:conc):(upper?concUD:concD),x,0,y,len,0.86,gs);else add(r%2?concU:concUD,M4(x,y-0.6,0,0.86,1.2,len));
-        for(const[a,b]of cut.length?ivs(len,cut):[[-len/2,len/2]]){const pl=b-a;if(pl<0.05)continue;const sp=new THREE.PlaneGeometry(pl,0.44),uv=sp.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*pl/2.4);
+        for(const[a,b]of cut.length?ivs(len,cut):[[-len/2,len/2]]){const pl=b-a;if(pl<0.05)continue;const sp=new THREE.PlaneGeometry(pl,0.44),uv=sp.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*pl/2.4);const rw=Math.floor(rnd()*4000);sp.setAttribute('aRow',new THREE.Float32BufferAttribute(new Array(uv.count).fill(rw),1));
           sp.applyMatrix4(M4(x+0.28,y+0.22,(a+b)/2,1,1,1,0,-Math.PI/2,0).premultiply(R));seats.push(sp)}
         for(const az of aisles)if(!inCut(az))add('#8a9098',M4(x,y+0.02,az,0.86,0.06,1.2));
+        if(QF)for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>(upper?0.3:r<12?0.55:0.4)||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
+          const v=new THREE.Vector3(x+0.1,y+0.42,zz+(rnd()-0.5)*0.14).applyMatrix4(R),c=rnd()<0.62?shirt[(rnd()*shirt.length)|0]:['#8d99a6','#2b2f36','#b33a3a','#7fb3e0','#3f8f4f','#e8dcc4','#5a4632','#c46a9a','#d9d4c7'][(rnd()*9)|0];QF[(v.x>0?1:0)+(v.z>0?2:0)].push([v,C(c,upper?0.85:1),yaw])}
         if(!PAINTED)for(let zz=-len/2+0.35;zz<len/2-0.3;zz+=0.6){if(rnd()>dens||inCut(zz)||aisles.some(a=>Math.abs(zz-a)<0.8)||(!upper&&r>=8&&r<=10&&vom.some(a=>Math.abs(zz-a)<1.5)))continue;
           const v=new THREE.Vector3(x+0.12,y+0.47,zz+(rnd()-0.5)*0.1).applyMatrix4(R),ph=rnd()<0.5?0:1;
           const band=!upper&&sg.kind==='end'&&(V.college?!sg.far:sg.far)&&Math.abs(zz)<(V.college?13:9)&&r<(V.college?10:8),stu=V.college&&sg.kind==='side'&&sg.ry===0&&Math.abs(zz)<32&&r<18;
@@ -1771,15 +1780,45 @@ function buildBowl(dens,cfg={}){
     let acc=0,bc=0;for(const l of roofL){acc+=l.len;if(acc<8)continue;acc=0;const P=new THREE.Vector3(l.x,l.y-0.3,0).applyMatrix4(l.T);const sp=new THREE.Sprite(FLARE);sp.scale.set(11,11,1);sp.position.copy(P);scene.add(sp);
       if(S.gfx!=='perf'&&(bc++)%2===0){const T_=new THREE.Vector3(P.x*0.15,0,P.z*0.55),d_=P.clone().sub(T_),h_=d_.length();
         const cone=new THREE.Mesh(new THREE.ConeGeometry(h_*0.16,h_,18,1,true),BEAMM());cone.position.copy(T_).addScaledVector(d_,0.5);cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d_.normalize());cone.renderOrder=4;scene.add(cone)}}}
+  if(QF)liteFans(QF);
   bowlCrowd({bodies,heads,caps,towels,plumes},night||V.dome);
 }
 // crowd: arms-down and arms-up versions per phase, swapped when the crowd gets loud
+/* fans: brighter than the seats around them, everyone shifting about in his own time, and jumping on his own beat when it gets loud */
+/* headset fans: about 24 triangles each, a quarter of the stadium per draw. The head, the arms and the shirt are one shape; the shader
+   gives each fan a skin and hair colour of his own, sways him, and throws his arms up and gets him jumping when it's loud */
+let LFG=null;function liteGeo(){if(LFG)return LFG;const P=[],K=[],I=[];// K: 0 shirt, 1 skin, 2 hair, 3/4 arm root, hand
+  const ring=(y,w,d,k,z=0)=>{const b=P.length/3;for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(a*w,y,z+c*d);K.push(k)}return b},wall=(a,b)=>{for(const i of[0,1,3]){const j=(i+1)%4;I.push(a+i,b+i,a+j,a+j,b+i,b+j)}},lid=a=>I.push(a,a+3,a+1,a+1,a+3,a+2);// no backs: nobody sees them
+  const a=ring(-0.1,0.17,0.1,0),b=ring(0.44,0.215,0.12,0),c=ring(0.54,0.1,0.08,0);wall(a,b);wall(b,c);
+  const h0=ring(0.55,0.08,0.085,1,-0.01),h1=ring(0.72,0.095,0.1,1,-0.01),h2=ring(0.722,0.1,0.105,2,-0.005),h3=ring(0.82,0.07,0.075,2);wall(h0,h1);wall(h2,h3);lid(h3);
+  for(const sd of[-1,1]){const q=P.length/3;for(const[x,y,k]of[[0.17,0.44,3],[0.27,0.4,3],[0.2,0.1,4],[0.28,0.1,4]]){P.push(sd*x,y,-0.13);K.push(k)}I.push(q,q+1,q+2,q+1,q+3,q+2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(K,1));g.setIndex(I);g.computeVertexNormals();return LFG=g}
+function liteFans(Q){const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;
+  sh.vertexShader='uniform float uCt,uCk;attribute float aK;\n'+sh.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+float fh=fract(sin(dot(floor(instanceMatrix[3].xz*2.0+0.5),vec2(12.9898,78.233)))*43758.5453),fg=fract(fh*37.7);
+if(aK>0.5&&aK<1.5||aK>3.5)vColor=mix(vec3(0.62,0.36,0.22),vec3(0.09,0.045,0.025),fg);else if(aK>1.5&&aK<2.5)vColor=fg>0.75?vColor:mix(vec3(0.02,0.015,0.012),vec3(0.2,0.1,0.04),fract(fh*91.0));`)
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+float up=smoothstep(0.0,0.6,position.y),ex=step(fh,uCk*1.15);
+if(aK>3.5)transformed.y=mix(transformed.y,0.98+0.1*sin(uCt*9.0+fh*30.0),ex);
+transformed.x+=sin(uCt*(1.1+fh*1.3)+fh*40.0)*0.05*up*(1.0+uCk);
+transformed.y+=ex*(0.14+abs(sin(uCt*(6.5+fh*3.0)+fh*20.0))*0.16);`);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.42;')};m.customProgramCacheKey=()=>'fanL1';
+  const q=new THREE.Quaternion(),o=new THREE.Vector3(1,1,1),M=new THREE.Matrix4(),c=new THREE.Color(),Y=new THREE.Vector3(0,1,0);
+  for(const L of Q){if(!L.length)continue;const im=new THREE.InstancedMesh(liteGeo(),m,L.length);L.forEach(([v,cl,yw],i)=>{q.setFromAxisAngle(Y,yw);M.compose(v,q,o);im.setMatrixAt(i,M);im.setColorAt(i,c.set(cl))});im.userData.ph=0;im.userData.lite=true;im.computeBoundingSphere();scene.add(im);crowdMeshes.push(im)}}
+function fanMat(o){const m=new THREE.MeshLambertMaterial(o);m.onBeforeCompile=sh=>{sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;
+  sh.vertexShader='uniform float uCt,uCk;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+{float fh=fract(sin(dot(floor(instanceMatrix[3].xz*2.0+0.5),vec2(12.9898,78.233)))*43758.5453);float up=smoothstep(0.0,0.6,position.y);
+transformed.x+=sin(uCt*(1.1+fh*1.3)+fh*40.0)*0.05*up*(1.0+uCk);transformed.z+=cos(uCt*(0.9+fh)+fh*70.0)*0.035*up;
+transformed.y+=abs(sin(uCt*(6.5+fh*3.0)+fh*20.0))*0.17*uCk*step(0.25,fh);}
+#endif`);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.3;')};m.customProgramCacheKey=()=>'fan1';return m}
 function bowlCrowd({bodies,heads,caps,towels,plumes},night){
   const q=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1),mm=new THREE.Matrix4(),cc=new THREE.Color(),E=new THREE.Euler();
   const inst=(geo,mat,list,f)=>{if(!list.length)return null;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((it,i)=>{const[v,c]=it;q.setFromEuler(E.set(0,f?f(it):0,0));mm.compose(v,q,one);im.setMatrixAt(i,mm);im.setColorAt(i,cc.set(c))});scene.add(im);return im};
   for(let ph=0;ph<2;ph++){
-    const dn=inst(CROWD.down,new THREE.MeshLambertMaterial(),bodies[ph],it=>it[2]),upm=inst(CROWD.up,new THREE.MeshLambertMaterial(),bodies[ph],it=>it[2]);
-    const hd=inst(CROWD.head,new THREE.MeshLambertMaterial(),heads.filter(h=>h[2]===ph)),cp=inst(CROWD.cap,new THREE.MeshLambertMaterial(),caps.filter(h=>h[2]===ph),it=>it[3]);
+    const dn=inst(CROWD.down,fanMat(),bodies[ph],it=>it[2]),upm=inst(CROWD.up,fanMat(),bodies[ph],it=>it[2]);
+    const hd=inst(CROWD.head,fanMat(),heads.filter(h=>h[2]===ph)),cp=inst(CROWD.cap,fanMat(),caps.filter(h=>h[2]===ph),it=>it[3]);
     for(const m of[dn,upm,hd,cp])if(m){m.userData.ph=ph;crowdMeshes.push(m)}
     if(dn)dn.userData.kind='down';if(upm){upm.userData.kind='up';upm.visible=false}
     if(night&&ph===1){const fp=[];for(const b of[...bodies[0],...bodies[1]])if(rnd()<0.06)fp.push(b[0].x,b[0].y+0.95,b[0].z);
@@ -1787,8 +1826,8 @@ function bowlCrowd({bodies,heads,caps,towels,plumes},night){
       FLASH=new THREE.Points(fg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},k:{value:0},sc:{value:500}},
         vertexShader:'attribute float aPh;uniform float t,k,sc;varying float vOn;void main(){float f=fract(t*0.55+aPh*17.0);vOn=f<0.012+0.05*k?1.0:0.0;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=vOn*0.5*sc/max(1.0,-mv.z);gl_Position=projectionMatrix*mv;}',
         fragmentShader:'varying float vOn;void main(){vec2 d=gl_PointCoord-0.5;float r=dot(d,d)*4.0;if(r>1.0||vOn<0.5)discard;gl_FragColor=vec4(1.0,1.0,1.0,1.0-r);}'}));FLASH.frustumCulled=false;scene.add(FLASH)}
-    const pl=inst(PLUMEG,new THREE.MeshLambertMaterial(),plumes.filter(h=>h[2]===ph));if(pl){pl.userData.ph=ph;crowdMeshes.push(pl)}
-    const tw=inst(TOWELG,new THREE.MeshLambertMaterial({side:THREE.DoubleSide}),towels.filter(h=>h[2]===ph),it=>it[3]);if(tw){tw.userData.ph=ph;tw.userData.kind='up';tw.userData.towel=true;tw.visible=false;crowdMeshes.push(tw)}}
+    const pl=inst(PLUMEG,fanMat(),plumes.filter(h=>h[2]===ph));if(pl){pl.userData.ph=ph;crowdMeshes.push(pl)}
+    const tw=inst(TOWELG,fanMat({side:THREE.DoubleSide}),towels.filter(h=>h[2]===ph),it=>it[3]);if(tw){tw.userData.ph=ph;tw.userData.kind='up';tw.userData.towel=true;tw.visible=false;crowdMeshes.push(tw)}}
 }
 // ---------- the city around the stadium: a ring of towers on the horizon (lit windows at night) and the parking lots
 function buildSkyline(){const night=S.wx==='night'||S.wx==='dusk',W=128,H=256;
@@ -3335,6 +3374,16 @@ function tdCelebrate(sc){const cols=[S.homeColor,'#ffffff',G.poss==='home'?S.hom
   for(let i=0;i<(PLO()?5:9);i++){const x=(rnd()*2-1)*R*0.8,z=ez*(R*0.9+rnd()*12),from=new THREE.Vector3(x,hs?2:H*0.55,z),to=new THREE.Vector3(x*0.7,H+rnd()*12,z*0.82);rocket(from,to,[cols[i%cols.length],cols[(i+1)%cols.length],'#ffffff'],0.15+i*0.32+rnd()*0.2)}
   const c=sc&&sc.mesh?sc.mesh.position:new THREE.Vector3(0,0,ez*40);
   setTimeout(()=>{if(G.state==='menu')return;for(let k=0;k<(PLO()?2:4);k++)burst({pos:new THREE.Vector3(c.x+(rnd()*2-1)*6,14+rnd()*4,c.z+(rnd()*2-1)*6),n:PLO()?110:200,cols,spd:3,life:6,size:0.09,grav:0.55,drag:0.985,flut:true,up:0.5})},250)}
+/* sacks, picks, fumbles and long gains get their own moment: the call-out, a ring off the turf, confetti in the team's colours,
+   the man who made it celebrating, flames behind the end line for the biggest ones */
+function flameJets(sd,n=6){const z=zOf(sd>0?112.5:-12.5),xs=[-0.82,-0.5,0.5,0.82].map(k=>k*HW*YD);let k=0;const f=()=>{if(!worldBuilt||G.state==='menu'||k++>n*4)return;for(const x of xs)for(let i=0;i<(PLO()?3:7);i++){const h=rnd(),c=h<0.3?[1,0.95,0.7]:h<0.7?[1,0.6,0.16]:[0.95,0.28,0.07];
+    PFX.emit(x+(rnd()-0.5)*0.35,0.2+rnd()*0.4,z+(rnd()-0.5)*0.35,(rnd()-0.5)*0.9,7+rnd()*5,(rnd()-0.5)*0.9,c[0],c[1],c[2],0.9,0.5+rnd()*0.5,0.45+rnd()*0.35,2)}setTimeout(f,60)};
+  if(!PFX.pts.parent)scene.add(PFX.pts);f();thud(0.5,70,{x:0,y:2,z})}
+function hypeCall(word,p,team,k){if(!p||!worldBuilt)return;const home=team==='home',c=home?S.homeColor:AWAY.color,me=p.isUser||(p===QB&&!QB.ai),at=me?headPos():{x:p.x,z:p.z};
+  tdCallout(p,me?'BY YOU':`#${p.num} ${p.name||''}`,word,home?'#ffd84a':'#ffffff');
+  setTimeout(()=>{if(!worldBuilt||G.state==='menu')return;celFx('ring',at);if(home||me)burst({pos:new THREE.Vector3(at.x,2.6,at.z),n:PLO()?70:150,cols:[c,'#ffffff',c],spd:4.4,life:3,size:0.06,grav:1.6,drag:0.975,flut:true,up:2.4});if(k>1)flameJets(at.z<0?1:-1,3)},120);
+  if(!p.isUser&&!(p.down>0)){p.act='celebrate';p.celT=0;p.celeb=[4,0,5,1][(rnd()*4)|0]}
+  if(home||me){cheer(0.75,3);if(me)buzz('both',0.8,220)}}
 // ---------- your touchdown effect (TD Effects shop): plays round whoever scored when it's your touchdown. Particles only, no lights,
 // nothing in front of your eyes: everything starts at your feet or above your head and moves away from you.
 const CFXL=[];
@@ -3371,10 +3420,10 @@ const tdCv=document.createElement('canvas');tdCv.width=1024;tdCv.height=300;cons
 const tdBan=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.182),new THREE.MeshBasicMaterial({map:tdTex,transparent:true,depthTest:false,depthWrite:false}));tdBan.renderOrder=12;tdBan.visible=false;
 const TDB={t:0,off:new THREE.Vector3(0,-0.36,-1.05),p:new THREE.Vector3(),q:new THREE.Quaternion(),head:null,who:null};
 const tdHeadTex=canvasTex(512,128,(x)=>txDraw(x,'TOUCHDOWN',256,8,496,112,'#ffd84a'));tdHeadTex.generateMipmaps=false;tdHeadTex.minFilter=THREE.LinearFilter;
-function tdCallout(p,who){try{sxHorn(false)}catch(e){}const x=tdCv.getContext('2d');x.clearRect(0,0,1024,300);txDraw(x,'TOUCHDOWN',512,6,1000,180,'#ffd84a');txDraw(x,who,512,190,980,100,'#ffffff');tdTex.needsUpdate=true;
-  TDB.t=4.2;if(xrOn){if(!tdBan.parent)scene.add(tdBan);tdBan.visible=true;tdBan.material.opacity=1;tdPlace(1)}
+function tdCallout(p,who,word='TOUCHDOWN',col='#ffd84a'){if(word==='TOUCHDOWN')try{sxHorn(false)}catch(e){}const x=tdCv.getContext('2d');x.clearRect(0,0,1024,300);txDraw(x,word,512,6,1000,180,col);txDraw(x,who,512,190,980,100,'#ffffff');tdTex.needsUpdate=true;
+  TDB.t=word==='TOUCHDOWN'?4.2:2.6;if(xrOn){if(!tdBan.parent)scene.add(tdBan);tdBan.visible=true;tdBan.material.opacity=1;tdPlace(1)}
   if(!TDB.head){TDB.head=new THREE.Sprite(new THREE.SpriteMaterial({map:tdHeadTex,depthTest:false,depthWrite:false,transparent:true,sizeAttenuation:false}));TDB.head.renderOrder=10;TDB.head.scale.set(0.38,0.095,1)}
-  if(p&&p.mesh&&!p.isUser){if(TDB.head.parent!==scene)scene.add(TDB.head);TDB.who=p;TDB.head.visible=true;TDB.head.material.opacity=1}else TDB.who=null}
+  if(p&&p.mesh&&!p.isUser&&word==='TOUCHDOWN'){if(TDB.head.parent!==scene)scene.add(TDB.head);TDB.who=p;TDB.head.visible=true;TDB.head.material.opacity=1}else TDB.who=null}
 function tdPlace(k){camera.updateMatrixWorld(true);TDB.p.copy(TDB.off);camera.localToWorld(TDB.p);camera.getWorldQuaternion(TDB.q);tdBan.position.lerp(TDB.p,k);tdBan.quaternion.slerp(TDB.q,k)}
 function tdTick(dt){if(TDB.t<=0)return;TDB.t-=dt;const a=Math.min(1,TDB.t/0.4);
   if(tdBan.visible){if(!xrOn||TDB.t<=0)tdBan.visible=false;else{tdPlace(Math.min(1,dt*18));tdBan.material.opacity=a}}
@@ -5686,6 +5735,10 @@ function endPlay(res){
   if(res.type==='inc'&&(G.dropBy||G.pbu)){if(off==='home')ooh();else cheer(0.4,2)}
   if(G.result)say(callLine(res,title,gained,first,score,turn));
   flash(title,sub,grade);
+  try{const f0=title.startsWith('FLAG'),oth_=other(off);if(!f0){if(res.six&&!score){tdCallout(res.c,res.c&&res.c.isUser?'BY YOU':name(res.c));tdCelebrate(res.c);flameJets(res.c&&res.c.z<0?1:-1)}
+    else if(score==='td')flameJets(res.c&&zOf(100)>0?-1:1);
+    else if(res.type==='sack'||(res.type==='tackle'&&res.c===QB&&!ti&&!G.runPlay&&gained<-0.5&&!turn&&res.d))hypeCall('SACK!',res.d,oth_,1);else if(res.type==='int')hypeCall('INTERCEPTION!',res.c,oth_,2);
+    else if(res.type==='fumbleLost')hypeCall('FUMBLE!',res.c||res.d,oth_,2);else if(gained>=25&&!turn&&res.c)hypeCall('BIG PLAY!',res.c,off,1)}}catch(e){console.error(e)}
   G.refSig=score==='td'?'td':title.startsWith('FLAG')?'flag':(turn||title.startsWith('Turnover'))?'turn':res.type==='inc'?'inc':res.type==='oob'?'stop':G.down===1&&!score?'first':null;
   {const hc=res.c;if(hc&&(res.type==='tackle'||res.type==='sack'||res.type==='td')){const team=D.includes(hc)?D:O;
     const near=team.filter(q=>q!==hc&&!q.isUser&&q.down<=0).sort((a,b)=>dist(a,hc)-dist(b,hc));
@@ -5923,7 +5976,9 @@ function flashMe(t,s,g){FLL=true;try{flash(t,s,g)}finally{FLL=false}}var FLL=fal
 function flash(t,s,g){if(NET.match&&!NET.client&&G.mode==='match'&&t&&!FLL)try{mpSend({t:'fl',a:[t,s||'',g||'']})}catch(e){}$('mT').textContent=t;$('mS').textContent=[s,g].filter(Boolean).join(' · ');flashT=t?4:0;
   if(xrOn&&t){const sc={h:G.home,a:G.away,hn:S.home,an:AWAY.name,hc:S.homeColor||'#c8102e',ac:AWAY.color||'#b3122e'};
     if(t==='TOUCHDOWN!'){bigMoment('td',{who:String(s||'').replace(/\s*·\s*extra point good/,''),side:G.poss==='away'?'a':'h',...sc},4);return}
-    if(t==='INTERCEPTED'){const who=String(s||'').replace(/\s*·\s*\+3 defense/,'').replace(/\s+picks? it off$/,'');vrTip(`Intercepted · ${who}`);return}
+    if(t==='INTERCEPTED'){const who=String(s||'').replace(/\s*·\s*\+3 defense/,'').replace(/\s+picks? it off$/,'');if(NET.client)tdCallout(null,who,'INTERCEPTION!');return}
+    if(NET.client&&/^SACKED/.test(t)){tdCallout(null,String(s||'').replace(/ gets? home$/,''),'SACK!');return}
+    if(NET.client&&/^FUMBLE/.test(t)){tdCallout(null,'Defense ball','FUMBLE!');return}
     if(t==='FINAL'&&NET.match){const m=String(s||'').match(/^(.+?) (\d+) · (.+?) (\d+)$/);if(m){bigMoment('final',{teams:[[m[1],+m[2],S.homeColor||'#d0312d'],[m[3],+m[4],AWAY.color||'#2f7bff']],xp:g||''},6);return}}
     if(/FIRST DOWN/.test(s||'')&&!/^FLAG/.test(t)){bigMoment('fd',{line:t},2.3);return}
     showPanel([t,s||'',g||''].filter((l,i)=>i===0||l).flatMap(l=>wrap(l,44)),3.8)}}
@@ -6075,7 +6130,8 @@ function animModel(p,dt){
     if(p.isQB&&cyc<1.3){const w=Math.sin(G.now*2.5);T.shR=1.75;T.elR=0.08;T.shRz=-0.1+0.35*w;T.twist=0.25*w}
     if(p.team==='D'&&(p.pos==='S'||p.pos==='LB')&&cyc<1.0){T.shL=1.75;T.elL=0.08;T.shLz=-0.4;T.twist=0.2}
   }
-  if(chop){Object.assign(T,{shL:1.35,shR:1.35,elL:0.45,elR:0.45,shLz:0.12,shRz:-0.12,lean:-0.55,ry:-0.12,twist:0});T.hipLz-=0.12;T.hipRz+=0.12}
+  if(chop){const et=p.eng.t||0,o_=p===p.eng.d?1.7:0,hit_=Math.max(0,1-et/0.3),w1=Math.sin(G.now*5.2+o_+u.ph*0.1),w2=Math.sin(G.now*3.1+o_*2);
+    Object.assign(T,{shL:1.32+0.22*w1+0.2*hit_,shR:1.32-0.22*w1+0.2*hit_,elL:0.55-0.3*w1-0.35*hit_,elR:0.55+0.3*w1-0.35*hit_,shLz:0.14+0.08*w2,shRz:-0.14+0.08*w2,lean:-0.58-0.1*w2-0.12*hit_,ry:-0.15-0.03*w2,twist:0.16*w1,roll:0.09*w2,hipYaw:-0.1*w1});T.hipLz-=0.12;T.hipRz+=0.12}
   // ball carrier tuck (left arm keeps pumping)
   if(ball.carrier===p&&ball.state==='carried'){T.shR=-0.02+0.1*run*sw;T.elR=1.8;T.shRz=-0.06;if(p.saT>0){T.shL=1.45;T.elL=0.12;T.shLz=-0.25}}
   if(p.slowT>0&&s>2&&!p.down){const k=clamp(p.slowT/0.6,0,1);T.lean-=0.38*k;T.shL=1.5*k+T.shL*(1-k);T.elL=0.3;T.shLz=-0.5*k;T.roll+=Math.sin(G.now*9)*0.12*k}// stumbling, free arm out for balance
@@ -6087,9 +6143,9 @@ function animModel(p,dt){
     if(dh<7.5&&closing>0.2&&ball.y>0.3){const w=clamp(1-(dh-0.8)/6,0,1),fx=-Math.sin(u.face),fz=-Math.cos(u.face),ots=(ball.vx*fx+ball.vz*fz)/hv>0.35;
       const hgt=ball.y,sh=ots?2.55:hgt>2.1?2.45:hgt>1.5?1.75:hgt>1.0?1.35:0.95,side=Math.sign(fx*bz-fz*bx)||1;
       T.shL=lerp(T.shL,sh,w);T.shR=lerp(T.shR,sh,w);T.elL=lerp(T.elL,ots?0.55:0.45,w);T.elR=lerp(T.elR,ots?0.55:0.45,w);
-      T.shLz=lerp(T.shLz,ots?0.05:0.2,w);T.shRz=lerp(T.shRz,ots?-0.05:-0.2,w);T.twist=lerp(T.twist,ots?side*0.35:side*0.18,w);if(!ots)T.lean=lerp(T.lean,T.lean+0.08,w);p.cUp=ots?2:hgt>2.1?1:0}}
+      T.shLz=lerp(T.shLz,ots?0.05:0.2,w);T.shRz=lerp(T.shRz,ots?-0.05:-0.2,w);T.twist=lerp(T.twist,ots?side*0.35:side*0.18,w);if(!ots)T.lean=lerp(T.lean,T.lean+0.08,w);p.cUp=ots?2:hgt>2.1?1:0;/* now and then a high ball is plucked with one hand */if(p.cUp&&p.ohT!==G.throwInfo){p.ohT=G.throwInfo;p.oneH=rnd()<0.3}if(p.cUp&&p.oneH){T.shL=lerp(T.shL,-0.2,w);T.elL=lerp(T.elL,0.7,w);T.shLz=lerp(T.shLz,-0.7,w);T.shR=lerp(T.shR,2.9,w);T.elR=lerp(T.elR,0.12,w);T.twist-=0.3*w;T.roll+=0.16*w}}}
   // securing a catch: hands come down from the ball and tuck it into the chest
-  if(p.catchT>0){p.catchT-=dt;const q=clamp(p.catchT/0.45,0,1),hi=p.cHi===2?2.4:p.cHi===1?2.2:1.5;T.shL=lerp(0.55,hi,q);T.elL=lerp(1.85,0.35,q);T.shR=lerp(0.35,hi,q);T.elR=lerp(2.05,0.35,q);T.shLz=0.28*(1-q*0.5);T.shRz=-0.28*(1-q*0.5)}
+  if(p.catchT>0){p.catchT-=dt;const q=clamp(p.catchT/0.45,0,1),hi=p.cHi===2?2.4:p.cHi===1?2.2:1.5;T.shL=lerp(0.55,hi,q);T.elL=lerp(1.85,0.35,q);T.shR=lerp(0.35,hi,q);T.elR=lerp(2.05,0.35,q);T.shLz=0.28*(1-q*0.5);T.shRz=-0.28*(1-q*0.5);if(p.oneH&&p.cHi){T.shL=lerp(0.45,-0.2,q);T.elL=lerp(1.6,0.6,q);T.shLz=-0.5*q}}
   // toe-tap on the sideline: legs straight, dragging the feet, leaning back to the field
   if(p.holdK&&(G.state==='kick'||G.state==='wait')){Object.assign(T,{hipLx:1.5,kneeL:-1.55,hipRx:-0.25,kneeR:-2.3,lean:-0.25,shL:1.25,shR:1.15,elL:0.35,elR:0.35,shLz:0.1,shRz:-0.1,twist:0,roll:0,ry:-0.42})}
   if(p.kickT>0){p.kickT-=dt;const q=clamp(1-p.kickT/0.7,0,1),sw=q<0.35?-q/0.35:q<0.55?-1+(q-0.35)/0.2*1.6:0.6+(q-0.55)/0.45*1.2,kn=q<0.35?-1.5*(q/0.35):q<0.55?-1.5+(q-0.35)/0.2*1.3:-0.2+(q-0.55)/0.45*0.15;
