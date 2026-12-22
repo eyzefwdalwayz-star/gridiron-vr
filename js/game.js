@@ -776,7 +776,7 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
     if(!(o.ref||o.coach)){const cf=sculpt(AKw([[-0.25,0.03,0.03,0.03,dx,0],[-0.265,0.033,0.033,0.033,dx,0],[-0.28,0.031,0.031,0.031,dx,0]]),{seg:20,n:2});P_.push([cf,o.tape||acc])}
     if(!(o.ref||o.coach||o.pom)){
       if(o.band&&!o.band.only)P_.push([sculpt(AKw([[-0.19,0.033,0.034,0.031,dx,0],[-0.196,0.0365,0.0375,0.0345,dx,0],[-0.238,0.0335,0.0345,0.0315,dx,0],[-0.244,0.03,0.031,0.028,dx,0]]),{seg:20,n:2,capS:false,capE:false}),o.band.c]);// terry wristband
-      if(o.elbow){P_.push([sculpt(AKw([[0.045,0.046,0.047,0.047,dx,0.002],[0.035,0.051,0.052,0.054,dx,0.004],[-0.005,0.054,0.055,0.06,dx,0.006],[-0.045,0.049,0.05,0.053,dx,0.004],[-0.055,0.044,0.045,0.046,dx,0.002]]),{seg:24,n:2,capS:false,capE:false}),o.elbow]);
+      if(o.elbow){P_.push([sculpt(AKw([[0.045,0.046,0.047,0.047,dx,0.002],[0.035,0.051,0.052,0.054,dx,0.004],[-0.005,0.054,0.055,0.06,dx,0.006],[-0.045,0.054,0.055,0.055,dx,0.004],[-0.056,0.0535,0.0545,0.0505,dx,0.002]]),{seg:24,n:2,capS:false,capE:false}),o.elbow]);
         const pad=new THREE.SphereGeometry(1,14,10);pad.scale(0.034,0.042,0.022);pad.translate(dx,-0.003,0.052);P_.push([pad,C(o.elbow).multiplyScalar(0.88).getStyle()])}// sleeve band round the elbow, a moulded cap over the point
       if(o.wc&&s>0){const bnd=sculpt(AKw([[-0.165,0.0355,0.0365,0.0335,dx,0],[-0.17,0.038,0.039,0.036,dx,0],[-0.235,0.035,0.036,0.033,dx,0],[-0.24,0.032,0.033,0.03,dx,0]]),{seg:20,n:2,capS:false,capE:false});
         const pnl=new THREE.BoxGeometry(0.052,0.066,0.012);pnl.translate(dx,-0.202,-0.038);P_.push([bnd,o.wc],[pnl,o.wc]);const scr=new THREE.BoxGeometry(0.044,0.056,0.002);scr.translate(dx,-0.202,-0.0445);P_.push([scr,'#dfe6ea'])}}// QB wrist coach
@@ -809,7 +809,7 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
     const bunch=(y0,y1,add,rip)=>{const rows=[];const N=Math.max(8,Math.round(20*MLO));for(let k=0;k<=N;k++){const y=y0+(y1-y0)*k/N,r=cr(y),w=add+rip*Math.abs(Math.sin(k*1.9+0.6));rows.push([y,r[1]+w,r[2]+w,r[3]+w,0,r[5]])}
       return sculpt(rows,{seg:26,n:2,capS:false,capE:false})};
     const P2=[[g,SK],...CP];
-    if(LEGS==='sleeves'){P2.push([bunch(-0.035,-0.296,0.008,0.004),LGC]);const tp=new THREE.TorusGeometry(0.058,0.0055,6,26);tp.rotateX(Math.PI/2);tp.translate(0,-0.035,0.001);P2.push([tp,C(LGC).multiplyScalar(0.92).getStyle()])}// scrunched leg sleeve, knee to ankle
+    if(LEGS==='sleeves'){P2.push([bunch(HEL?-0.077:-0.035,-0.296,0.008,0.004),LGC]);if(!HEL){const tp=new THREE.TorusGeometry(0.058,0.0055,6,26);tp.rotateX(Math.PI/2);tp.translate(0,-0.035,0.001);P2.push([tp,C(LGC).multiplyScalar(0.92).getStyle()])}}// scrunched leg sleeve, knee to ankle
     else if(LEGS==='socks')P2.push([bunch(-0.17,-0.296,0.006,0.004),LGC]);// crew socks pushed down
     else P2.push([bunch(-0.25,-0.296,0.004,0.002),LGC]);// ankle socks
     return mergeParts(P2,[0,0,0],true)};
@@ -963,8 +963,8 @@ function jerseyDesign(o){const tn=(o.tname||'').toUpperCase().slice(0,10),nm=(o.
   return JDM[k]=plyShade(new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:0.16,roughness:0.78,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))}
 // ---------- helmet extras
 // visor: a tinted shield across the eyes, inside the facemask
-const VISG=(()=>{const g=new THREE.CylinderGeometry(0.112,0.108,0.058,28,1,true,Math.PI-0.95,1.9);g.translate(0,0.141,-0.004);return g})(),VISC={};
-function visMat(V){const k=JSON.stringify(V);return VISC[k]||(VISC[k]=QUEST?new THREE.MeshStandardMaterial({color:V.c,transparent:true,opacity:V.op,roughness:0.08,metalness:V.mirror?0.9:0.1,side:THREE.DoubleSide,depthWrite:false}):new THREE.MeshPhysicalMaterial({color:V.c,transparent:true,opacity:V.op,roughness:0.04,metalness:V.mirror?0.95:0.1,clearcoat:1,iridescence:V.irid?1:0,iridescenceIOR:1.6,side:THREE.DoubleSide,depthWrite:false}))}
+const VISG=(()=>{const g=new THREE.CylinderGeometry(0.124,0.121,0.074,32,1,true,Math.PI-1.05,2.1);g.translate(0,0.141,-0.004);return g})(),VISC={};
+function visMat(V){const k=JSON.stringify(V);return VISC[k]||(VISC[k]=QUEST?new THREE.MeshStandardMaterial({color:V.c,transparent:true,opacity:V.op,roughness:0.12,metalness:V.mirror?0.35:0.1,emissive:V.c,emissiveIntensity:V.mirror?0.28:0.05,side:THREE.DoubleSide,depthWrite:false}):new THREE.MeshPhysicalMaterial({color:V.c,transparent:true,opacity:V.op,roughness:0.08,metalness:V.mirror?0.35:0.1,emissive:V.c,emissiveIntensity:V.mirror?0.28:0.05,clearcoat:1,iridescence:V.irid?1:0,iridescenceIOR:1.6,side:THREE.DoubleSide,depthWrite:false}))}
 // stripe and stickers: cut straight from the helmet shell's own surface, lifted a hair off it, so they hug every curve
 const HDEC={},STARM={};
 function helmDecal(D,lo){const k=JSON.stringify(D)+(lo?1:0);if(HDEC[k]!==undefined)return HDEC[k]?HDEC[k].clone():null;if(!helmRaw().hi||!helmRaw().hi.shell)return null;const R=helmRaw().hi.shell,P=R.pos,I=R.idx,grp=new THREE.Group();
@@ -1005,8 +1005,8 @@ const EBN={};function ebNumMesh(num){const grp=new THREE.Group();const m=EBN[num
   const gs=[-1,1].map(sx=>{const g=new THREE.PlaneGeometry(0.03,0.015);g.rotateY(Math.PI+sx*-0.32);g.translate(sx*0.032,1.7215-MJ.neck[1],-0.1745-MJ.neck[2]);return g});grp.add(new THREE.Mesh(mergeGeometries(gs),m));return grp}
 // neck roll: a padded roll round the back and sides of the neck, sitting on the shoulder pads
 let NRG=null;const NRM={};
-function neckRollGeo(){if(NRG)return NRG;const pts=[];for(let i=0;i<=16;i++){const th=-2.25+4.5*i/16;pts.push(new THREE.Vector3(Math.sin(th)*0.082,0.585+0.012*Math.cos(th),-0.082+Math.cos(th)*0.074))}
-  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.021,10,false);g.scale(1,0.85,1);return NRG=g}
+function neckRollGeo(){if(NRG)return NRG;const pts=[];for(let i=0;i<=16;i++){const th=-2.25+4.5*i/16;pts.push(new THREE.Vector3(Math.sin(th)*0.09,0.611-0.004*Math.cos(th),-0.082+Math.cos(th)*0.084))}
+  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.027,10,false);return NRG=g}
 const neckMat=c=>NRM[c]||(NRM[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.75}));
 // back plate (like the real ones): a wide shield · straight top, sides that angle in to a rounded bottom · on a thick black padded
 // border, four screw holes, two slanted vent slots with moulded brows above them, and an oval badge with your number. Finishes:
@@ -1059,7 +1059,8 @@ function backPlate(D,num){const grp=new THREE.Group(),m=new THREE.Mesh(backPlate
 // front of the thigh, curving round it a little, drifting off it toward the bottom with a soft ripple
 const TWG={};function towelGeo(sd){if(TWG[sd])return TWG[sd];const NX=7,NY=12,pos=[],idx=[],W=0.115,L=0.27,top=0.985,cx=sd*0.098;
   for(let j=0;j<=NY;j++){const v=j/NY,y=top-v*L;for(let i=0;i<=NX;i++){const u=i/NX-0.5,x=cx+u*W*(1+0.1*v);
-    let z=-0.131+0.026*u*u-0.006*v-0.014*v*v+0.0035*Math.sin(u*9+v*5)*v;if(v<0.1)z-=0.006*(1-v/0.1);// folded lip over the waistband
+    let z;if(y>0.93)z=-0.138+3.6*(Math.abs(x)-0.03)**2;// behind the shirt, in the waistband
+    else{const d=u*W,f=clamp((0.925-y)/0.06,0,1);z=-0.143-0.015*f*(2-f)+3*d*d-0.0035*(1+Math.sin(u*9+v*5))*v}// then over the front of the padded thigh
     pos.push(x,y,z)}}
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,d=c+1;idx.push(a,c,b,b,c,d)}
   const uv=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++)uv.push(i/NX,1-j/NY);
@@ -3914,11 +3915,14 @@ function curBuild(){if(CUR.scene)return;const tex=curLogoTex(),lm=()=>new THREE.
   CUR.logoA=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.0625),lm());CUR.logoA.position.z=-0.25;CUR.logoA.renderOrder=9999;CUR.logoA.frustumCulled=false;CUR.veil.add(CUR.logoA);
   // fully black: only this tiny scene is drawn, so the headset keeps a smooth, cheap frame while the game loads behind it
   CUR.scene=new THREE.Scene();CUR.scene.background=new THREE.Color(0);CUR.logoB=new THREE.Mesh(new THREE.PlaneGeometry(1.6,0.5),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,toneMapped:false}));CUR.scene.add(CUR.logoB);
-  const el=document.createElement('div');el.id='curtain';el.innerHTML='<div class="ldtag">7-ON-7 FOOTBALL</div><div class="ldh">'+GLSVG+'</div>';document.body.appendChild(el);CUR.el=el}
+  const el=document.createElement('div');el.id='curtain';el.innerHTML='<div class="ldtag">7-ON-7 FOOTBALL</div><div class="ldh">'+GLSVG+'</div>';document.body.appendChild(el);CUR.el=el;const tp=document.createElement('p');tp.className='ldtip';el.appendChild(tp);CUR.tip=tp;
+  const tc=CUR.tipC=document.createElement('canvas');tc.width=1024;tc.height=64;CUR.tipT=new THREE.CanvasTexture(tc);CUR.tipT.colorSpace=THREE.SRGBColorSpace;const tm=new THREE.Mesh(new THREE.PlaneGeometry(1.6,0.1),new THREE.MeshBasicMaterial({map:CUR.tipT,transparent:true,depthTest:false,toneMapped:false}));tm.position.y=-0.42;CUR.logoB.add(tm);CUR.tipM=tm}
+// a new tip each time the screen goes black
+function curTip(){const L=window.GLTIPS;if(!L||!CUR.tip)return;const t=L[(CUR.tk=(CUR.tk??(Math.random()*L.length|0))+1)%L.length];CUR.tip.textContent=t;const x=CUR.tipC.getContext('2d');x.clearRect(0,0,1024,64);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#a3abb7';x.font='500 30px Barlow, Arial, sans-serif';x.fillText(t,512,32,1000);CUR.tipT.needsUpdate=true}
 function curOk(){return !!renderer&&performance.now()-(HKA.last||0)<400}// only when the draw loop is running (it moves the fade along)
 function curtain(fn,fast){if(CUR.fn){const a=CUR.fn;CUR.fn=()=>{a();fn()};return}// one already waiting: keep them in order
   if(CUR.busy||!curOk()){fn();return}try{curBuild()}catch(e){fn();return}
-  CUR.busy=true;CUR.fn=fn;CUR.tgt=1;CUR.full=0;CUR.hold=-1;CUR.t0=performance.now();if(fast){CUR.a=1;curApply()}
+  CUR.busy=true;CUR.fn=fn;CUR.tgt=1;CUR.full=0;CUR.hold=-1;CUR.t0=performance.now();curTip();if(fast){CUR.a=1;curApply()}
   setTimeout(()=>{if(CUR.fn&&CUR.busy)curRun()},fast?250:600)}// the loop stalled: go anyway
 function curRun(){const fn=CUR.fn;CUR.fn=null;if(!fn)return;CUR.a=1;curApply();try{fn()}catch(e){console.warn('transition',e)}
   try{curUpload()}catch(e){}CUR.hold=3}// draw three more black frames (the first real frame's leftover work lands there), then fade out
@@ -4184,7 +4188,7 @@ function vmDrawRoom(){const x=VM.ctx,rows=vmRows(),_f=vmFit(rows.length),host=mp
     if(/›\s*$/.test(r.label)){x.textAlign='right';x.fillStyle=GOLD;x.fillText('›',944,cy)}x.textBaseline='alphabetic'});
   x.textAlign='center';x.fillStyle='#6f8577';x.font='500 20px Barlow, Arial, sans-serif';x.fillText('Point + trigger to choose  ·  Y / B to close  ·  the game keeps going',512,1074);
   VM.tex.needsUpdate=true}
-function vmDraw(){if(VM.page&&VM.page.startsWith('x:')){if(VM.mesh.material.map!==VM.tex){VM.mesh.material.map=VM.tex;VM.mesh.material.needsUpdate=true}{const K=msK();if(VM.mesh.scale.x!==K||VM.mesh.scale.y!==K){VM.mesh.scale.set(K,K,K);gmSync()}}return vmDrawX()}if(VM.page==='home')return vmDrawHome();if(VM.mesh.material.map!==VM.tex){VM.mesh.material.map=VM.tex;VM.mesh.material.needsUpdate=true}{const K=msK();if(VM.mesh.scale.x!==K||VM.mesh.scale.y!==K){VM.mesh.scale.set(K,K,K);gmSync()}}if(gmMain())return vmDrawGame();if(NET.on&&VM.page!=='set')return vmDrawRoom();const x=VM.ctx,rows=vmRows();vmFit(rows.length);x.clearRect(0,0,1024,1100);x.fillStyle='rgba(8,18,12,.92)';x.beginPath();x.roundRect(6,6,1012,1088,30);x.fill();
+function vmDraw(){if(VM.page==='x:shop')return shopVmDraw();if(VM.page&&VM.page.startsWith('x:')){if(VM.mesh.material.map!==VM.tex){VM.mesh.material.map=VM.tex;VM.mesh.material.needsUpdate=true}{const K=msK();if(VM.mesh.scale.x!==K||VM.mesh.scale.y!==K){VM.mesh.scale.set(K,K,K);gmSync()}}return vmDrawX()}if(VM.page==='home')return vmDrawHome();if(VM.mesh.material.map!==VM.tex){VM.mesh.material.map=VM.tex;VM.mesh.material.needsUpdate=true}{const K=msK();if(VM.mesh.scale.x!==K||VM.mesh.scale.y!==K){VM.mesh.scale.set(K,K,K);gmSync()}}if(gmMain())return vmDrawGame();if(NET.on&&VM.page!=='set')return vmDrawRoom();const x=VM.ctx,rows=vmRows();vmFit(rows.length);x.clearRect(0,0,1024,1100);x.fillStyle='rgba(8,18,12,.92)';x.beginPath();x.roundRect(6,6,1012,1088,30);x.fill();
   x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.stroke();x.textAlign='center';x.fillStyle='#f2f3f5';x.font='bold 64px Oswald, Impact, sans-serif';const mm=isPractice()&&VM.page!=='set'&&!NET.on,rm=NET.on&&VM.page!=='set';x.fillText(rm?(NET.match?'MATCH MENU':'ROOM '+(NET.code||'')):mm?'MAIN MENU':VM.page==='set'?'SETTINGS':'PAUSED',512,92);
   x.font='500 22px Barlow, Arial, sans-serif';x.fillStyle='#9fb3a6';x.fillText(rm?'Point + trigger  ·  Y / B to close  ·  the game keeps going':mm?'Point + trigger to choose  ·  Y / B to go back to practice':'Point + trigger  ·  or stick + A  ·  Y / B to resume',512,128);
   rows.forEach((r,i)=>{const y=VY0+i*VRH,hi=i===VM.hover||i===VM.sel;
@@ -4430,7 +4434,7 @@ function homeRows(){const pl=PROF.player,t=pl?tourCur():null,inL=isHome();
     {k:inL?'h_practice':'h_resume',label:inL?'Practice field':'Back to practice'},
     {k:TUT.plaza&&G.mode==='tut'?'h_field':'h_plaza',label:TUT.plaza&&G.mode==='tut'?'Home field':'Football Plaza'},
     ...(inL&&pzRoomOn()?[{k:'h_party',label:ptyIn()?`Party · ${PTY.mem.length}`:PTY.inv.length?`Party · ${PTY.inv.length} invite${PTY.inv.length>1?'s':''}`:'Party'}]:[]),...(inL&&TUT.plaza?[{k:'h_challenges',label:'Plaza challenges'}]:[]),
-    {k:'h_mp',label:'MyPlayer'},{k:'h_boards',label:'Leaderboards'},{k:'h_social',label:(CONN.inb?.in?.length)?`Friends · ${CONN.inb.in.length}`:'Friends'},
+    {k:'h_mp',label:'MyPlayer'},{k:'h_shop',label:'Shop & locker'},{k:'h_boards',label:'Leaderboards'},{k:'h_social',label:(CONN.inb?.in?.length)?`Friends · ${CONN.inb.in.length}`:'Friends'},
     {k:'h_replays',label:'Replays'},{k:'h_tasks',label:'Daily tasks'},{k:'h_learn',label:'Learn football'},
     {k:'set',label:'Settings'},{k:'exit',label:'Exit VR'}]}
 // ---------- native menu pages (everything the old big screen did, now inside the three-panel menu)
@@ -4459,7 +4463,7 @@ const XPG={
       {label:'Number',btns:[{label:'−',fn:()=>{PROF.num=(PROF.num+99)%100;mpSaved()}},{label:'#'+PROF.num,fn:()=>{}},{label:'+',fn:()=>{PROF.num=(PROF.num+1)%100;mpSaved()}}]},
       pick('Throwing hand',(S.lefty?'Left':'Right')+'  ›',v=>{$('sHand').value=v;PROF.hand=v;S.lefty=v==='left';saveThrow();mpSaved()},['right','left'],S.lefty?'left':'right'),
       {label:'Look',val:'Skin, hair, beard  ›',fn:()=>vmGo('look')},
-      {label:'Gear',val:'Visor, gloves, cleats…  ›',fn:()=>vmGo('gear')},
+      {label:'Shop & locker',val:'Gloves, cleats, helmets…  ›',fn:()=>vmGo('shop')},
       {label:'Outfits',val:`${(PROF.fits||[]).filter(Boolean).length} of 5 saved  ›`,fn:()=>vmGo('fits')},
       pick('Body type',BODY[pl.body||'bal'].n+'  ›',v=>{pl.body=v;fixPl(pl);mpSaved()},Object.keys(BODY),pl.body||'bal'),
       {label:'Ratings',val:'See them  ›',fn:()=>vmGo('rate')}]},
@@ -4480,9 +4484,6 @@ const XPG={
   look(){const L=PROF.look,set=(k,v)=>{L[k]=v;mpSaved()};
     return[pick('Skin tone','',v=>set('skin',v),SKIN,L.skin,null,L.skin),pick('Hairstyle',(HSTN[L.hstyle]||L.hstyle)+'',v=>set('hstyle',v),Object.keys(HSTN),L.hstyle),
       pick('Hair colour','',v=>set('hair',v),HAIRC,L.hair,null,L.hair),pick('Facial hair',L.beard?'Beard':'Clean-shaven',v=>set('beard',v),[false,true],!!L.beard)]},
-  gear(){const SL=[['jfit','Jersey fit'],['jslv','Jersey sleeves'],['ball','Football'],['cfx','TD effect'],['visor','Visor'],['hvis','Helmet visor'],['mask','Facemask'],['glove','Gloves'],['shoe','Cleats'],['cmodel','Cleat cut'],['sleeve','Arm sleeve'],['tape','Wrist tape'],['band','Wristband'],['elbow','Elbow pad'],['wc','Wrist coach'],['head','Headwear'],['mouth','Mouthguard'],['legs','Legs'],['back','Back plate'],['towel','Towel'],['hdec','Helmet decal'],['eyeb','Eye black'],['neck','Neck'],['tat','Tattoos']];
-    return SL.filter(([k])=>COS[k]).map(([k,n])=>{const own=COS[k].filter(it=>owns(it.id)),cur=PROF.equip[k]||own[0]?.id,it=COS[k].find(i=>i.id===cur)||own[0];
-      return pick(n,(it?it.n:'-')+(own.length>1?'  ›':''),v=>{PROF.equip[k]=v;mpSaved()},own.map(i=>i.id),cur,null,it&&it.c||null)})},
   // making a build: five short steps
   mpc(){const st=MPW.step||0,pd=POSDEF[MPW.pos],nav=[{label:st<4?'Next  ›':'Create player',hero:true,fn:()=>{if(st<4){MPW.step=st+1}else{MPW.name=MPW.name||PROF.name||'Rookie';createPlayer();PROF.builds[PROF.slot]=bSnap();profSave();try{mpModel()}catch(e){}tip(`${PROF.name} is ready · go play!`)}}}];
     if(st>0)nav.push({label:'‹  Previous step',fn:()=>{MPW.step=st-1}});
@@ -4579,14 +4580,14 @@ function vmDrawX(){const x=VM.ctx,rows=vmRows(),name=VM.page.slice(2);vmFit(rows
     if(r.bar!=null){x.fillStyle='rgba(255,255,255,.08)';x.fillRect(VX0,y+h-14,VX1-VX0,5);x.fillStyle='#5b98ff';x.fillRect(VX0,y+h-14,(VX1-VX0)*Math.min(1,r.bar),5)}});
   VM.tex.needsUpdate=true}
 function homeOpen(){if(!xrOn||VRUI.open)return;G.paused=true;VM.scroll=0;VM.sd=null;panel.visible=false;VM.root='home';VM.want='home';vmShow(true)}
-const HUBX={conn:'conn',party:'party',challenges:'pzch',myplayer:'mp',lobbies:'lob',friend:'fr',replays:'rp',boards:'lb',tasks:'tk',learn:'learn',social:'soc'};
+const HUBX={shop:'shop',conn:'conn',party:'party',challenges:'pzch',myplayer:'mp',lobbies:'lob',friend:'fr',replays:'rp',boards:'lb',tasks:'tk',learn:'learn',social:'soc'};
 function homeHub(k){const x=HUBX[k];if(!x){VM.want='home';if(VM.open){VM.page='home';vmDraw()}else homeOpen();return}vmGo(x,true)}
 // pictures for the home cards come from the same artwork the main menu uses
 const HIMG={};
 function cssImg(cls){if(HIMG[cls]!==undefined)return HIMG[cls];HIMG[cls]=null;try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.selectorText&&r.selectorText.split(',').some(s=>s.trim()==='.'+cls)){const m=/url\("?([^")]+)"?\)/.exec(r.style.backgroundImage||'');if(m){const im=new Image();im.onload=()=>{if(VM.open&&(VM.page==='home'||VM.page==='x:maps'))vmDraw()};im.src=new URL(m[1],sh.href||location.href).href;HIMG[cls]=im;return im}}}}}catch(e){}return null}
 function cover(x,im,X,Y,W,H){if(!im||!im.complete||!im.naturalWidth)return false;const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;x.drawImage(im,X+(W-iw)/2,Y+(H-ih)/2,iw,ih);return true}
 const HSUB={h_lobbies:'Join a game with anyone',h_friend:'Private room · share the code',tour:'Win the bracket, climb a tier',h_practice:'Drills, routes, ball machine',h_plaza:'Shops, mini games and everyone online',h_field:'Back to the high school field',h_resume:'Back to your drills',
-  h_mp:'Look, gear and builds',h_boards:'Top players everywhere',h_social:'Friends and all players',h_replays:'Your saved games',h_tasks:'Daily challenges',h_store:'Gear and looks',h_pass:'Season rewards',h_learn:'How to play'};
+  h_mp:'Look, gear and builds',h_shop:'Gloves, cleats, footballs, effects',h_boards:'Top players everywhere',h_social:'Friends and all players',h_replays:'Your saved games',h_tasks:'Daily challenges',h_store:'Gear and looks',h_pass:'Season rewards',h_learn:'How to play'};
 // content layout (scrolls under the fixed header): the big card, four picture cards, then everything else
 const HART={play:'hb-i-play',h_lobbies:'hb-i-park',h_friend:'hb-i-arena',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_resume:'hb-i-learn',h_mp:'hb-i-mp',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome'};
 const HTOP=124,HBOT=1060,HCW=1240,HP=44;
@@ -4645,7 +4646,7 @@ function gmDrawFriends(){const P=GMP.R,x=P.x,w=640,h=1100,so=soc(),P_=UIK.pad,IW
   x.textAlign='center';x.font='500 18px Barlow, Arial, sans-serif';x.fillStyle='#6f7680';x.fillText('Manage friends under Friends in the middle panel',w/2,h-36);P.tex.needsUpdate=true}
 const MSZ={n:1,l:1.2,x:1.4},MSZN={n:'Normal',l:'Large',x:'Extra large'};const msK=()=>MSZ[S.menuSz||'l']||1.2;
 // put the menu straight in front of you, centred a little below your eyes and turned to face them
-function vmPlace(snap){const p=new THREE.Vector3(),d=new THREE.Vector3();camera.getWorldPosition(p);camera.getWorldDirection(d);d.y=0;d.normalize();const K=msK(),dd=(VM.page==='home'||gmOn()?1.8:1.5)*(1+(K-1)*0.35);
+function vmPlace(snap){const p=new THREE.Vector3(),d=new THREE.Vector3();camera.getWorldPosition(p);camera.getWorldDirection(d);d.y=0;d.normalize();const K=msK(),dd=(VM.page==='home'||VM.page==='x:shop'||gmOn()?1.8:1.5)*(1+(K-1)*0.35);
   VM.tp=(VM.tp||new THREE.Vector3()).set(p.x+d.x*dd,p.y-0.16*K,p.z+d.z*dd);const m=new THREE.Object3D();m.position.copy(VM.tp);m.lookAt(p.x,p.y-0.05,p.z);VM.tq=(VM.tq||new THREE.Quaternion()).copy(m.quaternion);
   if(snap){VM.mesh.position.copy(VM.tp);VM.mesh.quaternion.copy(VM.tq)}}
 function vmShow(on){VM.pend=null;if(on&&!VM.open){VM.page=VM.want||'main';VM.root=VM.want||'main';VM.want=null}VM.open=on;VM.drag=null;VM.sel=0;VM.hover=-1;
@@ -4683,7 +4684,7 @@ function vmDo(r){if(!r){return}if(r.off){uiSnd('error');return}if(r.fn){uiSnd('c
   else if(r.k==='play'||r.k==='tour'){$('sMode').value=r.k==='tour'?'tour':'quick';setPause(false);musicOff();switchTo(startGame)}
   else if(r.k==='tutorial'){setPause(false);switchTo(startTutorial)}
   else if(r.k==='h_party')homeHub('party');else if(r.k==='h_challenges')homeHub('challenges');
-  else if(r.k==='h_lobbies')homeHub('lobbies');else if(r.k==='h_friend')homeHub('friend');else if(r.k==='h_myplayer'||r.k==='h_mp')homeHub('myplayer');else if(r.k==='h_more')homeHub(null);else if(r.k==='h_boards')homeHub('boards');else if(r.k==='h_social')homeHub('social');else if(r.k==='h_conn')homeHub('conn');else if(r.k==='h_career')carOpen();else if(r.k==='h_replays')homeHub('replays');else if(r.k==='h_tasks')homeHub('tasks');else if(r.k==='h_learn')homeHub('learn');
+  else if(r.k==='h_lobbies')homeHub('lobbies');else if(r.k==='h_friend')homeHub('friend');else if(r.k==='h_myplayer'||r.k==='h_mp')homeHub('myplayer');else if(r.k==='h_shop')homeHub('shop');else if(r.k==='h_more')homeHub(null);else if(r.k==='h_boards')homeHub('boards');else if(r.k==='h_social')homeHub('social');else if(r.k==='h_conn')homeHub('conn');else if(r.k==='h_career')carOpen();else if(r.k==='h_replays')homeHub('replays');else if(r.k==='h_tasks')homeHub('tasks');else if(r.k==='h_learn')homeHub('learn');
   else if(r.k==='h_practice'){VM.open=false;vmShow(false);G.paused=false;enterPractice()}
   else if(r.k==='h_plaza'||r.k==='h_field'){if(NET.on){tip('Leave your room first');return}VM.open=false;vmShow(false);G.paused=false;switchTo(r.k==='h_plaza'?startPlaza:startHome)}else if(r.k==='h_resume'){VM.open=false;vmShow(false);G.paused=false}
   else if(r.k==='lpow'){PG.pow=(PG.pow+1)%3;vmDraw()}else if(r.k==='larc'){PG.arc=(PG.arc+1)%3;vmDraw()}else if(r.k==='lstop'){pgStop();vmDraw()}else if(r.k==='treset'){PG.hits=0;PG.streak=0;vmDraw()}
@@ -4724,6 +4725,7 @@ function vmTick(dt,R_,L_){VM.clk=(VM.clk||0)+dt;if(!VM.open){vmShow(true)}
   {const hp=headPos(),f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const to=VM.mesh.position.clone().sub(hp);to.y=0;const dist=to.length();to.normalize();
    if(!VM.drag&&!VM.sd&&(f.dot(to)<0.55||dist>3.2))VM.rc=true;// turned more than ~55° away, or walked off: bring it back in front
    if(VM.rc){vmPlace(false);const k=Math.min(1,dt*6);VM.mesh.position.lerp(VM.tp,k);VM.mesh.quaternion.slerp(VM.tq,k);gmSync();if(VM.mesh.position.distanceTo(VM.tp)<0.02)VM.rc=false}}
+  if(VM.page==='x:shop'){shopVmTick(dt,R_,L_);return}
   const _pk=VM.hover+'|'+VM.sel+'|'+VM.page+'|'+(VM.scroll|0)+'|'+VM.hb+'|'+(VM.stab|0);if(NET.on||gmOn()){VM.rt=(VM.rt||0)+dt;if(VM.rt>0.5){VM.rt=0;vmDraw();if(GMP.L&&GMP.L.m.visible){if(GMP.view&&!qvNrs().includes(GMP.view))GMP.view=null;socTouch();if(GMP.kb||GMP.view)gmDrawL();gmDrawR()}}}const rows=vmRows();vmFit(rows.length);let hov=-1,dotSet=false;VM.cd-=dt;
   if(L_?.pr.b||R_?.pr.b){if(GMP.kb){gmKey('cancel');return}if(VM.page&&VM.page.startsWith('x:')){vmBack();return}setPause(false);return}
   for(const s_ of ctrls){if(!s_.src||!s_.laser)continue;const h=vmRay(s_);
@@ -6415,7 +6417,7 @@ const HKA={last:0};
 setInterval(()=>{try{if(!(NET.match&&!NET.client&&G.mode==='match'))return;const now=performance.now();if(!HKA.last||now-HKA.last<250)return;
   try{tick(0.05)}catch(e){}try{humanPoseTick(0.05)}catch(e){}}catch(e){}},50);/* with no frames everyone else froze on "Waiting for the room maker" */
 function loopBody(t,frame){HKA.last=performance.now();
-  const dt=Math.min(0.05,clockEl.getDelta());try{curtainTick(dt)}catch(e){}try{warmTick(dt)}catch(e){}mpvShared(dt);fpsTick(dt);try{downFadeTick(dt)}catch(e){}
+  const dt=Math.min(0.05,clockEl.getDelta());try{curtainTick(dt)}catch(e){}try{warmTick(dt)}catch(e){}mpvShared(dt);try{shopTick(dt)}catch(e){console.warn('shop',e)}fpsTick(dt);try{downFadeTick(dt)}catch(e){}
   if(xrOn&&G.state&&G.state!=='menu'&&dt<0.25){PERF.acc+=dt;PERF.n++;if(PERF.acc>3){const avg=PERF.acc/PERF.n,tg=renderer.xr.getSession?.()?.frameRate||72;PERF.acc=PERF.n=0;if(avg>1.12/tg&&PERF.lvl<4)perfStep()}}// steps down when it runs about 10% under the headset's frame rate
   if(xrOn){readXR();mgTick(dt);if(needPlace&&renderer.xr.isPresenting){const[a,b,f]=needPlace;needPlace=false;placeQB(a,b,f||0)}}
   if(G.state&&G.state!=='menu'){
@@ -8976,7 +8978,6 @@ function lobbyTick(dt){
 // ---------- Football Plaza: the home map in a headset. Walk around; three shops line the north side (step into the glowing circle
 // in front of one to open it), the Target Range runs off to the west and the Catch Gauntlet to the east (step on the start pad).
 const PLZ={shops:[],pads:[],rings:[],lau:[],gb:[],game:null,hud:null,kiosk:null,kkey:'',inShop:-1,inPad:-1,padT:0,prevAir:false,thr:0};
-const SHOPSL=[['jfit','Jersey fit'],['jslv','Jersey sleeves'],['visor','Shades'],['glove','Gloves'],['shoe','Cleats'],['cmodel','Cleat cuts'],['sleeve','Arm sleeves'],['towel','Towels'],['back','Back plates'],['hvis','Helmet visors'],['mask','Facemasks'],['hdec','Helmet decals'],['head','Headwear'],['mouth','Mouthguards'],['tape','Wrist tape'],['legs','Legs']];
 const isHome=()=>G.mode==='lobby'||(G.mode==='tut'&&(!!TUT.plaza||!!TUT.field));
 const pzRoomOn=()=>G.mode==='tut'&&(!!TUT.plaza||!!TUT.field);// the Plaza and the home field both have a shared room
 function startPlaza(){TUT.wantPlaza=true;startTutorial(true)}
@@ -9487,7 +9488,7 @@ function pzGuideTick(dt){if(PROF.pzg==='done'||!xrOn||!TUT.plaza){if(PZG.m)PZG.m
 const PZCD=[{id:'d_r500',n:'Hit the 500-point ring 3 times',k:'r500',goal:3,c:150},{id:'d_rs',n:'Score 1,500 in one Target Range round',k:'rbest',goal:1500,c:150,max:1},{id:'d_gs',n:'Get a 12-catch Gauntlet streak',k:'gstreak',goal:12,c:200,max:1},
   {id:'d_gc',n:'Catch 25 Gauntlet passes',k:'gcatch',goal:25,c:150},{id:'d_pc',n:'Catch a pass from another player',k:'pcatch',goal:1,c:100},{id:'d_pt',n:'Complete 3 passes to other players',k:'pthrow',goal:3,c:150},{id:'d_mg',n:'Play 3 mini-game rounds',k:'plays',goal:3,c:100}];
 const PZCW=[{id:'w_r500',n:'Hit the 500-point ring 20 times',k:'r500',goal:20,c:600},{id:'w_gc',n:'Catch 150 Gauntlet passes',k:'gcatch',goal:150,c:600},{id:'w_rs',n:'Score 3,000 in one Target Range round',k:'rbest',goal:3000,c:700,max:1},
-  {id:'w_pt',n:'Complete 15 passes to other players',k:'pthrow',goal:15,c:600},{id:'w_buy',n:'Buy 2 items in the Plaza shops',k:'buy',goal:2,c:500},{id:'w_mg',n:'Play 15 mini-game rounds',k:'plays',goal:15,c:500}];
+  {id:'w_pt',n:'Complete 15 passes to other players',k:'pthrow',goal:15,c:600},{id:'w_buy',n:'Get 2 new items in the shop',k:'buy',goal:2,c:500},{id:'w_mg',n:'Play 15 mini-game rounds',k:'plays',goal:15,c:500}];
 const pzWeek=()=>String(Math.floor((Date.now()/864e5+3)/7));
 function pzPick(pool,seed,n){let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;const p=[...pool],ids=[];while(ids.length<n&&p.length){h=(h*1103515245+12345)>>>0;ids.push(p.splice(h%p.length,1)[0].id)}return ids}
 function pzc(){const P=PROF.pzc||(PROF.pzc={}),t=today(),w=pzWeek();if(!P.d||P.d.date!==t)P.d={date:t,ids:pzPick(PZCD,'d'+t,2),prog:{},cl:{}};if(!P.w||P.w.wk!==w)P.w={wk:w,ids:pzPick(PZCW,'w'+w,2),prog:{},cl:{}};return P}
@@ -9648,7 +9649,7 @@ function plazaTick(dt){if(!TUT.plaza)return;const h=headPos(),t=G.now;pzTick(dt)
   for(const p of PLZ.pads){p.a.material.opacity=(PLZ.game?0.45:0.8)+0.2*Math.sin(t*3.4)}
   // shops: step into the circle and the shop opens
   if(!G.paused){let at=-1;PLZ.shops.forEach((s,i)=>{if(Math.hypot(h.x-s.x,h.z-s.z)<s.r)at=i});
-    if(at>=0&&PLZ.inShop!==at&&!PLZ.game){const s=PLZ.shops[at];PZG.shopped=true;uiSnd('open');buzz('both',0.3,40);VM.buy=null;VM.pstack=[];homeOpen();VM.pstack=['home'];VM.page='x:'+s.pg;VM.xo=0;VM.sel=0;vmDraw()}PLZ.inShop=at}
+    if(at>=0&&PLZ.inShop!==at&&!PLZ.game){const s=PLZ.shops[at];PZG.shopped=true;uiSnd('open');buzz('both',0.3,40);shopS.want={shg:'glove',sht:'trail',shn:'nfont'}[s.pg];VM.pstack=[];homeOpen();VM.pstack=['home'];VM.page='x:'+(shopS.want?'shop':s.pg);VM.xo=0;VM.sel=0;vmDraw()}PLZ.inShop=at}
   plzKiosk();
   // rings: light up when a throw goes through; score during a Target Range round
   const air=ball.state==='air';if(air&&!PLZ.prevAir)PLZ.thr++;PLZ.prevAir=air;
@@ -9693,27 +9694,8 @@ function fieldTick(dt){if(TUT.field&&G.mode==='tut')pzTick(dt)}
 // FREE_SHOP: every shop item counts as owned while this is on. Nothing is written to saves, so switching it off brings prices back.
 const FREE_SHOP=true;
 function owns(id){return FREE_SHOP||PROF.owned.includes(id)}
-function shopState(it){if(owns(it.id))return{own:true};if(it.lvl&&myLvl()<it.lvl)return{lock:true};return{price:it.price||0}}
-function shopBuy(it,after){const s=shopState(it);if(s.own){VM.buy=null;after&&after();uiSnd('confirm');return}
-  if(s.lock){tip(`Reach level ${it.lvl} to unlock ${it.n}`);uiSnd('back');return}
-  if((PROF.coins||0)<s.price){tip(`You need ${(s.price-(PROF.coins||0)).toLocaleString()} more coins`);uiSnd('back');return}
-  if(VM.buy!==it.id){VM.buy=it.id;return}// press again to confirm
-  VM.buy=null;PROF.coins-=s.price;PROF.owned.push(it.id);profSave();try{pzcBump('buy',1)}catch(e){}sxCash();buzz('both',0.4,60);vrTip(`Bought ${it.n} · ${PROF.coins.toLocaleString()} coins left`);after&&after()}
-function shopVal(it,eq){const s=shopState(it);return eq?'Equipped ✓':s.own?(FREE_SHOP&&!PROF.owned.includes(it.id)?'Free · tap to wear':'Owned · tap to wear'):s.lock?`Level ${it.lvl} · locked`:VM.buy===it.id?`Tap again to buy · ${s.price.toLocaleString()}`:`${s.price.toLocaleString()} coins`}
-const coinRow=()=>({info:`Coins  ${(PROF.coins||0).toLocaleString()}`,val:`Level ${myLvl()}`});
-const isShopIt=it=>!!(it.price||it.lvl);
-// shop tabs: every shop circle can browse all three shops (switches page in place, so Back still leaves the shop)
 const frTabs=cur=>pick('Show',{soc:'Your friends',conn:(CONN.inb?.in?.length)?`All players · ${CONN.inb.in.length} requests`:'All players'}[cur],v=>{VM.page='x:'+v;VM.sel=0;VM.xo=0},['soc','conn'],cur);
-const shopTabs=cur=>pick('Shop',{shg:'Gear & Drip',shb:'Ball Room',sht:'Trail Lab',shf:'TD Effects',shn:'Name Studio'}[cur],v=>{VM.page='x:'+v;VM.sel=0;VM.xo=0;VM.buy=null},['shg','shb','sht','shf','shn'],cur);
-Object.assign(XPG,{
-  shg(){unlockFree();return[shopTabs('shg'),coinRow(),...SHOPSL.filter(([k])=>COS[k]&&COS[k].some(isShopIt)).map(([k,n])=>{const L=COS[k].filter(isShopIt),own=L.filter(i=>owns(i.id)).length;return{label:n,val:FREE_SHOP?`${L.length} items · free  ›`:`${own} / ${L.length} owned  ›`,fn:()=>{VM.shc=k;VM.shn=n;VM.buy=null;vmGo('shgi')}}})]},
-  shgi(){const k=VM.shc||'glove';XTTL.shgi=(VM.shn||'GEAR').toUpperCase();return[coinRow(),...COS[k].filter(isShopIt).sort((a,b)=>(a.lvl||0)-(b.lvl||0)||(a.price||0)-(b.price||0)).map(it=>({label:it.n,sw:it.team?S.homeColor:it.c||it.acc||null,val:shopVal(it,PROF.equip[k]===it.id),off:false,fn:()=>shopBuy(it,()=>{PROF.equip[k]=it.id;mpSaved()})}))]},
-  shb(){unlockFree();const cur=eqC('ball').id,tc=v=>v==='team'?S.homeColor:v;return[shopTabs('shb'),coinRow(),{info:'Your design goes on the football in your games and the Plaza'},
-    ...COS.ball.map(it=>({label:it.n,sw:tc(it.sw||it.base),val:shopVal(it,cur===it.id),fn:()=>shopBuy(it,()=>{PROF.equip.ball=it.id;mpSaved();ballSkinTick(true)})}))]},
-  shf(){unlockFree();const cur=eqC('cfx').id;return[shopTabs('shf'),coinRow(),{info:'Plays around you when you score or throw a touchdown'},
-    ...COS.cfx.map(it=>({label:it.n,sw:it.kind?it.c:null,val:shopVal(it,cur===it.id),fn:()=>shopBuy(it,()=>{PROF.equip.cfx=it.id;mpSaved();celPreview()})}))]},
-  sht(){unlockFree();const cur=PROF.trail||'tr_classic';return[shopTabs('sht'),coinRow(),{info:'Your trail shows on your own throws'},...TRAILS.map(t=>({label:t.n,sw:t.rainbow?'#ff4fd8':t.team?S.homeColor:t.c[Math.min(1,t.c.length-1)],val:shopVal(t,cur===t.id),fn:()=>shopBuy(t,()=>{PROF.trail=t.id;profSave()})}))]},
-  shn(){unlockFree();const cur=PROF.nfont||'nf_classic',nm=PROF.name||'Rookie';return[shopTabs('shn'),coinRow(),...NFONTS.map(f=>({label:nm,lf:f.id,val:`${f.n} · ${shopVal(f,cur===f.id)}`,fn:()=>shopBuy(f,()=>{PROF.nfont=f.id;profSave();try{mpMyName()}catch(e){}})}))]}});
+XPG.shop=()=>[];// drawn by shopVmDraw
 Object.assign(XPG,{
   conn(){const rows=[frTabs('conn')];if(!LB_URL){rows.push({info:'Connections switch on once the player server is set up'},{info:'Then you can see the top players, search anyone and add friends'});return rows}
     connInbox();connTop();const I=CONN.inb||{in:[],out:[],fr:[]},frP=new Set((I.fr||[]).map(f=>f.p)),outP=new Set((I.out||[]).map(f=>f.p)),inP=new Set((I.in||[]).map(f=>f.p));
@@ -9747,7 +9729,7 @@ Object.assign(XPG,{
   crec(){const I=CONN.inb||{fr:[],out:[]},R=recP().filter(r=>!isBlk(r.p));if(!R.length)return[{info:'Nobody yet: play a game online or visit the Plaza'}];
     return R.map(r=>{const f=(I.fr||[]).some(x=>x.p===r.p),o=(I.out||[]).some(x=>x.p===r.p);return{label:r.n,av:{im:null,sub:[r.num!=null?'#'+r.num:'',r.pos||'',`${r.where} · ${recAgo(r.t)}`].filter(Boolean).join('  ·  '),on:false,ovr:'',unit:'',st:f?'Friends ✓':o?'Sent':'View ›',hot:!f},fn:()=>connProf(r)}})},
   cblk(){const P=blkP(),L=Object.entries(P);if(!L.length)return[{info:'You haven’t blocked anyone'}];return L.map(([p,c])=>({label:c.n||'Player',val:'Unblock  ›',fn:()=>connBlock({p,n:c.n},false)}))}});
-Object.assign(XTTL,{conn:'CONNECTIONS',cprof:'PLAYER',cblk:'BLOCKED',crec:'RECENT PLAYERS',shg:'GEAR & DRIP',shgi:'GEAR',sht:'TRAIL LAB',shn:'NAME STUDIO',party:'PARTY',pzch:'PLAZA CHALLENGES'});
+Object.assign(XTTL,{conn:'CONNECTIONS',cprof:'PLAYER',cblk:'BLOCKED',crec:'RECENT PLAYERS',party:'PARTY',pzch:'PLAZA CHALLENGES'});
 Object.assign(XPG,{
   pzch(){return pzcRows()},
   party(){const rows=[];PTY.inv=PTY.inv.filter(v=>Date.now()-v.at<3e5);
@@ -10013,14 +9995,15 @@ function ballSkinTick(force){if(!BSK.hide)return;const it=eqC('ball'),k=it.id+'|
   H.metalness=it.metal||0;H.roughness=it.rough??0.56;BSK.r0=H.roughness;BSK.c0=H.color.clone();BWET.lw=1;H.bumpScale=it.metal?0.2:0.9;BSK.lace.color.set(it.lace||'#958c7a');BSK.lace.emissive.set(it.pat===6?it.glow:'#000000');BSK.lace.emissiveIntensity=0.45}
 // new drip, sold only in the Plaza
 for(const[k,list]of Object.entries({
-  glove:[{id:'g_neon_tip',n:'Neon tips',c:'#141414',acc:'#39ff88',pat:'tip',price:700},{id:'g_ice_skel',n:'Ice skeleton',c:'#e8f4ff',acc:'#4fc3ff',pat:'skel',price:900,lvl:6},
+  glove:[{id:'g_royal',n:'Royal tips',c:'#f4f4f4',acc:'#7a3dff',pat:'tip',price:650},{id:'g_ember',n:'Ember fade',c:'#141414',acc:'#ff5a1e',pat:'fade',price:1200,lvl:5},{id:'g_neon_tip',n:'Neon tips',c:'#141414',acc:'#39ff88',pat:'tip',price:700},{id:'g_ice_skel',n:'Ice skeleton',c:'#e8f4ff',acc:'#4fc3ff',pat:'skel',price:900,lvl:6},
     {id:'g_lava',n:'Lava camo',c:'#2a0d08',acc:'#e0453a',acc2:'#ff9a3d',pat:'camo',price:1100},{id:'g_gold_fade',n:'Gold fade',c:'#141414',acc:'#e3b341',pat:'fade',price:1500,lvl:12}],
-  shoe:[{id:'s_neon',n:'Neon',c:'#141414',sole:'#39ff88',lace:'#39ff88',price:800},{id:'s_ice2',n:'Frost',c:'#f4f4f4',sole:'#4fc3ff',lace:'#4fc3ff',price:700},
+  shoe:[{id:'s_sunset',n:'Sunset',c:'#ff7a3d',sole:'#7a3dff',lace:'#ffd36b',price:1100},{id:'s_neon',n:'Neon',c:'#141414',sole:'#39ff88',lace:'#39ff88',price:800},{id:'s_ice2',n:'Frost',c:'#f4f4f4',sole:'#4fc3ff',lace:'#4fc3ff',price:700},
     {id:'s_hi_gold',n:'High-top black gold',c:'#141414',sole:'#e3b341',high:1,lace:'#e3b341',spike:'#e3b341',price:1600,lvl:15}],
   sleeve:[{id:'a_neon_str',n:'Black · neon stripes',c:'#141414',acc:'#39ff88',pat:'stripe',price:650},{id:'a_full_carb',n:'Full carbon sleeves',c:'#24262b',acc:'#000',pat:'carbon',full:1,price:1200,lvl:8}],
-  towel:[{id:'tw_gold_e',n:'Black · gold edge',c:'#141414',acc:'#e3b341',pat:'edge',price:500},{id:'tw_neon',n:'Black · neon stripes',c:'#141414',acc:'#39ff88',pat:'stripe',price:450}],
+  towel:[{id:'tw_sun',n:'Sunset fade',c:'#ffd36b',acc:'#ff5a3d',pat:'fade',price:500},{id:'tw_gold_e',n:'Black · gold edge',c:'#141414',acc:'#e3b341',pat:'edge',price:500},{id:'tw_neon',n:'Black · neon stripes',c:'#141414',acc:'#39ff88',pat:'stripe',price:450}],
   visor:[{id:'v_neon',n:'Neon',c:'#39ff88',price:600},{id:'v_sunset',n:'Sunset',c:'#ff7a3d',price:650,lvl:4}],
-  back:[{id:'bp_neon',n:'Neon honeycomb',c:'#141414',acc:'#39ff88',pat:'hex',price:900}]}))if(COS[k])for(const it of list)if(!COS[k].some(i=>i.id===it.id))COS[k].push(it);
+  hvis:[{id:'hv_sun',n:'Sunset mirror',c:'#ff7a3d',op:0.8,mirror:1,price:1000,lvl:5}],
+  back:[{id:'bp_ice',n:'Ice honeycomb',c:'#dff1ff',acc:'#4fc3ff',pat:'hex',price:900},{id:'bp_neon',n:'Neon honeycomb',c:'#141414',acc:'#39ff88',pat:'hex',price:900}]}))if(COS[k])for(const it of list)if(!COS[k].some(i=>i.id===it.id))COS[k].push(it);
 const TRAILS=[{id:'tr_classic',n:'Classic white',c:['#ffffff']},{id:'tr_team',n:'Team colour',team:1,price:500,fx:'team'},{id:'tr_fire',n:'Fire',c:['#fff2a8','#ff9a2e','#e0301e'],price:900,fx:'fire',w:1.5,add:1},
   {id:'tr_ice',n:'Ice',c:['#ffffff','#9fe6ff','#2f8fff'],price:900,fx:'ice'},{id:'tr_neon',n:'Neon',c:['#d9ffe9','#39ff88','#13c26b'],price:1100,lvl:3,fx:'neon',add:1},
   {id:'tr_plasma',n:'Plasma',c:['#ffe0ff','#ff4fd8','#7a3dff'],price:1500,lvl:6,fx:'plasma',add:1},{id:'tr_comet',n:'Comet',c:['#ffffff','#cfe3ff','#5b6cff'],w:1.6,price:1800,lvl:8,fx:'comet',add:1},
@@ -10105,6 +10088,259 @@ function unlockFree(){const lv=myLvl();for(const it of shopAll())if(!PROF.owned.
 // one-time switch back to a shop: you keep everything free and everything you have on right now; the rest is in the Plaza, and you get coins to start
 if(PROF.shopV!==2){const keep=new Set(Object.values(PROF.equip||{}).flat());PROF.owned=(PROF.owned||[]).filter(id=>{const it=cosById(id)[1];return !it||!it.price&&!it.lvl||keep.has(id)});
   PROF.coins=Math.max(PROF.coins||0,1500);PROF.shopV=2;unlockFree();try{profSave()}catch(e){}}else unlockFree();
+// ---------- the shop: one screen for everything you can wear, throw or set off, on the flat screen and in the headset. Every item is
+// shown with a small picture of the real thing (rendered once, a few per second, kept in a capped cache) and the one you pick is worn
+// by your own player in a big preview you can turn.
+const SHOPG=[['feat','Featured',['feat']],['arms','Hands & arms',['glove','sleeve','tape','band','elbow','wc','tat']],['feet','Feet & legs',['shoe','cmodel','legs']],['head','Head',['hvis','mask','hdec','visor','head','eyeb','mouth','neck']],
+  ['body','Uniform',['kit','jfit','jslv','back','towel']],['ball','Ball',['ball','trail']],['fx','Style',['cfx','nfont']]];
+const SHOPN={feat:'Today’s picks',glove:'Gloves',sleeve:'Arm sleeves',tape:'Wrist tape',band:'Wristbands',elbow:'Elbow pads',wc:'Wrist coach',tat:'Tattoos',shoe:'Cleats',cmodel:'Cleat cuts',legs:'Legs',hvis:'Helmet visors',mask:'Facemasks',hdec:'Helmet decals',visor:'Shades',head:'Headwear',eyeb:'Eye black',mouth:'Mouthguards',neck:'Neck rolls',
+  kit:'Team colour',jfit:'Jersey fit',jslv:'Jersey sleeves',back:'Back plates',towel:'Towels',ball:'Footballs',trail:'Ball trails',cfx:'Touchdown effects',nfont:'Name styles'};
+const SHOPD={kit:'Your team’s jersey, helmet and trim',ball:'Goes on the football in your games and the Plaza',trail:'Follows your own throws',cfx:'Goes off around you when you score or throw a touchdown',nfont:'Your name over your head and on your card',head:'Shows when your helmet is off: the Plaza and flag games',visor:'Shades you wear on your face, under the helmet too',cmodel:'The shape of your cleats, in the colours you wear',back:'Hangs from your shoulder pads',towel:'Tucked in your waistband, swings when you run',feat:'Eight picks, new ones every day'};
+const SHOPR=[['Standard','#8f9aa8'],['Common','#58c98a'],['Rare','#4a9dff'],['Epic','#b56bff'],['Legendary','#ffb02e']];
+const shopRar=it=>{const v=(it.price||0)+(it.lvl||0)*(it.price?45:115);return v<=0?0:v<600?1:v<1150?2:v<1900?3:4};
+const SHOPNEW=new Set(['g_royal','g_ember','s_sunset','hv_sun','bp_ice','tw_sun','tr_magma','tr_plasma','b_galaxy','b_lava','fx_bolt','s_hi_gold','cm_knit']);
+const shopKits=[...$('sColor').options].map(o=>({id:'kit_'+o.value.slice(1),n:o.textContent,c:o.value,price:0}));
+if(PROF.kit&&shopKits.some(k=>k.c===PROF.kit))$('sColor').value=PROF.kit;$('sColor').addEventListener('change',()=>{PROF.kit=$('sColor').value;profSave()});// your team colour is remembered now
+const shopS={cat:'glove',grp:'arms',sel:null,filt:'all',day:'',feat:[],got:new Set(),yaw:0,yv:0,idle:9,wide:false,t:0,fx:0,open:false,flash:null,
+  map:new Map(),q:[],job:null,cap:QUEST?130:320,px:QUEST?160:200,gap:0,jobs:[],pv:null,live:null,rt:null,quad:null,busy:0};
+const shopKey=(k,it)=>k+':'+it.id;
+function shopFeat(){const d=today();if(shopS.day===d)return shopS.feat;shopS.day=d;let h=7;for(const c of d)h=(h*33+c.charCodeAt(0))>>>0;const P=[];for(const k in SHOPN)if(k!=='feat'&&k!=='kit')for(const it of shopItems(k))if(shopRar(it)>=2)P.push([k,it]);
+  const out=[],used={};while(P.length&&out.length<8){h=(h*1103515245+12345)>>>0;const e=P.splice((h>>>8)%P.length,1)[0];if((used[e[0]]=(used[e[0]]||0)+1)<=1)out.push(e)}return shopS.feat=out}
+function shopItems(k){return k==='trail'?TRAILS:k==='nfont'?NFONTS:k==='kit'?shopKits:COS[k]||[]}
+// [category, item] pairs on the page you're on, cheapest first, after the filter
+function shopList(){const L=shopS.cat==='feat'?shopFeat():shopItems(shopS.cat).map((it,i)=>[shopS.cat,it,i]).sort((a,b)=>shopRar(a[1])-shopRar(b[1])||(a[1].price||0)-(b[1].price||0)||a[2]-b[2]);const f=shopS.filt;
+  return f==='all'?L:L.filter(([k,it])=>{const s=shopSt(k,it);return f==='new'?s.nw:f==='own'?s.own:f==='can'?s.own||s.st==='buy':true})}
+const shopFilts=()=>FREE_SHOP?[['all','All'],['new','New']]:[['all','All'],['can','Can get now'],['new','New'],['own','Owned']];
+function shopCur(k){return k==='trail'?PROF.trail||'tr_classic':k==='nfont'?PROF.nfont||'nf_classic':k==='kit'?(shopKits.find(o=>o.c===S.homeColor)||{}).id:(COS[k].find(i=>i.id===PROF.equip[k])||COS[k][0]).id}
+function shopSt(k,it){const own=k==='kit'||owns(it.id),on=shopCur(k)===it.id,lock=!own&&!!it.lvl&&myLvl()<it.lvl,short=own||lock?0:Math.max(0,(it.price||0)-(PROF.coins||0)),nw=k!=='kit'&&!(PROF.shopSeen||[]).includes(it.id)&&(SHOPNEW.has(it.id)||!!it.lvl&&myLvl()>=it.lvl&&it.lvl>(PROF.shopLv??99));
+  return{own,on,lock,short,nw,free:FREE_SHOP&&own&&!!(it.price||it.lvl)&&!PROF.owned.includes(it.id),st:on?'on':own?'own':lock?'lock':short?'short':'buy'}}
+const shopNone=it=>/_none$/.test(it.id);
+function shopTag(k,it){const s=shopSt(k,it);return s.on?'Wearing':s.free?'Free':s.own?(it.price||it.lvl?'Owned':''):s.lock?`Level ${it.lvl}`:(it.price||0).toLocaleString()}
+function shopBtn(k,it){const s=shopSt(k,it),v=k==='ball'||k==='trail'||k==='cfx'||k==='nfont'?'Use it':'Put it on';return s.on?(COS[k]&&shopNone(COS[k][0])&&!shopNone(it)?'Take it off':k==='ball'||k==='trail'||k==='cfx'||k==='nfont'?'In use':'Wearing it'):s.own?v:s.lock?`Reach level ${it.lvl}`:s.short?`${s.short.toLocaleString()} coins short`:`Buy for ${(it.price||0).toLocaleString()}`}
+function shopEquip(k,it){if(k==='kit'){if(G.mode==='match'&&G.state!=='menu'){tip('Change your team colour between games');uiSnd('error');return false}$('sColor').value=it.c;S.homeColor=it.c;PROF.kit=it.c;PRT.cache={};profSave();ballSkinTick(true);return true}
+  if(k==='trail')PROF.trail=it.id;else if(k==='nfont'){PROF.nfont=it.id;try{mpMyName()}catch(e){}}else PROF.equip[k]=it.id;mpSaved();if(k==='ball')ballSkinTick(true);return true}
+// the one big button: buys (and puts it on), puts it on, or takes it off
+function shopAct(){const e=shopS.sel;if(!e)return;const[k,it]=e,s=shopSt(k,it);
+  if(s.st==='lock'){uiSnd('error');buzz('both',0.15,40);shopSay(`${it.n} opens at level ${it.lvl} · you’re level ${myLvl()}`);return}
+  if(s.st==='short'){uiSnd('error');buzz('both',0.15,40);shopSay(`${s.short.toLocaleString()} more coins for ${it.n} · matches, daily tasks and Plaza games all pay`);return}
+  if(s.on){const n=COS[k]&&COS[k][0];if(n&&shopNone(n)&&!shopNone(it)){if(shopEquip(k,n)){uiSnd('back');shopFresh()}}return}
+  if(s.st==='buy'){if((PROF.coins||0)<(it.price||0))return;PROF.coins-=it.price||0;PROF.owned.push(it.id);if(!shopEquip(k,it)){profSave();return}try{pzcBump('buy',1)}catch(e){}sxCash();setTimeout(()=>uiSnd('confirm'),160);buzz('both',0.7,120);shopParty(it,1);shopSay(`${it.n} is yours`)}
+  else{if(!shopEquip(k,it))return;if(s.free&&!shopS.got.has(it.id)){shopS.got.add(it.id);try{pzcBump('buy',1)}catch(e){}}sxCoins(30);uiSnd('confirm');buzz('both',0.4,60);shopParty(it,s.free?0.7:0.4)}
+  shopFresh();hbRefresh()}
+function shopSay(t){shopS.msg=t;shopS.msgT=3;if(!xrOn)shopDom()}
+function shopFresh(){shopS.live=null;if(xrOn)shopVmSoon();else shopRender()}
+function shopSeen(id){PROF.shopSeen=PROF.shopSeen||[];if(!PROF.shopSeen.includes(id)&&shopAll().some(i=>i.id===id&&(SHOPNEW.has(id)||i.lvl))){PROF.shopSeen.push(id);profSave()}}
+function shopPick(k,it,quiet){const was=shopS.sel;shopS.sel=[k,it];if(!was||was[0]!==k){shopS.yaw=0;shopS.yv=0}shopS.idle=9;if(!quiet){uiSnd('select');shopSeen(it.id)}shopFresh()}
+function shopGo(k){if(!SHOPN[k])k='glove';shopS.cat=k;shopS.grp=SHOPG.find(g=>g[2].includes(k))[0];shopS.scroll=0;const L=shopList(),c=k==='feat'?L[0]:L.find(e=>shopSt(...e).on)||L[0]||[k,shopItems(k)[0]];shopS.sel=null;shopPick(c[0],c[1],true)}
+function shopEnter(k){if(!shopS.open){shopS.open=true;unlockFree();if(PROF.shopLv==null)PROF.shopLv=myLvl()}shopGo(k||shopS.want||shopS.cat||'glove');shopS.want=null}
+function shopLeave(){if(!shopS.open)return;shopS.open=false;PROF.shopLv=myLvl();profSave();shopS.idleOut=20;if(shopS.quad)shopS.quad.visible=false}
+
+// ---- the little studio everything is photographed in: three lights, a backdrop in the rarity's colour
+const shopC=new THREE.Color(),shopV=new THREE.Vector3();
+function shopStudio(){if(shopS.sc)return shopS;const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,0.05,40);sc.add(new THREE.HemisphereLight('#dfe8ff','#3a3d46',1.5));
+  const k=new THREE.DirectionalLight('#fff3e2',2.1);k.position.set(2.2,3.2,4);sc.add(k);const r=new THREE.DirectionalLight('#9fc4ff',2.4);r.position.set(-3,2.4,-3.2);sc.add(r);sc.add(cam);
+  const t=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,56,4,64,64,92);g.addColorStop(0,'#ffffff');g.addColorStop(0.45,'#8a8a8a');g.addColorStop(1,'#262626');x.fillStyle=g;x.fillRect(0,0,128,128)});
+  const bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:t,depthWrite:false,depthTest:false,toneMapped:false}));bg.renderOrder=-20;bg.position.z=-20;cam.add(bg);
+  const th=new THREE.Group(),pv=new THREE.Group(),spin=new THREE.Group();sc.add(th,pv);pv.add(spin);
+  const pod=new THREE.Mesh(new THREE.CircleGeometry(0.62,48),new THREE.MeshBasicMaterial({color:0x0b0d12,transparent:true,opacity:0.75,toneMapped:false})),rg=new THREE.Mesh(new THREE.RingGeometry(0.6,0.64,64),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}));
+  pod.rotation.x=rg.rotation.x=-Math.PI/2;pod.position.y=0.002;rg.position.y=0.006;pv.add(pod,rg);
+  return Object.assign(shopS,{sc,cam,bg,th,pvG:pv,spin,pod,ring:rg,foc:[0.95,2.15,0,0.3],fp:shopParts(sc)})}
+function shopBack(ri,dim=1){shopC.set(SHOPR[ri][1]);shopS.bg.material.color.setRGB(0.055+shopC.r*0.42*dim,0.065+shopC.g*0.42*dim,0.085+shopC.b*0.42*dim)}
+function shopAim(cam,x,y,h,asp,pitch=0,z=0){cam.aspect=asp;cam.updateProjectionMatrix();const d=h/(2*Math.tan(cam.fov*Math.PI/360));cam.position.set(x,y+Math.sin(pitch)*d,z+Math.cos(pitch)*d);cam.lookAt(x,y,z);const H=2*20*Math.tan(cam.fov*Math.PI/360);shopS.bg.scale.set(H*asp*1.02,H*1.02,1)}
+// the kit your player stands in, with one thing swapped in
+const shopBase=()=>({jersey:S.homeColor,trim:'#ffffff',helm:S.homeColor,tname:S.home,pants:'#25282e',pstripe:S.homeColor,legging:'#1b1c20',cleat:'#f4f4f4',sole:S.homeColor,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num:PROF.num,name:PROF.name,noLod:1});
+function shopWith(eq,fn){const e0=PROF.equip,pv=COSPV;COSPV=true;PROF.equip=eq;try{return fn()}finally{PROF.equip=e0;COSPV=pv}}
+function shopKit(c,fn){const c0=S.homeColor;S.homeColor=c||c0;try{return fn()}finally{S.homeColor=c0}}
+// builds a body without pushing the match players out of the body cache
+function shopMann(o,q){const keep=[...MPC],ml=MLO;MLO=q;try{const m=makeModelMann(o),u=m.userData;if(u.blob)u.blob.visible=false;m.traverse(x=>x.castShadow=false);return m}finally{MLO=ml;MPC.clear();for(const e of keep)MPC.set(e[0],e[1])}}
+function shopFree(g){if(!g)return;g.parent?.remove(g);g.traverse(o=>{PLOD.delete(o);TWS.delete(o);if(o.isSkinnedMesh){o.geometry.dispose();o.skeleton?.dispose()}else if(o.userData.own){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})}
+const shopOwn=m=>{m.userData.own=1;return m};
+// how each worn thing is framed on the small picture: [height you look at, how much you see, turn, sideways]
+const SHOPF={sleeve:[1.2,0.86,-1.0,-0.02],tape:[1.0,0.42,-1.2,-0.02],band:[1.12,0.7,-1.1,-0.02],elbow:[1.2,0.46,-1.45,0],wc:[1.1,0.5,0.35,-0.24],tat:[1.18,0.72,-1.2,-0.02],legs:[0.42,0.92,0.5,0],visor:[1.73,0.42,0.42,0],head:[1.76,0.46,0.5,0],eyeb:[1.71,0.32,0.2,0],mouth:[1.68,0.26,0.25,0],
+  neck:[1.62,0.62,2.5,0],kit:[1.42,1.05,0.35,0],jfit:[1.22,0.95,0.35,0],jslv:[1.38,0.6,0.75,-0.05],back:[1.12,0.8,Math.PI-0.35,0],towel:[0.9,0.55,0.35,0.05]};
+function shopPose(u,a=0,h=0){u.shL.rotation.set(0.1+a*2.7+h*0.35,0,-0.14-a*0.35-h*0.12);u.shR.rotation.set(0.1+a*2.7+h*0.35,0,0.14+a*0.35+h*0.12);u.elL.rotation.x=0.32+a*0.25+h*1.35;u.elR.rotation.x=0.32+a*0.25+h*1.35}// a: arms up, h: forearms out in front
+const SHOPHANDS=['glove','tape','band'];
+function shopThing(k,it){const g=new THREE.Group(),q=QUEST?0.41:0.6,eq={[k]:it.id},C=c=>new THREE.Color(c);let f=[0,0.4,0.4,0,0];
+  if(k==='glove'){const o=shopWith(eq,()=>applyProf(shopBase(),true));for(const s of[1,-1]){const h=handForArm(s,1.05,0,0,0);if(o.gloveD)h.setAttribute('color',gloveCols(o.gloveD));const cf=sculpt([[0.035,0.026,0.03,0.03,0,0],[0.028,0.031,0.036,0.036,0,0],[0,0.0325,0.038,0.038,0,0],[-0.012,0.03,0.036,0.036,0,0]],{seg:22,n:2});
+      const m=shopOwn(new THREE.Mesh(mergeParts([[h,o.gloveD?null:o.glove],[cf,C(o.glove).multiplyScalar(0.55).getStyle()]],[0,0,0],true),MANNM)),p=new THREE.Group();m.userData.own=0;m.userData.geo=1;m.rotation.z=Math.PI;p.add(m);p.position.set(s*0.072,-0.085,s>0?0.02:-0.03);p.rotation.y=s>0?1.25:1.85;p.rotation.z=-s*0.13;g.add(p)}f=[0,0.012,0.3,0,0]}
+  else if(k==='shoe'||k==='cmodel'){const o=shopWith({shoe:k==='shoe'?it.id:'s_white',cmodel:k==='cmodel'?it.id:'cm_classic'},()=>applyProf(shopBase(),true)),ml=MLO;MLO=QUEST?0.5:1;let geo;try{const lum=C(o.cleat);geo=mergeParts(cleatParts(o,lum,C(o.sole||S.homeColor),S.homeColor),[0,0,0],true)}finally{MLO=ml}
+    geo.computeBoundingBox();const b=geo.boundingBox,c=b.getCenter(new THREE.Vector3());geo.translate(-c.x,-b.min.y,-c.z);for(const s of[0,1]){const m=new THREE.Mesh(geo,MANNM);m.userData.geo=1;m.position.set(s?-0.045:0.05,0,s?-0.09:0.05);m.rotation.y=s?-0.95:1.95;g.add(m)}f=[0.02,0.06,0.385,0,0.32]}
+  else if(k==='hvis'||k==='mask'||k==='hdec'){const o=shopWith(eq,()=>applyProf(shopBase(),true));g.add(new THREE.Mesh(helmGeoMann(o.helm,false,o.maskC,o.cage),VCH));if(o.hdec){const d=helmDecal(o.hdec,false);if(d)g.add(d)}const lg=helmLogo(o);if(lg)g.add(lg);if(o.hvis)g.add(new THREE.Mesh(VISG,visMat(o.hvis)));
+    g.rotation.y=Math.PI+(k==='hdec'?2.15:0.5);f=[0,0.115,0.4,0,k==='hdec'?0.3:0.05]}
+  else if(k==='ball'){g.add(shopBall());g.rotation.set(0.25,0.95,0.2);f=[0,0,0.3,0,0.12]}
+  else if(k==='trail'){f=[-0.27,0,0.95,0,0.1];g.add(shopTrail(it));const b=shopBall();b.rotation.set(0,Math.PI/2,0.12);b.scale.setScalar(1.5);g.add(b)}
+  else if(k==='cfx'){const m=shopMann(shopWith(PROF.equip,()=>applyProf(shopBase(),true)),q);shopPose(m.userData,1);m.rotation.y=Math.PI+0.3;g.add(m);f=[0,1.15,2.9,0,0.05]}
+  else{const o=shopKit(k==='kit'?it.c:null,()=>shopWith(eq,()=>applyProf(shopBase(),true)));if(['visor','head','eyeb','mouth'].includes(k)){o.noHelm=true}const m=shopMann(o,['visor','head','eyeb','mouth'].includes(k)?Math.max(q,0.55):q);shopPose(m.userData);const F=SHOPF[k]||[0.95,2.1,0.3,0];m.rotation.y=Math.PI+F[2];g.add(m);f=[F[3],F[0],F[1],0,0]}
+  return{g,f}}
+function shopBall(){const g=new THREE.Group(),c=shopV;for(const o of ballMesh.children)if(o.isMesh&&!o.userData.lo){const m=new THREE.Mesh(o.geometry,o.material);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);g.add(m);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();o.geometry.boundingBox.getCenter(c);m.position.sub(c)}return g}
+// draws with another football design (or team colour) for a moment, then puts yours back
+function shopSkin(id,fn){const e=PROF.equip,b=e.ball,pv=COSPV;if(!id||(b===id&&!S.cosOff)){fn();return}COSPV=true;e.ball=id;ballSkinTick(true);try{fn()}finally{e.ball=b;if(b===undefined)delete e.ball;COSPV=pv;ballSkinTick(true)}}
+// a ribbon in the trail's own moving colours, streaming away to the left
+function shopTrail(T){const N=26,g=new THREE.BufferGeometry(),P=new Float32Array(N*6),I=[];for(let i=0;i<N-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*8),4));g.setIndex(I);
+  const m=shopOwn(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:T.add?THREE.AdditiveBlending:THREE.NormalBlending})));m.frustumCulled=false;m.renderOrder=3;m.userData.tr=T;shopRibbon(m,0.4);return m}
+function shopRibbon(m,t){const T=m.userData.tr,P=m.geometry.attributes.position,C=m.geometry.attributes.color,N=P.count/2,gn=G.now;G.now=t;try{for(let i=0;i<N;i++){const f=i/(N-1),x=-f*1.15,y=Math.sin(f*5-t*3)*0.05*f,w=0.062*(T.w||1.25)*(1-f*0.65),c=trailCol(T,f),a=(1-f)*0.9;P.setXYZ(i*2,x,y+w,0);P.setXYZ(i*2+1,x,y-w,0);C.setXYZW(i*2,c.r,c.g,c.b,a);C.setXYZW(i*2+1,c.r,c.g,c.b,a)}}finally{G.now=gn}P.needsUpdate=C.needsUpdate=true}
+// ---- the studio's own particles (touchdown effects, trail sparks and the burst when you buy something)
+function shopParts(sc){const N=380,pos=new Float32Array(N*3),col=new Float32Array(N*4),siz=new Float32Array(N),V=new Float32Array(N*3),L=new Float32Array(N),M=new Float32Array(N),A=new Float32Array(N),K=new Float32Array(N*3),g=new THREE.BufferGeometry(),at=(n,a,k)=>{const b=new THREE.BufferAttribute(a,k);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,b);return b};
+  const aP=at('position',pos,3),aC=at('aCol',col,4),aS=at('aSize',siz,1),mt=PFX.pts.material.clone();mt.uniforms={sc:{value:900}};const pts=new THREE.Points(g,mt);pts.frustumCulled=false;pts.renderOrder=6;sc.add(pts);
+  const rings=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(0.86,1,64),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=0.03;m.visible=false;m.userData.t=9;sc.add(m);return m});
+  let bolt=null;{const p=[],R=[0,.5,-.35,.4,-.5,.25,-.3,.45,-.15,.3,0];for(let i=0;i<=10;i++)p.push(new THREE.Vector3(R[i]*0.5*(i<10?1:0),3.6*(1-i/10),0));const G_=new THREE.CurvePath();for(let i=0;i<10;i++)G_.add(new THREE.LineCurve3(p[i],p[i+1]));bolt=new THREE.Group();for(const[w,c,o]of[[0.022,'#ffffff',1],[0.08,'#7fb8ff',0.4]]){const m=new THREE.Mesh(new THREE.TubeGeometry(G_,60,w,5,false),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));bolt.add(m)}bolt.visible=false;bolt.userData.t=9;bolt.position.z=-0.25;sc.add(bolt)}
+  let h=0;const add=(x,y,z,vx,vy,vz,c,a,s,l,grav=0,drag=0,grow=0)=>{const i=h;h=(h+1)%N;pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;V[i*3]=vx;V[i*3+1]=vy;V[i*3+2]=vz;shopC.set(c);col[i*4]=shopC.r;col[i*4+1]=shopC.g;col[i*4+2]=shopC.b;A[i]=a;siz[i]=s;L[i]=M[i]=l;K[i*3]=grav;K[i*3+1]=drag;K[i*3+2]=grow};
+  return{add,pts,rings,bolt,show(v){pts.visible=v;if(!v){for(const r of rings)r.visible=false;bolt.visible=false}},clear(){L.fill(0);siz.fill(0);col.fill(0);aS.needsUpdate=aC.needsUpdate=true;for(const r of rings){r.userData.t=9;r.visible=false}bolt.userData.t=9;bolt.visible=false},
+    ring(i,c,r1,d){const r=rings[i];r.material.color.set(c);Object.assign(r.userData,{t:0,r1,d})},zap(){bolt.userData.t=0},add_(on){const b=on?THREE.AdditiveBlending:THREE.NormalBlending;if(mt.blending!==b){mt.blending=b;mt.needsUpdate=true}},scale(px,fov){mt.uniforms.sc.value=px/(2*Math.tan(fov*Math.PI/360))},
+    tick(dt){for(let i=0;i<N;i++){if(L[i]<=0){siz[i]=0;col[i*4+3]=0;continue}L[i]-=dt;const j=i*3,d=Math.exp(-K[j+1]*dt);V[j]*=d;V[j+2]*=d;V[j+1]=V[j+1]*d-K[j]*dt;pos[j]+=V[j]*dt;pos[j+1]+=V[j+1]*dt;pos[j+2]+=V[j+2]*dt;if(K[j]>0&&pos[j+1]<0.02&&pos[j+1]>-0.3)pos[j+1]=0.02;siz[i]=Math.max(0,siz[i]+K[j+2]*dt);const f=Math.max(0,L[i]/M[i]);col[i*4+3]=A[i]*Math.min(1,f*2.5)}
+      for(const r of rings){const u=r.userData;u.t+=dt;r.visible=u.t<(u.d||0);if(r.visible){const k=u.t/u.d;r.scale.setScalar(0.2+u.r1*(1-(1-k)*(1-k)));r.material.opacity=0.9*(1-k)}}
+      bolt.userData.t+=dt;const bt=bolt.userData.t;bolt.visible=bt<0.5;if(bolt.visible){const k=(1-bt/0.5)*(0.6+0.4*Math.sin(bt*70));bolt.children[0].material.opacity=k;bolt.children[1].material.opacity=k*0.4}aP.needsUpdate=aC.needsUpdate=aS.needsUpdate=true}}}
+const shopRn=k=>(Math.random()-0.5)*2*k;
+function shopParty(it,k){if(!shopS.fp)return;const F=shopS.fp,c=SHOPR[shopRar(it)][1],y=shopS.foc?shopS.foc[0]:1,h=shopS.foc?shopS.foc[1]:2;F.add_(false);for(let i=0;i<90*k;i++)F.add(shopRn(0.3*h),y-0.1*h,0.1*h+shopRn(0.1),shopRn(0.55*h),(0.5+Math.random()*0.75)*h,shopRn(0.2*h),i%3?c:'#ffffff',1,(0.012+Math.random()*0.014)*h,1+Math.random()*0.7,1.15*h,0.6);
+  F.ring(0,c,1.5,0.7);shopS.flash=1;shopS.cheer=k>0.6?1.3:0.5}
+function shopFx(kind){const F=shopS.fp,tc=S.homeColor,A=n=>{const a=Math.random()*6.283;return[Math.cos(a)*n,Math.sin(a)*n]};if(!kind)return;F.add_(kind!=='conf'&&kind!=='smoke');
+  if(kind==='conf')for(let i=0;i<150;i++){const[x,z]=A(0.7+Math.random()*1.3);F.add(shopRn(0.1),2,shopRn(0.1),x,1.1+Math.random()*1.6,z,[tc,'#ffffff',tc,'#d8d8d8'][i&3],1,0.05,2.6,1.7,0.9)}
+  else if(kind==='smoke')for(let i=0;i<60;i++){const[x,z]=A(1),r=0.35+Math.random()*0.4;F.add(x*r,0.15+Math.random()*0.3,z*r,x*(0.35+Math.random()*0.5),0.35+Math.random()*0.9,z*(0.35+Math.random()*0.5),i%3?tc:'#a7adb5',0.5,0.34,2.2+Math.random(),-0.05,0.9,0.28)}
+  else if(kind==='spark')for(let i=0;i<150;i++){const[x,z]=A(0.35+Math.random()*0.6);F.add(shopRn(0.25),0.1,shopRn(0.25),x,2.5+Math.random()*2.4,z,['#ffffff','#ffe2b0','#ffb15a','#ff7a2a'][i&3],1,0.05,1.3,5,0.4)}
+  else if(kind==='ring'){F.ring(0,tc,3,0.9);setTimeout(()=>F.ring(1,'#ffffff',2,0.8),130);for(let i=0;i<40;i++){const[x,z]=A(1.6);F.add(x*0.2,0.05,z*0.2,x,1+Math.random(),z,'#5a7a35',1,0.05,0.8,6)}}
+  else if(kind==='frost'){F.ring(0,'#9fe6ff',1.8,0.9);for(let i=0;i<150;i++){const[x,z]=A(1),u=Math.random()*1.8,s=1.2+Math.random();F.add(0,0.4,0,x*s,u*1.2,z*s,['#ffffff','#dff4ff','#9fe6ff','#5bc0ff'][i&3],1,0.05,1.7,1.4,1)}}
+  else if(kind==='flame'){F.ring(0,'#ff7a2a',0.95,1.4);shopS.flame=1.5}
+  else if(kind==='bolt'){F.zap();F.ring(0,'#cfe3ff',2,0.7);for(let i=0;i<90;i++){const[x,z]=A(1+Math.random()*1.4);F.add(0,0.1,0,x,0.8+Math.random()*2.2,z,['#ffffff','#cfe3ff','#7fb8ff'][i%3],1,0.045,0.9,5,0.4)}}}
+function shopFlame(dt){if(!(shopS.flame>0))return;shopS.flame-=dt;for(let i=0;i<Math.ceil(170*dt);i++){const a=Math.random()*6.283,h=Math.random();shopS.fp.add(Math.cos(a)*0.95,0.05,Math.sin(a)*0.95,shopRn(0.15),1+Math.random()*1.1,shopRn(0.15),h<0.35?'#ffeb99':h<0.75?'#ff8c26':'#e64010',0.8,0.2,0.5+Math.random()*0.3,-0.6,0.5,-0.16)}}
+// what flies off each trail
+function shopSpray(T,dt){const F=shopS.fp;shopS.acc=(shopS.acc||0)+dt*70;while(shopS.acc>=1){shopS.acc--;const x=-Math.random()*0.35,v=-1.6-Math.random()*0.8,fx=T.fx;if(T.add!=null||fx!=='magma')F.add_(true);else F.add_(false);
+  if(fx==='fire')F.add(x,shopRn(0.06),0,v,0.35+Math.random()*0.5,0,Math.random()<0.5?'#ffc24a':'#ff5a1e',0.9,0.13,0.45,-0.8,0.5,-0.2);
+  else if(fx==='magma')F.add(x,-0.05,0,v*0.7,shopRn(0.3),0,Math.random()<0.6?'#ff7a1e':'#7a1a06',1,0.045,0.9,2.4,0.3);
+  else if(fx==='ice')F.add(x,shopRn(0.12),0.05,v*0.6,shopRn(0.25),0,Math.random()<0.5?'#ffffff':'#8fdcff',0.9,0.04,0.9,0.25,0.5);
+  else if(fx==='neon')F.add(x,0,0.05,v+shopRn(1.6),shopRn(1.6),0,Math.random()<0.4?'#eafff2':'#39ff88',1,0.03,0.18);
+  else if(fx==='plasma'){const a=shopS.t*22+shopS.acc*3;for(const p of[0,Math.PI])F.add(-0.05,Math.sin(a+p)*0.13,Math.cos(a+p)*0.13,-2,0,0,p?'#ff8cf0':'#a066ff',1,0.05,0.5)}
+  else if(fx==='comet')F.add(x,shopRn(0.13),0,v*0.5,shopRn(0.1),0,Math.random()<0.3?'#ffffff':'#7c8cff',0.7,0.07,1.1,0,0.4,0.03);
+  else if(fx==='gold')F.add(x,shopRn(0.1),0.05,v*0.6,shopRn(0.3),0,Math.random()<0.4?'#fffbe0':'#f5c542',1,0.032,1,0.7,0.4);
+  else if(fx==='rainbow')F.add(x,shopRn(0.12),0.05,v*0.7,shopRn(0.25),0,'hsl('+(Math.random()*360|0)+',100%,62%)',0.95,0.04,0.8,0.2,0.4)}}
+// ---- reading a picture back from the graphics chip without waiting for it (a fence says when it's ready)
+function shopRead(rt,w,h,cb){const gl=renderer.getContext(),fb=renderer.properties.get(rt).__webglFramebuffer,cur=renderer.getRenderTarget(),b=gl.createBuffer();renderer.state.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,b);gl.bufferData(gl.PIXEL_PACK_BUFFER,w*h*4,gl.STREAM_READ);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();renderer.setRenderTarget(cur);shopS.jobs.push({f,b,w,h,cb})}
+function shopPoll(){const J=shopS.jobs;if(!J.length)return;const j=J[0],gl=renderer.getContext(),s=gl.clientWaitSync(j.f,0,0);if(s===gl.TIMEOUT_EXPIRED&&!gl.isContextLost())return;J.shift();gl.deleteSync(j.f);
+  const n=j.w*j.h*4;if(!shopS.buf||shopS.buf.length!==n)shopS.buf=new Uint8ClampedArray(n);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,j.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,new Uint8Array(shopS.buf.buffer));gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.deleteBuffer(j.b);
+  let t=shopS.tmp;if(!t)t=shopS.tmp=document.createElement('canvas');if(t.width!==j.w||t.height!==j.h){t.width=j.w;t.height=j.h}t.getContext('2d').putImageData(new ImageData(shopS.buf,j.w,j.h),0,0);j.cb(t)}
+function shopFlip(t,out){const o=out.getContext('2d');o.setTransform(1,0,0,-1,0,out.height);o.drawImage(t,0,0,out.width,out.height);o.setTransform(1,0,0,1,0,0)}
+function shopTarget(w,h){const r=new THREE.WebGLRenderTarget(w,h,{samples:4});r.texture.colorSpace=THREE.SRGBColorSpace;r.texture.generateMipmaps=false;return r}
+function shopShoot(rt){const xr=renderer.xr.enabled,sa=renderer.shadowMap.autoUpdate,cur=renderer.getRenderTarget();renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;try{renderer.setRenderTarget(rt);renderer.clear();renderer.render(shopS.sc,shopS.cam)}finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sa}}
+// shaders for something new are built in the background; the callback runs when it can be drawn without a hitch
+function shopWarm(done){let d=false;const go=()=>{if(!d){d=true;done()}},xr=renderer.xr.enabled,cur=renderer.getRenderTarget();try{renderer.xr.enabled=false;renderer.setRenderTarget(shopS.tRT);renderer.compileAsync(shopS.sc,shopS.cam).then(go,go)}catch(e){go()}finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr}setTimeout(go,1500)}
+// ---- small pictures: asked for by the screens, made one at a time
+const shopTK=(k,it)=>shopKey(k,it)+'|'+(k==='kit'?'':S.homeColor)+(['trail','ball','cfx'].includes(k)?'':PROF.look.skin+(['visor','head','eyeb','mouth'].includes(k)?PROF.look.hstyle+PROF.look.hair+PROF.look.beard:''));
+function shopPic(k,it){const key=shopTK(k,it),c=shopS.map.get(key);if(c){shopS.map.delete(key);shopS.map.set(key,c);return c}if(k==='nfont'||shopNone(it)&&k==='cfx')return shopKeep(key,shopPic2D(k,it));if(!shopS.q.some(e=>e.key===key))shopS.q.push({key,k,it});return null}
+function shopKeep(key,c){shopS.map.set(key,c);while(shopS.map.size>shopS.cap)shopS.map.delete(shopS.map.keys().next().value);return c}
+function shopPic2D(k,it){const n=shopS.px,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),q=new THREE.Color(SHOPR[shopRar(it)][1]),g=x.createRadialGradient(n/2,n*0.42,4,n/2,n/2,n*0.75),f=(a,b)=>`rgb(${(a+q.r*b)*255|0},${(a+q.g*b)*255|0},${(a+q.b*b)*255|0})`;g.addColorStop(0,f(0.13,0.45));g.addColorStop(1,f(0.03,0.08));x.fillStyle=g;x.fillRect(0,0,n,n);
+  if(k==='nfont')nameDraw(x,PROF.name||'Rookie',n/2,n/2,n*0.24,it.id,n*0.86);else{x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=n*0.045;x.beginPath();x.arc(n/2,n/2,n*0.2,0,7);x.moveTo(n*0.36,n*0.64);x.lineTo(n*0.64,n*0.36);x.stroke()}return c}
+function shopMake(){// one step at a time: build it, wait for its shaders, photograph it, wait for the pixels
+  const J=shopS.job;if(!J){if(shopS.gap>0||!shopS.q.length)return;const e=shopS.q.shift();shopS.gap=QUEST?4:1;shopStudio();if(!shopS.tRT)shopS.tRT=shopTarget(shopS.px,shopS.px);const j=shopS.job={...e,ok:false};try{j.o=shopThing(e.k,e.it)}catch(er){console.warn('shop picture',e.key,er);shopKeep(e.key,shopPic2D('',e.it));shopS.job=null;return}
+    shopS.th.add(j.o.g);shopS.pvG.visible=false;shopS.th.visible=true;shopWarm(()=>j.ok=true);shopS.th.visible=false;shopS.pvG.visible=true;return}
+  if(!J.ok||J.shot)return;J.shot=true;const[x,y,h,,pt]=J.o.f,F=shopS.fp;shopS.th.visible=true;shopS.pvG.visible=false;shopBack(shopRar(J.it));shopAim(shopS.cam,x,y,h,1,pt);F.show(false);
+  const draw=()=>shopShoot(shopS.tRT);if(J.k==='cfx'||J.k==='trail'){F.clear();F.show(true);F.scale(shopS.px,shopS.cam.fov);const fl=shopS.flame,n={conf:26,smoke:26,spark:14,ring:13,frost:12,flame:26,bolt:3}[J.it.kind]||24;if(J.k==='cfx')shopFx(J.it.kind);for(let i=0;i<n;i++){if(J.k==='trail')shopSpray(J.it,1/30);else shopFlame(1/30);F.tick(1/30)}shopS.flame=0;draw();F.clear();void fl}
+  else if(J.k==='ball')shopSkin(J.it.id,draw);else draw();
+  shopS.th.visible=false;shopS.pvG.visible=true;F.show(true);J.o.g.traverse(o=>{if(o.userData.geo)o.geometry.dispose()});shopFree(J.o.g);
+  shopRead(shopS.tRT,shopS.px,shopS.px,t=>{const c=document.createElement('canvas');c.width=c.height=shopS.px;shopFlip(t,c);shopKeep(J.key,c);shopS.job=null;shopLand(J.k,J.it,c)})}
+function shopLand(k,it,c){if(xrOn){shopVmSoon();return}for(const e of document.querySelectorAll(`canvas[data-sp="${shopKey(k,it)}"]`))shopPut(e,c)}
+function shopPut(e,c){if(e.width!==c.width){e.width=c.width;e.height=c.height}e.getContext('2d').drawImage(c,0,0);e.classList.add('in')}
+// fills in every picture on a page that's in view (the rest are asked for as you scroll to them)
+let shopIO=null;function shopWatch(root){if(!shopIO)shopIO=new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting)shopAsk(e.target);else e.target._want=false},{rootMargin:'120px'});for(const c of root.querySelectorAll('canvas[data-sp]:not(.in)'))shopIO.observe(c)}
+function shopAsk(c){const i=c.dataset.sp.indexOf(':'),k=c.dataset.sp.slice(0,i),it=shopItems(k).find(o=>o.id===c.dataset.sp.slice(i+1));if(!it)return;const p=shopPic(k,it);if(p){shopPut(c,p);shopIO?.unobserve(c)}}
+
+// ---- the big preview: your own player wearing what you picked
+const SHOPV={arms:[1.12,1.1,0.55],shoe:[0.24,0.62,0.75],cmodel:[0.24,0.62,0.75],legs:[0.5,1.05,0.5],hvis:[1.75,0.6,0.4],mask:[1.75,0.6,0.4],hdec:[1.77,0.6,0.7],visor:[1.73,0.5,0.35],head:[1.75,0.56,0.4],eyeb:[1.72,0.44,0.2],mouth:[1.7,0.4,0.25],neck:[1.62,0.75,2.6],back:[1.15,1.05,Math.PI-0.3],towel:[0.95,0.9,0.3],glove:[1.2,0.95,0.45],tape:[1.2,0.95,0.45],band:[1.2,0.95,0.6],wc:[1.06,0.62,0.95],kit:[0.98,2.2,0.35],jfit:[1.2,1.25,0.35],jslv:[1.36,0.95,0.6],nfont:[1.72,1.05,0.1],cfx:[1.2,3.1,0.25],trail:[0,1.05,0],ball:[0,0.42,0]};
+function shopView(k){const F=SHOPV[k]||SHOPV.arms;return shopS.wide&&k!=='ball'&&k!=='trail'?[0.98,k==='cfx'?3.1:2.25,F[2]]:F}
+function shopLive(){const[k,it]=shopS.sel;shopStudio();const S_=shopS.spin;for(const c of[...S_.children])shopFree(c);shopS.mann=null;shopS.rib=null;shopS.bal=null;shopS.tag=null;shopS.fp.clear();shopS.fxT=0.35;shopS.flame=0;
+  const prop=k==='ball'||k==='trail';shopS.pod.visible=shopS.ring.visible=!prop;
+  if(prop){const b=shopS.bal=shopBall();if(k==='trail'){shopS.rib=shopTrail(it);S_.add(shopS.rib);b.rotation.y=Math.PI/2;b.scale.setScalar(1.5)}S_.add(b);S_.position.x=k==='trail'?0.2:0}
+  else{S_.position.x=0;const eq=COS[k]?{...PROF.equip,[k]:it.id}:PROF.equip,o=shopKit(k==='kit'?it.c:null,()=>shopWith(eq,()=>applyProf(shopBase(),true)));o.bulk=myBulk(PROF.player?.pos||MPW.pos);if(['visor','head','eyeb','mouth'].includes(k))o.noHelm=true;
+    const m=shopS.mann=shopMann(o,QUEST?0.7:1);shopPose(m.userData);S_.add(m);
+    if(k==='nfont'){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(10,12,16,.72)';x.beginPath();x.roundRect(6,10,500,108,28);x.fill();nameDraw(x,PROF.name||'Rookie',256,64,66,it.id,460);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const g=shopOwn(new THREE.Mesh(new THREE.PlaneGeometry(0.64,0.16),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthWrite:false})));g.position.set(0,2.07,0);g.renderOrder=9;S_.add(g);shopS.tag=g}}
+  const F=shopView(k);shopS.foc=shopS.foc&&shopS.lk!=null&&(shopS.lk==='ball'||shopS.lk==='trail')===prop?shopS.foc:[...F];shopS.lk=k;shopS.live=shopKey(k,it);shopS.pvOK=false;shopWarm(()=>shopS.pvOK=true)}
+function shopPvTick(dt){const[k,it]=shopS.sel,S_=shopStudio();if(S_.live!==shopKey(k,it))shopLive();if(!S_.pvOK)return false;const t=S_.t,F=shopView(k),e=1-Math.exp(-dt*6),f=S_.foc;for(let i=0;i<3;i++)f[i]+=(F[i]-f[i])*e;
+  S_.yaw+=S_.yv*dt;S_.yv*=Math.exp(-dt*4);S_.idle+=dt;const sway=S_.idle>3?Math.min(1,(S_.idle-3))*Math.sin(t*0.7)*(k==='ball'?0:0.38):0;const u=S_.mann&&S_.mann.userData;S_.cheer=Math.max(0,(S_.cheer||0)-dt);
+  S_.spin.rotation.y=k==='trail'?0:k==='ball'?S_.yaw+t*0.8:Math.PI+f[2]+S_.yaw+sway;S_.spin.rotation.x=k==='ball'?0.25:0;
+  if(u){const c=k==='cfx'?(S_.fxT>1.9?1:0):Math.min(1,S_.cheer*3);S_.arm=(S_.arm||0)+(c-(S_.arm||0))*Math.min(1,dt*9);shopPose(u,S_.arm,SHOPHANDS.includes(k)?1-S_.arm:0);u.body.rotation.x=Math.sin(t*1.7)*0.012;u.head.rotation.y=Math.sin(t*0.5)*0.1}
+  if(S_.tag)S_.tag.rotation.y=-S_.spin.rotation.y;
+  if(S_.rib){shopRibbon(S_.rib,t);shopSpray(it,dt);S_.bal.rotation.x=0;S_.bal.rotation.z=t*9}
+  if(k==='cfx'&&it.kind){S_.fxT-=dt;if(S_.fxT<=0){S_.fxT=3.2;shopFx(it.kind)}shopFlame(dt)}S_.fp.tick(dt);return true}
+function shopPvDraw(rt,w,h){const[k,it]=shopS.sel,f=shopS.foc,S_=shopS;S_.th.visible=false;S_.pvG.visible=true;S_.fp.show(true);S_.flash=Math.max(0,(S_.flash||0)-0.04);shopBack(shopRar(it),0.55+S_.flash);S_.ring.material.color.set(SHOPR[shopRar(it)][1]);const asp=w/h;shopAim(S_.cam,0,f[0],Math.max(f[1],f[1]*0.72/asp),asp,k==='ball'||k==='trail'?0.08:0.06);S_.fp.scale(h,S_.cam.fov);
+  if(k==='ball')shopSkin(it.id,()=>shopShoot(rt));else shopShoot(rt)}
+// runs every frame; does nothing at all unless a shop page or a picture is waiting
+function shopTick(dt){const S_=shopS;if(S_.open&&(xrOn?!(VM.open&&VM.page==='x:shop'):$('hbShop').classList.contains('hide')))shopLeave();
+  if(!S_.open&&!S_.q.length&&!S_.job&&!S_.jobs.length){if(S_.idleOut>0&&(S_.idleOut-=dt)<=0){S_.rt?.dispose();S_.tRT?.dispose();S_.rt=S_.tRT=null;S_.live=null;if(S_.spin)for(const c of[...S_.spin.children])shopFree(c)}return}
+  S_.t+=dt;S_.gap--;S_.msgT=(S_.msgT||0)-dt;if(S_.msg&&S_.msgT<=0){S_.msg='';if(xrOn)shopVmSoon();else shopDom()}
+  try{shopPoll();shopMake()}catch(e){console.warn('shop pictures',e);S_.job=null}
+  if(!S_.open||!S_.sel)return;
+  if(xrOn){shopQuad();if(shopPvTick(dt)&&((S_.odd=!S_.odd)||!QUEST))shopPvDraw(S_.rt,S_.rt.width,S_.rt.height);S_.quad.visible=S_.pvOK||S_.quad.visible;return}
+  const c=$('shCv'),dp=Math.min(QUEST?1:1.5,devicePixelRatio||1),w=Math.min(720,c.clientWidth*dp|0),h=Math.min(900,c.clientHeight*dp|0);if(w<16||h<16||!shopPvTick(dt)||S_.busy)return;
+  if(!S_.rt||S_.vr||S_.rt.width!==w||S_.rt.height!==h){S_.vr=0;S_.rt?.dispose();S_.rt=shopTarget(w,h)}if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  shopPvDraw(S_.rt,w,h);S_.busy=1;shopRead(S_.rt,w,h,t=>{S_.busy=0;shopFlip(t,c);c.classList.add('in')})}
+
+// ---- the flat-screen page
+const shopPrice=(k,it)=>{const s=shopSt(k,it);return s.on?'<b class="on">✓ Wearing</b>':s.free?'<b class="ok">Free</b>':s.own?`<b class="ok">${it.price||it.lvl?'Owned':'Yours'}</b>`:s.lock?`<b class="lk">Level ${it.lvl}</b>`:`<b class="${s.short?'sh':''}"><svg><use href="#icCoin"/></svg>${(it.price||0).toLocaleString()}</b>`};
+function shopRender(){if(!shopS.open){shopEnter();return}const S_=shopS,G_=SHOPG.find(g=>g[0]===S_.grp),L=shopList(),sk=S_.sel&&shopKey(...S_.sel);
+  $('shGrp').innerHTML=SHOPG.map(g=>`<button data-shg="${g[0]}" class="${g[0]===S_.grp?'on':''}">${g[1]}${g[0]!=='feat'&&g[2].some(k=>shopItems(k).some(it=>shopSt(k,it).nw))?'<i></i>':''}</button>`).join('');
+  $('shSub').innerHTML=(G_[2].length>1?G_[2]:[]).map(k=>`<button data-shc="${k}" class="${k===S_.cat?'on':''}">${SHOPN[k]}</button>`).join('');
+  $('shFil').innerHTML=shopFilts().map(([v,n])=>`<button data-shf="${v}" class="${v===S_.filt?'on':''}">${n}</button>`).join('');$('shInfo').textContent=SHOPD[S_.cat]||'';
+  const sig=S_.cat+S_.filt+S.homeColor+L.map(e=>shopKey(...e)).join();const card=([k,it])=>{const s=shopSt(k,it),r=SHOPR[shopRar(it)];return`<span class="pic"><canvas data-sp="${shopKey(k,it)}"></canvas>${s.nw?'<em>New</em>':''}${s.lock?'<svg class="lock" viewBox="0 0 24 24"><path d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zM9.4 10h5.2V7.5a2.6 2.6 0 0 0-5.2 0z" fill="currentColor"/></svg>':''}</span><span class="nm">${it.n}</span><span class="pr">${shopPrice(k,it)}<small>${r[0]}</small></span>`};
+  const cls=([k,it])=>{const s=shopSt(k,it);return`sh-card${shopKey(k,it)===sk?' sel':''}${s.on?' on':''}${s.lock?' lk':''}`},g=$('shGrid');
+  if(g.dataset.sig!==sig){g.dataset.sig=sig;g.scrollTop=0;g.innerHTML=L.length?L.map(e=>`<button class="${cls(e)}" style="--rar:${SHOPR[shopRar(e[1])][1]}" data-shi="${shopKey(...e)}">${card(e)}</button>`).join(''):`<p class="sh-none">Nothing here right now. Try another filter.</p>`}
+  else{L.forEach((e,i)=>{const b=g.children[i];if(!b)return;b.className=cls(e);const pr=b.querySelector('.pr');pr.innerHTML=shopPrice(...e)+`<small>${SHOPR[shopRar(e[1])][0]}</small>`;const s=shopSt(...e);if(!s.nw)b.querySelector('em')?.remove();if(!s.lock)b.querySelector('.lock')?.remove()})}
+  shopWatch(g);shopDom()}
+function shopDom(){if(!shopS.sel||!shopS.open||xrOn)return;const[k,it]=shopS.sel,s=shopSt(k,it),r=SHOPR[shopRar(it)],B=$('shBuy');$('shSide').style.setProperty('--rar',r[1]);$('shRar').textContent=`${r[0]} · ${SHOPN[k]}`;$('shName').textContent=it.n;$('shMsg').textContent=shopS.msg||SHOPD[k]||'Shown on your own player';$('shMsg').classList.toggle('hot',!!shopS.msg);
+  $('shPr').innerHTML=s.free&&it.price?`<s>${it.price.toLocaleString()}</s> <b class="ok">Free</b>`:shopPrice(k,it);B.textContent=shopBtn(k,it);B.className='sh-buy '+s.st;$('shWide').textContent=shopS.wide?'Close up':'Whole player';$('shWide').style.visibility=k==='ball'||k==='trail'?'hidden':'visible'}
+{const P=$('hbShop');P.innerHTML=`<div class="hb-bg hb-i-bg"></div><div class="hb-wrap sh-wrap"><div class="hb-ph"><button class="hb-back" data-back>← Back</button><h2>Shop &amp; locker</h2><div class="hb-cur"><span><svg><use href="#icCoin"/></svg><b class="hbCoins">0</b></span></div></div>
+  <div class="sh-top"><nav id="shGrp" class="sh-grp"></nav><div id="shFil" class="sh-fil"></div></div><div class="sh-main"><section class="sh-list"><div class="sh-subs"><nav id="shSub"></nav><span id="shInfo"></span></div><div id="shGrid" class="sh-grid"></div></section>
+  <aside id="shSide" class="sh-side"><div class="sh-stage"><canvas id="shCv" aria-label="Your player · drag to turn"></canvas><button id="shWide" class="sh-wide"></button><span class="sh-turn">Drag to turn</span></div><div class="sh-det"><div class="t"><small id="shRar"></small><h3 id="shName"></h3></div><div id="shPr" class="p"></div><p id="shMsg"></p><button id="shBuy" class="sh-buy"></button></div></aside></div></div>`;
+  P.addEventListener('click',e=>{const t=e.target.closest('[data-shg],[data-shc],[data-shf],[data-shi],#shBuy,#shWide');if(!t)return;const d=t.dataset;if(d.shg)shopGo(SHOPG.find(g=>g[0]===d.shg)[2][0]);else if(d.shc)shopGo(d.shc);else if(d.shf){shopS.filt=d.shf;shopRender()}else if(d.shi){const i=d.shi.indexOf(':'),k=d.shi.slice(0,i);shopPick(k,shopItems(k).find(o=>o.id===d.shi.slice(i+1)))}else if(t.id==='shBuy'){shopAct();t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}else{shopS.wide=!shopS.wide;shopDom()}});
+  P.addEventListener('dblclick',e=>{if(e.target.closest('[data-shi]')&&shopS.sel&&!shopSt(...shopS.sel).on)shopAct()});
+  const c=$('shCv');let dr=null;c.addEventListener('pointerdown',e=>{dr=e.clientX;c.setPointerCapture(e.pointerId);shopS.yv=0;shopS.idle=0});c.addEventListener('pointermove',e=>{if(dr==null)return;const d=(e.clientX-dr)*0.012;dr=e.clientX;shopS.yaw+=d;shopS.yv=d*30;shopS.idle=0});for(const v of['pointerup','pointercancel'])c.addEventListener(v,()=>dr=null)}
+
+// what you have on now, as pictures, on the MyPlayer page; each one opens its part of the shop
+function shopWorn(){$('mpGear').innerHTML=SHOPG.flatMap(g=>g[2]).filter(k=>k!=='feat').map(k=>{const it=shopItems(k).find(i=>i.id===shopCur(k));return it?`<button class="sh-worn" data-shw="${k}" style="--rar:${SHOPR[shopRar(it)][1]}"><canvas data-sp="${shopKey(k,it)}"></canvas><small>${SHOPN[k]}</small><b>${it.n}</b></button>`:''}).join('');shopWatch($('mpGear'))}
+$('mpGear').addEventListener('click',e=>{const b=e.target.closest('[data-shw]');if(b){shopS.want=b.dataset.shw;hbOpen('shop')}});
+
+// ---- the same shop on the headset's menu panel: point and pull the trigger, stick up / down scrolls, stick left / right turns your player
+const shopVP={x:824,y:204,w:372,h:520},SHOPW=180,SHOPH=218;
+function shopVmSoon(){shopS.vd=Math.min(shopS.vd>0?shopS.vd:1,0.09)}
+function shopQuad(){const S_=shopS;shopStudio();if(!S_.rt||S_.vr!==1){S_.rt?.dispose();S_.rt=shopTarget(shopVP.w*(QUEST?1.15:1.4)|0,shopVP.h*(QUEST?1.15:1.4)|0);S_.vr=1;if(S_.quad)S_.quad.material.map=S_.rt.texture}
+  if(!S_.quad){const w=shopVP.w/HCW*VM.W,h=shopVP.h/1100*VM.H;S_.quad=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:S_.rt.texture,depthTest:false,toneMapped:false}));S_.quad.renderOrder=41;S_.quad.position.set(((shopVP.x+shopVP.w/2)/HCW-0.5)*VM.W,(0.5-(shopVP.y+shopVP.h/2)/1100)*VM.H,0.001);S_.quad.visible=false;VM.mesh.add(S_.quad)}}
+function shopVmDraw(){vmHomeCv();const S_=shopS,x=VM.ctxH;if(!S_.open)shopEnter();if(VM.mesh.material.map!==VM.texH){VM.mesh.material.map=VM.texH;VM.mesh.material.needsUpdate=true}{const K=msK(),w=HCW/1024*K;if(VM.mesh.scale.x!==w||VM.mesh.scale.y!==K)VM.mesh.scale.set(w,K,K)}gmSync();S_.vd=0;
+  gmBg(x,HCW,1100);const H=S_.hits=[],hv=S_.hov||'',F=(w,s,f='Barlow, Arial, sans-serif')=>`${w} ${s}px ${f}`,OS='Oswald, Impact, sans-serif';
+  const pill=(id,t,X,Y,W,h,on,dot)=>{const hi=hv===id;x.beginPath();x.roundRect(X,Y,W,h,h*0.28);x.fillStyle=on?'#f2f3f5':hi?'rgba(91,152,255,.34)':'rgba(255,255,255,.07)';x.fill();if(hi&&!on){x.strokeStyle='#5b98ff';x.lineWidth=3;x.stroke()}x.textAlign='center';x.textBaseline='middle';x.fillStyle=on?'#0c0f14':'#e8ebef';x.font=F(700,h>50?24:22);x.fillText(t,X+W/2,Y+h/2+1,W-14);if(dot){x.fillStyle='#ffb02e';x.beginPath();x.arc(X+W-12,Y+12,6,0,7);x.fill()}x.textBaseline='alphabetic';H.push({id,x:X,y:Y,w:W,h})};
+  pill('back','‹ Back',44,36,128,58,false);x.textAlign='left';x.fillStyle='#f4f5f7';x.font=F(800,52,OS);x.letterSpacing='3px';x.fillText('SHOP & LOCKER',196,84);x.letterSpacing='0px';
+  x.textAlign='right';x.fillStyle='#ffd35a';x.font=F(700,40,OS);const ct=(PROF.coins||0).toLocaleString();x.fillText(ct,HCW-44,82);const cw=x.measureText(ct).width;shopCoin(x,HCW-44-cw-26,68,17);x.fillStyle='#8b919b';x.font=F(600,22);x.fillText(`Level ${myLvl()}`,HCW-44-cw-62,80);
+  {const n=SHOPG.length,g=8,W=(HCW-88-g*(n-1))/n;SHOPG.forEach((q,i)=>pill('g:'+q[0],q[1],44+i*(W+g),112,W,56,q[0]===S_.grp,q[0]!=='feat'&&q[2].some(k=>shopItems(k).some(it=>shopSt(k,it).nw))))}
+  const C_=SHOPG.find(q=>q[0]===S_.grp)[2],rows=C_.length>4?2:1,per=Math.ceil(C_.length/rows);let y0=184;if(C_.length>1){C_.forEach((k,i)=>{const r=Math.floor(i/per),n=r===rows-1?C_.length-per*r:per,W=(756-8*(per-1))/per;void n;pill('c:'+k,SHOPN[k],44+(i%per)*(W+8),y0+r*54,W,46,k===S_.cat)});y0+=rows*54}
+  {const fl=shopFilts(),W=(756-8*(fl.length-1))/fl.length;let fx=44;if(FREE_SHOP){x.textAlign='left';x.fillStyle='#8b919b';x.font=F(500,21);x.fillText(SHOPD[S_.cat]||SHOPN[S_.cat],48,y0+32,500);fx=560}const w=FREE_SHOP?116:W;fl.forEach(([v,n],i)=>pill('f:'+v,n,fx+i*(w+8),y0+4,w,44,v===S_.filt));y0+=60}
+  const L=shopList(),top=y0,bot=1060,nr=Math.ceil(L.length/4);S_.smax=Math.max(0,nr*SHOPH-(bot-top));S_.scroll=clamp(S_.scroll||0,0,S_.smax);const sk=S_.sel&&shopKey(...S_.sel);
+  if(!L.length){x.textAlign='center';x.fillStyle='#9ba1ab';x.font=F(600,28);x.fillText('Nothing here right now',422,top+140)}
+  x.save();x.beginPath();x.rect(36,top-4,776,bot-top+4);x.clip();
+  L.forEach(([k,it],i)=>{const X=44+(i%4)*(SHOPW+12),Y=top+Math.floor(i/4)*SHOPH-S_.scroll,W=SHOPW,h=SHOPH-12;if(Y+h<top||Y>bot)return;const id='i:'+shopKey(k,it),hi=hv===id,sel=shopKey(k,it)===sk,s=shopSt(k,it),r=SHOPR[shopRar(it)];H.push({id,x:X,y:Math.max(top,Y),w:W,h:Math.min(bot,Y+h)-Math.max(top,Y),k,it});
+    x.save();x.beginPath();x.roundRect(X,Y,W,h,14);x.fillStyle='#171a20';x.fill();x.clip();const p=shopPic(k,it);if(p)x.drawImage(p,0,p.height*0.1,p.width,p.height*0.8,X,Y,W,W*0.8);else{x.fillStyle='#22262e';x.fillRect(X,Y,W,W*0.8)}if(s.lock){x.fillStyle='rgba(8,10,14,.5)';x.fillRect(X,Y,W,W*0.8);shopLock(x,X+W/2,Y+66,24)}
+    x.fillStyle=r[1];x.fillRect(X,Y+W*0.8,W,4);x.textAlign='left';x.fillStyle='#f4f5f7';x.font=F(700,20);x.fillText(it.n,X+10,Y+172,W-20);const T=shopTag(k,it),pr=!s.own&&!s.lock;x.font=F(700,18);x.fillStyle=s.on?'#5b98ff':s.own?'#58c98a':s.lock?'#9ba1ab':s.short?'#e8867f':'#ffd35a';if(pr)shopCoin(x,X+18,Y+190,8);x.fillText(T,X+(pr?31:10),Y+197,W-44);
+    if(s.nw){x.fillStyle='#ffb02e';x.beginPath();x.roundRect(X+8,Y+8,54,26,7);x.fill();x.fillStyle='#15110a';x.font=F(800,17);x.textAlign='center';x.fillText('NEW',X+35,Y+27)}
+    if(s.on){x.fillStyle='#2f7bff';x.beginPath();x.arc(X+W-22,Y+22,14,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3.5;x.beginPath();x.moveTo(X+W-28,Y+22);x.lineTo(X+W-24,Y+27);x.lineTo(X+W-15,Y+17);x.stroke()}x.restore();
+    x.beginPath();x.roundRect(X+1.5,Y+1.5,W-3,h-3,13);x.lineWidth=sel?5:hi?4:1.5;x.strokeStyle=sel?'#ffffff':hi?'#5b98ff':'rgba(255,255,255,.12)';x.stroke()});x.restore();
+  if(S_.smax>0){const t=bot-top,b=Math.max(60,t*t/(t+S_.smax));x.fillStyle='rgba(255,255,255,.08)';x.fillRect(808,top,5,t);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(808,top+(t-b)*S_.scroll/S_.smax,5,b)}
+  const V=shopVP;x.fillStyle='#14171d';x.fillRect(V.x,V.y,V.w,V.h);H.push({id:'pv',x:V.x,y:V.y,w:V.w,h:V.h});
+  if(S_.sel){const[k,it]=S_.sel,s=shopSt(k,it),r=SHOPR[shopRar(it)];x.fillStyle=r[1];x.fillRect(V.x,V.y+V.h,V.w,5);x.textAlign='left';x.fillStyle=r[1];x.font=F(800,20);x.letterSpacing='2px';x.fillText(r[0].toUpperCase(),V.x,V.y+V.h+38);x.letterSpacing='0px';x.fillStyle='#f4f5f7';x.font=F(800,38,OS);x.fillText(it.n,V.x,V.y+V.h+82,V.w);
+    x.fillStyle=S_.msg?'#ffb02e':'#9ba1ab';x.font=F(500,20);let ty=V.y+V.h+114,ln='';for(const w of(S_.msg||SHOPD[k]||'Shown on your own player').split(' ')){if(x.measureText(ln+w).width>V.w&&ln){x.fillText(ln,V.x,ty);ty+=25;ln=''}ln+=w+' '}x.fillText(ln,V.x,ty,V.w);
+    if(k!=='ball'&&k!=='trail')pill('wide',S_.wide?'Close up':'Whole player',V.x,902,176,48,false);x.textAlign='right';x.font=F(700,24);if(s.free&&it.price){x.fillStyle='#7d838d';const t=it.price.toLocaleString();x.fillText(t,V.x+V.w-62,934);const w=x.measureText(t).width;x.fillRect(V.x+V.w-62-w,925,w,2);x.fillStyle='#58c98a';x.fillText('Free',V.x+V.w,934)}else{x.fillStyle=s.own?'#58c98a':s.lock?'#9ba1ab':'#ffd35a';x.fillText(shopTag(k,it),V.x+V.w,934)}
+    const hi=hv==='buy',c={on:'#2a303a',own:'#2f7bff',buy:'#ffb92e',lock:'#2a2d34',short:'#2a2d34'}[s.st];x.beginPath();x.roundRect(V.x,964,V.w,92,18);x.fillStyle=c;x.fill();if(hi){x.strokeStyle='#fff';x.lineWidth=5;x.stroke()}x.textAlign='center';x.fillStyle=s.st==='buy'?'#17110a':s.st==='own'?'#fff':'#c3c8d0';x.font=F(800,34,OS);x.fillText(shopBtn(k,it).toUpperCase(),V.x+V.w/2,1022,V.w-24);H.push({id:'buy',x:V.x,y:964,w:V.w,h:92})}
+  VM.texH.needsUpdate=true}
+function shopCoin(x,cx,cy,r){x.fillStyle='#f0a400';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#ffd35a';x.beginPath();x.arc(cx,cy,r*0.74,0,7);x.fill()}
+function shopLock(x,cx,cy,r){x.strokeStyle='#e8ebef';x.lineWidth=r*0.28;x.beginPath();x.arc(cx,cy-r*0.35,r*0.5,Math.PI,0);x.stroke();x.fillStyle='#e8ebef';x.beginPath();x.roundRect(cx-r*0.8,cy-r*0.3,r*1.6,r*1.2,r*0.2);x.fill()}
+function shopVmDo(h){const id=h.id;if(id==='back'){vmBack();return}if(id==='buy'){shopAct();return}if(id==='wide'){shopS.wide=!shopS.wide;uiSnd('toggle')}else if(id==='pv')return;else if(id[1]===':'){const a=id.slice(2);if(id[0]==='g'){uiSnd('click');shopGo(SHOPG.find(g=>g[0]===a)[2][0])}else if(id[0]==='c'){uiSnd('click');shopGo(a)}else if(id[0]==='f'){uiSnd('toggle');shopS.filt=a;shopS.scroll=0}else if(id[0]==='i'){shopPick(h.k,h.it)}}shopVmSoon()}
+const shopHit=(px,py)=>(shopS.hits||[]).find(b=>px>=b.x-3&&px<=b.x+b.w+3&&py>=b.y-3&&py<=b.y+b.h+3);
+function shopVmTick(dt,R_,L_){const S_=shopS;if(!S_.open||VM.mesh.material.map!==VM.texH)vmDraw();if(L_?.pr.b||R_?.pr.b){vmBack();return}let hov='',dot=false,sx=0,sy=0;
+  for(const s_ of ctrls){if(!s_.src||!s_.laser)continue;if(s_.cur&&!s_.src.hand){if(Math.abs(s_.cur.y||0)>0.25)sy=s_.cur.y;if(Math.abs(s_.cur.x||0)>0.25)sx=s_.cur.x}const h=vmRay(s_),trig=s_.src.hand?s_.sel:!!s_.cur.trig,tP=s_.src.hand?(s_.sel&&!s_.vmSel):!!s_.pr.trig;s_.vmSel=s_.sel;s_.laser.scale.z=h&&h.hit?h.t:3;
+    if(h&&h.hit){const px=h.u*HCW,st=vmStab(s_,'shop',px,h.py),pp=tP?vmPre(s_):null,b=shopHit(st.px,st.py);if(b&&!hov)hov=b.id;if(!dot){VM.dot.position.set(h.lx,h.ly,0.002).applyMatrix4(VM.mesh.matrixWorld);VM.dot.quaternion.copy(VM.mesh.quaternion);VM.dot.visible=true;dot=true}
+      if(tP){const q=shopHit(pp.px,pp.py);S_.dr={s:s_,b:q,px,py:h.py,sc:S_.scroll||0,yw:S_.yaw,mv:false};if(q)buzz(s_.hand,0.12,12)}
+      const D_=S_.dr;if(D_&&D_.s===s_&&trig){const dy=h.py-D_.py,dx=px-D_.px;if(D_.b&&D_.b.id==='pv'){S_.yaw=D_.yw+dx*0.012;S_.idle=0}else if(px<815&&D_.b&&D_.b.id[0]==='i'&&(D_.mv||Math.abs(dy)>45)){D_.mv=true;S_.scroll=clamp(D_.sc-dy,0,S_.smax||0);shopVmSoon()}}
+      if(D_&&D_.s===s_&&!trig){S_.dr=null;if(!D_.mv&&D_.b&&b&&b.id===D_.b.id){buzz(s_.hand,0.35,28);shopVmDo(D_.b);if(!VM.open||VM.page!=='x:shop')return}}}
+    else if(S_.dr&&S_.dr.s===s_&&!trig)S_.dr=null}
+  if(!dot)VM.dot.visible=false;if((R_?.pr.a||L_?.pr.a)&&hov){const b=S_.hits.find(q=>q.id===hov);if(b){buzz('dom',0.35,28);shopVmDo(b);if(!VM.open||VM.page!=='x:shop')return}}
+  if(sy){const o=S_.scroll||0;S_.scroll=clamp(o+sy*dt*900,0,S_.smax||0);if(S_.scroll!==o)shopVmSoon()}if(sx&&Math.abs(sx)>Math.abs(sy)){S_.yaw+=sx*dt*2.6;S_.idle=0}
+  if(hov!==(S_.hov||'')){S_.hov=hov;if(hov&&hov!=='pv')buzz('dom',0.1,12);shopVmDraw()}else if(S_.vd>0&&(S_.vd-=dt)<=0)shopVmDraw()}
+if(!document.querySelector('#hub [data-go="shop"]')){const b=document.createElement('button');b.className='hb-nb';b.dataset.go='shop';b.textContent='Shop';document.querySelector('#hub .hb-nav')?.prepend(b)}
 function addCoins(c=0,t=0,why=''){let x=0;if(!COINS&&c){x=c;giveXP(c);c=0}PROF.coins+=c;if(c>0)setTimeout(()=>sxCoins(c),400);PROF.toks+=t;profSave();hbRefresh();
   const parts=[c?`+${c} coins`:'',x?`+${x} XP`:'',t?`+${t} token${t>1?'s':''}`:''].filter(Boolean);if(parts.length)hbToast(`${why?why+' · ':''}${parts.join(' · ')}`)}
 
@@ -10134,7 +10370,7 @@ function recordNetMatch(d){if(recordNetMatch.last===d)return;recordNetMatch.last
 function profTutDone(){if(PROF.tut)return;PROF.tut=true;PROF.xp+=200;if(PROF.player)PROF.player.xp=(PROF.player.xp||0)+200;if(COINS)PROF.coins+=300;profSave();hbToast(COINS?'Tutorial complete · +300 coins · +200 XP':'Tutorial complete · +200 XP')}
 
 // ---------- hub screens
-const HBP={social:'hbSocial',boards:'hbBoards',replays:'hbReplays',modes:'hbPlay',lobbies:'hbPark',friend:'hbFriend',myplayer:'hbMyPlayer',tasks:'hbTasks',store:'hbStore',pass:'hbPass',profile:'hbProfile',learn:'hbLearn',credits:'hbCredits'};
+const HBP={social:'hbSocial',boards:'hbBoards',replays:'hbReplays',modes:'hbPlay',lobbies:'hbPark',friend:'hbFriend',myplayer:'hbMyPlayer',tasks:'hbTasks',store:'hbStore',shop:'hbShop',pass:'hbPass',profile:'hbProfile',learn:'hbLearn',credits:'hbCredits'};
 function hbHideAll(){$('hub').classList.add('hide');for(const k in HBP)$(HBP[k]).classList.add('hide');mpPreview(false)}
 function showHub(){stopAmbience();$('tut').classList.add('hide');$('lock').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();hbHideAll();$('menu').classList.add('hide');$('hub').classList.remove('hide');hbRefresh();musicOn()}
 // ---------- menu music: a laid-back synthesized loop (pad chords, sub bass, soft drums) scheduled ahead on the audio clock
@@ -10156,7 +10392,7 @@ function hbOpen(k){
   if(k==='play'||k==='settings'){readSettings();renderTour();hbHideAll();$('menu').classList.toggle('settings',k==='settings');$('menuTitle').textContent=k==='settings'?'SETTINGS':'MATCH SETUP';$('menu').classList.remove('hide');$('menu').scrollTop=0;uiSnd('open');return}
   hbHideAll();$(HBP[k]).classList.remove('hide');uiSnd('open');
   if(k==='myplayer')MPS.view='slots';
-  ({social:socRender,boards:lbRender,replays:rpRender,modes:()=>{},lobbies:pkRender,friend:frRender,myplayer:renderMP,tasks:renderTasks,store:renderStore,pass:renderPass,profile:renderProfile,learn:renderLearn,credits:()=>{}})[k]();hbRefresh()}
+  ({social:socRender,boards:lbRender,replays:rpRender,modes:()=>{},lobbies:pkRender,friend:frRender,myplayer:renderMP,tasks:renderTasks,store:renderStore,shop:shopRender,pass:renderPass,profile:renderProfile,learn:renderLearn,credits:()=>{}})[k]();hbRefresh()}
 function hbRefresh(){
   {const gate=!PROF.onboarded&&!(PROF.builds||[]).some(Boolean);$('hub').classList.toggle('gate',gate);$('hbGuide').classList.toggle('hide',!gate)}
   document.querySelectorAll('.hbCoins').forEach(e=>{e.textContent=PROF.coins.toLocaleString();e.parentNode.style.display=COINS?'':'none'});document.querySelectorAll('.hbToks').forEach(e=>e.textContent=PROF.toks);
@@ -10320,9 +10556,7 @@ function renderMP(){const sl=MPS.view==='slots';if(sl||PROF.player)mpCanvasHome(
     pd.attrs.map(k=>{const v=pl.r[k],dm=bm[k]||0;
     return`<div class="mp-rat"><div class="mp-rk"><b>${RAT[k]}</b><small>${RATD[k]}</small></div><div class="mp-rv">${v}</div>
       <div class="mp-rb"><i style="width:${v}%"></i></div><span class="mp-cap">${dm?(dm>0?'+':'')+dm:''}</span></div>`}).join('');
-  for(const k of['visor','glove','shoe','sleeve','tape','tat','head','mouth','legs','back','towel','band','elbow','wc','hvis','mask','hdec','eyeb','neck']){$({visor:'mpVisor',glove:'mpGlove',shoe:'mpShoe',sleeve:'mpSleeve',tape:'mpTape',tat:'mpTat',head:'mpHead',mouth:'mpMouth',legs:'mpLegs',back:'mpBack',towel:'mpTowel',band:'mpBand',elbow:'mpElbow',wc:'mpWc',hvis:'mpHvis',mask:'mpMask',hdec:'mpHdec',eyeb:'mpEyeb',neck:'mpNeck'}[k]).innerHTML=COS[k].map(it=>{const own=owns(it.id),on=PROF.equip[k]===it.id,c=it.c||(it.id.endsWith('_none')?'transparent':S.homeColor);
-    const how=own?'':it.pass?`Pass tier ${it.pass}`:it.tok?`${it.tok} tokens`:`${it.price} coins`;
-    return`<button class="hb-chip ${on?'on':''} ${own?'':'lock'}" data-eq="${k}:${it.id}" title="${own?'Equip':'Unlock in the '+(it.pass?'Season Pass':'Store')}"><span class="sw" style="background:${it.sole?`linear-gradient(180deg,${c} 62%,${it.sole} 62%)`:c}"></span>${it.n}${how?` <small>${how}</small>`:''}</button>`}).join('')}
+  shopWorn();
   $('mpRec').innerHTML=renderRecruit();$('mpBadges').innerHTML=renderBadges();
   mpPreview(true)}
 function lookChips(){const L=PROF.look,ch=(k,v,inner,lab)=>`<button class="hb-chip ${L[k]===v?'on':''}" data-look="${k}:${v}" title="${lab}">${inner}</button>`;
@@ -10815,19 +11049,19 @@ function vrbTick(dt){
   vrbArm(u,-1,k,ka);vrbArm(u,1,k,ka)}
 
 // ---------- loading screen: builds the stadium in stages with real progress
-const tipTimer=0;
-function ldSet(p,t){$('ldFill').style.width=p+'%';$('ldBall').style.left=p+'%';$('ldPct').textContent=Math.round(p)+'%';if(t)$('ldStep').textContent=t}
+// p: how far along we are, t: what's happening, s: how long the next busy stretch usually takes (the bar glides through it and never runs past it)
+function ldSet(p,t,s){ldTo(p,s);if(t)$('ldStep').textContent=t}
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
-  ldSet(10,'Loading fonts…');await fontsReady();
-  ldSet(15,'Lighting the stadium…');await nap(60);
+  ldSet(50,'Loading fonts…');await fontsReady();
+  ldSet(78,'Lighting the stadium…',5);await nap(60);
   readSettings();newGame();G.state='menu';buildWorld();
-  ldSet(55,'Suiting up the players…');await nap(60);
+  ldSet(90,'Suiting up the players…',1.6);await nap(60);
   createTeams();setupPlay();G.state='menu';
-  ldSet(80,'Warming up…');await nap(60);
+  ldSet(98,'Warming up…',1.6);await nap(60);
   rig.position.set(18,9,zOf(G.los)+16);rig.rotation.y=0.75;camera.rotation.set(-0.35,0,0);
   try{warmShaders(true)}catch(e){}
-  ldSet(100,'Ready for kickoff');
+  ldSet(100,'Ready for kickoff',0.4);
   if(isNewPlayer()){$('ldGo').textContent='Start the tutorial';$('ldSkip').classList.remove('hide');$('ldStep').textContent='First time here? The tutorial teaches you everything in about 5 minutes.';
     if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('ldGo').textContent='Tutorial on screen';$('ldGo').classList.add('alt')}}).catch(()=>{})}
   else $('ldGo').textContent='Continue';
@@ -10838,7 +11072,7 @@ async function boot(){
 }
 function isNewPlayer(){return!PROF.tut&&!(PROF.builds||[]).some(Boolean)}
 const ldGoVR={ok:null};
-function ldLeave(){initAudio();loadUISounds();clearInterval(tipTimer);$('loading').classList.add('hide')}
+function ldLeave(){initAudio();loadUISounds();clearInterval(window.ldTips);const L=$('loading');L.classList.add('out');setTimeout(()=>L.classList.add('hide'),520)}
 $('ldGo').onclick=()=>{ldLeave();if(isNewPlayer()){xrOn=false;demoMode=false;startTutorial();$('cross').classList.add('hide')}else{startPractice();showHub()}};
 $('ldGoVR').onclick=()=>{
   if(!navigator.xr||ldGoVR.ok===false){$('ldStep').textContent=navigator.xr?'No VR headset found. Open this page in the Meta Quest Browser to play in VR.':window.isSecureContext?'No VR here. Open this page in the Meta Quest Browser to play in VR.':'VR needs a secure link: open the https:// address of the game in the Meta Quest Browser.';return}
