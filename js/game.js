@@ -7140,7 +7140,7 @@ function rcdStart(){if(RCD.on||!rcdCan())return;Object.assign(RCD,{on:true,list:
 function rcdQ(v){v=Math.round(v*RCD.Q);return v>32767?32767:v<-32767?-32767:v}
 function rcdFrame(L=RCD.list,out=RCD.fr,ft=RCD.t){const n=L.length,a=new Int16Array(1+n*28+8+7),Q=rcdQ;let i=0;a[i++]=n;
   for(const g of L){const u=g.userData;a[i++]=Q(g.position.x);a[i++]=Q(g.position.z);a[i++]=Q(Math.atan2(Math.sin(g.rotation.y),Math.cos(g.rotation.y)));a[i++]=g.visible&&g.parent?1:0;
-    a[i++]=Q(u.root.rotation.x);a[i++]=Q(u.root.rotation.y);a[i++]=Q(u.root.rotation.z);a[i++]=Q(u.root.position.y);a[i++]=Q(u.body.rotation.x);a[i++]=Q(u.body.rotation.y);a[i++]=Q(u.head.rotation.x);a[i++]=Q(u.head.rotation.y);
+    a[i++]=Q(u.root.rotation.x);a[i++]=Q(u.root.rotation.y);a[i++]=Q(u.root.rotation.z);a[i++]=Q(u.root.position.y+g.position.y);a[i++]=Q(u.body.rotation.x);a[i++]=Q(u.body.rotation.y);a[i++]=Q(u.head.rotation.x);a[i++]=Q(u.head.rotation.y);
     for(const k of JN){a[i++]=Q(u[k]?.rotation.x||0);a[i++]=Q(u[k]?.rotation.z||0)}}
   const q=ballMesh.quaternion;a[i++]=Q(ballMesh.position.x);a[i++]=Q(ballMesh.position.y);a[i++]=Q(ballMesh.position.z);a[i++]=Q(q.x);a[i++]=Q(q.y);a[i++]=Q(q.z);a[i++]=Q(q.w);a[i++]=ballMesh.visible&&ballMesh.parent?1:0;
   camera.getWorldPosition(_rcP);camera.getWorldQuaternion(_rcQ);a[i++]=Q(_rcP.x);a[i++]=Q(_rcP.y);a[i++]=Q(_rcP.z);a[i++]=Q(_rcQ.x);a[i++]=Q(_rcQ.y);a[i++]=Q(_rcQ.z);a[i++]=Q(_rcQ.w);
