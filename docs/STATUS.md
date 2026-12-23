@@ -2,6 +2,9 @@
 
 Last updated: 23 December 2026
 
+## g455: Ambience setting
+- "Crowd noise" is now "Ambience" (Sound settings). It turns off the crowd, map loops, park, plaza and weather sounds together.
+
 ## g454: flat drawn crowd, cleaner light
 - The whole crowd is flat drawn people now, in every stadium, on headset and computer. `crowdAtlas` draws 32 people whole (sitting and standing, with an ink line); everything round them is see-through, so rows overlap like cut-outs. The bowl uses one strip per row (`rowJitter`), the high school bleachers and the crowd outside use instances (`flatFans`). The old block people (`liteFans`) are gone.
 - Every other row sits half a seat along; aisles and doorways are left clear; seats are dark grey so shirts stand out. Crowd Off now really empties the seats.
@@ -73,7 +76,7 @@ Last updated: 23 December 2026
 
 ## Live
 
-Build **g454** on GitHub Pages (`main`).
+Build **g455** on GitHub Pages (`main`).
 
 ## In build g445
 
