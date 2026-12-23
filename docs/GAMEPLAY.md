@@ -1,6 +1,6 @@
 # Gameplay
 
-7-on-7 football played with your own hands. The headset version is the real game; the flat screen is second.
+9-on-9 football played with your own hands. The headset version is the real game; the flat screen is second.
 
 ## Modes
 

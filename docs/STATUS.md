@@ -2,6 +2,29 @@
 
 Last updated: 23 December 2026
 
+## g458: 9 on 9, and a line that blocks
+
+- **Nine a side.** Two guards (`LG`, `RG`) next to the center and two pass rushers (`LE`, `RE`) across from them. They sit at the end of `OFF` and `DEF`, so roster order for everyone else is unchanged. The center is a lineman now: he snaps and blocks, and no play sends him out. "Center Seam" became "Tight End Seam". Online match sizes go from 1v1 to 9v9.
+- **Pass protection** (`olPlan`, `olSpot`, `olPass`). The three linemen work together: the rusher who would reach the quarterback first is picked up first, by whoever has the shortest way to cut him off. Spare blockers double-team or hold the middle. Real rushers are picked up every time (`rushing`), are held for up to 3.4 s, and get 0.6 s before the next block instead of 1.2.
+- **Pass rush moves** still work on linemen, about 45 to 60% of the time, better the longer he has been fighting the block, worse when repeated.
+- **Run blocking** (`olRun`). Each guard takes the man over him, the center goes up to the linebacker nearest the hole. Before the handoff they already block for the back.
+- **Rush.** The two ends come every snap (wide, straight or inside, picked per play). The middle linebacker blitzes on every zero blitz and about 4 in 10 other calls (`G.mlbB`); otherwise he covers the middle. He sometimes walks up and backs out.
+- A real player on offense can hold off a rusher near the line with both hands.
+- **Bodies a frame behind.** On frames that skip the shadow pass, far players' arms and legs were drawn from the previous frame while the shirt had moved on. The render count now moves on after each shadow pass (see the wrapper round `shadowMap.render`).
+- Online rooms of older builds are kept apart (the version passed in `phNew` is `'9'`), because both headsets must agree on the roster list.
+
+## g457: running, throwing, handoffs and tackles
+- Running (`animPose`): big lean while getting up to speed, tall at full speed, elbows driving back, hands up to the chin in front, higher knees. Stride length and knee lift differ from player to player (`u.stK`).
+- Runners cover the ball with both arms in traffic and just after a handoff (`cvT`, `cvW`).
+- Throws (`qbWind`, `qbThrow`, keys in `QTK` and `QFK`): the hands break, the ball drops and loops behind the ear, hips open before shoulders, and he finishes across his body. `QB.thS`: normal, deep, side-arm, or falling away from pressure, jump throw (4) or diving throw (5). `qbAir` runs the jump, the dive and the landing. The wind-up is longer than before, but less so with a rusher close.
+- The quarterback drops back side-on, tucks the ball when he scrambles, and hides an empty hand on his hip after a handoff.
+- Defenders sink and widen as they close on the runner (`bdW`). New tackle (`fmT`, set in `looksTackle`): shoulder in the waist, legs driving, one of the runner's legs lifted, then down on his back.
+- Computer players' joints follow their poses on springs (`sprJ`, speeds in `u.jv`), so no move starts or stops dead. Jukes, catches, tackles, stiff arms, hurdles and getting up all take a little longer.
+- Handoffs are taken with both arms round the ball (`WRAP`). Forearms can now turn inward (`T.elLz`, `T.elRz`).
+- Spins (`ANJ.spin`, `ANJ.whirl`) turn the runner's back into the defender, pivot on the far foot and keep going upfield.
+- Fixed: a player could stay floating after a lift tackle was cut short.
+- Real players are never posed by any of this. Checked with emulated headsets, not on real ones.
+
 ## g456: catches, jukes and footwork
 - Computer players plan each ball in the air (`airPlan`): look back over a shoulder, turn round, jump for high contested balls, drop to the knees or dive for low ones, and catch one-handed with either hand. Beaten defenders play the receiver's hands.
 - New runner's moves in `ANJ`: dead leg, in-and-out, crossover, foot fire, fake spin and low spin. Plants are wider and lower. Runners start a move from up to 2.9 m away, never repeat the last one, and the shifty ones link two or three (`carrierMoves`).
@@ -155,7 +178,7 @@ Build **g455** on GitHub Pages (`main`).
 
 ## In build g435
 
-- **Pass rush moves** (`RMV`, `rushMove`, `rushHands`). When a real player rushes the quarterback on a pass play, the back (or the center) stays in to block him about 5 times in 6 if one is close enough (`protTick`). While blocked: one hand up above head height then down past him is a swim, both hands driven out together is a shove. A swim works about 3 in 4 and is best on heavy blockers; a shove is about strength and a running start and can put him on his back. Repeating the same move is 20 points worse. 0.75 s between tries.
+- **Pass rush moves** (`RMV`, `rushMove`, `rushHands`). When a real player rushes the quarterback on a pass play, the line picks him up (see g458), and the back or tight end stays in if no lineman is free (`protTick`). While blocked: one hand up above head height then down past him is a swim, both hands driven out together is a shove. A swim works about 3 in 4 and is best on heavy blockers; a shove is about strength and a running start and can put him on his back. Repeating the same move is 20 points worse. 0.75 s between tries.
 - Friends' headsets read the same gestures and send `mv` with `swim` or `shove`; the room maker decides. A real blocker loses the block but is never moved or knocked down.
 - The computer quarterback trusts the block (`protOn`, `protHold`): he keeps reading while you are held up, for 0.7 s, and takes 0.65 s to notice you beat it. A real rusher is held for 2.1 s at most on a pass play (1.1 s otherwise, or for a friend without a headset).
 - Keyboard: Q or E swims, F shoves (not in online matches). No blocking in flag football.
