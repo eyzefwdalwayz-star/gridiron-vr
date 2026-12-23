@@ -2,6 +2,22 @@
 
 Last updated: 23 December 2026
 
+## g462: goal-line defense, smarter quarterback decisions, puffers and shoes
+
+- **Goal line** (`goalK`, `goalRoom`, `goalFit`). Inside the twelve the defense tightens up: linebackers in the gaps, strong safety over the tight end, free safety on the goal line, corners pressed. Zones stop at the back of the end zone, runs are read quickly and filled in front of the back, and a quarterback keeping it is met before the line. Routes shorten to fit the end zone (`buildRoute`), and plays with no room are rarely called there. A team that keeps running brings the linebackers and safety up anywhere on the field (`runHeavy`).
+- **Quarterback decisions** (`qbRisk`, `pullDown`). The computer no longer forces throws into coverage as the clock runs. He pulls the ball down if a defender jumps the route, runs when there is grass, and throws it away as a last resort. He takes more chances when behind late or on the last down. Defenders' hands are unchanged.
+- **Clock plays** (`clockWant`, `clockPlay`). Drop to a knee behind the line and the clock keeps running; throw it into the turf right after the snap and it stops. The computer does both late in a game.
+- **Double Pass** only goes up to somebody who is open; otherwise he keeps it and runs.
+- **Holder** (`holdOn`) gets up once the kick is away. He used to stay on his knee through the next kick.
+- **New host** taking over a match no longer announces a kickoff.
+- **Street wear**: four puffer jackets (`pjak`) and ten pairs of shoes, with panels, side flash and checks laid on as geometry (`streetShoe`).
+- **Polos** (`po`, `pr:'polo'`): folded collar, placket, crest, a quarterback emblem, city name and sleeve numbers taken from your own number (`patchGeo('d0'..'d9')`).
+- **Hair** is a shop shelf (`COS.hair`, 27 styles, 16 colours; the look itself still lives in `PROF.look`). Every style is built from overlapping locks over a shell (`walk`, `wisp`, `curl`, `tone`). `hairMine` lists what the look menus may switch to. The first six styles come with every player.
+- **Headwear**: skull caps, durags, bandana, sweatband, ski mask (`wrapHead`, `tieTails`). Under a helmet a durag shows its ties at the back.
+- **Baggy sweatpants** (`sw`, `cu`): open, cuffed and side-stripe.
+- **Tattoos** (`tatTex`, `tatSkin`) follow the arm's real outline and blend into the skin. Old designs redrawn; snake, flames, mandala and web added.
+- **Gloves at quarterback**: bare until you put a pair on. `Bare hands` is on the glove shelf for every position (`bareQB`, `equip.glS`).
+
 ## g461: the computer quarterback leads real players
 
 - **`humanAhead`, `demoHuman`, `flyTo`.** Throws to a real player drop into his hands at full speed. The quarterback knows the route painted on the field, counts a cut at once, learns how fast you really run (`vTop`) and solves the real flight, air drag included. A long ball that misses, misses long. Computer receivers are thrown to as before.
@@ -232,7 +248,7 @@ Build **g455** on GitHub Pages (`main`).
 - **Bigger hits.** Over 6.5 m/s closing speed a mouthpiece flies, and sometimes a helmet comes off (`gearFly`, at most once every 4 plays, computer players only, back on by the next play, sent online as `SXO.gear`). Two teammates come over, two opponents put their hands on their heads, the crowd reacts. The camera never moves.
 - **Computer rivals.** `foe*` functions, saved per opposing team in `PROF.foes`. The man who keeps stopping you (or beating you, on defense) becomes your rival: he points at you before the snap, defensive backs swap places to line up across from you, and the count shows when it changes. Beating him pays 15 coins. Games against the computer only. (`PROF.riv` is a different thing: your record against real people.)
 - **Street wear shoulders.** They looked like pads. Shoulders now slope (`slope`, the `sl` table in `mannParts0`), and a big build thickens the upper arm instead of the top of the shoulder (`armS` in `frameGeo`). Shop pictures redrawn.
-- **Quarterbacks have bare hands** (`bareQB`): yours, friends' and the computer's. The shop still shows gloves on the model.
+- **Quarterbacks start with bare hands** (`bareQB`) and can put gloves on in the shop. The computer's go without.
 
 ## In build g429
 
