@@ -2,6 +2,13 @@
 
 Last updated: 23 December 2026
 
+## Friends can do what the room maker can (not numbered yet)
+- A friend can run or catch out of bounds (`sideX`; `boundGuard` no longer holds real players inside the lines), slide as a quarterback, pick up a bad snap and play on, and juke or truck on returns and quarterback runs. No runner's moves from the pocket.
+- After a ball pops off a real player's hands he gets another try at it (`nRe`, set in `rebound`). A real player who fumbles stays on his feet (`fumUp`).
+- Match stats are kept per real player (`G.nps`), whatever spots he played.
+- The computer plays a joining player's man until his headset is sending, and takes over when a quarterback leaves mid-play instead of ending the down.
+- Checked in a simulated room and with emulated headsets, not on real ones.
+
 ## g451: no more slowdown after a few matches, and tackles that land
 - Painted shirts and back plates were kept for good, and every match brings new names and numbers: about 30 MB more per match on a friend's headset. `shirtTrim` (run by `gpuFree`) drops the ones nobody is wearing. Memory now stays level from match to match.
 - Friends' headsets only tidy graphics memory between plays (`netLive`), quality can climb back between their plays, and every match gets a fresh try at full quality. A look that is sent again without changes no longer rebuilds the whole body (`lookSame`).
