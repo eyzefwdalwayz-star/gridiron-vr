@@ -6,6 +6,8 @@
 
 - **Quick match:** solo against the computer, two halves, four difficulty levels, nine venues.
 - **Tournament:** pool games, then a bracket.
+- **Street 3-on-3:** a quarterback and two receivers against two corners and a rusher who counts to about three before he can come. No linemen, no kicks, every touchdown is 7, first to 21, on a street court. Solo, or in a private room with up to three a side.
+- **Your own plays:** main menu, Draw your own plays. Grab a player on the board and draw his route; the first one you draw is the first read. At the line, flip up from your first play to find them.
 - **Route battle 1v1:** one receiver against one corner, first to 5. A catch scores for the receiver, a stop for the corner. Solo, or in a private room where others watch and take turns.
 - **Weekend event:** Saturday and Sunday, one odd rule (`EVS`): Snow Game, Giant Ball (twice the size), Turbo (everyone about 50% faster), One Hand. A solo win gives that weekend's ball.
 - **Public and private online games**, see ONLINE.md.
@@ -32,6 +34,8 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 
 ## Moves
 
+- **Truck:** lower your shoulder as the short buzz comes, right before contact, and he goes flying. Too early and he stands you up.
+- **Block a kick:** rush at the snap and get a hand (or a jump) under it. The ball is live.
 - Computer runners use dead legs, crossovers, spins, fake spins, foot fire and in-and-outs, and can link them. Computer receivers track the ball over a shoulder, jump, kneel, dive and catch one-handed.
 - Juke: a quick real sidestep. Stiff arm: shove the free hand at a defender. Truck: dip the head. Pump fake: a throwing motion without letting go.
 - Hot route: point at a receiver before the snap.
