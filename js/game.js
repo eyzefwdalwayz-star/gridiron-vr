@@ -4531,7 +4531,7 @@ function defAssign(){
     C1R:{CB1:man('X'),CB2:man('Z'),NB:man('H'),WLB:man('TE'),MLB:man('C'),SS:z(bx,9,8),FS:z(bx,17,13,1)},
     C2:{CB1:z(-15,5,7),CB2:z(15,5,7),NB:z(bx+hs*10,9,6),MLB:z(bx+3,10,5),WLB:z(bx-3,10,5),FS:z(-10,18,13,1),SS:z(10,18,13,1)},
     C3:{CB1:z(-16,18,9,1),CB2:z(16,18,9,1),FS:z(bx,18,8,1),NB:z(bx+hs*11,7,6),SS:z(bx-hs*11,7,6),MLB:z(bx+3,10,5),WLB:z(bx-3,10,5)},
-    C4:{CB1:z(-17,18,7,1),CB2:z(17,18,7,1),FS:z(-6,18,7,1),SS:z(6,18,7,1),NB:z(bx+hs*13,6,6),WLB:z(bx-hs*11,7,6),MLB:z(bx,10,6)}}[c];
+    C4:{CB1:z(-17,18,7,1),CB2:z(17,18,7,1),FS:z(-6,18,7,1),SS:z(6,18,7,1),NB:z(bx+hs*12,6,6),WLB:z(bx-hs*3,9,7),MLB:z(bx,10,6)}}[c];/* C4: the middle backer always rushes, so the other one has to sit in the middle or nobody does */
   /* pressure: the middle linebacker rushes on a count every snap (a zero blitz sends the free safety too). In zone, the weak-side backer
      spies the quarterback: he sits in his hook zone, and comes up to fill as soon as the QB leaves the pocket */
   if(G.poss==='away'&&G.mlbCov&&ME.role==='MLB'){const w=A.WLB;A.WLB={type:'rush'};A.MLB=w}else A.MLB={type:'rush'};/* some snaps the other linebacker blitzes and you cover */if(c==='C0')A.FS={type:'rush',soon:1};
@@ -5673,7 +5673,7 @@ function snap(){
   if(G.kSel&&realF()){const k=G.kSel;G.kSel=null;G.kAsk=false;const ask=k==='fake'||(k==='punt'&&G.fkAI);G.fkAI=false;G.fkQ=ask&&QB.net||0;kickStart(k==='fg'?'fg':'punt',G.poss);G.kickR.fake=ask;return}G.kAsk=false;
   const pl=PLAYS[G.pi];REC.list=recList();REC.fr=[];
   
-  defAssign();if(G.poss==='away'){ME.a={type:'user'}}G.state='live';G.t=0;G.clockRun=true;G.runPlay=false;G.hoOut=0;G.hoTip=false;G.bitePA=false;G.p4=0;G.pitched=false;G.pit=null;G.pitN=0;G.pitM=null;G.qbRun=false;G.aiRun=null;G.aiLate=0;
+  defAssign();G.meA=null;if(G.poss==='away'){G.meA=ME.a;ME.a={type:'user'}}G.state='live';G.t=0;G.clockRun=true;G.runPlay=false;G.hoOut=0;G.hoTip=false;G.bitePA=false;G.p4=0;G.pitched=false;G.pit=null;G.pitN=0;G.pitM=null;G.qbRun=false;G.aiRun=null;G.aiLate=0;
   for(const d of D){d.job=d.a.type;d.readT=99;d.breakT=null;d.biteT=0;d.bitN=0}
   assignJobs(pl);feelRush(pl);
   if((G.jmp?.[G.poss]||0)>=2&&!G.pat&&pl.t!=='run'&&rnd()<0.45){const c=[P.X,P.Z,P.H,P.TE].filter(q=>q&&!q.isUser&&!q.net&&q.route&&q.route.pts?.length&&['out','curl','hitch','slant','out5','comeback'].includes(G.hot?.[q.role]||pl.r?.[q.role]));
@@ -5869,11 +5869,12 @@ function defAI(d,dt){if(d.ghost){netGhost(d);return}if(d.net){netDrive(d,dt);ret
     if(tg_&&dist(d,QB)<dist(tg_,QB)){const ux=qx-G.land.x,uz=qz-G.land.z,ul=Math.hypot(ux,uz)||1;lx=G.land.x+ux/ul*0.7;lz=G.land.z+uz/ul*0.7}/* in front of him: jump the route */
     else{const left=Math.max(0,G.landT-(G.t-(G.throwInfo?.t??G.t))),reach=dist(d,G.land)/Math.max(5,topSpd(d));if(reach>left+0.4){lx=G.land.x+(d.x-G.land.x)*0.25;lz=G.land.z-Math.min(6,(reach-left)*3)}}/* too far to play the ball: take the angle to where he'll be after the catch */
     steer(d,lx,lz,dt);return}
-  if(c&&c!==QB&&ball.state==='carried'){if(G.t>=d.readT){pursue(d,c,dt);return}}
+  if(c&&c!==QB&&ball.state==='carried'){if(d.readT===99)d.readT=G.t+0.25;/* a pitch or a fumble somebody picked up: no handoff or catch ever told him to go, and he used to keep covering while the ball ran by */if(G.t>=d.readT){pursue(d,c,dt);return}}
   if(c===QB&&qbHasBall()&&yOf(QB.z)>G.los+0.5&&d.a.type!=='man'){pursue(d,QB,dt);return}
   if(G.bitePA&&G.t<0.75&&(d.pos==='LB'||d.role==='SS')){steer(d,d.x,d.z+1.2,dt,0.6);return}
   if(G.runPlay&&G.t>1.05&&(d.pos==='LB'||d.pos==='DL')&&ball.state!=='air'){pursue(d,c&&c!==QB?c:P.RB,dt);return}
   const a=d.a;
+  if(ball.state==='air'&&G.throwInfo&&G.t-G.throwInfo.t>0.35&&(a.type==='rush'||d.job==='rush')){steer(d,G.land.x+(d.x-G.land.x)*0.2,G.land.z,dt);return}/* it's gone: turn and run to it instead of on at the quarterback */
   if(a.type==='rush'||d.job==='rush'){rushAI(d,dt);return}
   if(d===G.spy&&qbHasBall()&&ball.state==='held'&&G.sO?.QB){const out=Math.abs(QB.x-G.sO.QB.x)>3.5*YD||yOf(QB.z)>G.los-3||G.t>3.2;if(out&&ball.state!=='air'){d.job='rush';pursue(d,QB,dt);return}}// spy: the QB broke the pocket
   if(d.biteT>0&&ball.state!=='air'){d.biteT-=dt;steer(d,d.biteP.x,d.biteP.z,dt);return}// bit on the pump fake
@@ -5905,7 +5906,7 @@ function manAI(d,t,dt){
   steer(d,clamp(px+inside,(-HW+0.8)*YD,(HW-0.8)*YD),pz+deep,dt);
 }
 /* a receiver whose man-to-man defender is a real teammate (online, or you) who has wandered off him: the zone players pick him up */
-function openMan(r){for(const q of D){if(!q||!(q.net||q.isUser||q===ME)||q.a?.type!=='man'||q.a.tgt!==r)continue;const hp=q===ME&&!q.net?headPos():q;return Math.hypot(hp.x-r.x,hp.z-r.z)>4.5*YD}return false}
+function openMan(r){for(const q of D){if(!q||!(q.net||q.isUser||q===ME))continue;const a=q===ME&&!q.net&&G.meA||q.a;if(a?.type!=='man'||a.tgt!==r)continue;const hp=q===ME&&!q.net?headPos():q;return Math.hypot(hp.x-r.x,hp.z-r.z)>4.5*YD}return false}
 function zoneAI(d,a,dt){
   const lx=a.lx*YD,lz=zOf(G.los+a.ly),wid=a.w*YD;let tx=lx,tz=lz;
   if(G.t<0.5){tz=lerp(d.z,lz,0.4)}
@@ -6000,9 +6001,9 @@ function engUpdate(dt){
     if(d.down>0||b.down>0||(realD&&dist(b,d)>1.35)||(realB&&dist(b,d)>1.45)){release(e);continue}
     if(realD&&e.t>(qbHasBall()&&!G.qbRun&&(d.net?netHd(d.net):xrOn||!NET.match)?2.1:1.1)){release(e);d.freeT=1.2;continue}/* a real player is never held in a block for long */
     if(G.retK==='kr'&&!realD&&e.t>2){release(e);d.freeT=2.5;b.lostT=1.2;continue}/* the cover men work free: nobody stays blocked for a whole return */
-    if(!realD&&G.retK!=='kr'&&e.t>(G.runPlay?BLKT:1.5)&&ball.state==='carried'&&carrier()&&carrier()!==QB){release(e);d.freeT=2;b.lostT=1.1;continue}/* open-field blocks don't last: he works off it and chases */
+    if(!realD&&G.retK!=='kr'&&e.t>(G.runPlay?BLKT:1.5)&&(ball.state==='carried'&&carrier()&&carrier()!==QB||G.qbRun&&qbHasBall())){release(e);d.freeT=2;b.lostT=1.1;continue}/* open-field blocks don't last: he works off it and chases */
     const goal=c0(),gx0=goal.x-d.x,gz0=goal.z-d.z,gl=Math.hypot(gx0,gz0)||1,gx=gx0/gl,gz=gz0/gl;
-    const runMode=G.runPlay||(carrier()&&carrier()!==QB&&ball.state==='carried');
+    const runMode=G.runPlay||G.qbRun&&qbHasBall()||(carrier()&&carrier()!==QB&&ball.state==='carried');
     const ratio=shedPow(d)/(blkPow(b)*(e.n>1?1.6:1));let sp;
     let ex,ez;if(!runMode){sp=clamp(0.3+(ratio-1)*2.5,0.08,1.4);ex=gx*sp;ez=gz*sp}
     else{sp=clamp(0.9-(ratio-1)*2.5,0,1.5);ex=-gx*sp*0.6+(rnd()-0.5)*0.2;ez=-gz*sp*0.6}
@@ -6058,8 +6059,8 @@ function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbH
   if(NET.match&&!NET.client){let h=null,hb=2.6;for(const r of O){if(!(r.net||r.isUser)||r.ghost||r.role==='C'||r.down>0)continue;const q=aimAhead(r,G.landT),d=Math.min(dist(r,G.land),Math.hypot(q.x-G.land.x,q.z-G.land.z));if(d<hb){hb=d;h=r}}if(h)tgt=h}
   if(tgt){tgt.job='target'}
   G.target=tgt;G.lookoff=!QB.ai&&G.poss==='home'&&!!EYE.long&&tgt&&EYE.long!==tgt&&dist(EYE.long,tgt)>9;
-  for(const d of D){if(d.a?.type==='rush'||d.job==='rush'||d.eng)continue;const delay=0.1+(1-clamp(d.cov,0,1.1))*0.32;
-    if(dist(d,G.land)<30)d.breakT=G.t+delay*(1-0.6*sitK(tgt))}// everyone in coverage breaks on the ball: the close ones to play it, the rest to rally to the catch
+  for(const d of D){if(d.a?.type==='rush'||d.job==='rush')continue;const far=dist(d,G.land)>=30,delay=(far?0.4:0.1)+(1-clamp(d.cov,0,1.1))*0.32;
+    d.breakT=G.t+delay*(1-0.6*sitK(tgt))}// everyone in coverage breaks on the ball: the close ones to play it, the rest to rally to the catch
   if(G.poss==='home'&&!QB.ai)grade(elig,tgt,pl);/* only a real quarterback gets graded */
   icons.forEach(s=>s.visible=false);
   if(!G.pat)(G.poss==='home'?G.st:G.ost).att++;throwSnd(QB.ai?{x:fromX,y:fromY,z:fromZ}:null,Math.hypot(vx,vy,vz),ball.q);
@@ -6547,6 +6548,7 @@ function retStart(d,k){if(G.offD&&G.state==='live'&&(k==='fum'||k==='int')){ball
 function retAI(p,dt){const c=G.ret;if(p.isUser)return;if(p.ghost){netGhost(p);return}if(p.net&&p.net!==QB.net){netDrive(p,dt);return}
   if(p.eng&&p!==c)return;
   if(p.down>0){dvSlow(p);return}if(p.stun>0){p.vx*=0.85;p.vz*=0.85;return}if(pitChase(p,dt)||pitTrail(p,dt))return;
+  if(ball.state==='loose'&&dist(p,ball)<16){steer(p,ball.x+ball.vx*0.3,ball.z+ball.vz*0.3,dt);return}/* knocked out on the return: get on it, both teams */
   if(p===c){// the returner: head for the other end zone, bending away from whoever is closing in, staying off the sideline
     saTick(p,dt);if(anmDrive(p,dt))return;/* mid-juke: he goes where his feet push him */
     let dx=0,dz=1;for(const o of O){if(o.down>0||o.stun>0)continue;const rx=o.x-p.x,rz=o.z-p.z,dd=Math.hypot(rx,rz);if(dd>10||rz<-2)continue;const w=6/Math.max(1,dd*dd);dx-=rx/dd*w;dz-=rz/dd*w*0.3}
