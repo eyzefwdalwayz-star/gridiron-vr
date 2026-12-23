@@ -2,6 +2,16 @@
 
 Last updated: 23 December 2026
 
+## g463: street 3-on-3, your own plays, blocked kicks, timed trucking
+
+- **Street 3-on-3** (`ST3`, `st3In`, `st3Park`, `st3Tick`). Quarterback and two receivers against two corners and a rusher who has to count first; nobody can sack before `G.rushAt`. Every touchdown is 7, first to 21, one eight-minute period, no kicks. Always on a street court (`ST3V`). Everyone else is a `ghost`, the same way empty spots are. Online it is the third room mode (`MATCH.du===2`), up to three a side.
+- **Draw your own plays** (`PD`, `pd*`). Up to eight, in `PROF.plays`, as yards from each man's spot. `pdClean` limits anything read from a save or a friend. They sit after the built-in plays in `PLAYS` (from `PDB`) and carry `my` (the owner). Online, friends send theirs (`mpl`), the room maker orders them and sends one list to all (`cpl`), so play numbers match; each side only calls its own. The computer never calls them against you.
+- **Blocked kicks** (`kickBlkTry`, `kickBlocked`, `kickBlkTick`). Hands or a jump under a field goal, extra point or punt. The ball is live: the defense can run it back.
+- **Timed trucking** (`truckTry`, `TRKW`, `truckCue`). A short buzz comes just before contact; lower the shoulder then and he goes flying. Too early and you get stood up, or fumble.
+- **Defense that learns** (`seenK`, `seenRead`). It remembers the last eight snaps. A play called a third time gets sat on; mix it up and it forgets.
+- **Touchdowns**: the team mobs the scorer (`tdMob`), his number and name fill the big screen (`boardFx('*num*NAME*TOUCHDOWN!')`), more fireworks.
+- **Fans on the field** (`FRSH`, `frsh_*`). Rare: after a big home touchdown or a close home win. Instanced figures, one seed for every headset, and they keep two metres from you.
+
 ## g462: goal-line defense, smarter quarterback decisions, puffers and shoes
 
 - **Goal line** (`goalK`, `goalRoom`, `goalFit`). Inside the twelve the defense tightens up: linebackers in the gaps, strong safety over the tight end, free safety on the goal line, corners pressed. Zones stop at the back of the end zone, runs are read quickly and filled in front of the back, and a quarterback keeping it is met before the line. Routes shorten to fit the end zone (`buildRoute`), and plays with no room are rarely called there. A team that keeps running brings the linebackers and safety up anywhere on the field (`runHeavy`).

@@ -11,7 +11,7 @@ Rooms run on Photon. A small server (its address is `LB_URL` in `js/game.js`) ke
 ## State
 
 - `NET`: connection, room code, kind (`game`, `practice`), `NET.match` when a match is running, `NET.spec` for spectators
-- `MATCH`: room settings and teams (`red`/`blue`), sent with `mpSetCfg()` as message `cfg`. `MATCH.du` = route battle
+- `MATCH`: room settings and teams (`red`/`blue`), sent with `mpSetCfg()` as message `cfg`. `MATCH.du`: 1 = route battle, 2 = street 3-on-3; drawn plays travel as `mpl` (friend to room maker) and `cpl` (the full list back)
 - `NM`: frames received, the local player's assignment (`NM.mine`), each guest's input (`NM.in`)
 - Messages are small objects with a type `t`, sent by `mpSend()`; search for `d.t==='name'` to find where one is handled
 - The plaza has its own room (`PZ.c`) and sender (`pzSend`)
