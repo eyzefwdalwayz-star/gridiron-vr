@@ -29,7 +29,7 @@ def stretch(A,k):
     f0,t,S,ap=A;n=len(f0);e=S.sum(1);r=1+(k-1)*(f0>0)*np.clip(e/np.percentile(e,80),0,1)**.4;pos=np.concatenate([[0],np.cumsum(r)[:-1]]);m=int(pos[-1]);i=np.clip(np.round(np.interp(np.arange(m),pos,np.arange(n))).astype(int),0,n-1);return f0[i],np.arange(m)*.005,S[i],ap[i]
 def player(x,A,c,m):
     lo,hi,fm,gr,low=CH[c];yl=m in SHOUT
-    if yl:A=stretch(A,1.12 if m=='u' else 1.22)
+    if yl:A=stretch(A,1+(.12 if m=='u' else .22))
     f0,t,S,ap=A;v=f0>0;fr=np.linspace(0,SR/2,S.shape[1]);f=f0
     if v.sum()>5:
         st=12*np.log2(np.where(v,f0,1));md=np.median(st[v]);y=12*np.log2(hi if yl else lo)+LIFT[m]+8*np.tanh((st-md)*(1.25 if yl else 1.15 if m in 'dk' else 1.45)/8)
@@ -59,9 +59,17 @@ def fx(z,m,low,gr):
             d=int(ms*SR/1000);r[d:]+=a*q[:-d]
         z=r
     r=np.sqrt(np.mean(z[np.abs(z)>.05*np.abs(z).max()]**2));z=z*.24/r;z=np.tanh(z*1.05);n=60;z[:n]*=np.linspace(0,1,n);n=int(.05*SR);z[-n:]*=np.linspace(1,0,n);return z*GN.get(m,1)*(1.15 if loud else .82)
+def call(x,n):
+    """a snap call: the recording itself, only played lower, so a word as short as "hut" stays that word. Then low end, bite, and a touch of the field"""
+    r={'a':.89,'b':.935,'c':.98}[n];z=np.interp(np.arange(int(len(x)/r))*r,np.arange(len(x)),x)
+    z=filt(z,lambda q:bump(q,150,CH[n][4]*.5,.8)*bump(q,2800,1,1.)/(1+(85/np.maximum(q,1))**4)/(1+(q/8500)**6));z/=np.abs(z).max()
+    e=np.sqrt(np.convolve(z*z,np.ones(480)/480,'same'))+.02;z=np.tanh(.9*z/(e/e.max())**.25)
+    z=np.pad(z,(0,int(.22*SR)));y=z.copy()
+    for d,g in((.061,.09),(.113,.06),(.171,.04)):k=int(d*SR);y[k:]+=g*filt(z,lambda q:1/(1+(q/2600)**4))[:-k]
+    v=np.sqrt(np.mean(y[np.abs(y)>.05]**2));return np.clip(y*.3/v,-.97,.97)
 def one(c):
     i=c[0];parts=c[1] if isinstance(c[1],list) else [[c[1],c[2]]];x=grab(parts);m=MD[i];x=x/np.abs(x).max()*.8;f0,t=pw.harvest(x,SR,f0_floor=62,f0_ceil=480);f0=pw.stonemask(x,f0,t,SR);A=(f0,t,pw.cheaptrick(x,f0,t,SR),pw.d4c(x,f0,t,SR));x.astype(np.float32).tofile(f'{OUT}/raw_{i:03d}.f32')
-    for n in CH:player(x,A,n,m).astype(np.float32).tofile(f'{OUT}/{n}_{i:03d}.f32')
+    for n in CH:(call(x,n) if i>195 else player(x,A,n,m)).astype(np.float32).tofile(f'{OUT}/{n}_{i:03d}.f32')
     return i
 def pack():
     out=[]
