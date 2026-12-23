@@ -2,6 +2,14 @@
 
 Last updated: 23 December 2026
 
+## g453: better picture, and one uniform for everybody
+- Real players wear exactly their team's uniform online (`teamKit`: same trousers, stripe and face mask as the computer players). Gear in 'team colour' uses the colour of the team you play for (`inTeamCol`); a player on Blue used to get Red's. A quarterback whose look arrives late is dressed when it does.
+- Light (`LITU`, `litSet`): the edge light and shade on players follow the time of day, and floodlights pool on the grass at night (`gLit`).
+- Cloth: creases in shirts and trousers drawn by the shader (`SHIRTF`, `PANTF`), and shirts move more at speed.
+- Grass: tufts round your feet in one draw (`tuftBuild`), and a wear map (`WEARS`) that turns the field to dirt where people run, cut and fall. Tufts switch off first when frame rate drops (`PERF.lvl` 2) and on the low graphics setting.
+- Crowd: faces, shirt patterns, sizes, hair, clapping and phones, all in the shader (`liteFans`). No more skin-coloured shirts (`shirtC`).
+- Cost in a software renderer: about 5 to 8% more per frame before the last trims, no extra draws worth counting. Not measured on a real headset. Hands were not remodelled.
+
 ## g452: smarter computer players
 - A computer quarterback's pass now belongs to the man he threw it to (`QB.pick` becomes `G.target`); it used to go to whoever stood closest. Receivers sprint to the ball (`goBall`), throws lead a man through his cut (`leadPt`), long throws miss less, and he doesn't settle for a throw to you at the line.
 - He hikes about 2.5 seconds after you line up, about 4 online (`funSet`, `netHikeAt`), steps away from pressure and sees open deep men earlier.
@@ -55,7 +63,7 @@ Last updated: 23 December 2026
 
 ## Live
 
-Build **g452** on GitHub Pages (`main`).
+Build **g453** on GitHub Pages (`main`).
 
 ## In build g445
 
