@@ -24,7 +24,7 @@ Players must not all look thin. Seven builds (lean, norm, cut, tall, stock, big,
 
 ## Sound (decided)
 
-Player comments, arguments and the snap count are spoken by one recorded-style voice, acted to fit each line. Nothing is synthesized while playing, and there is no announcer. Player grunts are only allowed as real recordings with a license that permits it. The crowd stays.
+Player comments, arguments and the snap count are real recordings made for the game, processed into three different men. No generated voices and no announcer. Player grunts are only allowed as real recordings with a license that permits it. The crowd stays.
 
 ## Menu (decided)
 
