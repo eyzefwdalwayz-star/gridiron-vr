@@ -16,7 +16,7 @@ def bright(x):return x+1.8*filt(x,700,4500,1)  # the recording is muffled up top
 def even(L,pk,drive):
     w=int(.05*SR);L=[np.tanh(x/abs(x).max()*drive) for x in L];r=[np.sqrt(np.convolve(y**2,np.ones(w)/w).max()) for y in L];m=min(q/abs(y).max() for q,y in zip(r,L))*pk;return [y*m/q for y,q in zip(L,r)]
 def src(n,r=1):
-    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{A}/{n}.ogg','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(float);x=x/abs(x).max();return pit(x[max(0,int(np.argmax(abs(x)>.15))-40):],r)
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f"{A}/{n if '.' in n else n+'.ogg'}",'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(float);x=x/abs(x).max();return pit(x[max(0,int(np.argmax(abs(x)>.15))-40):],r)
 def mix(*L):  # (sound, start in seconds, level)
     b=np.zeros(int(.7*SR))
     for x,t,g in L:k=int(t*SR);n=min(len(x),len(b)-k);b[k:k+n]+=x[:n]*g/max(1,abs(x).max())
@@ -32,6 +32,10 @@ G=[(2.42,2.86),(6.28,6.44),(.66,.86),(15.05,15.38),(18.3,18.58),(26.88,27.14)]
 tap=[end(filt(mix((warm(src(f'soft_medium{i}',.95),2),0,1),(smack(*H[i],1.05,350,2800,.05),.001,.45)),75,2600),.16) for i in range(3)]
 hit=[end(filt(mix((warm(src(f'punch_heavy{(1,2,3,4)[i]}',(1.1,1.0,1.16,1.05)[i]),1.8),0,1),(src(f'soft_medium{i}',.8),.022,.5),(smack(*t,.95,420,3800,.09),0,1.1),(smack(*H[(i+1)%4],.8,420,2600,.08),.028,.4)),80,4200),.24) for i,t in enumerate(H)]
 truck=[end(filt(mix((warm(src(f'punch_heavy{(1,3,4)[i]}',.95),3),0,1),(src(f'soft_heavy{(1,2,4)[i]}',.85),.05,.6),(smack(*t,.85,380,3600,.12),0,1.2),(smack(*H[i],.75,380,2400,.1),.055,.5)),82,3600),.45) for i,t in enumerate(T)]
+# catches: the real leather catch, with palms and chest behind it and the same dull top end as the hits, so it no longer sounds like a studio next to them
+def leather(i,r):x=pit(src(f'catch{i+1}.wav'),r);return x
+grab=[end(filt(mix((filt(leather(i,.93),110,3600,1),0,.9),(warm(src(f'soft_medium{i}',1.05),1.6),.004,.55),(smack(*H[i],1.05,350,2600,.07),.003,.5),(filt(leather((i+1)%3,.8),150,1500,1),.03,.3)),95,3800),.26) for i in range(3)]
+snag=[end(filt(mix((filt(leather(i,1.02),130,3000,1),0,.9),(warm(src(f'soft_medium{i+2}',1.25),1.4),.003,.35),(smack(*H[i+1],1.15,400,2400,.04),.002,.3)),110,3400),.15) for i in range(3)]
 grunt=[bright(filt(cut(*t,0),130,6000)) for t in G]
-for k,L,pk,dr in(('tap',tap,.8,1),('hit',hit,.95,1.1),('truck',truck,1.05,1.3),('grunt',grunt,.85,1.3)):
+for k,L,pk,dr in(('tap',tap,.8,1),('hit',hit,.95,1.1),('truck',truck,1.05,1.3),('grab',grab,.9,1.1),('snag',snag,.8,1),('grunt',grunt,.85,1.3)):
     for i,y in enumerate(even(L,pk,dr),1):subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','pcm_s16le','-ar','32000',f'{O}/hit-{k}{i}.wav'],input=np.clip(y,-1,1).astype(np.float32).tobytes())
