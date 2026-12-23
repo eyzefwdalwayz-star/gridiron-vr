@@ -2,6 +2,13 @@
 
 Last updated: 22 December 2026
 
+## g446: grunts and stronger hits
+- `grunt` sounds are cut from a recording the owner has permission to use (keep that permission on file). `tools/audio/cut-recording.py` does the cutting; the talking in it was left out.
+- `tap`, `hit` and `truck` layer recorded punches (thump) and body hits (weight) from `tools/audio/source` (CC0, no credit needed) with a short smack from the recording. Shaped noise sounded like ripping and slowed leather sounded like wood, so neither is used for hits any more.
+- Catches (`grab`, and the short `snag`) are the leather catch with some body and smack behind it. `catchSnd` now goes through the hit mix, so it is quieter than a tackle and dulls with distance.
+- Throws (`throw`) are a soft, short swish, picked by ear. Rushing air from the recording sounded like static. The ball in flight is a softer, uneven rush instead of a clean whir.
+- `gruntSnd` runs inside `padSnd`, so everyone online hears it. Tackles grunt often, trucks nearly always, blocks never. At most one every 0.7 seconds.
+
 ## Live
 
 Build **g445** on GitHub Pages (`main`).
