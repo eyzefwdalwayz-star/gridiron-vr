@@ -3254,7 +3254,7 @@ function buildIndoor(){const{x:X,z1:Z}=vWall('indoor'),WH=11.5,RISE=12.5,r=(X*X+
   const gE=new THREE.Mesh(new THREE.ShapeGeometry(endShape(),32),new THREE.MeshStandardMaterial({map:glassT,emissive:0xffffff,emissiveMap:glassE,emissiveIntensity:0.9,roughness:0.3,side:THREE.DoubleSide}));gE.position.z=-Z;scene.add(gE);
   const wT=canvasTex(1024,512,(x)=>{x.fillStyle='#e8ebee';x.fillRect(0,0,1024,512);x.fillStyle='#d7dbe0';for(let i=0;i<1024;i+=32)x.fillRect(i,0,2,512);
     x.fillStyle='#c9cdd3';x.fillRect(392,262,240,250);x.fillStyle='#b9bec5';for(let y=270;y<512;y+=12)x.fillRect(396,y,232,3);
-    glDraw(x,512,150,600)});
+    glDraw(x,512,158,430)});
   const eg=new THREE.ShapeGeometry(endShape(),32),uv=eg.attributes.uv,pa=eg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(pa.getX(i)+X)/(2*X),(pa.getY(i)-2.2)/(WH+RISE-2.2));
   const wE=new THREE.Mesh(eg,new THREE.MeshStandardMaterial({map:wT,roughness:0.85,side:THREE.DoubleSide}));wE.position.z=Z;wE.rotation.y=Math.PI;scene.add(wE);
   // the pad all the way round, 2.2 m high
@@ -11166,12 +11166,12 @@ function buildPlaza(){
   // granite walk up to it from the middle and planters either side (the open end of the plaza, facing the city)
   {const GZ=38.5,gw=7,stoneM=mat('gateSt',{color:'#cfc8bc',roughness:0.7}),navyM=mat('gateNv',{color:'#1b2a52',roughness:0.45,metalness:0.3}),goldM=mat('gateGd',{color:'#f2c230',roughness:0.35,metalness:0.6});
     {const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,GZ-11.6),granM);m.rotation.x=-Math.PI/2;m.position.set(0,0.011,(10.8+GZ-0.8)/2);m.receiveShadow=true;ST.add(m)}
-    for(const sx of[-1,1]){const X=sx*gw;B(1.5,0.5,1.5,stoneM,X,0.25,GZ);B(1.2,7.2,1.2,stoneM,X,3.85,GZ);B(1.45,0.35,1.45,stoneM,X,7.6,GZ);
-      Cy(0.11,0.11,5.4,goldM,X,10.4,GZ,10);// the upright
+    for(const sx of[-1,1]){const X=sx*gw;B(1.5,0.5,1.5,stoneM,X,0.25,GZ);B(1.2,7.9,1.2,stoneM,X,4.2,GZ);B(1.45,0.35,1.45,stoneM,X,8.3,GZ);
+      Cy(0.11,0.11,5.4,goldM,X,11.1,GZ,10);// the upright
       B(1.8,0.7,1.8,mat('gatePl',{color:'#8d877d',roughness:0.8}),X+sx*2.1,0.35,GZ-0.4);Cy(0.75,0.6,0.9,mat('gateLf',{color:SEA==='winter'?'#4a6b44':'#4d7d38',roughness:0.9}),X+sx*2.1,1.1,GZ-0.4,8)}// planter with a shrub
-    B(2*gw+1.4,1.9,0.8,navyM,0,6.65,GZ);B(2*gw+1.6,0.14,0.9,goldM,0,7.66,GZ);B(2*gw+1.6,0.14,0.9,goldM,0,5.64,GZ);
-    const st=tex(1024,192,(x,w,h)=>{x.fillStyle='#1b2a52';x.fillRect(0,0,w,h);glDraw(x,w/2,h/2,610)});
-    for(const f of[-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(2*gw-0.6,(2*gw-0.6)*192/1024),bas('gateSign',{map:st}));sg.position.set(0,6.65,GZ+f*0.41);sg.rotation.y=f<0?Math.PI:0;ST.add(sg)}
+    B(2*gw+1.4,2.6,0.8,navyM,0,7,GZ);B(2*gw+1.6,0.14,0.9,goldM,0,8.36,GZ);B(2*gw+1.6,0.14,0.9,goldM,0,5.64,GZ);
+    const st=tex(1024,192,(x,w,h)=>{x.fillStyle='#1b2a52';x.fillRect(0,0,w,h);glDraw(x,w/2,h/2,520)});
+    for(const f of[-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(12.8,2.4),bas('gateSign',{map:st}));sg.position.set(0,7,GZ+f*0.41);sg.rotation.y=f<0?Math.PI:0;ST.add(sg)}
     ao(-gw,GZ,1.8,1.8);ao(gw,GZ,1.8,1.8)}
   // ---- a ring of trees round the lawn, and the city beyond
   const leafA=mat('leafA',{color:SEA==='autumn'?'#c8742c':SEA==='winter'?'#4a6b44':'#4d7d38',roughness:0.9}),leafB=mat('leafB',{color:SEA==='autumn'?'#d9a23a':SEA==='winter'?'#eef2f5':'#5f9142',roughness:0.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),bark=mat('bark',{color:'#5a4030',roughness:0.9});
