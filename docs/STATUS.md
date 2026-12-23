@@ -2,6 +2,12 @@
 
 Last updated: 23 December 2026
 
+## g450: friends play by the same rules as the room maker
+- **Snapping online:** only the quarterback can hike, and not in the first 3 seconds (`hikeSet`, `hikeMine`). The room maker's trigger or A used to snap the ball whoever was quarterback. A real quarterback gets a 35-second play clock (`G.lineAt` = when the teams lined up). Skipping the wait between plays needs 2.5 s online.
+- **Running speed:** `stickRun` reads the play state from the room maker's frames on a friend's headset. He ran a third slower because his own `G.state` is always `net`.
+- Trick plays no longer throw the ball out of a friend's hands. Friends no longer draw random push-off flags. Friends get the running back's pitch, their own elusiveness and route ratings, their jump rating, and the buzz of a pass on its way.
+- The onside kick hint only goes to whoever is kicking.
+
 ## g449: nobody missing when a player is quarterback
 - Changing the play (`netChangePlay`) sent a friend at quarterback back out to his receiver spot. He now stays put.
 - A real player at quarterback used to leave his receiver spot empty. `netFill` puts a computer player there and `netUnfill` gives the spot back. With computer players off it stays empty. `p.fill` = whose spot it is, `NM.fillU` = the room maker's own.
@@ -28,7 +34,7 @@ Last updated: 23 December 2026
 
 ## Live
 
-Build **g449** on GitHub Pages (`main`).
+Build **g450** on GitHub Pages (`main`).
 
 ## In build g445
 
