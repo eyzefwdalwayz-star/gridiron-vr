@@ -2,6 +2,12 @@
 
 Last updated: 23 December 2026
 
+## g461: the computer quarterback leads real players
+
+- **`humanAhead`, `demoHuman`, `flyTo`.** Throws to a real player drop into his hands at full speed. The quarterback knows the route painted on the field, counts a cut at once, learns how fast you really run (`vTop`) and solves the real flight, air drag included. A long ball that misses, misses long. Computer receivers are thrown to as before.
+- **Handoffs to a real back.** The computer quarterback runs along at his side and holds the ball out; he only tosses it when the back has really left him. `realBack()`: blocks last a little longer and the defense reads the run a beat later. A defender locked up in a block only gets an arm on a real ball carrier.
+- **Who gets the ball.** The quarterback notices a real player who has been open (`openFor`), waits a beat for his route after two passes to others, throws him the screens drawn up for him, and counts a back's short routes as real targets.
+
 ## g460: voices, arguments, snow, new clothes, straighter throws
 
 - **Talking noise** (`voxTalk`, `voxWork`). Speech bubbles come with a talking noise, not spoken words: one soft round voice gliding from note to note, a note per syllable, made on the spot in a worker so it never costs a frame. Every line has a mood (`VOXM`: hyped, angry, urgent, frustrated, sad, cold, cocky, joking, friendly, calm) and `VOXF` says how that mood sounds. A new line without a mood goes by its punctuation.
