@@ -4,9 +4,13 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g441** on GitHub Pages (`main`).
+Build **g442** on GitHub Pages (`main`).
 
-## In build g441 (this release)
+## In build g442 (this release)
+
+- **Loading inside the headset** (`LDV`, `ldvRun`, `ldvDraw`, `ldvBeat`). On a headset the start page shows its buttons as soon as the game file is in, and `boot` waits for the press. VR mode opens the session at once and the stadium is built while you stand in front of the filling logo, then it fades into the field. "Play on this screen" builds on the page as before, and so does any browser without a headset. Leaving VR while it loads returns to the start page. Tests that emulate a headset must press a start button before the world exists.
+
+## In build g441
 
 - **The game is now called Trucked** (it was Gridlock). New lettering in the logo path (`GLPATH`, same 581x100 box, football in the D), used on the loading screen, the ball, the plaza sign and the practice wall. The web address and the repository name are unchanged so old links work. Internal lowercase ids that start with `gridlock` (saves, replays, room names, the leaderboard server) are kept on purpose: changing them would lose people's data.
 
