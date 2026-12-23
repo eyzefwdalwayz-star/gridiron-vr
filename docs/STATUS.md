@@ -2,6 +2,13 @@
 
 Last updated: 23 December 2026
 
+## g464: full-length street maps
+
+- The rooftop, street cage, backyard and beach are now 100 yards with two end zones, goalposts at both ends, and the full rules: kickoffs, punts, field goals, safeties (`FSIZE.street`). They stay narrower than the stadiums (`hw` 22, flag `FS.st`). There is no short field any more.
+- These maps turn round with the ball like the stadiums do, so they must stay symmetric about the middle (`vWall`), and anything animated has to work in the map's own coordinates.
+- Street 3-on-3 starts its drives at midfield. A sack can cost yards.
+- Matchmaking version is 10: headsets on an older version can't join a room with a different field.
+
 ## g463: street 3-on-3, your own plays, blocked kicks, timed trucking
 
 - **Street 3-on-3** (`ST3`, `st3In`, `st3Park`, `st3Tick`). Quarterback and two receivers against two corners and a rusher who has to count first; nobody can sack before `G.rushAt`. Every touchdown is 7, first to 21, one eight-minute period, no kicks. Always on a street court (`ST3V`). Everyone else is a `ghost`, the same way empty spots are. Online it is the third room mode (`MATCH.du===2`), up to three a side.
