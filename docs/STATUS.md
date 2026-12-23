@@ -4,7 +4,7 @@ Last updated: 22 December 2026
 
 ## g446: grunts and stronger hits
 - `grunt` sounds are cut from a recording the owner has permission to use (keep that permission on file). `tools/audio/cut-recording.py` does the cutting; the talking in it was left out.
-- `hit` and `truck` are the made sounds from g445 with slowed leather under them and a little of the recording's punch at the front. Using the bare recording was tried and dropped: it did not match the other sounds.
+- `tap`, `hit` and `truck` layer recorded punches (thump) and body hits (weight) from `tools/audio/source` (CC0, no credit needed) with a short smack from the recording. Shaped noise sounded like ripping and slowed leather sounded like wood, so neither is used for hits any more.
 - `gruntSnd` runs inside `padSnd`, so everyone online hears it. Tackles grunt often, trucks nearly always, blocks never. At most one every 0.7 seconds.
 
 ## Live
