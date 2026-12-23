@@ -1072,15 +1072,21 @@ function mergeParts(list,at,local){const gs=list.map(([g,c])=>{let x=idxd(g.clon
 // player shading: surfaces that face the ground get darker (under the chin, arms, pads and helmet) and edges catch a faint cool rim of light,
 // so players read as solid and lit instead of flat. Two lines of shader each, shared by every player material.
 // soft cartoon shading: a smooth, matte ramp from a cool violet shadow to a warm light, with a gentle edge light. No texture noise
-function plyShade(m,rim=0.2){const glossy=m.roughness<0.4;m.onBeforeCompile=sh=>{
-  sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`{vec3 W=vec3(0.3,0.59,0.11),al=diffuseColor.rgb;al=max(mix(vec3(dot(al,W)),al,1.3),vec3(0.0));al=al/(1.0+0.22*max(al.r,max(al.g,al.b)))+vec3(0.008);// whites sit a little under full so they keep a shadow side
+/* the light of the moment, shared by every player and the field: the colour of the edge light, the colour of the shade, and how strongly the floodlights pool on the grass */
+const LITU={rim:{value:new THREE.Color(0.8,0.76,0.7)},shd:{value:new THREE.Color(0.42,0.37,0.67)},fl:{value:0}};
+const LITP={day:[[0.85,0.8,0.7],[0.41,0.37,0.68],0],clear:[[1.4,0.88,0.5],[0.46,0.35,0.64],0],dusk:[[1.5,0.78,0.48],[0.47,0.33,0.64],0],night:[[0.8,1.0,1.5],[0.33,0.34,0.72],1],dome:[[0.95,1.0,1.15],[0.4,0.38,0.66],0.6]};
+function litSet(){let k='day';if(!WOPT.arena&&!WOPT.locker&&!WOPT.plaza)k=INDOORV(S.venue)?'dome':S.tod&&TODP[S.tod]?TODP[S.tod].k:sky?.userData.pk||'day';const t=LITP[k]||LITP.day;LITU.rim.value.setRGB(...t[0]);LITU.shd.value.setRGB(...t[1]);LITU.fl.value=t[2]}
+/* folds in cloth: bends the surface by a height worked out from the spot on the body. No texture, no triangles */
+const FOLDN=`{vec3 fX=dFdx(vViewPosition),fY=dFdy(vViewPosition),r1=cross(fY,normal),r2=cross(normal,fX);float dt_=dot(fX,r1);vec3 gd=sign(dt_)*(dFdx(fh_)*r1+dFdy(fh_)*r2);normal=normalize(abs(dt_)*normal+gd);}`;
+function plyShade(m,rim=0.2){const glossy=m.roughness<0.4;m.onBeforeCompile=sh=>{sh.uniforms.uRim=LITU.rim;sh.uniforms.uShd=LITU.shd;
+  sh.fragmentShader='uniform vec3 uRim,uShd;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`{vec3 W=vec3(0.3,0.59,0.11),al=diffuseColor.rgb;al=max(mix(vec3(dot(al,W)),al,1.3),vec3(0.0));al=al/(1.0+0.22*max(al.r,max(al.g,al.b)))+vec3(0.008);// whites sit a little under full so they keep a shadow side
 float d=dot(reflectedLight.directDiffuse,W)/max(dot(diffuseColor.rgb,W),0.004),nv=clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.0,1.0);
-float dd=d*mix(0.5,1.0,smoothstep(-0.75,0.45,normal.y)),lit=mix(smoothstep(0.02,0.92,dd),smoothstep(0.3,0.46,dd),0.6);vec3 o=al*mix(vec3(0.44,0.38,0.66),vec3(1.27,1.17,1.04),lit);
+float dd=d*mix(0.5,1.0,smoothstep(-0.75,0.45,normal.y)),lit=mix(smoothstep(0.02,0.92,dd),smoothstep(0.3,0.46,dd),0.6);vec3 o=al*mix(uShd,vec3(1.27,1.17,1.04),lit);
 float eg=1.0-nv,up_=smoothstep(-0.25,0.55,normal.y);o*=1.0-0.5*smoothstep(0.7,0.92,eg)*(1.0-up_);
-o+=(vec3(0.62,0.66,0.8)*0.22+al*0.75)*smoothstep(0.52,0.78,eg)*up_*(0.35+0.65*lit);
+o+=(uRim*0.24+al*0.7*mix(vec3(1.0),uRim,0.6))*smoothstep(0.52,0.76,eg)*up_*(0.4+0.6*lit)+uRim*0.14*smoothstep(0.62,0.86,eg)*smoothstep(-0.6,0.2,normal.y);
 ${glossy?'o+=vec3(1.0,0.93,0.88)*0.45*smoothstep(0.25,0.7,dot(reflectedLight.directSpecular,W));':''}outgoingLight=o;}
 #include <opaque_fragment>`)};
-  m.customProgramCacheKey=()=>'soft2'+rim+glossy;return m}
+  m.customProgramCacheKey=()=>'soft3'+rim+glossy;return m}
 /* the glove up close: knit back, grippy palm, seams along the fingers, knuckle ribs and a team colour flash on the back. Drawn by the shader from where on the hand it is, so it costs no triangles */
 const GLVA={value:new THREE.Color('#1f4fb3')};
 function gloveFx(m){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.gA=GLVA;
@@ -1095,11 +1101,15 @@ diffuseColor.rgb=mix(diffuseColor.rgb,ink,clamp(seam*0.75+dots*0.8+knit*0.22+rib
 float strap=bk*step(0.034,x)*step(x,0.066)*step(abs(vHP.y+vHP.x*0.25-0.028-0.0085),0.004);
 diffuseColor.rgb=mix(diffuseColor.rgb,gA,clamp(strap,0.0,1.0));}`)};
   const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|glv1';return m}
+/* creases in the trousers behind the knee and round the hips; bare skin is left smooth */
+const PANTF=`#include <normal_fragment_maps>
+if(abs(vCP.x)<0.27&&vCP.y>0.36&&vCP.y<1.0){vec3 c_=vColor.rgb;float rr_=max(c_.r,1e-3),sk_=step(0.28,c_.g/rr_)*step(c_.g/rr_,0.8)*step(0.04,c_.b/rr_)*step(c_.b/rr_,0.6)*step(0.015,c_.r),pk_=smoothstep(0.36,0.44,vCP.y)*smoothstep(0.64,0.54,vCP.y)+smoothstep(0.74,0.84,vCP.y)*smoothstep(1.0,0.93,vCP.y),ax_=abs(vCP.x);
+float br_=0.5+0.5*sin(vCP.x*37.0+vCP.y*21.0+vCP.z*33.0),fh_=(sin(vCP.y*76.0+sin(ax_*26.0+vCP.z*18.0)*2.6)*br_+0.6*sin(vCP.y*47.0-ax_*70.0+vCP.z*30.0)*(1.0-br_))*0.0030*pk_*(1.0-sk_)*smoothstep(7.0,2.5,length(vViewPosition));${FOLDN}}`;
 const SWU={value:0};// sweat: 0 fresh, rises over a game's live play
-function sweaty(m){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.uSw=SWU;
-  sh.fragmentShader='uniform float uSw;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+function sweaty(m){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.uSw=SWU;sh.vertexShader='varying vec3 vCP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCP=position;');
+  sh.fragmentShader='uniform float uSw;varying vec3 vCP;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',PANTF).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 {vec3 c=diffuseColor.rgb;float rr=max(c.r,1e-3),gr=c.g/rr,br=c.b/rr;float sk=step(0.28,gr)*step(gr,0.8)*step(0.04,br)*step(br,0.6)*step(c.b,c.g)*step(0.015,c.r);roughnessFactor=mix(roughnessFactor,0.3,uSw*sk);}`)};
-  const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|sw';return m}
+  const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|sw2';return m}
 const MANNM=sweaty(plyShade(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,side:THREE.DoubleSide}))),HAIRM=plyShade(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.8,metalness:0,side:THREE.DoubleSide}),0.12);// hair is matte
 // ---------- tattoos: drawn designs on a thin see-through skin over the bare arms (forearms, and the upper arms for the bigger pieces)
 const TATM={};
@@ -1469,7 +1479,7 @@ function dirtChunk(yW){return`{float dn=dNz(vDP*9.0)*0.65+dNz(vDP*23.0+3.7)*0.35
  vec3 dc=mix(uDC,uDC2,smoothstep(0.35,0.65,dNz(vDP*5.0+9.1)))*(0.75+0.5*dNz(vDP*41.0));diffuseColor.rgb=mix(diffuseColor.rgb,dc,da);}`}
 function dirtify(m,du,yW,key){const ob=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{ob&&ob.call(m,sh,r);Object.assign(sh.uniforms,du);
   sh.vertexShader='varying vec3 vDP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvDP=position;');
-  sh.fragmentShader='varying vec3 vDP;uniform float uDirt;uniform vec3 uDC,uDC2;\n'+DIRTG+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(uDirt>0.001)'+dirtChunk(yW))};
+  sh.fragmentShader='varying vec3 vDP;uniform float uDirt;'+(key==='dirtJ'?'uniform float uHem;':'')+'uniform vec3 uDC,uDC2;\n'+DIRTG+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(uDirt>0.001)'+dirtChunk(yW))};
   const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|'+key;return m}
 function dirtU(){const[a,b]=dirtCols();return{uDirt:{value:0},uDC:{value:new THREE.Color(a)},uDC2:{value:new THREE.Color(b)}}}
 /* legs and seat take the most, the chest some, the head none */
@@ -1645,7 +1655,7 @@ function jcSky(k){const u=sky?.material?.uniforms?.br;if(!u)return;if(JC.bm!==sk
 function jcThunder(a,v){if(!AC||G.state==='menu')return;const t=AC.currentTime,h=headPos(),o=sfxOut({x:h.x+Math.cos(a)*30,y:25,z:h.z+Math.sin(a)*30},30,0.5);bsNoise(t,0.5,'lowpass',420,0.5,0.35*v,o,0.02);for(let i=0;i<5;i++)bsNoise(t+0.15+i*0.42+Math.random()*0.25,1.3,'lowpass',150-i*14,0.8,0.5*v*(1-i*0.15),o,0.15);buzz('both',0.12*v,220)}
 function jcTick(dt){if(!worldBuilt||isHome()||dt<=0)return;JC.hp.copy(headPos());if(JC.lp){(JC.lv||(JC.lv=new THREE.Vector3())).set((JC.hp.x-JC.lp.x)/dt,0,(JC.hp.z-JC.lp.z)/dt)}
   try{jcRun(dt)}catch(e){}try{jcBall(dt)}catch(e){}try{jcCarts(dt)}catch(e){}try{jcCrowd(dt)}catch(e){}try{jcStorm(dt)}catch(e){}}
-function detailTick(dt){try{styleFaceTick(dt)}catch(e){console.error(e)}try{duelTick(dt)}catch(e){console.error(e)}try{tntTick(dt)}catch(e){console.error(e)}try{looksSideTick(dt)}catch(e){}try{jcTick(dt)}catch(e){}try{tmwTick()}catch(e){}try{blindTick(dt)}catch(e){}try{looseTick()}catch(e){}try{dirtTick()}catch(e){}try{pylonTick(dt)}catch(e){}try{visorTick(dt)}catch(e){}try{ballWetTick(dt)}catch(e){}}
+function detailTick(dt){try{tuftTick(dt)}catch(e){}try{styleFaceTick(dt)}catch(e){console.error(e)}try{duelTick(dt)}catch(e){console.error(e)}try{tntTick(dt)}catch(e){console.error(e)}try{looksSideTick(dt)}catch(e){}try{jcTick(dt)}catch(e){}try{tmwTick()}catch(e){}try{blindTick(dt)}catch(e){}try{looseTick()}catch(e){}try{dirtTick()}catch(e){}try{pylonTick(dt)}catch(e){}try{visorTick(dt)}catch(e){}try{ballWetTick(dt)}catch(e){}}
 // the divot mesh is made ahead of time (warmShaders) so the first divot of a game doesn't build a shader mid-play
 function divotMake(){if(DIV.m)return;const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const A=new Float32Array(DIV.N);DIV.aA=new THREE.InstancedBufferAttribute(A,1);DIV.aA.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aA',DIV.aA);
     const t=canvasTex(64,64,x_=>{x_.clearRect(0,0,64,64);for(let k=0;k<26;k++){const a=k/26*6.283,r=14+rnd()*12,px=32+Math.cos(a)*r*0.55,py=32+Math.sin(a)*r;const gg=x_.createRadialGradient(px,py,0,px,py,9);gg.addColorStop(0,'rgba(58,40,22,.85)');gg.addColorStop(1,'rgba(58,40,22,0)');x_.fillStyle=gg;x_.fillRect(0,0,64,64)}
@@ -1653,7 +1663,7 @@ function divotMake(){if(DIV.m)return;const g=new THREE.PlaneGeometry(1,1);g.rota
     const m=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     m.onBeforeCompile=sh=>{sh.vertexShader='attribute float aA;varying float vA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=aA;');sh.fragmentShader='varying float vA;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=vA;')};m.customProgramCacheKey=()=>'divot';
     DIV.m=new THREE.InstancedMesh(g,m,DIV.N);DIV.m.frustumCulled=false;DIV.m.renderOrder=1;DIV.life=new Float32Array(DIV.N);const M=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<DIV.N;i++)DIV.m.setMatrixAt(i,M)}
-function divot(x,z,pw){if(!worldBuilt||isHome())return;divotMake();
+function divot(x,z,pw){if(!worldBuilt||isHome())return;divotMake();try{wearAt(x,z,0.5,16+22*Math.min(1.4,pw))}catch(e){}
   if(DIV.m.parent!==scene){scene.add(DIV.m);DIV.life.fill(0);DIV.aA.array.fill(0)}const i=DIV.i;DIV.i=(i+1)%DIV.N;const sz=0.16+0.16*Math.min(1.6,pw),M=new THREE.Matrix4().compose(new THREE.Vector3(x+(rnd()-0.5)*0.2,0.012,z+(rnd()-0.5)*0.2),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),rnd()*6.283),new THREE.Vector3(sz*(0.7+rnd()*0.3),1,sz*(1+rnd()*0.6)));
   DIV.m.setMatrixAt(i,M);DIV.m.instanceMatrix.needsUpdate=true;DIV.life[i]=14;DIV.aA.array[i]=S.prec==='snow'?0.5:0.42;DIV.aA.needsUpdate=true}
 function divotTick(dt){if(!DIV.m||!DIV.m.parent)return;let ch=false;for(let i=0;i<DIV.N;i++)if(DIV.life[i]>0){DIV.life[i]-=dt;const a=Math.min(S.prec==='snow'?0.5:0.42,Math.max(0,DIV.life[i]/4)*0.8);if(Math.abs(DIV.aA.array[i]-a)>0.004){DIV.aA.array[i]=a;ch=true}}if(ch)DIV.aA.needsUpdate=true}
@@ -1718,11 +1728,16 @@ function towelTick(dt){if(!TWS.size)return;dt=Math.min(dt,0.05);if(dt<=0)return;
       T.wz+=(-K*T.az-C*T.wz-_twA.x*Gk)*dt;T.az=clamp(T.az+T.wz*dt,-0.45,0.45);
       const a=T.hip.rotation.x,hang=-Math.min(0,a)*0.85;// the leg going back leaves the towel hanging
       T.pv.rotation.x=Math.max(-0.05,T.ax+hang);T.pv.rotation.z=T.az*0.8;T.pv.rotation.y=T.az*0.25}}}
+/* the shirt pulls in creases from the armpits down to the waist, and bunches up above the hem */
+const SHIRTF=`#include <normal_fragment_maps>
+{float ax_=abs(vDP.x),lo_=smoothstep(1.32,1.06,vDP.y),sd_=smoothstep(0.05,0.17,ax_),hm_=1.0-smoothstep(uHem+0.02,uHem+0.13,vDP.y);
+float nr_=smoothstep(7.0,2.5,length(vViewPosition)),br_=0.5+0.5*sin(vDP.x*23.0+vDP.y*13.0+vDP.z*19.0),b2_=0.5+0.5*sin(vDP.x*41.0-vDP.y*29.0+vDP.z*7.0+2.0);if(nr_>0.0){
+float fh_=(sin((vDP.y+ax_*1.15)*52.0+sin(vDP.x*17.0+vDP.z*11.0)*2.1)*0.0062*lo_*(0.25+0.75*sd_)*br_*br_+sin(vDP.y*80.0+sin(vDP.x*31.0+vDP.z*23.0)*2.4)*0.0036*hm_*b2_+sin((vDP.y-ax_*1.5)*50.0)*0.0036*sd_*b2_*smoothstep(1.2,1.36,vDP.y)*smoothstep(1.5,1.42,vDP.y))*nr_;${FOLDN}}}`;
 function shellMat(base){const m=plyShade(base.clone()),fu={uSp:{value:0},uAmp:{value:1},uHem:{value:0},uT:{value:0},...dirtU()};m.userData.fu=fu;dirtify(m,fu,DIRT_SHELL,'dirtJ');const ob=m.onBeforeCompile;
-  m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,fu);sh.vertexShader='uniform float uSp,uAmp,uHem,uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  m.onBeforeCompile=sh=>{ob(sh);Object.assign(sh.uniforms,fu);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',SHIRTF);sh.vertexShader='uniform float uSp,uAmp,uHem,uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 {float fw=1.0-smoothstep(uHem,uHem+0.17,position.y);fw*=fw*uAmp;if(fw>0.0){float an=atan(position.x,-(position.z+0.035));
-float wv=sin(uT*7.0+an*3.0+position.y*18.0)*0.6+sin(uT*11.3-an*5.0)*0.4;transformed+=normal*fw*(0.003+0.013*uSp)*(0.55+0.45*wv)+vec3(0.0,0.0,fw*0.03*uSp);}}`)};
-  m.customProgramCacheKey=()=>'softJ|dirtJ';return m}
+float wv=sin(uT*7.0+an*3.0+position.y*18.0)*0.6+sin(uT*11.3-an*5.0)*0.4;transformed+=normal*fw*(0.004+0.019*uSp)*(0.55+0.45*wv)+vec3(0.0,0.0,fw*0.036*uSp);}}`)};
+  m.customProgramCacheKey=()=>'softJ3|dirtJ';return m}
 function shellFl(r,sc,cam,geo,mat){const u=mat.userData.fu,d=this.userData.fl;if(!u||!d)return;const now=G.now||performance.now()/1000;
   if(d.t!==now){const e=this.matrixWorld.elements,x=e[12],z=e[14],dt=now-d.t;if(dt>0&&dt<0.5){const v=Math.hypot(x-d.x,z-d.z)/dt;d.sp+=(Math.min(1,v/7)-d.sp)*Math.min(1,dt*5)}d.t=now;d.x=x;d.z=z}
   u.uSp.value=d.sp;u.uAmp.value=d.amp;u.uHem.value=d.hem;u.uT.value=now}
@@ -1858,9 +1873,9 @@ const TODP={day:{k:'day',sun:3.0,c:0xfff1dc,h:0.6,e:0.95},afternoon:{k:'clear',s
 function applyTod(){if(!sky||!sun||!HEMI||WOPT.arena||INDOORV(G.venue))return;
   if(!LT0)LT0={pk:sky.userData.pk,mat:sky.material,sun:sun.intensity,c:sun.color.getHex(),h:HEMI.intensity,e:renderer.toneMappingExposure,ry:sky.rotation.y};
   const t=TODP[S.tod];
-  if(!t){styleCityTint(LT0.pk);sky.material=LT0.mat;sky.rotation.y=LT0.ry;sun.intensity=LT0.sun;sun.color.setHex(LT0.c);HEMI.intensity=LT0.h;renderer.toneMappingExposure=LT0.e;return}
+  if(!t){styleCityTint(LT0.pk);sky.material=LT0.mat;sky.rotation.y=LT0.ry;sun.intensity=LT0.sun;sun.color.setHex(LT0.c);HEMI.intensity=LT0.h;renderer.toneMappingExposure=LT0.e;litSet();return}
   const pm=skyPhotoMat(t.k);styleCityTint(t.k);if(pm){sky.material=pm;if(pm.userData.su!=null)sky.rotation.y=(pm.userData.su-0.5)*Math.PI*2-Math.atan2(SUNOFF.z,SUNOFF.x)}
-  sun.intensity=t.sun;sun.color.setHex(t.c);HEMI.intensity=t.h;renderer.toneMappingExposure=t.e;}
+  sun.intensity=t.sun;sun.color.setHex(t.c);HEMI.intensity=t.h;renderer.toneMappingExposure=t.e;litSet()}
 function skyMat(top,hor,bot){return new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
   uniforms:{t:{value:new THREE.Color(top)},h:{value:new THREE.Color(hor)},b:{value:new THREE.Color(bot)},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color('#fff1d6')},sk:{value:0},e:{value:0.55},m:{value:new THREE.Color('#f4e6c8')},mw:{value:0}},
   vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -2353,18 +2368,26 @@ let LFG=null;function liteGeo(){if(LFG)return LFG;const P=[],K=[],I=[];// K: 0 s
   const h0=ring(0.53,0.1,0.1,1,-0.01),h1=ring(0.74,0.125,0.125,1,-0.01),h2=ring(0.742,0.133,0.132,2,-0.005),h3=ring(0.86,0.09,0.095,2);wall(h0,h1);wall(h2,h3);lid(h3);
   for(const sd of[-1,1]){const q=P.length/3;for(const[x,y,k]of[[0.17,0.44,3],[0.27,0.4,3],[0.2,0.1,4],[0.28,0.1,4]]){P.push(sd*x,y,-0.13);K.push(k)}I.push(q,q+1,q+2,q+1,q+3,q+2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(K,1));g.setIndex(I);g.computeVertexNormals();return LFG=g}
+/* a shirt the colour of skin reads as no shirt from the field */
+const _shc={h:0,s:0,l:0};function shirtC(c){c.getHSL(_shc,THREE.SRGBColorSpace);if(_shc.h>0.03&&_shc.h<0.125&&_shc.l>0.25&&_shc.l<0.93&&!(_shc.s>0.8&&_shc.l<0.62))c.set(_shc.l>0.6?'#f4f1ea':S.homeColor);return c}
 function liteFans(Q){const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uCt=CRWU.t;sh.uniforms.uCk=CRWU.k;
-  sh.vertexShader='uniform float uCt,uCk;attribute float aK;\n'+sh.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+  sh.vertexShader='uniform float uCt,uCk;attribute float aK;varying vec4 vLp;\n'+sh.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
 float fh=fract(sin(dot(floor(instanceMatrix[3].xz*2.0+0.5),vec2(12.9898,78.233)))*43758.5453),fg=fract(fh*37.7);
-if(aK>0.5&&aK<1.5||aK>3.5)vColor=mix(vec3(0.8,0.44,0.25),vec3(0.13,0.05,0.03),fg);else if(aK>1.5&&aK<2.5)vColor=fg>0.75?vColor:mix(vec3(0.02,0.015,0.012),vec3(0.2,0.1,0.04),fract(fh*91.0));`)
+if(aK>0.5&&aK<1.5||aK>3.5)vColor=mix(vec3(0.8,0.44,0.25),vec3(0.13,0.05,0.03),fg);else if(aK>1.5&&aK<2.5)vColor=fg>0.75?vColor:mix(vec3(0.02,0.015,0.012),fract(fh*23.0)>0.82?vec3(0.62,0.38,0.12):vec3(0.2,0.1,0.04),fract(fh*91.0));vLp=vec4(position,fract(fh*57.3)+(aK<0.5?0.0:aK<1.5?2.0:aK<2.5?6.0:4.0));`)
    .replace('#include <begin_vertex>',`#include <begin_vertex>
 float up=smoothstep(0.0,0.6,position.y),ex=max(step(fh,uCk*1.15),step(0.9,cos(atan(instanceMatrix[3].z,instanceMatrix[3].x)-uCt*0.9))*step(fract(uCt/55.0),0.27));
 if(aK>3.5)transformed.y=mix(transformed.y,0.98+0.1*sin(uCt*9.0+fh*30.0),ex);
-transformed.x+=sin(uCt*(1.1+fh*1.3)+fh*40.0)*0.05*up*(1.0+uCk);
+float act=fract(fh*17.3);if(aK>2.5&&ex<0.5&&act>0.7){float cl=act>0.86?0.5+0.5*sin(uCt*11.0+fh*60.0):0.0;/* some clap, some hold up a phone */transformed.y=aK>3.5?(act>0.86?0.46:0.8):transformed.y;transformed.x*=act>0.86?0.25+0.5*cl:(aK>3.5?0.45:1.0);transformed.z-=aK>3.5?0.16:0.04;}
+if(aK>1.5&&aK<2.5&&position.y<0.8&&position.z>0.0)transformed.y-=fract(fh*71.0)>0.62?0.16:0.0;/* long hair */
+transformed.xz*=0.84+0.34*fract(fh*29.0);transformed.y*=0.88+0.24*fract(fh*13.0);
+transformed.x+=(fract(fh*7.7)-0.5)*0.12+sin(uCt*(1.1+fh*1.3)+fh*40.0)*0.06*up*(1.0+uCk);transformed.z+=sin(uCt*(0.6+fh)+fh*70.0)*0.05*up;
 transformed.y+=ex*(0.14+abs(sin(uCt*(6.5+fh*3.0)+fh*20.0))*0.16);`);
-  sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.42;')};m.customProgramCacheKey=()=>'fanL2';
+  /* shirts: stripes, a jacket worn open, a number on the chest, a colour block, or plain; the pattern fades out with distance so it never shimmers */
+  sh.fragmentShader='varying vec4 vLp;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+if(vLp.w<1.0){float fd=1.0-smoothstep(0.02,0.07,fwidth(vLp.y)),lm=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));vec3 ink=lm>0.3?diffuseColor.rgb*0.4:mix(diffuseColor.rgb,vec3(0.92),0.8);float w_=vLp.w,p_=w_<0.18?step(0.5,fract(vLp.y*8.5)):w_<0.32?step(abs(vLp.x),0.05):w_<0.46?step(abs(vLp.x),0.075)*step(abs(vLp.y-0.31),0.085):w_<0.56?step(vLp.y,0.24):0.0;diffuseColor.rgb=mix(diffuseColor.rgb,ink,p_*fd);}
+else if(vLp.w<3.1&&vLp.z<-0.085&&vLp.y>0.53){float ex_=abs(abs(vLp.x)-0.05),fd=1.0-smoothstep(0.03,0.07,fwidth(vLp.y)),ey=step(ex_,0.017)*step(abs(vLp.y-0.665),0.024),mo=step(abs(vLp.x),0.042)*step(abs(vLp.y-0.59-vLp.x*vLp.x*9.0),0.0095);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.05,0.03,0.04),max(ey,mo*0.8)*fd);}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.42;')};m.customProgramCacheKey=()=>'fanL3';
   const q=new THREE.Quaternion(),o=new THREE.Vector3(1,1,1),M=new THREE.Matrix4(),c=new THREE.Color(),Y=new THREE.Vector3(0,1,0);
-  for(const L of Q){if(!L.length)continue;const im=new THREE.InstancedMesh(liteGeo(),m,L.length);L.forEach(([v,cl,yw],i)=>{q.setFromAxisAngle(Y,yw);M.compose(v,q,o);im.setMatrixAt(i,M);im.setColorAt(i,c.set(cl))});im.userData.ph=0;im.userData.lite=true;im.computeBoundingSphere();scene.add(im);crowdMeshes.push(im)}}
+  for(const L of Q){if(!L.length)continue;const im=new THREE.InstancedMesh(liteGeo(),m,L.length);L.forEach(([v,cl,yw],i)=>{q.setFromAxisAngle(Y,yw);M.compose(v,q,o);im.setMatrixAt(i,M);im.setColorAt(i,shirtC(c.set(cl)))});im.userData.ph=0;im.userData.lite=true;im.computeBoundingSphere();scene.add(im);crowdMeshes.push(im)}}
 // what fans wave: one draw each for the whole stadium, hardly any triangles
 /* towels come out when it gets loud and spin over their heads; folded away to nothing when it's quiet */
 function crowdInst(geo,mat,L,scl){if(!L.length)return null;const im=new THREE.InstancedMesh(geo,mat,L.length),q=new THREE.Quaternion(),M=new THREE.Matrix4(),Y=new THREE.Vector3(0,1,0),o=new THREE.Vector3(1,1,1);
@@ -2408,7 +2431,7 @@ transformed.y+=abs(sin(uCt*(6.5+fh*3.0)+fh*20.0))*0.17*uCk*step(0.25,fh);}
   sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.3;')};m.customProgramCacheKey=()=>'fan1';return m}
 function bowlCrowd({bodies,heads,caps,towels,plumes},night){
   const q=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1),mm=new THREE.Matrix4(),cc=new THREE.Color(),E=new THREE.Euler();
-  const inst=(geo,mat,list,f)=>{if(!list.length)return null;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((it,i)=>{const[v,c]=it;q.setFromEuler(E.set(0,f?f(it):0,0));mm.compose(v,q,one);im.setMatrixAt(i,mm);im.setColorAt(i,cc.set(c))});scene.add(im);return im};
+  const inst=(geo,mat,list,f)=>{if(!list.length)return null;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((it,i)=>{const[v,c]=it;q.setFromEuler(E.set(0,f?f(it):0,0));mm.compose(v,q,one);im.setMatrixAt(i,mm);im.setColorAt(i,geo===CROWD.down||geo===CROWD.up?shirtC(cc.set(c)):cc.set(c))});scene.add(im);return im};
   for(let ph=0;ph<2;ph++){
     const dn=inst(CROWD.down,fanMat(),bodies[ph],it=>it[2]),upm=inst(CROWD.up,fanMat(),bodies[ph],it=>it[2]);
     const hd=inst(CROWD.head,fanMat(),heads.filter(h=>h[2]===ph)),cp=inst(CROWD.cap,fanMat(),caps.filter(h=>h[2]===ph),it=>it[3]);
@@ -3169,12 +3192,43 @@ let GRASSB_=null;function grassBlades(){if(GRASSB_)return GRASSB_;const R=512,t=
   for(let i=0;i<900;i++){const X=rnd()*R,Y=rnd()*R,h=16+rnd()*30,b=(rnd()-0.5)*22,k=i/900,v=k<0.45?58+rnd()*40:k<0.85?118+rnd()*46:182+rnd()*50;x.strokeStyle=`rgb(${v|0},${v|0},${v|0})`;x.lineWidth=2.6+rnd()*2.6;
     for(const ox of[-R,0,R])for(const oy of[-R,0,R]){if(X+ox<-50||X+ox>R+50||Y+oy<-60||Y+oy>R+60)continue;x.beginPath();x.moveTo(X+ox,Y+oy);x.quadraticCurveTo(X+ox+b*0.2,Y+oy-h*0.6,X+ox+b,Y+oy-h);x.stroke()}}});
   t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return GRASSB_=t}
-function grassDetail(m,amt=1,tex=GRASSD){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.grD={value:tex};if(tex===GRASSD)sh.uniforms.grB={value:grassBlades()};
+/* light on the grass: warm and cool drifting across it by day, bright overlapping pools under the floodlights that fall away toward the stands at night */
+const GLIT=`uniform float uFl;vec3 gLit(vec2 p,float f){if(f<0.01){float w=0.5+0.5*sin(p.x*0.045+p.y*0.021+1.3);return mix(vec3(0.95,0.99,1.05),vec3(1.09,1.04,0.9),w);}
+float q=smoothstep(54.0,6.0,length(p*vec2(1.25,0.62)))*0.42+0.09*cos(p.x*0.19)*cos(p.y*0.15);return mix(vec3(1.0),vec3(0.68,0.72,0.86)+q*vec3(0.98,0.86,0.76),f);}`;
+/* wear: the grass gets trampled where people run, cut and go down, and turns to dirt over a game. One small picture of the field, looked up by the field and by the tufts */
+const WEARS={tex:null,a:null,W:128,H:288,t:0,ch:false,on:false},WRU={value:null},TFT={m:null,u:null};
+function wearReset(){const W=WEARS;if(!W.a){W.a=new Uint8Array(W.W*W.H);W.tex=new THREE.DataTexture(W.a,W.W,W.H,THREE.RedFormat);W.tex.unpackAlignment=1;W.tex.minFilter=W.tex.magFilter=THREE.LinearFilter;WRU.value=W.tex}
+  W.a.fill(0);W.on=!INDOORV(S.venue)&&['pro','college','hs','backyard'].includes(S.venue)&&S.prec!=='snow'&&!WOPT.arena&&!WOPT.plaza&&!WOPT.locker;
+  if(W.on){const k=S.venue==='backyard'?70:S.venue==='hs'?52:26;for(let i=0;i<46;i++){const x=(rnd()+rnd()-1)*9,z=(rnd()+rnd()-1)*34;wearAt(x,z,0.8+rnd()*1.5,k*(0.4+rnd()*0.8),true)}}W.tex.needsUpdate=true}
+function wearAt(x,z,r,v,raw){const W=WEARS;if(!W.on)return;const f=!raw&&ENV&&Math.abs(ENV.rotation.y)>1?-1:1,sx=W.W/(2*HW*YD),sz=W.H/(120*YD),cx=(x*f+HW*YD)*sx-0.5,cy=(60*YD-z*f)*sz-0.5,R_=Math.max(0.75,r*sx);
+  for(let j=Math.max(0,Math.ceil(cy-R_));j<=Math.min(W.H-1,cy+R_);j++)for(let i=Math.max(0,Math.ceil(cx-R_));i<=Math.min(W.W-1,cx+R_);i++){const d=Math.hypot(i-cx,j-cy)/R_;if(d<1){const n=j*W.W+i;W.a[n]=Math.min(235,W.a[n]+v*(1-d*d))}}W.ch=true}
+function wearTick(dt){const W=WEARS;if(!W.on||!worldBuilt)return;if((W.t-=dt)>0)return;W.t=0.12;const L=NET.client&&NM.list?NM.list:ALL;
+  for(const p of L){if(!p||!p.mesh||!p.mesh.visible)continue;if(p.down>0||p.cDown){if(!p.wrM){p.wrM=true;wearAt(p.x,p.z,0.85,60)}continue}p.wrM=false;const v=Math.hypot(p.vx||0,p.vz||0);if(v>2.5&&rnd()<0.5)wearAt(p.x,p.z,0.42,3+v*0.45)}
+  if(W.ch&&(W.n=(W.n|0)+1)%4===0){W.ch=false;W.tex.needsUpdate=true}}
+function wearMat(m){const prev=m.onBeforeCompile,wet=S.prec==='rain';m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.uWr=WRU;sh.fragmentShader='uniform sampler2D uWr;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{float w=texture2D(uWr,vMapUv).r;if(w>0.012){vec2 q=vMapUv*vec2(${(2*HW*YD).toFixed(2)},${(120*YD).toFixed(2)});float g=texture2D(grB,q*1.1).r,g2=texture2D(grD,q*0.55).r;
+diffuseColor.rgb*=1.0-0.2*smoothstep(0.0,0.3,w);float d_=smoothstep(0.2,0.46,w*1.5+(g-0.5)*0.5+(g2-0.78)*0.9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${wet?'0.13,0.08,0.045':'0.235,0.165,0.09'})*(0.62+0.75*g)*gLit(vGW,uFl),d_*0.86);}}`)};
+  const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|wr1'+wet;return m}
+/* real tufts of grass round your feet: one draw that travels with you. Each tuft keeps its own place on the field and shrinks to nothing five metres out, takes the
+   colour painted under it (so the lines stay white) and is gone where the grass is worn away */
+function tuftBuild(hs){wearReset();TFT.m=null;const fm=FIELDM;if(!fm||S.prec==='snow'||S.gfx==='perf'||!['pro','college','hs','backyard','dome'].includes(S.venue)||WOPT.arena||WOPT.plaza||WOPT.locker)return;
+  const N=QUEST?2300:5200,Rr=QUEST?3.8:6,g=new THREE.InstancedBufferGeometry(),P_=[],Nn=[];for(const[a,l,h]of[[0.3,0.35,1],[1.6,-0.3,0.72],[2.9,0.5,0.85],[4.5,0.2,0.95]]){const c=Math.cos(a),s_=Math.sin(a),w=0.0125,ox=c*0.02,oz=s_*0.02;P_.push(ox-s_*w,0,oz+c*w,ox+s_*w,0,oz-c*w,ox+c*l*0.05,0.068*h,oz+s_*l*0.05);for(let i=0;i<3;i++)Nn.push(0,1,0)}
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));const A=new Float32Array(N*4);for(let i=0;i<N;i++){A[i*4]=(rnd()*2-1)*Rr;A[i*4+1]=(rnd()*2-1)*Rr;A[i*4+2]=rnd()*6.283;A[i*4+3]=0.62+rnd()*0.62}g.setAttribute('aO',new THREE.InstancedBufferAttribute(A,4));g.instanceCount=N;
+  const u=TFT.u={uC:{value:new THREE.Vector2()},uFp:{value:1},uT:CRWU.t,uM:{value:fm.material.map},uWr:WRU,uFl:LITU.fl},m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.vertexShader='attribute vec4 aO;uniform vec2 uC;uniform float uFp,uT;uniform sampler2D uM,uWr;varying vec3 vGc;varying vec2 vGp;\n'+sh.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;{const float R=${Rr.toFixed(1)};
+vec2 wp=mod(aO.xy-uC+R,2.0*R)-R+uC,fu=vec2(0.5+wp.x*uFp/${(2*HW*YD).toFixed(3)},0.5-wp.y*uFp/${(120*YD).toFixed(3)});float ds=length(wp-uC),in_=step(0.004,fu.x)*step(fu.x,0.996)*step(${((FS.y0+10)/120+0.002).toFixed(4)},fu.y)*step(fu.y,0.998),ln=abs(mod(wp.y+2.286,4.572)-2.286),k=aO.w*in_*step(0.1,ln)*(1.0-smoothstep(R*0.45,R,ds))*(1.0-smoothstep(0.16,0.45,texture2D(uWr,fu).r));
+float c=cos(aO.z),s=sin(aO.z);transformed=vec3(c*position.x-s*position.z,position.y,s*position.x+c*position.z)*k;transformed.x+=sin(uT*1.7+wp.x*0.9+wp.y*0.6)*position.y*0.16*k;transformed.xz+=wp;transformed.y+=0.002;
+vGc=texture2D(uM,fu).rgb*(0.82+0.55*position.y/0.068)*(0.88+0.26*fract(aO.z*7.3));vGp=wp;}`);
+    sh.fragmentShader='varying vec3 vGc;varying vec2 vGp;'+GLIT+'\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vGc*gLit(vGp,uFl);').replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};m.customProgramCacheKey=()=>'tuft1'+S.venue+QUEST;
+  const t=new THREE.Mesh(g,m);t.frustumCulled=false;t.receiveShadow=true;t.userData.noSnow=true;scene.add(t);TFT.m=t}
+function tuftTick(dt){try{wearTick(dt)}catch(e){}const t=TFT.m;if(!t)return;t.visible=!S.perfMode&&PERF.lvl<2&&t.parent===scene/* the first thing to go when a headset struggles */;if(!t.visible)return;const h=headPos();TFT.u.uC.value.set(h.x,h.z);TFT.u.uFp.value=ENV&&Math.abs(ENV.rotation.y)>1?-1:1}
+let FIELDM=null;
+function grassDetail(m,amt=1,tex=GRASSD){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{prev&&prev.call(m,sh,r);sh.uniforms.grD={value:tex};sh.uniforms.uFl=LITU.fl;if(tex===GRASSD)sh.uniforms.grB={value:grassBlades()};
   sh.vertexShader='varying vec2 vGW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGW=(modelMatrix*vec4(transformed,1.0)).xz;');
-  sh.fragmentShader='varying vec2 vGW;uniform sampler2D grD;\n'+(tex===GRASSD?'uniform sampler2D grB;\n':'')+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  sh.fragmentShader='varying vec2 vGW;uniform sampler2D grD;'+GLIT+'\n'+(tex===GRASSD?'uniform sampler2D grB;\n':'')+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {float lf=0.5+0.5*sin(vGW.x*0.07+sin(vGW.y*0.05)*1.9)*cos(vGW.y*0.043+0.8);
- diffuseColor.rgb*=mix(vec3(1.0),texture2D(grD,vGW*0.23).rgb*1.27,${(0.75*amt).toFixed(2)})*(0.95+0.1*lf);${tex===GRASSD?'float nr=smoothstep(8.0,1.5,length(vViewPosition));if(nr>0.0)diffuseColor.rgb*=1.0+(texture2D(grB,vGW*1.5).r-0.5)*0.95*nr;':''}}`)};
-  const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|grassD2'+amt+(tex===GRASSD?'':'s');return m}
+ diffuseColor.rgb*=mix(vec3(1.0),texture2D(grD,vGW*0.23).rgb*1.27,${(0.75*amt).toFixed(2)})*(0.95+0.1*lf);${tex===GRASSD?'float nr=smoothstep(8.0,1.5,length(vViewPosition));if(nr>0.0)diffuseColor.rgb*=1.0+(texture2D(grB,vGW*1.5).r-0.5)*0.95*nr;':''}diffuseColor.rgb*=gLit(vGW,uFl);}`)};
+  const ck=m.customProgramCacheKey?.bind(m);m.customProgramCacheKey=()=>(ck?ck():'')+'|grassD3'+amt+(tex===GRASSD?'':'s');return m}
 // sand detail: wind ripples (soft light crests, darker troughs), scattered grains and a few shell bits, tiling in world space
 let SANDD=null;function sandTex(){if(SANDD)return SANDD;const R=QUEST?256:512;SANDD=canvasTex(R,R,(x)=>{x.fillStyle='rgb(205,205,205)';x.fillRect(0,0,R,R);const k=R/512;
   for(let y=0;y<R;y+=7*k){x.beginPath();for(let xx=0;xx<=R;xx+=8*k){const yy=y+Math.sin(xx/R*Math.PI*4+y*0.05)*3*k+Math.sin(xx/R*Math.PI*10)*1.2*k;xx?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.lineWidth=2.2*k;x.strokeStyle='rgba(255,255,250,.55)';x.stroke();x.translate(0,2.4*k);x.lineWidth=1.6*k;x.strokeStyle='rgba(120,110,95,.35)';x.stroke();x.translate(0,-2.4*k)}
@@ -3722,7 +3776,7 @@ function buildWorld(opt={}){WOPT=opt;snowDone=false;GD.on=false;GD.g=GD.room=nul
   if(!['roof','beach','cage'].includes(v)){const gr=new THREE.Mesh(patchyPlane(800,800,QUEST?48:120),grassMat(hs?'#e2f2c8':snow?'#f1f4f6':wet?'#a9c29f':'#c4dcae',400,true));gr.position.y=-0.03;gr.receiveShadow=true;scene.add(gr)}if(!hs)add7v7Cones();
   const ft=fieldTexture(hs);ft.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const fg_=new THREE.PlaneGeometry(2*HW*YD,(110-FS.y0)*YD);{const u=fg_.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)>0.5?1:(FS.y0+10)/120)}fg_.translate(0,((FS.y0+10)/2)*YD,0);
-  const fm=new THREE.Mesh(fg_,S.venue==='beach'&&!hs?grassDetail(new THREE.MeshLambertMaterial({map:ft}),0.9,sandTex()):(m_=>wet?puddles(m_):m_)(grassDetail(wet?new THREE.MeshStandardMaterial({map:ft,roughness:0.55,envMapIntensity:2.2}):new THREE.MeshLambertMaterial({map:ft}),1)));fm.rotation.x=-Math.PI/2;fm.receiveShadow=true;fm.userData.noSnow=true;scene.add(fm);scene.add(fieldLines(hs));snowTrailsBuild(hs);
+  const fm=new THREE.Mesh(fg_,S.venue==='beach'&&!hs?grassDetail(new THREE.MeshLambertMaterial({map:ft}),0.9,sandTex()):(m_=>wet?puddles(m_):m_)(grassDetail(wet?new THREE.MeshStandardMaterial({map:ft,roughness:0.55,envMapIntensity:2.2}):new THREE.MeshLambertMaterial({map:ft}),1)));if(S.venue!=='beach'&&S.prec!=='snow'){wearReset();if(WEARS.on)wearMat(fm.material)}FIELDM=S.venue==='beach'?null:fm;fm.rotation.x=-Math.PI/2;fm.receiveShadow=true;fm.userData.noSnow=true;scene.add(fm);scene.add(fieldLines(hs));snowTrailsBuild(hs);
   if(FS.y0<=-10)goalpost(-10);if(v!=='backyard')goalpost(110);if(!['backyard','beach','cage','roof'].includes(v))try{fieldEdgeAO()}catch(e){}
   pylonsBuild();try{jcCartsBuild()}catch(e){console.warn('carts',e)}
   const preStad=new Set(scene.children);const dens=S.gfx==='perf'?(QUEST?0.045:0.18):S.gfx==='high'?(QUEST?0.2:0.75):QUEST?0.09:(xrOn||MOBILE)?0.3:0.75;
@@ -3804,6 +3858,7 @@ function worldTail(hs,wet,snow){
   ENV=null;
   if(!hs){ENV=new THREE.Group();const keep=new Set([rig,sky,ballMesh,panel,losLine,fdLine,rain,sun,sun.target,...icons]);if(chainCrew)keep.add(chainCrew.g);if(skycam){keep.add(skycam.cam);keep.add(skycam.lines)}
     for(const o of[...scene.children])if(o&&!keep.has(o)&&!o.isLight)ENV.add(o);scene.add(ENV)}
+  try{litSet();tuftBuild(hs)}catch(e){console.warn('tufts',e)}
   ballMesh.visible=true;scene.add(ballMesh);buildBallFx();scene.add(PFX.pts);scene.add(VM.mesh,VM.dot);for(const s of icons)scene.add(s);scene.add(panel,vtip,VTG,VHUD.g);
   worldBuilt=true;
 }
@@ -9583,18 +9638,20 @@ function netEngSync(){for(const p of[...O,...D]){if(!p||!p.net)continue;let k=1;
     if(G.state==='live'&&e){if(e.d===p){let r=0.5;try{r=shedPow(p)/(blkPow(e.b)*(e.n>1?1.6:1))}catch(er){}k=clamp(0.45+r*0.25,0.45,0.8)*(qbHasBall()&&!G.qbRun&&!G.runPlay&&netHd(p.net)?0.55:1)}else k=0.7}
     const q=Math.round(k*20)/20;if(p.engS!==q){p.engS=q;mpSend({t:'eng',to:p.net,k:q})}}}
 function pfModel(pf,home){return makeModel(pfLook(pf,home))}
+/* gear in 'team colour' takes the colour of the team he plays for. It used to take the home team's, so a man on Blue wore Red's */
+function inTeamCol(c,fn){const c0=S.homeColor;S.homeColor=c||c0;try{return fn()}finally{S.homeColor=c0}}
 function pfLook(pf,home){const K=teamKit(home!==false&&home!=='#2f6fd6'&&home!==NMTC.blue),tm=K.jersey===('#f4f4f4')?K.trim:K.jersey;const b={name:pf.n,num:pf.num??12,hand:'right',look:Object.assign({},PROF.look||{},pf.look&&typeof pf.look==='object'?pf.look:{}),equip:pf.equip||{},player:pf.player||{pos:'WR',arch:'',body:'bal',xp:0}};
   {const pp=b.player=Object.assign({},b.player);if(!POSDEF[pp.pos])pp.pos='WR';if(!POSDEF[pp.pos].arch[pp.arch])pp.arch=Object.keys(POSDEF[pp.pos].arch)[0];if(!BODY[pp.body])pp.body='bal'}
-  const keep=bSnap();let o;try{bLoad(b);o=applyProf({jersey:tm,trim:'#ffffff',helm:tm,pants:'#25282e',pstripe:tm,legging:'#1b1c20',cleat:'#f4f4f4',sole:tm,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num:b.num,name:''},true)}finally{bLoad(keep)}
+  const keep=bSnap();let o;try{bLoad(b);o=inTeamCol(tm,()=>applyProf({jersey:tm,trim:'#ffffff',helm:tm,pants:'#25282e',pstripe:tm,legging:'#1b1c20',cleat:'#f4f4f4',sole:tm,glove:'#f0f0f0',sleeveTrim:'#111111',bulk:[1,1,1],num:b.num,name:''},true))}finally{bLoad(keep)}
   try{o.bulk=myBulk(b.player.pos)}catch(e){}Object.assign(o,K);o.num=b.num;return o}
 /* the room maker's own two players have no body on his own headset, so what everyone else should see is worked out here */
 function netHostLook(home){const pf=gmPf(mpMe());if(!pf)return null;const o=pfLook(pf,home);try{return streetOn()?street(o):o}catch(e){return o}}
 function netSwapMesh(holder,m){const old=holder.mesh;if(old){m.position.copy(old.position);m.rotation.copy(old.rotation);m.visible=old.visible;m.userData.face=old.userData?.face??0;scene.remove(old);if(old!==m)gpuDrop(old)}if(m.userData.blob)m.userData.blob.visible=true;holder.mesh=m;scene.add(m)}
 const NMTC={red:'#d0312d',blue:'#2f6fd6'};
 /* the team's uniform: Red wears the home kit of its team, Blue wears the white away kit of its team, exactly like the CPU players */
-function teamKit(home){const hc=S.homeColor||'#d0312d',ac=AWAY.color||'#2f6fd6',hn=String(S.home||'Red'),an=String(AWAY.name||'Blue');
-  return home?{tname:hn,jersey:hc,trim:'#ffffff',outline:'#0b0b0b',helm:hc,stripe:'#ffffff',letter:hn[0].toUpperCase(),pants:'#ebe6d8',sock:hc,sleeve:hc,pstripe:hc,sstripe:'#ffffff'}
-    :{tname:an,jersey:'#f4f4f4',trim:ac,outline:'#1a1a1a',helm:ac,stripe:'#f4f4f4',letter:an[0].toUpperCase(),pants:'#d3d3d3',sock:ac,sleeve:'#f4f4f4',pstripe:ac,sstripe:'#151515'}}
+function teamKit(home){const hc=S.homeColor||'#d0312d',ac=AWAY.color||'#2f6fd6',hn=String(S.home||'Red'),an=String(AWAY.name||'Blue'),fl=FLG.on,wet=c=>S.prec==='rain'?new THREE.Color(c).lerp(new THREE.Color('#6e5c3c'),0.22).getStyle():c;/* the same trousers, stripe and face mask as his teammates (kit11 in the team builder) */
+  return home?{tname:hn,jersey:hc,trim:'#ffffff',outline:'#0b0b0b',helm:hc,stripe:'#ffffff',letter:hn[0].toUpperCase(),pants:fl?'#25282e':wet('#f1f2f4'),sock:hc,sleeve:hc,pstripe:hc,sstripe:'#ffffff',sleeveTrim:'#ffffff',maskC:'#eceef1'}
+    :{tname:an,jersey:'#f4f4f4',trim:ac,outline:'#1a1a1a',helm:ac,stripe:'#f4f4f4',letter:an[0].toUpperCase(),pants:fl?'#f2f2f2':wet(ac),sock:ac,sleeve:'#f4f4f4',pstripe:fl?ac:'#f4f4f4',sstripe:'#151515',sleeveTrim:ac,maskC:'#15161a'}}
 const mTeam=t=>t==='blue'?{n:String(AWAY.name||'Blue'),c:AWAY.color||'#2f6fd6'}:{n:String(S.home||'Red'),c:S.homeColor||'#d0312d'};
 /* room maker: dress each real player's spots in their own MyPlayer, then send every headset the exact build of every player on the field */
 function netDressHost(only){for(const p of[...TEAMS.HO,...TEAMS.HD,...TEAMS.AO,...TEAMS.AD]){if(!p.net||(only&&p.net!==only))continue;const pf=gmPf(p.net);if(!pf)continue;
@@ -9602,7 +9659,7 @@ function netDressHost(only){for(const p of[...TEAMS.HO,...TEAMS.HD,...TEAMS.AO,.
 function netLookSend(to,idx){const L=netList(),out=[];L.forEach((p,i)=>{if(idx&&!idx.includes(i))return;const o=(p===ME||p.isUser?netHostLook(TEAMS.HO.includes(p)||TEAMS.HD.includes(p)):null)||p.mesh?.userData?.mk;if(!o)return;try{out.push([i,JSON.parse(JSON.stringify(o))])}catch(e){}});
   for(let k=0;k<out.length;k+=8){const part=out.slice(k,k+8);to?mpSend({t:'look',to,L:part}):mpSend({t:'look',L:part})}}
 /* a real quarterback wears his own MyPlayer too (and the CPU quarterback comes back when he's done) */
-function netQbLook(){const slot=G.poss==='home'?'qbH':'qbA',who=QB.net||(G.poss==='home'&&!QB.ai?mpMe():0),k=slot+'|'+who;if(NM.qbK===k)return;NM.qbK=k;NM.qbO=NM.qbO||{};if(!NM.qbO[slot])NM.qbO[slot]=TEAMS[slot];
+function netQbLook(){const slot=G.poss==='home'?'qbH':'qbA',who=QB.net||(G.poss==='home'&&!QB.ai?mpMe():0),k=slot+'|'+who;if(NM.qbK===k)return;if(who&&!gmPf(who))return;/* his look hasn't arrived yet: ask again, he used to keep the computer quarterback's body for the whole match */NM.qbK=k;NM.qbO=NM.qbO||{};if(!NM.qbO[slot])NM.qbO[slot]=TEAMS[slot];
   let m=NM.qbO[slot];if(who){const pf=gmPf(who);if(pf)try{m=pfModel(pf,G.poss==='home')}catch(e){}}
   if(TEAMS[slot]===m)return;const h={mesh:TEAMS[slot]};netSwapMesh(h,m);TEAMS[slot]=m;if(QB.mesh&&QB.mesh!==m&&(QB.mesh===h.mesh||!QB.mesh.parent))QB.mesh=m;
   const L=netList(),i=L.findIndex(q=>q.mesh===m);if(i>=0)netLookSend(0,[i])}
@@ -9911,7 +9968,7 @@ function netClientAmb(dt){const g=NM.last&&NM.last.g,live=!!(g&&g[8]),pres=!!(g&
       p.stepD=(p.stepD||0)+sp*dt;const sd=0.75+sp*0.09;if(p.stepD>sd){p.stepD=0;if(AC&&dd<12)stepSnd(p,sp);if(sp>5.6)PFX.step(p,sp)}}}
   if(flashT>0){flashT-=dt;if(flashT<=0){$('mT').textContent='';$('mS').textContent=''}}
   boardT-=dt;if(boardT<=0){drawBoard();boardT=BRD.fx?(QUEST?0.18:0.07):0.25}}
-function netTeamKit(team){if(!VRB.o)return;VRB.o=Object.assign({},VRB.o,teamKit(team!=='blue'));VRB.dirty=true}
+function netTeamKit(team){if(!VRB.o)return;const o=Object.assign({},VRB.o);try{inTeamCol(team==='blue'?AWAY.color:S.homeColor,()=>applyProf(o,true))}catch(e){}VRB.o=Object.assign(o,teamKit(team!=='blue'));VRB.dirty=true}
 function netTeamOf(nr){return nr===mpMe()?(MATCH.teams[nr]||'red'):(NM.asg?.[nr]?.team||MATCH.teams[nr]||'red')}
 function netChangePlay(dir){if(G.state!=='presnap')return;let n=0;do{G.pi=(G.pi+dir+PLAYS.length)%PLAYS.length}while(!playOK(PLAYS[G.pi])&&n++<PLAYS.length);
   hotClear(true);G.sO=spotO();G.sD=spotD(G.look);try{setIcons();updateHud()}catch(e){}if(skillOn()&&USR&&G.poss==='home'){const us=G.sO[USR.role];if(us){placeQB(us.x,us.z);userRoute()}}
