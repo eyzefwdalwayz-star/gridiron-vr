@@ -3123,12 +3123,14 @@ function feelCarryHand(){const now=performance.now(),fresh=now-FCH.t>400||!FCH.s
   return s}
 /* with a menu open the game stands still, but your hands don't: a ball you're holding stays in your hand */
 function feelPausedBall(){if(ball.state==='carried'&&ball.carrier?.isUser)placeCarried(ball.carrier);else if(ball.state==='held'&&!QB.ai&&!QB.net&&!(NET.match&&NET.client)){ballMesh.position.copy(handPos());ballMesh.quaternion.copy(handQuat())}}
+const _coL=new THREE.Vector3();
 function placeCarried(c){if(c&&c.isUser&&xrOn){const s=feelCarryHand();if(s){feelBallAt(s,_co);s.g.getWorldQuaternion(_cq);if(FCH.k>0){const e=clamp((performance.now()-FCH.t0)/110,0,1);FCH.k=1-e*e*(3-2*e);_co.addScaledVector(FCH.o,FCH.k);if(FCH.k>0)_cq.slerp(FCH.q,FCH.k)}ballMesh.position.copy(_co);ballMesh.quaternion.copy(_cq);ball.x=_co.x;ball.y=_co.y;ball.z=_co.z;return}}
   if(c&&c.isUser&&!xrOn){camera.localToWorld(_co.set(0.16,-0.36,-0.38));ballMesh.position.copy(_co);camera.getWorldQuaternion(_cq);ballMesh.quaternion.copy(_cq);ball.x=_co.x;ball.y=_co.y;ball.z=_co.z;return}
   const u=c&&c.mesh&&c.mesh.userData;
   if(!u||!u.elR){const f=c?.mesh?.userData.face||0;ball.x=c.x+Math.cos(f)*0.22;ball.z=c.z-Math.sin(f)*0.22;ball.y=1.15;ballMesh.position.set(ball.x,ball.y,ball.z);ballMesh.rotation.set(0,f,0);return}
   const k=c.catchT>0?clamp(c.catchT/0.45,0,1):0;// 1 = just caught (in the hands) -> 0 = tucked
   _co.set(lerp(-0.055,-0.01,k),lerp(-0.15,-0.31,k),lerp(-0.065,-0.035,k));u.elR.localToWorld(_co);
+  if(c.oneH&&c.so1===2&&c.catchT>0.14&&u.elL){const w=ease(clamp((c.catchT-0.14)/0.16,0,1));u.elL.localToWorld(_coL.set(0.01,-0.31,-0.035));_co.lerp(_coL,w)}/* snagged in the left hand, then brought across */
   if(c.cbl&&performance.now()-c.cbl.t<140){const e=clamp((performance.now()-c.cbl.t)/140,0,1),e2=e*e*(3-2*e);_co.set(lerp(c.cbl.x,_co.x,e2),lerp(c.cbl.y,_co.y,e2),lerp(c.cbl.z,_co.z,e2))}/* from where it was in the air into his hands, not a jump */
   ballMesh.position.copy(_co);u.elR.getWorldQuaternion(_cq);ballMesh.quaternion.copy(_cq).multiply(_cRot);ball.x=_co.x;ball.y=_co.y;ball.z=_co.z}
 // runs after this frame's animation so the ball is glued to where the arm IS, not where it was a frame ago (8 m/s sprint = 11 cm lag at 72 Hz)
@@ -4600,7 +4602,7 @@ function setupPlay(){
   G.audible=null;callDefense();aiAudible();if(DU.on)duelCall();TNT.pn++;G.sO=spotO();G.sD=spotD(G.look);G.lastPlays.push(G.pi);if(G.lastPlays.length>6)G.lastPlays.shift();
   if(G.audible&&G.poss==='away')0;
   const hur=G.hurry;G.hurry=false;for(const p of ALL){const s=(p.team==='O'?G.sO:G.sD)[p.role];if(!(hur&&p.team==='D'&&!p.isUser)){p.x=s.x;p.z=s.z;p.vx=p.vz=0;looksBreak(p,s)}else{p.vx*=0.3;p.vz*=0.3;const ex=p.x-s.x,ez=p.z-s.z,el=Math.hypot(ex,ez),mx=7*YD;if(el>mx){p.x=s.x+ex/el*mx;p.z=s.z+ez/el*mx}}p.eng=null;p.stun=p.down=p.freeT=p.lostT=p.tkCd=0;p.job='set';p.hist.length=0;
-    p.stam=Math.min(1,p.stam+0.12);p.brkT=0;p.saT=0;p.saBy=null;p.act=null;p.holdK=false;p.kickT=0;p.fallDir=1;p.fallAng=null;p.fallK=1;p.fallT=0;p.help=null;p.five=false;p.ges=null;p.wt=null;p.gu=null;p.big=false;p.celUp=null;p.gesUp=null;p.mob=false;p.wrap=null;p.hug=null;p.saD=null;p.shHo=0;p.swT=0;p.soT=null;p.helpT=0;p.helped=false;p.catchT=0;p.toeT=0;p.celT=0;p.settled=false;p.breakT=null;if(p.mesh){p.mesh.userData.face=p.team==='O'?0:Math.PI;p.mesh.rotation.y=p.mesh.userData.face}}
+    p.stam=Math.min(1,p.stam+0.12);p.brkT=0;p.saT=0;p.jkF=null;p.jkD=null;p.jkE=0;p.rlD=false;p.saBy=null;p.act=null;p.holdK=false;p.kickT=0;p.fallDir=1;p.fallAng=null;p.fallK=1;p.fallT=0;p.help=null;p.five=false;p.ges=null;p.wt=null;p.gu=null;p.big=false;p.celUp=null;p.gesUp=null;p.mob=false;p.wrap=null;p.hug=null;p.saD=null;p.shHo=0;p.swT=0;p.soT=null;p.helpT=0;p.helped=false;p.catchT=0;p.kn=0;p.knA=0;p.dvR=null;p.air=null;p.trk=null;p.airC=0;p.oneH=false;p.pvT=0;p.ldT=0;p.toeT=0;p.celT=0;p.settled=false;p.breakT=null;if(p.mesh){p.mesh.userData.face=p.team==='O'?0:Math.PI;p.mesh.rotation.y=p.mesh.userData.face}}
   juiceFresh(QB);QB.holdK=false;QB.kickT=0;QB.windup=0;QB.throwT=0;QB.readR=null;QB.eyeR=null;QB.setR=null;QB.setY=0;QB.act=null;QB.ges=null;QB.wt=null;QB.gu=null;QB.big=false;QB.fallT=0;QB.fallAng=null;QB.fallK=1;QB.tried=false;QB.helped=false;QB.relPend=null;QB.catchT=0;QB.toeT=0;G.refSig=null;G.repWant=false;G.cel=null;if(G.replay){G.replay=null;$('rep').classList.add('hide')}
   if(G.poss==='away'){QB.x=G.sO.QB.x;QB.z=G.sO.QB.z;QB.vx=QB.vz=0;if(QB.mesh)QB.mesh.userData.face=0;
     G.mlbCov=!NET.match&&rnd()<0.35;defAssign();const a=ME.a;ME.hint=a.type==='man'?`Man coverage on the ${a.tgt.role==='RB'?'running back':a.tgt.role==='TE'?'tight end':a.tgt.role==='C'?'center':'receiver'}`:a.type==='rush'?'BLITZ · get to the quarterback':(a.ly!=null?`Zone · drop to your area about ${a.ly} yards deep`:'Zone · drop to your area and read the QB');
@@ -5790,7 +5792,7 @@ function offAI(p,dt){
   }
 }
 /* go and get it: flat out until he's there, on time or early. He used to ease off over the last three yards as if he was parking, and the ball beat him to the spot */
-function goBall(p,dt){const x=clamp(G.land.x,(-HW+0.7)*YD,(HW-0.7)*YD),z=Math.max(G.land.z,zOf(109.6)),dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),left=Math.max(0.12,(G.landAt??G.t)-G.t-0.08),top=topSpd(p)*1.05,v=d<0.12?0:Math.min(top,Math.max(d/left,d*3.2));accel(p,d>0.01?dx/d*v:0,d>0.01?dz/d*v:0,dt*1.7)}
+function goBall(p,dt){if(p.kn>0){knSlide(p);return}const hi_=p.air==='up'&&AIR.hp,g_=hi_||G.land,x=clamp(g_.x,(-HW+0.7)*YD,(HW-0.7)*YD),z=Math.max(g_.z,zOf(109.6)),dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),left=Math.max(0.12,(hi_?hi_.t-G.now:(G.landAt??G.t)-G.t)-0.08),top=topSpd(p)*1.05,v=d<0.12?0:Math.min(top,p.trk==='ots'&&d>0.6?Math.max(d/left*1.22,4.2):Math.max(d/left,d*3.2));/* running under one from behind he times it, he doesn't sprint there and slam on the brakes */accel(p,d>0.01?dx/d*v:0,d>0.01?dz/d*v:0,dt*1.7)}
 /* a ball knocked in the air or dropped is anybody's: work out where it is coming down now and send the closest man from each side, everyone else keeps clear */
 function rebound(){if(ball.state!=='air')return;ball.tip=true;predictLanding();G.reb=[];
   /* a real player who just had his hands on it gets another go, once his own headset has shown him the ball pop up */for(const p of[...O,...D])if(p.tried&&(p.isUser||p===ME||p.net))p.nRe={t:p.net?performance.now()+120:G.now+0.22,rel:ball.relT};
@@ -5844,6 +5846,7 @@ function runRoute(p,dt){
   const r=p.route;if(!r){steer(p,p.x,p.z,dt);return}
   if(scrDrill(p,dt))return;
   if(anmDrive(p,dt))return;/* in the middle of his break */
+  if(!p.rlD&&G.t<0.7&&!p.isUser&&!p.net&&p.pos!=='RB'&&!r.scr){const m=D.find(d=>!(d.down>0)&&!(d.stun>0)&&d.z<p.z&&Math.abs(d.x-p.x)<1.3&&p.z-d.z<3.4);if(m&&G.t>0.12){p.rlD=true;const w0=r.pts[p.wi],sg=Math.sign((w0?w0.x-p.x:0)*0.6+(p.x-m.x))||1;if(rnd()<0.6){const J=anmMove(p,'rel',sg,0,0,-1);J.own=1;J.def=m;return}}}/* a man in his face: he works him with his feet first */
   let w=r.pts[p.wi],brk=1;
   // reached the cut, or ran just past it at speed: make the cut now instead of circling back round to touch the exact spot
   if(w){const d=dist(p,w),nx=r.pts[p.wi+1],s0=Math.hypot(p.vx,p.vz)||1;
@@ -5888,14 +5891,18 @@ function saTick(p,dt){if(!(p.saT>0))return;p.saT-=dt;const d=p.saD;if(!d||d.down
   if(!p.saH&&t>=0.16){p.saH=true;if(l>1.5){p.saT=0.14;return}if(real){d.tkCd=Math.max(d.tkCd||0,0.4);return}d.stun=Math.max(d.stun||0,0.62);hitImp(d,dx,dz,0.6);padSnd({x:d.x,y:1.2,z:d.z},0.6)}
   if(real)return;/* a real person is never moved by it */
   const hold=t<0.46,f=hold?1:0.55,out=hold?clamp((0.82-l)*8,-3.5,1.8):1.4;d.vx=p.vx*f+dx/l*out;d.vz=p.vz*f+dz/l*out}/* kept at arm's length for a few steps, then pushed off and left behind */
+/* the defender bites as the runner plants, not before */
+function jukeBite(p,dt){const d=p.jkF;if(!d)return;p.jkW-=dt;if(p.jkW>0)return;p.jkF=null;const J=p.an;if(!J||!J.on||p.down>0||d.down>0||d.eng||d.isUser||d.net||dist(p,d)>3.2)return;d.stun=Math.max(d.stun||0,0.5);d.tkCd=Math.max(d.tkCd||0,0.5);anmFool(d,J.X,J.Z)}
 function carrierMoves(p){if((p.mvCd||0)>G.now||p.isUser||p.net)return;const D=p.team==='D'?O:menusD();/* on a return the men to beat are the ones on offense */const fz=p.vz,fx=p.vx,fs=Math.hypot(fx,fz);if(fs<2.5)return;
-  for(const d of D){if(d.down>0||d.stun>0||d.eng)continue;const rx=d.x-p.x,rz=d.z-p.z,dd=Math.hypot(rx,rz);if(dd>1.8||dd<0.4)continue;
+  for(const d of D){if(d.down>0||d.stun>0||d.eng)continue;const rx=d.x-p.x,rz=d.z-p.z,dd=Math.hypot(rx,rz);if(dd>2.9||dd<0.4)continue;
     const cs=(rx*fx+rz*fz)/(dd*fs),el=p.elus??0.35;
-    if(cs>0.6&&dd<1.6){if(rnd()<clamp(0.15+el*0.6,0.1,0.55)){const side=(rx*fz-rz*fx)>0?1:-1;p.jk=anmJuke(p,d,side,cs,dd);p.mvT=G.now+0.5;
-        if(rnd()<clamp(0.3+(el-(d.tak??0.6)*0.5),0.15,0.6)){d.stun=0.45;d.tkCd=0.5;anmFool(d,p.jk.X,p.jk.Z)}PFX.turf(p.x,p.z,8,1.1)}p.mvCd=G.now+1.6;return}
+    if(cs>0.6&&(dd<1.6||cs>0.75&&fs>3.5)){const far=dd>=1.6;if(far&&p.jkD===d)continue;p.jkD=far?d:null;const go=rnd()<(far?clamp(0.1+el*0.45,0.08,0.4):clamp(0.15+el*0.6,0.1,0.55));if(!go&&far)continue;/* one look at each man from out there, then another up close */
+      if(go){const side=(rx*fz-rz*fx)>0?1:-1;p.jk=anmJuke(p,d,side,cs,dd);const T_=p.jk.D.T;p.mvT=G.now+Math.max(0.5,T_*0.8);p.jkN=G.now<(p.jkE||0)?(p.jkN||0)+1:1;p.jkE=G.now+T_+1.1;
+        if(rnd()<clamp(0.3+(el-(d.tak??0.6)*0.5),0.15,0.6)){p.jkF=d;p.jkW=far?T_*0.42:0}PFX.turf(p.x,p.z,8,1.1);p.mvCd=G.now+(p.jkN<3&&rnd()<0.3+el*0.5?T_+0.12:Math.max(1.6,T_+0.8));return}/* the shifty ones string two or three together */
+      p.mvCd=G.now+1.6;return}
     if(!FLG.on&&cs>-0.1&&cs<0.75&&dd<1.35&&(rz*fx-rx*fz)/(dd*fs)<-0.35/* only with his free arm, so only at a man on that side */&&rnd()<clamp(0.25+(p.str??0.5)*0.6,0.25,0.75)){p.saT=SAT;p.saD=d;p.saH=false;d.saBy=p;p.mvT=G.now+0.55;d.tkCd=Math.max(d.tkCd||0,0.75);p.mvCd=G.now+1.5;return}}}
 function carrierRun(p,dt){
-  saTick(p,dt);if(anmDrive(p,dt))return;/* mid-juke: he goes where his feet push him */
+  saTick(p,dt);jukeBite(p,dt);if(p.kn>0){knSlide(p);return}if(anmDrive(p,dt))return;/* mid-juke: he goes where his feet push him */
   carrierMoves(p);
   let dx=0,dz=-1;
   if(yOf(p.z)>=G.los-0.5||p.gapX==null){/* past the line: pick the best of seven lanes, and stick with it unless another is clearly better */
@@ -5919,6 +5926,7 @@ function defAI(d,dt){if(d.ghost){netGhost(d);return}if(d.net&&NM.in[d.net]){netD
   if(G.qbRun&&qbHasBall()&&G.state==='live'){pursue(d,QB,dt);return}
   if(pitChase(d,dt)||rebGo(d,dt))return;if(ball.state==='loose'&&dist(d,ball)<16){steer(d,ball.x+ball.vx*0.3,ball.z+ball.vz*0.3,dt);return}
   const c=carrier();
+  if(d.kn>0){knSlide(d);return}if(ball.state==='air'&&d.air==='up'&&AIR.hp&&!ball.tip){const h=AIR.hp,x=h.x+(d.x-h.x)*0.12,z=h.z+(d.z-h.z)*0.12,l=Math.hypot(x-d.x,z-d.z),v=l<0.1?0:Math.min(topSpd(d),Math.max(l/Math.max(0.12,h.t-G.now-0.08),l*3));accel(d,l>0.01?(x-d.x)/l*v:0,l>0.01?(z-d.z)/l*v:0,dt*1.3);return}
   if(ball.state==='air'&&d.breakT!=null&&G.t>=d.breakT){const tg_=G.target,qx=QB.x,qz=QB.z;let lx=G.land.x+(d.x-G.land.x)*0.1,lz=G.land.z;
     if(tg_&&dist(d,QB)<dist(tg_,QB)){const ux=qx-G.land.x,uz=qz-G.land.z,ul=Math.hypot(ux,uz)||1;lx=G.land.x+ux/ul*0.7;lz=G.land.z+uz/ul*0.7}/* in front of him: jump the route */
     else{const left=Math.max(0,G.landT-(G.t-(G.throwInfo?.t??G.t))),reach=dist(d,G.land)/Math.max(5,topSpd(d));if(reach>left+0.4){lx=G.land.x+(d.x-G.land.x)*0.25;lz=G.land.z-Math.min(6,(reach-left)*3)}}/* too far to play the ball: take the angle to where he'll be after the catch */
@@ -6120,10 +6128,11 @@ function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbH
   if(!G.pat)(G.poss==='home'?G.st:G.ost).att++;throwSnd(QB.ai?{x:fromX,y:fromY,z:fromZ}:null,Math.hypot(vx,vy,vz),ball.q);
   if(!QB.ai)tip(`${type} · ${Math.round(sp*2.237)} mph${ball.q>0.86?' · tight spiral':ball.q<0.6?' · wobbly':''}`);
 }
+const AIR={P:[],n:0,hp:null,id:0};/* where the ball is going to be: a point every 1/30 s down to the turf; hp: the last spot it can be reached with a jump */
 function predictLanding(){
-  let x=ball.x,y=ball.y,z=ball.z,vx=ball.vx,vy=ball.vy,vz=ball.vz,t=0;const h=1/60,wq=1+(1-(ball.q??0.9))*1.2;// same drag as the real flight, so receivers go where a wobbly ball comes down
-  while(t<7){const s=Math.hypot(vx,vy,vz),k=0.004*s*wq;vx-=vx*k*h;vy-=(9.81+vy*k)*h;vz-=vz*k*h;x+=vx*h;y+=vy*h;z+=vz*h;t+=h;if(vy<0&&y<1.25)break}
-  G.land={x,z};G.landT=t;G.landAt=G.t+t;
+  let L=null,n=0,hp=null;AIR.n=0;let x=ball.x,y=ball.y,z=ball.z,vx=ball.vx,vy=ball.vy,vz=ball.vz,t=0;const h=1/60,wq=1+(1-(ball.q??0.9))*1.2;// same drag as the real flight, so receivers go where a wobbly ball comes down
+  while(t<7){const s=Math.hypot(vx,vy,vz),k=0.004*s*wq;vx-=vx*k*h;vy-=(9.81+vy*k)*h;vz-=vz*k*h;x+=vx*h;y+=vy*h;z+=vz*h;t+=h;if(((n=n+1)&1)===0){const q=AIR.P[AIR.n]||(AIR.P[AIR.n]={});q.t=G.now+t;q.x=x;q.y=y;q.z=z;AIR.n++;if(vy<0&&y>2.55)hp=q}if(!L&&vy<0&&y<1.25)L={x,z,t};if(vy<0&&y<0.16)break}
+  if(!L)L={x,z,t};G.land={x:L.x,z:L.z};G.landT=L.t;G.landAt=G.t+L.t;AIR.hp=hp;AIR.id++;
 }
 function grade(elig,tgt,pl){
   const open=r=>{let m=99;for(const d of D)if(d.a?.type!=='rush'&&!d.eng)m=Math.min(m,dist(d,r));return m/YD};
@@ -6299,30 +6308,32 @@ function catchCheck(dt){
     let cont=99,cq=null;for(const q of(p.team==='O'?D:O)){const dq=dist(q,p);if(dq<cont){cont=dq;cq=q}}
     // ball on the far side of him from the defender (back-shoulder, or led away from the man): the defender can't get a hand on it
     const away=cq&&cont<1.8&&((ballMesh.position.x-p.x)*(cq.x-p.x)+(ballMesh.position.z-p.z)*(cq.z-p.z))<-0.05,cw=away?0.35:1;
-    if(p.team==='O'){let pr=0.06+p.hands-(G.poss==='away'&&dist(ME,p)<1.8?0.05*badge('lock'):0)+(cont>2.5?0.14:cont>1.6?0.06:0)-(1-(ball.q??0.9))*0.2-(Math.max(0,sp-22)*0.035)-(cont<0.8?0.32:cont<1.2?0.22:cont<1.8?0.1:0)*cw-(ball.y>2.4||ball.y<0.5?0.15:0)-(QB.ai?clamp(((G.throwInfo?.air||0)-16)*0.009,0,0.14):0);if(reb)pr=0.5+p.hands*0.3-(cont<1?0.12:0);// over the shoulder at full speed is a harder catch
+    if(p.team==='O'){let pr=0.06+p.hands-(G.poss==='away'&&dist(ME,p)<1.8?0.05*badge('lock'):0)+(cont>2.5?0.14:cont>1.6?0.06:0)-(1-(ball.q??0.9))*0.2-(Math.max(0,sp-22)*0.035)-(cont<0.8?0.32:cont<1.2?0.22:cont<1.8?0.1:0)*cw-(ball.y>2.4&&!((p.jy||0)>0.12)||ball.y<0.5&&!(p.kn>0)?0.15:0)+((p.jy||0)>0.12&&cq&&!((cq.jy||0)>0.12)&&cont<1.8?0.1:0)-(p.oneH?0.05:0)-(QB.ai?clamp(((G.throwInfo?.air||0)-16)*0.009,0,0.14):0);if(reb)pr=0.5+p.hands*0.3-(cont<1?0.12:0);// over the shoulder at full speed is a harder catch
       if(rnd()<clamp(pr,0.05,0.975)){caught(p);return}
       dropBall(p);ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},0.85);return}
     else{const front=dist(p,G.land)<(G.target?dist(G.target,G.land):99)+0.3;
       /* a ball that hits a defender in the hands is a pick about as often as it's knocked down */const pi=reb?clamp(0.42+p.hands*0.35,0.4,0.75):clamp((0.08+p.hands*0.38+0.02*S.diff+(1-(ball.q??0.9))*0.3)*(front?1:0.4),0.05,0.65),pb=pi+(reb?0.3:0.5)*(front?1:0.6),r=rnd();
-      if(r<pi){intercepted(p);return}if(r<pb){tipBall();G.pbu=p;p.swT=0.4;p.swU=clamp(1.5+(ball.y-1.5)*1.2,1.2,2.95);ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},1);return}}}
+      if(r<pi&&p.trk!=='hands'){intercepted(p);return}if(r<pb){tipBall();G.pbu=p;p.swT=0.4;p.swV=p.trk==='hands'?3:(p.jy||0)>0.1?(rnd()*3)|0:(rnd()*2)|0;p.swU=clamp(1.5+(ball.y-1.5)*1.2,1.2,2.95);ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},1);return}}}
 }
+/* what he does with it once it is in his hands, and which way he turns up the field: away from the nearest man */
+function airGot(p){if(!p.mesh||p.isUser||p.net)return;p.ck=(rnd()*4)|0;const o=airNear(p),u=p.mesh.userData;p.pvS=0;if(o&&AIR.nd<4){const c=-Math.sin(u.face)*(o.z-p.z)+Math.cos(u.face)*(o.x-p.x);p.pvS=c>0?1:-1}else p.pvS=rnd()<0.5?1:-1;p.pvT=0.7}
 function caught(p){
   const y=yOf(p.z);
   if(sideX(p)>HW-0.15||y>110||Math.abs(ball.x/YD)>HW+0.3){landed(true);if(!QB.ai)tip('Out of bounds · incomplete');return}
   {const sp=Math.hypot(p.vx,p.vz);if(sp>2.5&&!p.isUser){const lead=((ballMesh.position.x-p.x)*p.vx+(ballMesh.position.z-p.z)*p.vz)/sp;
     if(lead<-0.25){const k=clamp(0.25+(lead+0.9)*0.45,0.2,0.55);p.vx*=k;p.vz*=k;p.slowT=0.4;p.placeK='behind'}else p.placeK=lead>0.2?'stride':null}}
   if(!p.isUser&&!p.net&&!G.opi&&G.throwInfo){let cd=9;for(const d of D)if(!(d.down>0))cd=Math.min(cd,dist(d,p));if(cd<0.7&&rnd()<0.05){G.opi={who:p};dropFlag(p)}}// pushed off to make that catch
-  ball.state='carried';ball.carrier=p;p.job='carrier';p.gapX=null;p.catchT=0.45;p.cHi=p.cUp||0;p.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};if(Math.abs(p.x/YD)>HW-1.3){p.toeT=0.75;if(!QB.ai)setTimeout(()=>tip('Toe-tap · both feet in!'),200)}if(!G.pat)(G.poss==='home'?G.st:G.ost).comp++;G.catchY=y;
+  ball.state='carried';ball.carrier=p;p.job='carrier';p.gapX=null;p.catchT=0.45;p.cHi=p.cUp||0;airGot(p);p.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};if(Math.abs(p.x/YD)>HW-1.3){p.toeT=0.75;if(!QB.ai)setTimeout(()=>tip('Toe-tap · both feet in!'),200)}if(!G.pat)(G.poss==='home'?G.st:G.ost).comp++;G.catchY=y;
   for(const d of D)d.readT=G.t+0.08-0.01*S.diff+(0.2-0.02*S.diff)*(1-clamp(d.cov,0,1));
   catchSnd({x:p.x,y:1.4,z:p.z},p.act==='dcatch'?'A':D.some(d=>!d.down&&dist(d,p)<1.3)?'D':null);setTimeout(()=>{if(G.poss==='home')cheer(0.3,1.5)},150);if(G.dpi)G.dpi=null;
   PFX.hit(ballMesh.position.x,ballMesh.position.y,ballMesh.position.z,D.some(d=>!d.down&&dist(d,p)<1.3)?0.5:0.12);
   if(G.lookoff&&p===G.target){G.lookoff=false;setTimeout(()=>tip('Looked off the safety!'),250);cheer(0.4,2)}
   if(y>=100){endPlay({type:'td',c:p,y});return}
-  if(!QB.ai)tip(`Caught by #${p.num} ${p.name}`);try{throwTold(p)}catch(e){console.error(e)}
+  if(p.oneH&&!p.isUser&&!p.net){ooh();cheer(0.5,2);if(!QB.ai)tip(`ONE-HANDED! #${p.num} ${p.name}`)}else if(!QB.ai)tip(`Caught by #${p.num} ${p.name}`);try{throwTold(p)}catch(e){console.error(e)}
 }
 function intercepted(d){
   {const y=yOf(d.z);if(sideX(d)>HW-0.15||y>110||y<-10||Math.abs(ball.x/YD)>HW+0.3){d.tried=true;landed(true);if(!QB.ai)tip('Picked off out of bounds · incomplete');return}}
-  ball.state='carried';ball.carrier=d;ball.vx=ball.vy=ball.vz=0;ball.ph=null;d.catchT=0.45;d.cHi=d.cUp||0;d.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};d.tried=true;if(G.offD&&!DU.on){dropAll();endPlay({type:'offside'});return}/* offside: the pick doesn't count */// the ball is in his hands now, not flying on past him
+  ball.state='carried';ball.carrier=d;ball.vx=ball.vy=ball.vz=0;ball.ph=null;d.catchT=0.45;d.cHi=d.cUp||0;airGot(d);d.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};d.tried=true;if(G.offD&&!DU.on){dropAll();endPlay({type:'offside'});return}/* offside: the pick doesn't count */// the ball is in his hands now, not flying on past him
   d.vx*=0.3;d.vz*=0.3;
   catchSnd({x:d.x,y:1.4,z:d.z},'D');dropAll();if(G.poss==='home'){cheer(0.05,1);G.st.int++}else G.ost.int++;
   retStart(d,'int');
@@ -6607,7 +6618,7 @@ function retAI(p,dt){const c=G.ret;if(p.isUser)return;if(p.ghost){netGhost(p);re
   if(p.down>0){dvSlow(p);return}if(p.stun>0){p.vx*=0.85;p.vz*=0.85;return}if(pitChase(p,dt)||pitTrail(p,dt))return;
   if(ball.state==='loose'&&dist(p,ball)<16){steer(p,ball.x+ball.vx*0.3,ball.z+ball.vz*0.3,dt);return}/* knocked out on the return: get on it, both teams */
   if(p===c){// the returner: head for the other end zone, bending away from whoever is closing in, staying off the sideline
-    saTick(p,dt);if(anmDrive(p,dt))return;/* mid-juke: he goes where his feet push him */
+    saTick(p,dt);jukeBite(p,dt);if(p.kn>0){knSlide(p);return}if(anmDrive(p,dt))return;/* mid-juke: he goes where his feet push him */
     let dx=0,dz=1;for(const o of O){if(o.down>0||o.stun>0)continue;const rx=o.x-p.x,rz=o.z-p.z,dd=Math.hypot(rx,rz);if(dd>10||rz<-2)continue;const w=6/Math.max(1,dd*dd);dx-=rx/dd*w;dz-=rz/dd*w*0.3}
     const ex=p.x/YD;if(ex>HW-5)dx-=(ex-(HW-5))*0.45;if(ex<-HW+5)dx+=(-HW+5-ex)*0.45;steerDir(p,dx,Math.max(dz,0.35),dt,G.retK==='kr'?0.93:0.9);/* the ball costs him a step here too */const cd=p.mvCd;try{carrierMoves(p)}catch(e){}if(p.mvCd!==cd)p.mvCd+=3;/* one move, not one for every man */return}
   if(p.team==='O'){// everyone on offense turns into a tackler: take an angle to where he's going, not where he is
@@ -6629,10 +6640,44 @@ function retCheck(c,dt){G.retT+=dt;const y=yOf(c.z),k=G.retK==='int'?'int':G.ret
   return false}
 // CPU players leave their feet: jump for a high ball, lay out to knock one down, dive at a runner slipping past
 function cpuAir(dt){for(const p of[...O,...D]){if(p.isUser||p.net||p.ghost)continue;
-    if(p.jv!=null){p.jy=(p.jy||0)+p.jv*dt;p.jv-=9.8*dt;if(p.jy<=0){p.jy=0;p.jv=null;if(G.state==='live')PFX.turf(p.x,p.z,3,0.5)}}
-    else if(G.state==='live'&&ball.state==='air'&&!(p.down>0)&&!p.eng&&!p.tried&&(p===G.target||p.job==='target'||(p.team==='D'&&p.breakT!=null&&G.t>=p.breakT))){
-      const hd=Math.hypot(p.x-ball.x,p.z-ball.z),cl=-((ball.x-p.x)*ball.vx+(ball.z-p.z)*ball.vz)/(hd||1),ta=hd/Math.max(4,cl);// time until the ball gets to him
-      const ya=ball.y+ball.vy*ta-4.9*ta*ta;if(cl>0&&ta>0.18&&ta<0.36&&ya>2.25&&ya<3.25){p.jv=clamp(Math.sqrt(2*9.8*clamp(ya-2.2,0.18,0.6)),2,3.5);p.jy=0.001;p.cUp=1}}}}
+    if(p.kn>0)p.kn-=dt;
+    if(p.jv!=null){p.jy=(p.jy||0)+p.jv*dt;p.jv-=9.8*dt;if(p.jy<=0){p.jy=0;p.jv=null;p.ldT=0.26;if(G.state==='live')PFX.turf(p.x,p.z,3,0.5)}}
+    if(p.dvR)airDive(p);
+    else if(G.state==='live'&&ball.state==='air'&&airIn(p)&&!(p.down>0)&&!p.eng)airPlan(p);
+    else if(p.air||p.trk){p.air=null;p.trk=null}}}
+/* ---------- playing the ball. Who is playing it, how he gets round to see it (over the shoulder on the run, or turned all the way round when he has time),
+   and how he goes and gets it: on his feet, off the ground, down on his knees or laid out. The choice follows from where the ball really is going */
+const airIn=p=>p===G.target||p.job==='target'||(p.team==='D'&&p.breakT!=null&&G.t>=p.breakT)||!!(ball.tip&&G.reb&&G.reb.includes(p));
+function knSlide(p){p.vx*=0.93;p.vz*=0.93}
+/* where the ball meets him if he keeps going the way he is going */
+const _am={t:0,y:0,d:0,s:0,x:0,z:0};
+function airMeet(p,top){const now=G.now,m=_am;m.d=99;for(let i=0;i<AIR.n;i++){const q=AIR.P[i],t=q.t-now;if(t<0)continue;if(t>1.1)break;if(q.y>top)continue;const X=p.x+p.vx*t,Z=p.z+p.vz*t,d=Math.hypot(q.x-X,q.z-Z);if(d<m.d){m.d=d;m.t=t;m.y=q.y;m.x=q.x;m.z=q.z}else if(m.d<0.6)break}return m.d<99?m:null}
+function airNear(p){let b=null,bd=99;for(const q of(p.team==='O'?D:O)){if(q.down>0||q.eng||p.team==='D'&&!airIn(q))continue;const d=dist(p,q);if(d<bd){bd=d;b=q}}AIR.nd=bd;return b}
+function airPlan(p){const u=p.mesh&&p.mesh.userData;if(!u)return;const o=airNear(p),nd=AIR.nd,hv=Math.hypot(ball.vx,ball.vz)||1,sp=Math.hypot(p.vx,p.vz),left=(G.landAt??G.t)-G.t;
+  if(p.airId!==AIR.id){p.airId=AIR.id;p.air=null;p.trk=null;p.airC=0;p.oneH=false;p.ck=0;p.airR=rnd();p.airQ=rnd()}
+  /* a high ball with a man on him: go and take it at the top instead of waiting for it to come down */
+  const h=AIR.hp;if(!p.air&&h&&!ball.tip&&h.t-G.now>0.3&&h.t-G.now<1.5&&nd<2.6&&dist(p,h)/topSpd(p)<h.t-G.now+0.12&&(p.team==='O'?p.airR<0.85:p.airR<0.35+(p.cov??0.5)*0.45))p.air='up';
+  if(p.air==='up'&&(!h||h.t<G.now-0.1))p.air='-';
+  /* eyes: is it coming from behind him? */
+  const fx=-Math.sin(u.face),fz=-Math.cos(u.face),bx=ball.x-p.x,bz=ball.z-p.z,bl=Math.hypot(bx,bz)||1,beh=(fx*bx+fz*bz)/bl<0.2;
+  if(p.trk!=='turn'){const g=p.air==='up'&&h?h:G.land,gl=dist(p,g),early=(p.air==='up'&&h?h.t-G.now:left)-gl/Math.max(4,topSpd(p)),back=sp>1&&((g.x-p.x)*p.vx+(g.z-p.z)*p.vz)<0;
+    if(p.team==='D'&&p.hq!==AIR.id&&beh&&nd<1.9&&left<0.7&&left>0.15){p.hq=AIR.id;if(p.airQ>0.3+(p.cov??0.5)*0.5&&p.air!=='up')p.trk='hands'}if(p.trk==='hands');/* he never found the ball: he plays the receiver's hands */
+    else if(p.trk!=='hands'){if(bl>1.2&&(early>0.3+p.airQ*0.5||back&&left>0.3||gl<1.5&&left>0.34)&&sp<6.4)p.trk='turn';else if(beh){if(p.trk!=='ots'){p.trk='ots';const cr=fx*bz-fz*bx;/* which shoulder: the side it is passing on */p.trS=cr>0?-1:1}}else if(p.trk==='ots'&&bl<2)p.trk=null}}
+  if(p.tried||p.airC||(p.jy||0)>0)return;
+  const m=airMeet(p,3.05);if(!m||m.t>0.42)return;const rx=-fz,rz=fx,off=(m.x-p.x-p.vx*m.t)*rx+(m.z-p.z-p.vz*m.t)*rz;
+  /* one hand: too far to the side for two, at full stretch, held by the man on him, or just because he can */
+  const one=()=>{p.oneH=Math.abs(off)>0.52||m.y>2.7&&p.airQ<0.45||nd<1&&p.airQ<0.3||p.airQ<0.07};
+  if(m.d<1.05&&m.t>0.17&&m.t<0.37&&(m.y>2.25||m.y>1.7&&nd<1.7&&p.airR<0.7)){p.airC=1;p.jv=clamp(Math.sqrt(19.6*clamp(m.y-2.1,0.16,0.62)),1.8,3.5);p.jy=0.001;p.jV=(rnd()*4)|0;one();return}
+  if(p.team==='D'&&p.trk==='hands')return;
+  if(m.y<0.92&&m.d<0.85&&m.t<0.34&&(p.trk!=='ots'||(m.x-p.x-p.vx*m.t)*fx+(m.z-p.z-p.vz*m.t)*fz>0.1)){p.airC=2;p.kn=m.t+0.42;p.knV=sp<2.2?(rnd()*2)|0:(rnd()*3)|0;p.oneH=Math.abs(off)>0.6&&p.airQ<0.6;return}/* low and in front of him: down on his knees, under it */
+  /* low and out of reach: he leaves his feet. Timed so his hands and the ball get there together */
+  if((p.job==='target'||p===G.target)&&(m.d>0.72||m.y<0.55)){let q=null;for(let i=0;i<AIR.n;i++){const a=AIR.P[i];if(a.t>G.now+0.2&&a.y<0.75&&a.y>0.22){q=a;break}}
+    if(q){const t=q.t-G.now,dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1,run=(p.vx*dx+p.vz*dz)/l;if(t<0.42&&l-Math.max(0,run)*t>0.8&&l-7.6*t<1.1&&Math.abs(q.x/YD)<HW+0.2){p.airC=3;p.tried=true;const v=clamp((l-0.85)/t,3.2,7.8);p.vx=dx/l*v;p.vz=dz/l*v;u.face=Math.atan2(-dx,-dz);p.down=1.3+t;p.act='dcatch';p.fallDir=1;p.fallT=0;p.fallAng=null;p.oneH=p.airQ<0.4;p.dvR={t:q.t,id:AIR.id,nd};return}}}
+  if(m.t<0.3&&m.d<1){p.airC=4;one()}}
+/* the ball gets to the hands of a man who is laid out for it */
+function airDive(p){const R=p.dvR;if(ball.state!=='air'||G.state!=='live'||R.id!==AIR.id){p.dvR=null;return}if(G.now<R.t)return;p.dvR=null;
+  if(rnd()<clamp((p.hands??0.7)-0.1-(R.nd<1.2?0.12:0)-(1-(ball.q??0.9))*0.25-(p.oneH?0.08:0),0.08,0.9)){caught(p);if(G.state==='live'&&ball.carrier===p){tip(p.oneH?'ONE-HANDED DIVING CATCH!':'DIVING CATCH!');cheer(0.55,2.5);endPlay({type:'tackle',y:yOf(p.z),c:p})}}
+  else{if(!QB.ai)tip('Diving · just out of reach');if(rnd()<0.6){dropBall(p);ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},0.7)}}}
 /* ---------- hurdles. A defender in your path sometimes goes low: he drops his shoulders (LOW.wind seconds, the runner's cue), then launches at your legs.
    Be off the ground when he gets there (the jump button) and you go over him; half off the ground and he flips you; stay down and he has your legs.
    The launch is aimed once, so a sharp cut beats it too. Only computer players dive, and never in flag */
@@ -7222,6 +7267,7 @@ function faceTarget(p,s){
   if(p.isQB){if(live&&(ball.state==='held'||ball.state==='snap'||QB.windup>0||QB.throwT>0)&&p.vz>-1.5)return QB.windup>0||QB.throwT>0?yawTo(p,QB.aimX??p.x,QB.aimZ??p.z-10):qbSet(p);return s>1?Math.atan2(-p.vx,-p.vz):0}
   if(G.state==='presnap')return s>1.7&&(p.team==='O'||G.pc>21)?Math.atan2(-p.vx,-p.vz):p.team==='O'?0:Math.PI;/* jogging up to the line he faces where he's going */
   if(p.eng){const o=p.eng.d===p?p.eng.b:p.eng.d;return yawTo(p,o.x,o.z)}
+  if(live&&ball.state==='air'&&p.trk==='turn')return yawTo(p,ball.x,ball.z);if(p.kn>0)return null;/* he has got his whole body round to it */
   if(live&&p.pos==='OL'&&p.job==='pb')return p.blk&&p.blk.down<=0?yawTo(p,p.blk.x,p.blk.z):0;
   if(live&&p.team==='D'&&(p.job==='man'||p.job==='zone')&&ball.state!=='air'&&ball.state!=='carried'){
     const q=yawTo(p,QB.x,QB.z);if(s<2)return q;if(s<7.4&&Math.abs(angD(Math.atan2(-p.vx,-p.vz),q))>1.5)return q}
@@ -7235,6 +7281,7 @@ const _shLk=new THREE.Vector3();
 function lookPoint(p){
   const live=G.state==='live',c=ball.carrier;
   if(p.coach)return{x:QB.x,y:1.7,z:QB.z};
+  if(ball.state==='air'&&p.trk==='hands'&&G.target)return{x:G.target.x,y:1.4+(G.target.jy||0),z:G.target.z};
   if(ball.state==='air'||pitOn())return{x:ball.x,y:ball.y,z:ball.z};
   if(ball.state==='kick'&&G.kickR&&p.team)return G.kick&&!G.kick.caught?G.kick:p===G.kickR.K||p===G.kickR.H?ballMesh.position:G.kickR.K&&p!==G.kickR.K?_shLk.set(G.kickR.K.x,1.2,G.kickR.K.z):null;/* every eye follows the kick up */
   if(!p.team)return{x:ball.x||QB.x,y:1,z:ball.z||QB.z};
@@ -7368,43 +7415,62 @@ function anmSpot(f,so,T,k,py,yr){const A=ANM,o=f.r,y=o[1]+(yr==null?0:yr),ph=yr=
 /* moves with their own footwork. st: [foot (0 = outside, away from where he's going; 1 = inside), leaves, lands, where it lands beside him
    (+ toward the way out), in front of him, how high]. lat / fwd: his sideways speed (share of the exit speed) and forward speed (share of the speed he came in with) over time */
 const ANJ={
-  side:{T:0.6,vl:2.5,st:[[1,0.0,0.09,0.1,0.12,0.08],[0,0.07,0.2,-0.42,0.26,0.1],[1,0.27,0.42,0.42,0.12,0.12],[0,0.38,0.58,0.1,0.42,0.16]],lat:[0,0,0.1,-0.28,0.2,-0.2,0.4,1,0.6,1],fwd:[0,1,0.12,0.82,0.24,0.6,0.38,0.66,0.6,0.98],dn:0.13,fk:[0.02,0.2,0.36]},
+  side:{T:0.62,vl:2.8,st:[[1,0.0,0.09,0.2,0.12,0.06],[0,0.07,0.2,-0.6,0.2,0.08],[1,0.28,0.43,0.5,0.14,0.12],[0,0.38,0.58,0.1,0.42,0.16]],lat:[0,0,0.1,-0.28,0.2,-0.2,0.4,1,0.6,1],fwd:[0,1,0.12,0.82,0.24,0.6,0.38,0.66,0.6,0.98],dn:0.21,fk:[0.02,0.2,0.36]},
   jab:{T:0.42,vl:1.9,st:[[0,0.0,0.12,-0.32,0.2,0.07],[1,0.16,0.29,0.32,0.22,0.12],[0,0.29,0.43,0.02,0.45,0.18]],lat:[0,0,0.12,-0.08,0.26,1,0.42,1],fwd:[0,1,0.13,0.88,0.26,0.82,0.42,1],dn:0.09,fk:[0,0.1,0.22]},
   hesi:{T:0.62,vl:1.5,st:[[1,0.0,0.08,0.16,0.16,0.06],[0,0.08,0.17,-0.2,0.16,0.06],[1,0.17,0.26,0.19,0.13,0.06],[0,0.26,0.36,-0.26,0.1,0.07],[1,0.42,0.6,0.2,0.4,0.18]],lat:[0,0,0.28,-0.12,0.36,0,0.55,1,0.62,1],fwd:[0,1,0.12,0.75,0.28,0.55,0.38,0.62,0.62,1],dn:0.05,fk:[0.18,0.32,0.42]},
   hop:{T:0.6,vl:2.6,st:[[1,0.0,0.1,0.1,0.2,0.08],[0,0.03,0.12,-0.24,0.14,0.08],[1,0.17,0.35,0.26,0.16,0.13],[0,0.2,0.37,-0.18,0.2,0.13],[0,0.44,0.6,0.02,0.42,0.16]],lat:[0,0,0.1,-0.1,0.2,1,0.36,1,0.44,0.7,0.6,0.8],fwd:[0,1,0.12,0.72,0.22,0.58,0.38,0.6,0.6,1],dn:0.15,fk:[0,0.1,0.2]},
   spin:{T:0.66,vl:2.2,st:[[0,0.0,0.11,-0.06,0.3,0.08],[1,0.15,0.35,0.34,0.24,0.1],[0,0.35,0.52,0.02,0.28,0.12],[1,0.52,0.66,0.12,0.42,0.14]],lat:[0,0,0.12,0,0.34,0.85,0.5,1,0.66,0.7],fwd:[0,1,0.14,0.82,0.4,0.74,0.66,1],dn:0.12,fk:[0,0.08,0.16],yaw:[0.1,0.56]},
-  cut:{T:0.38,vl:0,st:[[0,0.0,0.1,-0.3,0.26,0.09],[1,0.12,0.24,0.3,0.1,0.11],[0,0.23,0.38,0.34,0.0,0.14]],bl:[0.02,0.17],dn:0.12,fk:[0,0.06,0.12]},
+  cut:{T:0.46,vl:0,st:[[1,0.0,0.07,0.16,0.1,0.05],[0,0.03,0.14,-0.5,0.24,0.08],[1,0.17,0.31,0.42,0.1,0.11],[0,0.3,0.46,0.4,0.0,0.14]],bl:[0.05,0.24],dn:0.2,fk:[0,0.12,0.24]},
   stop:{T:0.34,vl:0,st:[[0,0.0,0.1,-0.16,0.44,0.09],[1,0.1,0.21,0.2,0.34,0.08]],bl:[0.02,0.17],dn:0.15,fk:[0,0,0]},
+  /* dead leg: stands up tall with one knee hanging, the defender stops his feet, then that foot goes down wide and he is across him */
+  dead:{T:0.88,vl:3,st:[[1,0.0,0.1,0.06,0.14,0.07],[0,0.06,0.48,-0.6,0.2,0.42],[1,0.54,0.69,0.52,0.2,0.13],[0,0.69,0.88,0.2,0.42,0.17]],lat:[0,0,0.16,-0.05,0.4,-0.22,0.5,-0.1,0.68,1,0.86,1],fwd:[0,1,0.16,0.62,0.4,0.34,0.52,0.45,0.86,1],dn:0,dk:[0,0.02,0.12,-0.01,0.3,0,0.46,0.23,0.58,0.2,0.86,0],sw:[0,0,0.14,0.3,0.36,0.75,0.46,1,0.62,-1,0.86,0],hang:[0.17,0.38]},
+  /* in and out: three hard sways, each one selling the next */
+  dbl:{T:0.98,vl:3,st:[[0,0.02,0.13,-0.46,0.18,0.08],[1,0.18,0.31,0.5,0.16,0.09],[0,0.37,0.5,-0.6,0.16,0.09],[1,0.57,0.72,0.5,0.16,0.12],[0,0.73,0.95,0.14,0.42,0.16]],lat:[0,0,0.12,-0.3,0.3,0.5,0.48,-0.35,0.7,1,0.98,1],fwd:[0,1,0.14,0.78,0.5,0.56,0.72,0.68,0.98,1],dn:0.17,sw:[0,0,0.12,0.8,0.3,-0.8,0.5,1,0.72,-1,0.98,0]},
+  /* crossover: big plant, then the back leg swings right across the front */
+  cross:{T:0.7,vl:3.6,st:[[1,0.0,0.08,0.16,0.12,0.05],[0,0.06,0.18,-0.62,0.18,0.08],[1,0.24,0.36,0.4,0.06,0.09],[0,0.34,0.52,0.6,0.18,0.18],[1,0.52,0.7,0.34,0.44,0.14]],lat:[0,0,0.16,-0.25,0.24,0,0.42,1,0.7,0.75],fwd:[0,1,0.18,0.62,0.36,0.52,0.7,0.98],dn:0.21,sw:[0,0,0.18,1,0.4,-1.1,0.7,0]},
+  /* chops his feet wide and quick right in front of the man, then shoots past */
+  stut:{T:0.84,vl:2.2,st:[[0,0.0,0.07,-0.3,0.1,0.05],[1,0.07,0.14,0.32,0.08,0.05],[0,0.14,0.21,-0.33,0.08,0.05],[1,0.21,0.28,0.34,0.08,0.05],[0,0.28,0.35,-0.34,0.08,0.05],[1,0.35,0.42,0.32,0.08,0.05],[0,0.42,0.52,-0.4,0.1,0.06],[1,0.56,0.7,0.34,0.3,0.12],[0,0.7,0.84,0.02,0.45,0.17]],lat:[0,0,0.42,0,0.52,-0.12,0.7,1,0.84,1],fwd:[0,1,0.12,0.6,0.4,0.36,0.54,0.48,0.84,1.02],dn:0.16,sw:[0,0,0.1,0.25,0.17,-0.25,0.24,0.3,0.31,-0.3,0.38,0.3,0.5,0.8,0.68,-0.9,0.84,0]},
+  /* starts to spin, turns back out of it and goes the other way */
+  fspin:{T:0.84,vl:2.7,st:[[1,0.0,0.11,0.22,0.22,0.08],[0,0.13,0.29,-0.36,0.24,0.1],[1,0.38,0.52,0.44,0.16,0.11],[0,0.53,0.68,0.1,0.3,0.14],[1,0.68,0.84,0.12,0.42,0.14]],lat:[0,0,0.14,-0.25,0.32,-0.3,0.42,0,0.6,1,0.84,1],fwd:[0,1,0.16,0.72,0.36,0.5,0.84,1],dn:0.17,sw:[0,0,0.2,0.6,0.32,0.8,0.55,-0.9,0.84,0],yk:[0,0,0.08,0,0.3,-0.3,0.36,-0.3,0.6,0,0.84,0]},
+  /* low, wide spin with the free arm thrown round to speed it up */
+  whirl:{T:0.74,vl:2.9,st:[[1,0.0,0.08,0.18,0.16,0.05],[0,0.05,0.17,-0.34,0.26,0.08],[1,0.2,0.38,0.48,0.2,0.11],[0,0.38,0.56,0.16,0.3,0.12],[1,0.56,0.74,0.16,0.42,0.14]],lat:[0,0,0.16,-0.1,0.38,1,0.56,1,0.74,0.8],fwd:[0,1,0.16,0.7,0.42,0.6,0.74,1],dn:0.2,sw:[0,0,0.14,0.7,0.24,0,0.74,0],yk:[0,0,0.14,0,0.6,1,0.74,1]},
+  /* the receiver's first steps against a man in his face */
+  rel:{T:0.72,vl:2.6,st:[[0,0.0,0.12,-0.4,0.16,0.08],[1,0.14,0.26,0.36,0.12,0.08],[0,0.27,0.39,-0.5,0.14,0.08],[1,0.44,0.58,0.46,0.16,0.12],[0,0.58,0.72,0.12,0.42,0.16]],lat:[0,0,0.12,-0.3,0.26,0.25,0.4,-0.3,0.58,1,0.72,0.9],fwd:[0,0.6,0.38,0.55,0.72,1],dn:0.15,sw:[0,0,0.12,0.6,0.26,-0.5,0.4,0.9,0.58,-0.9,0.72,0],min:4.6},
+  /* crossed up: the feet tangle and he hops to stay standing */
+  trip:{T:0.8,vl:0,st:[[0,0.02,0.16,-0.52,0.1,0.09],[1,0.2,0.34,-0.56,-0.12,0.07],[0,0.36,0.5,-0.3,-0.34,0.08],[1,0.54,0.7,0.06,-0.3,0.07]],dn:0.16,fk:[0,0.18,0.5]},
   fool:{T:0.62,vl:0,st:[[0,0.02,0.17,-0.5,0.12,0.09],[1,0.3,0.44,-0.12,-0.02,0.05],[0,0.46,0.6,-0.16,0.12,0.05]],dn:0.17,fk:[0,0.2,0.46]}};
 function anmKey(K,t){if(t<=K[0])return K[1];for(let i=2;i<K.length;i+=2)if(t<K[i]){const f=(t-K[i-2])/(K[i]-K[i-2]);return K[i-1]+(K[i+1]-K[i-1])*anmS(f)}return K[K.length-1]}
 /* velocity the move gives him at time t, into ANM.v */
 function anmVel(J,t){const D_=J.D,v=ANM.v;if(D_.bl){const f=anmS((t-D_.bl[0])/(D_.bl[1]-D_.bl[0]));v[0]=lerp(J.vx0,J.vx1,f);v[1]=lerp(J.vz0,J.vz1,f)}else{const l=anmKey(D_.lat,t)*J.vl,f=anmKey(D_.fwd,t)*J.s0;v[0]=J.X*l+J.Fx*f;v[1]=J.Z*l+J.Fz*f}return v}
 /* k: move, X/Z: the way out (sideways), Fx/Fz: the way he was going */
-function anmMove(p,k,X,Z,Fx,Fz){const J=p.an||(p.an={}),D_=ANJ[k];J.on=1;J.k=k;J.D=D_;J.t=0;J.X=X;J.Z=Z;J.Fx=Fx;J.Fz=Fz;J.s0=Math.hypot(p.vx,p.vz);J.vl=D_.vl;J.own=0;J.i=0;J.def=null;J.gd=0;J.big=0;
+function anmMove(p,k,X,Z,Fx,Fz){const J=p.an||(p.an={}),D_=ANJ[k];if(D_.yk&&!D_.yaw)D_.yaw=[0,1];J.on=1;J.k=k;J.D=D_;J.t=0;J.X=X;J.Z=Z;J.Fx=Fx;J.Fz=Fz;J.s0=Math.max(D_.min||0,Math.hypot(p.vx,p.vz));J.vl=D_.vl;J.own=0;J.i=0;J.def=null;J.gd=0;J.big=0;
   const u=p.mesh&&p.mesh.userData;J.sd=-Fz*X+Fx*Z>=0?1:-1;/* +1: his right */J.y0=u?u.face:0;if(u&&u.st)u.st.F[0].si=u.st.F[1].si=-1;return J}
 function anmSteps(J,F,py,vx,vz,dt){const D_=J.D,A=ANM,ou=J.sd>0?0:1;for(let i=0;i<D_.st.length;i++){const q=D_.st[i],k=q[0]?1-ou:ou,f=F[k];if(J.t<q[1]||f.si>=i)continue;f.si=i;anmLift(f)}
   for(let k=0;k<2;k++){const f=F[k];if(!f.sw){if(!(f.pv>0))f.f=Math.max(0,f.f-dt*5);continue}if(f.si<0){if(f.fz===2||!f.fz&&f.q<0.55)anmQuick(f,k,vx,vz,py,dt);else anmDrop(f,dt);continue}
     const q=D_.st[f.si],left=Math.max(0,q[2]-J.t);let dx=0,dz=0;if(J.own){for(let i=0;i<4;i++){const v=anmVel(J,J.t+left*(i+0.5)/4);dx+=v[0]*left/4;dz+=v[1]*left/4}}else{dx=vx*left*0.6;dz=vz*left*0.6}
-    f.q=clamp((J.t-q[1])/(q[2]-q[1]),0,1);const tx=A.gx+dx+(J.X*q[3]+J.Fx*q[4])*A.kx,tz=A.gz+dz+(J.Z*q[3]+J.Fz*q[4])*A.kz;anmSwing(f,tx,tz,py,q[5],0.35);if(f.q>=0.999)anmLand(f)}}
+    f.q=clamp((J.t-q[1])/(q[2]-q[1]),0,1);const H_=D_.hang;if(H_&&q[5]>0.3)f.q=J.t<H_[0]?0.45*anmS((J.t-q[1])/(H_[0]-q[1])):J.t<H_[1]?0.45+0.07*(J.t-H_[0])/(H_[1]-H_[0]):lerp(0.52,1,(J.t-H_[1])/(q[2]-H_[1]));/* the knee hangs there */const tx=A.gx+dx+(J.X*q[3]+J.Fx*q[4])*A.kx,tz=A.gz+dz+(J.Z*q[3]+J.Fz*q[4])*A.kz;anmSwing(f,tx,tz,py,q[5],0.35);if(f.q>=0.999)anmLand(f)}}
 /* takes over a computer player's speed while the move lasts, so his body goes exactly where his feet push it */
 function anmDrive(p,dt){const J=p.an;if(!J||!J.on||!J.own)return false;if(p.eng||p.down>0||p.stun>0||!p.mesh){J.on=0;return false}if(G.ffw&&(J.t+=dt)>=J.D.T){J.on=0;return false}if(J.D.bl&&J.t>=J.D.bl[1]){J.own=0;return false}/* the plant is done: he runs on his own again while the feet finish */const v=anmVel(J,Math.min(J.D.T,J.t+dt));p.vx=v[0];p.vz=v[1];return true}
 /* the upper body: head and shoulders sell the wrong way, the hips drop, then everything goes with the push */
 function anmPose(p,u,T,dt,cf,sf){const J=p.an;if(!J||!J.on)return 0;J.t+=dt;const D_=J.D,t=J.t;if(t>=D_.T||p.down>0||p.eng||(p.jy||0)>0.03){J.on=0;if(J.D.yaw){u.face=J.y0;p.mesh.rotation.y=u.face}if(u.st&&!(p.down>0)){u.mov=1;anmPace(u,Math.max(0.3,Math.hypot(p.vx,p.vz)),1,0,0);u.st.mv=0}return 0}
-  const k=D_.fk,sd=(cf*J.X-sf*J.Z)*0.999>=0?1:-1,fk=k[2]>0?(t<k[1]?anmS((t-k[0])/(k[1]-k[0]||1)):1-anmS((t-k[1])/(k[2]-k[1]||1))):0,out=k[2]>0?anmS((t-k[1])/(k[2]-k[1]||1))*(1-anmS((t-D_.T*0.72)/(D_.T*0.28))):0,c=anmS(t/0.12)*(1-anmS((t-D_.T*0.6)/(D_.T*0.4)));
-  T.ry-=D_.dn*c;T.lean-=0.2*c;
-  if(J.k==='fool'){const a=c,b=J.big?1:0;T.roll=sd*(0.3+0.08*b)*a;T.lean=lerp(T.lean,-0.5-0.35*b,a);T.twist=lerp(T.twist,sd*0.4,a);T.shL=lerp(T.shL,sd>0?1.0:0.5,a);T.shR=lerp(T.shR,sd>0?0.5:1.0,a);T.shLz=lerp(T.shLz,sd>0?-1.0:-0.6,a);T.shRz=lerp(T.shRz,sd>0?0.6:1.0,a);T.elL=lerp(T.elL,0.35,a);T.elR=lerp(T.elR,0.35,a);if(b){if(sd>0){T.shL=lerp(T.shL,1.35,a);T.shLz=lerp(T.shLz,-0.35,a);T.elL=lerp(T.elL,0.08,a)}else{T.shR=lerp(T.shR,1.35,a);T.shRz=lerp(T.shRz,0.35,a);T.elR=lerp(T.elR,0.08,a)}}J.hy=-sd*0.9*anmS((t-0.16)/0.2);J.hw=1;return 1}// bit on it: lunges the wrong way, arms out, head snapping back
+  const k=D_.fk,sd=(cf*J.X-sf*J.Z)*0.999>=0?1:-1,sv=D_.sw?anmKey(D_.sw,t):0,fk=D_.sw?Math.max(0,sv):k[2]>0?(t<k[1]?anmS((t-k[0])/(k[1]-k[0]||1)):1-anmS((t-k[1])/(k[2]-k[1]||1))):0,out=D_.sw?Math.max(0,-sv):k[2]>0?anmS((t-k[1])/(k[2]-k[1]||1))*(1-anmS((t-D_.T*0.72)/(D_.T*0.28))):0,c=anmS(t/0.12)*(1-anmS((t-D_.T*0.6)/(D_.T*0.4)));
+  T.ry-=D_.dk?anmKey(D_.dk,t):D_.dn*c;T.lean-=0.2*c*(D_.dk&&t<0.42?-0.1:1);
+  if(J.k==='fool'||J.k==='trip'){const a=c,b=J.big?1:0;T.roll=sd*(0.3+0.08*b)*a;T.lean=lerp(T.lean,-0.5-0.35*b,a);T.twist=lerp(T.twist,sd*0.4,a);T.shL=lerp(T.shL,sd>0?1.0:0.5,a);T.shR=lerp(T.shR,sd>0?0.5:1.0,a);T.shLz=lerp(T.shLz,sd>0?-1.0:-0.6,a);T.shRz=lerp(T.shRz,sd>0?0.6:1.0,a);T.elL=lerp(T.elL,0.35,a);T.elR=lerp(T.elR,0.35,a);if(b){if(sd>0){T.shL=lerp(T.shL,1.35,a);T.shLz=lerp(T.shLz,-0.35,a);T.elL=lerp(T.elL,0.08,a)}else{T.shR=lerp(T.shR,1.35,a);T.shRz=lerp(T.shRz,0.35,a);T.elR=lerp(T.elR,0.08,a)}}J.hy=-sd*0.9*anmS((t-0.16)/0.2);J.hw=1;return 1}// bit on it: lunges the wrong way, arms out, head snapping back
   if(J.k==='stop'){T.lean=lerp(T.lean,0.06,c);T.hipYaw=0;T.shL=lerp(T.shL,0.5,c);T.shR=lerp(T.shR,0.5,c);T.elL=lerp(T.elL,1.4,c);T.elR=lerp(T.elR,1.4,c);J.hw=0;return 1}
   T.roll=sd*0.13*fk-sd*0.24*out;T.twist=sd*0.5*fk-sd*0.34*out;T.hipYaw=-sd*0.22*out;J.hy=sd*0.55*fk-sd*0.5*out;J.hw=J.k==='cut'?0:1;
-  if(J.D.yaw){const q=anmS((t-J.D.yaw[0])/(J.D.yaw[1]-J.D.yaw[0]));u.face=J.y0-J.sd*6.2832*q;p.mesh.rotation.y=u.face;T.roll*=0.4;T.twist=-J.sd*0.35*Math.sin(q*Math.PI);T.hipYaw=0;J.hy=-J.sd*0.9*Math.sin(q*Math.PI)}
+  if(J.D.yaw){const q=J.D.yk?anmKey(J.D.yk,t):anmS((t-J.D.yaw[0])/(J.D.yaw[1]-J.D.yaw[0]));u.face=J.y0-J.sd*6.2832*q;p.mesh.rotation.y=u.face;T.roll*=0.4;T.twist=-J.sd*0.35*Math.sin(q*Math.PI);T.hipYaw=0;J.hy=-J.sd*0.9*Math.sin(q*Math.PI);if(J.k==='whirl'){const a=Math.sin(clamp(q,0,1)*Math.PI);T.shLz=lerp(T.shLz,-0.95,a);T.shL=lerp(T.shL,0.7,a);T.elL=lerp(T.elL,0.7,a);T.lean-=0.16*a}}
+  if(J.k==='cut'||J.k==='rel'){const l=sd>0;/* plant foot on his left when he leaves to the right */T[l?'shL':'shR']=lerp(T[l?'shL':'shR'],0.55,fk);T[l?'shLz':'shRz']=lerp(T[l?'shLz':'shRz'],l?-0.95:0.95,fk);T[l?'elL':'elR']=lerp(T[l?'elL':'elR'],0.45,fk);T[l?'shR':'shL']=lerp(T[l?'shR':'shL'],0.75,fk);T[l?'elR':'elL']=lerp(T[l?'elR':'elL'],1.5,fk);
+    T[l?'shL':'shR']=lerp(T[l?'shL':'shR'],1.05,out);T[l?'elL':'elR']=lerp(T[l?'elL':'elR'],1.5,out);T[l?'shR':'shL']=lerp(T[l?'shR':'shL'],-0.85,out);T[l?'elR':'elL']=lerp(T[l?'elR':'elL'],1.2,out);return 1}
   T.shLz-=0.35*fk+0.15*out;T.shL=lerp(T.shL,0.45,fk);T.elL=lerp(T.elL,0.9,fk);if(!(ball.carrier===p&&ball.state==='carried')){T.shR=lerp(T.shR,0.45,fk);T.elR=lerp(T.elR,0.9,fk);T.shRz+=0.35*fk+0.15*out;return 1}
   T.shR=lerp(T.shR,0.16,c);T.elR=lerp(T.elR,2.1,c);T.shRz=lerp(T.shRz,-0.2,c);/* high and tight */
   const d=J.def;if(d){const r=cf*(d.x-p.x)-sf*(d.z-p.z);J.gd+=((r>0.05||J.D.yaw?1:0)-J.gd)*Math.min(1,dt*14);const g=J.gd*c;/* defender on the ball side: shoulder turned away and the other arm over it */T.shL=lerp(T.shL,0.72,g);T.elL=lerp(T.elL,1.85,g);T.shLz=lerp(T.shLz,0.42,g);T.twist+=0.2*g}return 1}
 /* which move: by how fast he's going and where the defender is */
 function anmJuke(p,d,side,cs,dd){const fs=Math.hypot(p.vx,p.vz)||1,Fx=p.vx/fs,Fz=p.vz/fs,X=-Fz*side,Z=Fx*side,r=rnd();
-  const k=fs<4.2?(r<0.45?'hop':r<0.75?'side':'hesi'):cs<0.8?(r<0.35?'spin':r<0.65?'side':r<0.9?'jab':'hop'):dd>1.35?(r<0.45?'hesi':r<0.8?'side':'jab'):fs>6.6?(r<0.7?'jab':'side'):r<0.5?'side':r<0.72?'jab':r<0.87?'hop':'spin';
+  const near=dd<1.45,L=near?(cs<0.8?['spin','whirl','side','jab','spin']:fs>6.6?['jab','side','jab','spin']:['side','jab','hop','spin','whirl']):fs<4.2?['hop','side','stut','dead','dbl']:fs>6.8?['jab','side','cross','dead','whirl']:['dead','cross','stut','dbl','side','fspin','hesi','whirl','dead'];
+  let k=L[(r*L.length)|0];if(k===p.jkL)k=L[(L.indexOf(k)+1+((r*97)|0)%(L.length-1))%L.length];p.jkL=k;/* never the same one twice in a row */
   const J=anmMove(p,k,X,Z,Fx,Fz);J.own=1;J.def=d;return J}
 /* a beaten defender: his weight goes the way he was sold */
-function anmFool(d,X,Z){if(!d||!d.mesh||d.isUser||d.net||d.eng||d.down>0)return;const f=d.mesh.userData.face,Fx=-Math.sin(f),Fz=-Math.cos(f);let r=Math.cos(f)*X-Math.sin(f)*Z;r=r>=0?1:-1;/* X,Z: where the runner really went */const J=anmMove(d,'fool',Math.cos(f)*r,-Math.sin(f)*r,Fx,Fz);J.big=rnd()<0.3?1:0;d.vx=d.vx*0.15-J.X*2;d.vz=d.vz*0.15-J.Z*2}
+function anmFool(d,X,Z){if(!d||!d.mesh||d.isUser||d.net||d.eng||d.down>0)return;const f=d.mesh.userData.face,Fx=-Math.sin(f),Fz=-Math.cos(f);let r=Math.cos(f)*X-Math.sin(f)*Z;r=r>=0?1:-1;/* X,Z: where the runner really went */const J=anmMove(d,rnd()<0.35?'trip':'fool',Math.cos(f)*r,-Math.sin(f)*r,Fx,Fz);J.big=rnd()<0.3?1:0;d.vx=d.vx*0.15-J.X*2;d.vz=d.vz*0.15-J.Z*2}
 /* route breaks: he plants and drives off the outside foot instead of changing direction in mid-air */
 function anmCut(p,vx1,vz1){const s=Math.hypot(p.vx,p.vz);if(s<1.2){p.vx=vx1;p.vz=vz1;return}const Fx=p.vx/s,Fz=p.vz/s;let l=-Fz*vx1+Fx*vz1;if(Math.abs(l)<0.05)l=p.x>0?1:-1;const sg=l>0?1:-1,bk=(Fx*vx1+Fz*vz1)/(Math.hypot(vx1,vz1)||1)<-0.55,J=anmMove(p,bk?'stop':'cut',-Fz*sg,Fx*sg,Fx,Fz);J.own=1;J.vx0=p.vx;J.vz0=p.vz;J.vx1=vx1*(bk?1:1.3);J.vz1=vz1*(bk?1:1.3)}
 /* other headsets and saved replays get a few poses a second; blending the joints between two of them makes a planted foot drift, so blend where the feet are and bend the legs to that */
@@ -7430,7 +7496,7 @@ function looksAfter(res,score,turn,gained,first,off){const c=res.c,d=res.d,big=g
   if(score==='td'){LKS[hO?'h':'a']=1.6;if(cpuQB&&c!==QB)g(QB,'up',3.5,0.2);D.forEach((p,k)=>g(p,k%3===0?'helm':'sad',6,0.3+k*0.1));if(c)c.mob=1;return}
   if(res.type==='int'||res.type==='fumbleLost'){LKS[hO?'a':'h']=1.4;cel(c,[4,0,7,5][(rnd()*4)|0]);if(c)c.mob=1;for(const q of near(D,c,3)){q.help=c;q.five=true;q.fk=(rnd()*3)|0}if(cpuQB)g(QB,'helm',4,0.2);O.forEach((p,k)=>g(p,k%2?'sad':'helm',4,0.3+k*0.12));return}
   if(stop){LKS[hO?'a':'h']=1;cel(d,[4,10,5,10][(rnd()*4)|0]);for(const q of near(D,d,2)){q.help=d;q.five=true;q.fk=1+(rnd()*2|0)}if(c&&c!==QB)c.big=true;return}
-  if(res.type==='inc'){const t=G.target,b=G.pbu||G.jarBy;if(G.dropBy)g(G.dropBy,'helm',3,0.2);else if(t)g(t,rnd()<0.5?'sad':'helm',2,0.5);const db=b||(t&&near(D,t,1)[0]);if(db&&(b||dist(db,t)<5)){g(db,'nogood',2.2,0.25);if(b)for(const q of near(D,b,1)){q.help=b;q.five=true;q.fk=1}}if(cpuQB)g(QB,'clap',1.8,0.6);return}
+  if(res.type==='inc'){const t=G.target,b=G.pbu||G.jarBy;const pk=(...a)=>a[(rnd()*a.length)|0];if(G.dropBy)g(G.dropBy,pk('helm','slap','mine'),3,0.2);else if(t)g(t,b?pk('flag','slap','sad'):pk('sad','helm','nod','clap'),2.2,0.5);const db=b||(t&&near(D,t,1)[0]);if(db&&(b||dist(db,t)<5)){g(db,pk('nogood','nogood','arms4','point'),2.2,0.25);if(b)for(const q of near(D,b,1)){q.help=b;q.five=true;q.fk=1}}if(cpuQB)g(QB,'clap',1.8,0.6);return}
   if(c&&!lost){if(G.down===1&&gained>0&&G.los<100&&!G.result.title.startsWith('FLAG')){if(c.down>0)c.gesUp='fd';else g(c,'fd',2,0.3);LKS[hO?'h':'a']=big?1.3:0.7;for(const q of near(O,c,3))if(q!==c.help&&!q.help)g(q,'clap',1.8,0.5+rnd()*0.5)}
     else if(G.down===4&&d){if(d.down>0)d.gesUp='arms4';else g(d,'arms4',2,0.4)}else for(const q of near(D,d||c,2))if(!q.help)g(q,'clap',1.3,0.6+rnd()*0.5)}}
 /* upper-body reactions; the legs keep doing what they were doing, so he can walk back while he claps */
@@ -7440,6 +7506,11 @@ function looksGest(p,T,dt){const g=p.ges;if(g.w>0){g.w-=dt;return}g.a=(g.a||0)+d
     case'helm':S_({shL:2.05,shR:2.05,elL:2.3,elR:2.3,shLz:-0.12,shRz:0.12,lean:-0.2,twist:0});T.headX=-0.3*w;break;// hands on his helmet
     case'sad':S_({shL:0.12,shR:0.1,elL:0.15,elR:0.18,lean:-0.24});T.headX=-0.55*w;break;
     case'clap':{const m=Math.abs(Math.sin(t*8));S_({shL:0.95,shR:0.95,elL:1.25,elR:1.25,shLz:0.42-0.3*m,shRz:-0.42+0.3*m,lean:-0.1});break}
+    case'slap':{const m=t<0.35?1-t/0.35:t<0.45?0:0.35;S_({shL:0.9,shR:0.9,elL:1.2,elR:1.2,shLz:0.42-0.75*m,shRz:-0.42+0.75*m,lean:-0.18});T.headX=-0.25*w;break}// claps his hands together once, angry with himself
+    case'mine':S_({shR:0.75,elR:2.2,shRz:-0.35,shL:0.1,elL:0.3,lean:-0.05});break;// taps his chest: my bad
+    case'flag':{const m=Math.sin(t*5)*0.12;S_({shL:0.95+m,shR:0.95+m,elL:0.6,elR:0.6,shLz:-0.65,shRz:0.65,lean:0.08});break}// arms out at the officials
+    case'nod':S_({shL:0.1,shR:0.1,elL:0.35,elR:0.35,lean:-0.02});T.headX=0.18*Math.sin(t*7)*w;break;
+    case'point':S_({shR:1.6,elR:0.05,shRz:0.05,shL:0.1,elL:0.4,lean:-0.04});break;
     case'up':S_({shL:3.0,shR:3.0,elL:0.05,elR:0.05,shLz:-0.12,shRz:0.12,lean:0.06});T.headX=0.2*w;break;
     case'arms4':{const m=Math.sin(t*7);S_({shL:1.2+0.25*m,shR:1.2+0.25*m,elL:1.75,elR:1.75,shLz:-0.5,shRz:0.5,lean:-0.18+0.08*m});T.kneeL-=0.25*w;T.kneeR-=0.25*w;T.hipLx+=0.15*w;T.hipRx+=0.15*w}}}// got the stop: roars, fists clenched
 /* round the man who made the play: one slaps hands, one pats his helmet, one jumps with him, one points at him */
@@ -7516,10 +7587,10 @@ function shkArms(p,u,T,dt){SHK.u=null;if(p.live||p.isUser||!u.body)return;const 
   if(p.ptT>G.now&&G.state==='presnap'){const l=p.ptT-G.now,w=clamp(Math.min((2.4-l)*3.5,l*3),0,1),h=FUN.meAt;for(const k of['lean','kneeL','kneeR','hipLx','hipRx'])T[k]=lerp(T[k]||0,k==='lean'?-0.04:0,w*0.85);T.shL=lerp(T.shL||0,0.1,w);T.elL=lerp(T.elL||0,0.3,w);shkReach(u,T,1,h.x,1.62,h.z,w);return}// your rival, pointing at you
   // catching: late hands, together, to the spot where the ball meets his arms; over the shoulder it drops into them out in front
   const K=ball.state==='kick'&&G.kick&&!G.kick.caught&&G.kickR&&G.kickR.r===p&&(!G.kickR.done||G.kickR.fair)?G.kick:null;
-  if((ball.state==='air'&&(p.cUp!=null&&p.shC))||K){const o=K||ball,by=o.y,vx=(K?K.vx:ball.vx)-p.vx,vz=(K?K.vz:ball.vz)-p.vz,vy=K?K.vy:ball.vy,dx=o.x-p.x,dz=o.z-p.z,v2=vx*vx+vz*vz,rv=Math.sqrt(v2)||1,tc=-(dx*vx+dz*vz)/(v2||1);
+  if((ball.state==='air'&&(p.cUp!=null&&p.shC&&p.trk!=='hands'))||K){const o=K||ball,by=o.y,vx=(K?K.vx:ball.vx)-p.vx,vz=(K?K.vz:ball.vz)-p.vz,vy=K?K.vy:ball.vy,dx=o.x-p.x,dz=o.z-p.z,v2=vx*vx+vz*vz,rv=Math.sqrt(v2)||1,tc=-(dx*vx+dz*vz)/(v2||1);
     if(tc>-0.12&&tc<0.55){const beh=(dx*fx+dz*fz)<0&&(vx*fx+vz*fz)>0,te=Math.max(0,beh?tc+0.52/rv:tc-0.6/rv);let ox=dx+vx*te,oz=dz+vz*te,oy=by+vy*te-4.9*te*te;
       const off=Math.hypot(dx+vx*tc,dz+vz*tc),l=Math.hypot(ox,oz)||1;if(l<0.55){const m=K?0.5:0.58;ox+=fx*(m-l);oz+=fz*(m-l)}else if(l>0.8){ox*=0.8/l;oz*=0.8/l}
-      oy=clamp(oy,K?1.15:beh?1.2:0.35,2.55+(p.jy||0));const w=clamp((0.5-tc)/0.22,0,1),one=p.oneH&&p.cUp||p.team==='D'&&off>0.5;
+      oy=clamp(oy,K?1.15:beh?0.75:0.35,2.55+(p.jy||0));const w=clamp((0.5-tc)/0.22,0,1),one=p.oneH||p.team==='D'&&off>0.5;
       const sd=(ox*rx+oz*rz)>0,g=0.105,x=p.x+ox,z=p.z+oz;
       if(!one||sd)shkReach(u,T,true,x+rx*g,oy,z+rz*g,w);if(!one||!sd)shkReach(u,T,false,x-rx*g,oy,z-rz*g,w);
       if(oy<1.0){const q=w*clamp((1.0-oy)/0.5,0,1);T.lean=lerp(T.lean,-0.85,q);T.hipLx+=0.55*q;T.hipRx+=0.45*q;T.kneeL-=0.85*q;T.kneeR-=0.75*q}
@@ -7542,7 +7613,7 @@ function shkArms(p,u,T,dt){SHK.u=null;if(p.live||p.isUser||!u.body)return;const 
   else if(live&&p.lostT>0.35&&p.team==='O'){const w=Math.sin(clamp((0.8-p.lostT)/0.45,0,1)*Math.PI);T.lean-=0.4*w;T.shL=lerp(T.shL,1.5,w);T.shR=lerp(T.shR,1.4,w);T.elL=lerp(T.elL,0.3,w);T.elR=lerp(T.elR,0.35,w);T.shLz-=0.2*w;T.shRz+=0.2*w}
   if(p.pitT>0){p.pitT-=dt;const w=clamp(p.pitT/0.12,0,1);if(pitOn()&&G.pit.from===p){const l=Math.hypot(ball.x-p.x,ball.z-p.z)||1,a=(ball.x-p.x)/l*0.5,b=(ball.z-p.z)/l*0.5;shkReach(u,T,true,p.x+a+rx*0.1,1.15,p.z+b+rz*0.1,w);shkReach(u,T,false,p.x+a-rx*0.1,1.15,p.z+b-rz*0.1,w)}}/* two-handed, the arms follow the ball out */
   if(pitOn()&&G.pit.to===p&&live){const l=Math.hypot(ball.x-p.x,ball.z-p.z)||1,m=Math.min(0.48,l),w=clamp((3.5-l)/1.2,0,1),x=p.x+(ball.x-p.x)/l*m,z=p.z+(ball.z-p.z)/l*m,y=clamp(ball.y,0.85,1.6);shkReach(u,T,true,x+rx*0.08,y,z+rz*0.08,w);shkReach(u,T,false,x-rx*0.08,y,z-rz*0.08,w)}
-  if(p.swT>0){p.swT-=dt;const q=clamp(1-p.swT/0.4,0,1),e=ease(q);T.shR=lerp(p.swU||2.7,0.5,e);T.elR=lerp(0.1,0.5,e);T.shRz=lerp(0.15,-0.3,e);T.twist+=lerp(-0.25,0.35,e);T.lean-=0.25*e}/* knocks it down and follows through */
+  if(p.swT>0&&p.swV){p.swT-=dt;airSwat(p,T,ease(clamp(1-p.swT/0.4,0,1)))}else if(p.swT>0){p.swT-=dt;const q=clamp(1-p.swT/0.4,0,1),e=ease(q);T.shR=lerp(p.swU||2.7,0.5,e);T.elR=lerp(0.1,0.5,e);T.shRz=lerp(0.15,-0.3,e);T.twist+=lerp(-0.25,0.35,e);T.lean-=0.25*e}/* knocks it down and follows through */
   // the quarterback: both hands to the snap, both hands on the ball in the pocket
   if(p.isQB&&live&&!(QB.windup>0)&&!(QB.throwT>0)){
     if(ball.state==='snap'){const d=Math.hypot(B.x-p.x,B.z-p.z),q=clamp((1.6-d)/0.9,0,1),x=lerp(p.x+fx*0.42,B.x,q),y=lerp(1.2,clamp(B.y,0.7,1.7),q),z=lerp(p.z+fz*0.42,B.z,q);shkReach(u,T,true,x+rx*0.08,y,z+rz*0.08,1);shkReach(u,T,false,x-rx*0.08,y,z-rz*0.08,1)}
@@ -7612,6 +7683,34 @@ function armClear(p,free){const g=p.mesh,u=g&&g.userData;if(!ARMC.on||!u||!u.shR
 /* a figure standing in a menu or the shop */
 function figClear(m){try{armClear({mesh:m,x:_lodC.x,z:_lodC.z,fig:1},false)}catch(e){}return m}
 function animModel(p,dt){animPose(p,dt);if(!p.live&&dt>0&&!G.ffw)try{armClear(p,false)}catch(e){if(!ARMC.err){ARMC.err=1;console.error(e)}}}
+/* the body while the ball is on its way: shoulders open to the side he is looking back over, sinking under a low one, soaking up a landing, leaning into a turn */
+function airPose(p,u,T,dt,s,run){if(p.live||p.isUser||p.down>0){p.knA=0;return}
+  const y=u.sty||(u.sty=(()=>{const n=((p.num||7)*37+(p.team==='D'?11:0))%97/97,m=((p.num||7)*53+5)%89/89,k=((p.num||7)*71+29)%83/83;return[0.84+0.34*n,-0.16+0.36*m,-0.05+0.1*k,-0.05+0.1*n,0.7+0.7*m]})());/* everybody runs his own way: how far the arms swing, how bent they are, how upright he is, how wide his elbows sit, how much the shoulders roll */
+  if(run>0.05&&!p.eng&&!(p.catchT>0)&&ball.carrier!==p){T.shL*=y[0];T.shR*=y[0];T.elL+=y[1]*run;T.elR+=y[1]*run;T.lean+=y[2]*run;T.shLz-=y[3]*run;T.shRz+=y[3]*run;T.twist*=y[4]}
+  const air=ball.state==='air'&&G.state==='live';
+  if(air&&p.trk==='ots'){p.trA=Math.min(1,(p.trA||0)+dt*4)}else p.trA=Math.max(0,(p.trA||0)-dt*4);
+  if(p.trA>0){const a=ease(p.trA),d=p.trS||1;T.twist+=d*0.42*a;T.hipYaw+=d*0.1*a;T.lean+=0.1*a;T.roll+=d*0.05*a}
+  if(Math.abs(u.trn||0)>0.7&&s>1.2&&(p.pvT>0||p.trk==='turn')){const q=clamp(u.trn/1.6,-1,1);T.roll+=q*0.14;T.twist+=q*0.3;T.lean-=0.08*Math.abs(q)}
+  const k=p.kn>0?1:0;p.knA=clamp((p.knA||0)+(k?dt/0.17:-dt/0.36),0,1);
+  if(p.knA>0){const a=ease(p.knA),v=p.knV|0,P=v===0?KNP.two:v===1?KNP.one:KNP.slide;for(const j in P)T[j]=lerp(T[j]||0,P[j],a);T.ry=0;if(!(p.catchT>0)&&ball.carrier!==p&&!air){}}
+  if(air&&p.trk){T.roll=clamp(T.roll,-0.2,0.2);T.lean=clamp(T.lean,-0.6,0.14)}
+  if(p.ldT>0){p.ldT-=dt;const a=Math.sin(clamp(p.ldT/0.26,0,1)*Math.PI);T.ry=(T.ry||0)-0.13*a;T.lean-=0.22*a;T.kneeL-=0.35*a;T.kneeR-=0.35*a;T.hipLx+=0.2*a;T.hipRx+=0.2*a}}
+const KNP={two:{hipLx:0.2,hipRx:0.16,hipLz:-0.14,hipRz:0.14,kneeL:-1.86,kneeR:-1.83,lean:-0.55,roll:0,hipYaw:0},one:{hipLx:1.2,hipRx:-0.08,hipLz:-0.1,hipRz:0.08,kneeL:-1.28,kneeR:-1.58,lean:-0.62,roll:0,hipYaw:0},slide:{hipLx:0.72,hipRx:0.64,hipLz:-0.2,hipRz:0.2,kneeL:-2.4,kneeR:-2.34,lean:-0.35,roll:0,hipYaw:0}};
+/* in the air: a hurdler's knee, both legs tucked, long and split, or hanging back with the chest open */
+function airUp(p,u,T,a){const v=p.jV|0,L=(j,x)=>{T[j]=lerp(T[j]||0,x,a)};
+  if(v===1){L('hipLx',0.55);L('hipRx',0.35);L('kneeL',-1.5);L('kneeR',-1.35);L('lean',-0.08)}
+  else if(v===2){L('hipLx',-0.3);L('kneeL',-0.7);L('hipRx',1.05);L('kneeR',-1.2);L('hipLz',-0.12);L('hipRz',0.14)}
+  else if(v===3){L('hipLx',-0.22);L('hipRx',-0.35);L('kneeL',-0.75);L('kneeR',-1.15);L('lean',0.2)}
+  if(ball.carrier===p&&p.catchT>0||p.swT>0)return;
+  if(p.trk==='hands'){L('shR',2.3);L('elR',0.3);L('shL',1.1);L('elL',0.7);return}
+  if(p.oneH&&ball.state==='air'){const f=u.face,sd=-Math.cos(f)*(p.x-ball.x)+Math.sin(f)*(p.z-ball.z)>0;if(sd){L('shR',3);L('elR',0.05);L('shRz',0.12);L('shL',0.5);L('elL',0.9);L('shLz',-0.75);L('roll',-0.18)}else{L('shL',3);L('elL',0.05);L('shLz',-0.12);L('shR',0.5);L('elR',0.9);L('shRz',0.75);L('roll',0.18)}}}
+/* putting it away: straight to the tuck, ripped down hard from up high, trapped on the chest with both arms, or a one-hander pulled in */
+function airSecure(p,T,q){if(p.oneH){const l=p.so1===2;if(l){T.shR=lerp(0.35,0.3,q);T.elR=lerp(2.05,1.1,q);T.shRz=0.5*q;T.shLz=lerp(0.3,-0.25,q)}else{T.shL=lerp(0.45,-0.2,q);T.elL=lerp(1.6,0.6,q);T.shLz=-0.5*q}T.roll+=(l?1:-1)*0.12*q;return}
+  const m=Math.sin(q*Math.PI);if(p.ck===1){T.twist-=0.45*m;T.lean-=0.18*m}else if(p.ck===2){T.elL=lerp(T.elL,1.95,m);T.shL=lerp(T.shL,0.75,m);T.shLz=lerp(T.shLz,0.5,m);T.lean-=0.22*m}else if(p.ck===3){T.roll+=0.14*m;T.twist+=0.3*m}}
+/* breaking it up: off hand, both hands like a volleyball, or ripped down through the receiver's arms */
+function airSwat(p,T,e){const v=p.swV,U=p.swU||2.7;if(v===1){T.shL=lerp(U,0.5,e);T.elL=lerp(0.1,0.5,e);T.shLz=lerp(-0.15,0.3,e);T.twist+=lerp(0.25,-0.35,e);T.lean-=0.25*e}
+  else if(v===2){T.shL=lerp(U,1.1,e);T.shR=lerp(U,1.1,e);T.elL=T.elR=lerp(0.1,0.4,e);T.shLz=0.1;T.shRz=-0.1;T.lean-=0.3*e}
+  else{T.shR=lerp(2.2,0.35,e);T.elR=lerp(0.35,0.7,e);T.shRz=lerp(-0.2,-0.5,e);T.shL=lerp(1.4,1,e);T.elL=0.8;T.shLz=0.3;T.twist+=lerp(-0.3,0.5,e);T.lean-=0.35*e}}
 function animPose(p,dt){
   const g=p.mesh,u=g.userData;g.position.set(p.x,p.jy||0,p.z);if(dt<=0||G.ffw)return;
   if(u.gsOff&&u.root)u.root.position.y-=u.gsOff;
@@ -7620,7 +7719,7 @@ function animPose(p,dt){
   const sm=Math.min(1,dt*6);u.ax=lerp(u.ax||0,clamp(ax,-25,25),sm);u.az=lerp(u.az||0,clamp(az,-25,25),sm);
   // facing with a turn-rate limit (no snapping)
   const want=p.down>0||(p.gu&&p.gu.t<0.7)||(p.an&&p.an.on&&p.an.D.yaw)?null:(p.help&&G.state==='wait'&&s<0.6?yawTo(p,p.help.x,p.help.z):(p.funT>G.now&&G.state==='wait'||p.ptT>G.now&&G.state==='presnap')&&s<0.6?yawTo(p,FUN.meAt.x,FUN.meAt.z):faceTarget(p,s));
-  if(want!=null){const d=angD(want,u.face),r=(p.eng?9:p.isQB&&QB.ai&&G.state==='live'&&ball.state==='held'?QB.windup>0?15:5.5:s>6?6:9)*dt;u.face+=clamp(d,-r,r)}
+  if(p.pvT>0)p.pvT-=dt;if(want!=null){let d=angD(want,u.face);if(p.pvT>0&&p.pvS&&Math.abs(d)>1.9&&Math.sign(d)!==p.pvS)d+=6.2832*p.pvS;u.trn=clamp(d,-1.6,1.6);const r=(p.eng?9:p.pvT>0?11:p.trk==='turn'?10:p.isQB&&QB.ai&&G.state==='live'&&ball.state==='held'?QB.windup>0?15:5.5:s>6?6:9)*dt;u.face+=clamp(d,-r,r)}
   g.rotation.y=u.face;
   const cf=Math.cos(u.face),sf=Math.sin(u.face);
   const vf=-(vx*sf+vz*cf),vs=vx*cf-vz*sf,af=-(u.ax*sf+u.az*cf),as=u.ax*cf-u.az*sf;
@@ -7661,12 +7760,13 @@ function animPose(p,dt){
   let fast=false;
   p.cUp=0;p.shC=ball.state==='air'&&!(p.down>0)&&(p===G.target||p.job==='target'||(p.team==='D'&&p.breakT!=null&&G.t>=p.breakT));if(ball.state==='air'&&!(p.down>0)&&!p.isUser&&(p===G.target||p.job==='target'||(p.team==='D'&&p.breakT!=null&&G.t>=p.breakT))){
     const bx=ball.x-p.x,bz=ball.z-p.z,dh=Math.hypot(bx,bz),hv=Math.hypot(ball.vx,ball.vz)||1,closing=-(bx*ball.vx+bz*ball.vz)/(dh||1)/hv;
-    if(dh<7.5&&closing>0.2&&ball.y>0.3){const w=clamp(1-(dh-0.8)/6,0,1),fx=-Math.sin(u.face),fz=-Math.cos(u.face),ots=(ball.vx*fx+ball.vz*fz)/hv>0.35;
-      const hgt=ball.y,sh=ots?2.55:hgt>2.1?2.45:hgt>1.5?1.75:hgt>1.0?1.35:0.95,side=Math.sign(fx*bz-fz*bx)||1;
+    if(dh<7.5&&closing>0.2&&ball.y>0.3){const w=clamp(1-(dh/Math.max(6,hv)-0.12)/0.3,0,1),fx=-Math.sin(u.face),fz=-Math.cos(u.face),ots=(ball.vx*fx+ball.vz*fz)/hv>0.35;
+      const hgt=ball.y,sh=ots?(hgt>1.55?2.5:1.25):hgt>2.1?2.45:hgt>1.5?1.75:hgt>1.0?1.35:0.95,side=Math.sign(fx*bz-fz*bx)||1;
       T.shL=lerp(T.shL,sh,w);T.shR=lerp(T.shR,sh,w);T.elL=lerp(T.elL,ots?0.55:0.45,w);T.elR=lerp(T.elR,ots?0.55:0.45,w);
-      T.shLz=lerp(T.shLz,ots?0.05:0.2,w);T.shRz=lerp(T.shRz,ots?-0.05:-0.2,w);T.twist=lerp(T.twist,ots?side*0.35:side*0.18,w);if(!ots)T.lean=lerp(T.lean,T.lean+0.08,w);p.cUp=ots?2:hgt>2.1?1:0;/* now and then a high ball is plucked with one hand */if(p.cUp&&p.ohT!==G.throwInfo){p.ohT=G.throwInfo;p.oneH=rnd()<0.3}if(p.cUp&&p.oneH){T.shL=lerp(T.shL,-0.2,w);T.elL=lerp(T.elL,0.7,w);T.shLz=lerp(T.shLz,-0.7,w);T.shR=lerp(T.shR,2.9,w);T.elR=lerp(T.elR,0.12,w);T.twist-=0.3*w;T.roll+=0.16*w}}}
+      T.shLz=lerp(T.shLz,ots?0.05:0.2,w);T.shRz=lerp(T.shRz,ots?-0.05:-0.2,w);T.twist=lerp(T.twist,ots?side*0.35:side*0.18,w);if(!ots)T.lean=lerp(T.lean,T.lean+0.08,w);p.cUp=ots?2:hgt>2.1?1:0;if(p.oneH){/* one hand up, the other thrown out for balance */if(side<0){T.shR=lerp(T.shR,-0.2,w);T.elR=lerp(T.elR,0.7,w);T.shRz=lerp(T.shRz,0.8,w)}else{T.shL=lerp(T.shL,-0.2,w);T.elL=lerp(T.elL,0.7,w);T.shLz=lerp(T.shLz,-0.8,w)}T.roll-=side*0.2*w}}}
+  airPose(p,u,T,dt,s,run);
   // securing a catch: hands come down from the ball and tuck it into the chest
-  if(p.catchT>0){p.catchT-=dt;const q=clamp(p.catchT/0.45,0,1),hi=p.cHi===2?2.4:p.cHi===1?2.2:1.5;T.shL=lerp(0.55,hi,q);T.elL=lerp(1.85,0.35,q);T.shR=lerp(0.35,hi,q);T.elR=lerp(2.05,0.35,q);T.shLz=0.28*(1-q*0.5);T.shRz=-0.28*(1-q*0.5);if(p.oneH&&p.cHi){T.shL=lerp(0.45,-0.2,q);T.elL=lerp(1.6,0.6,q);T.shLz=-0.5*q}}
+  if(p.catchT>0){p.catchT-=dt;const q=clamp(p.catchT/0.45,0,1),hi=p.cHi===2?2.4:p.cHi===1?2.2:1.5;T.shL=lerp(0.55,hi,q);T.elL=lerp(1.85,0.35,q);T.shR=lerp(0.35,hi,q);T.elR=lerp(2.05,0.35,q);T.shLz=0.28*(1-q*0.5);T.shRz=-0.28*(1-q*0.5);airSecure(p,T,q)}
   // toe-tap on the sideline: legs straight, dragging the feet, leaning back to the field
   if(p.holdK&&(G.state==='kick'||G.state==='wait')){Object.assign(T,{hipLx:1.5,kneeL:-1.55,hipRx:-0.25,kneeR:-2.3,lean:-0.8,shL:1.25,shR:1.15,elL:0.35,elR:0.35,shLz:0.1,shRz:-0.1,twist:0,roll:0,ry:-0.42})}
   if(p.kickT>0){p.kickT-=dt;const q=clamp(1-p.kickT/0.7,0,1);for(const k in SHKK)T[k]=shkKey(q,SHKK[k]);fast=true}
@@ -7696,7 +7796,7 @@ function animPose(p,dt){
   // catch reach: hands go up to meet the ball
   const brk=p.team==='D'&&p.breakT!=null&&G.t>=p.breakT;
   if(ball.state==='air'&&(p.job==='target'||brk)){const bd=Math.hypot(ball.x-p.x,ball.z-p.z);
-    if(bd<5.5){const e=clamp((ball.y-1.45)/1.0,-0.7,1.3),r=clamp(1-(bd-1)/4.5,0,1);
+    if(bd<5.5&&!p.oneH&&p.trk!=='hands'){const bv_=Math.max(6,Math.hypot(ball.vx,ball.vz)),e=clamp((ball.y-1.45)/1.0,-0.7,1.3),r=clamp(1-(bd/bv_-0.1)/0.26,0,1);
       T.shL=lerp(T.shL,1.55+e*1.1,r);T.shR=lerp(T.shR,1.55+e*1.1,r);T.elL=lerp(T.elL,0.22,r);T.elR=lerp(T.elR,0.22,r);T.shLz=lerp(T.shLz,0.2,r);T.shRz=lerp(T.shRz,-0.2,r)}}
   // celebration
   const gt=G.now+(u.pO??(u.pO=rnd()*6.28));/* nobody jumps, claps or breathes in step with the man next to him */
@@ -7806,9 +7906,9 @@ function animPose(p,dt){
     if(p.lowT>0){p.lowT-=dt;Object.assign(T,{lean:-0.95,hipLx:lerp(T.hipLx,0.9,0.7),hipRx:lerp(T.hipRx,0.75,0.7),kneeL:lerp(T.kneeL,-1.15,0.7),kneeR:lerp(T.kneeR,-1.0,0.7),shL:1.0,shR:1.0,elL:0.7,elR:0.7,shLz:-0.35,shRz:0.35});T.ry=(T.ry||0)-0.2;fast=true}
     // a runner going over a man: lead knee up and through, back leg folded under him, chest over it. The ball stays tucked
     const hd_=(p.jy||0)>0.03&&!p.isUser&&ball.carrier===p&&ball.state==='carried'&&(s>2||p.net);
-    if(hd_){const a=clamp(p.jy/0.22,0,1);Object.assign(T,{hipLx:lerp(T.hipLx,1.65,a),kneeL:lerp(T.kneeL,-1.25,a),hipRx:lerp(T.hipRx,-0.35,a),kneeR:lerp(T.kneeR,-1.9,a),lean:lerp(T.lean,-0.3,a)});if(!p.net&&!p.live)Object.assign(T,{shL:lerp(T.shL,1.2,a),shLz:lerp(T.shLz,-0.75,a),elL:lerp(T.elL,0.5,a)});fast=true}
+    if(hd_){const a=clamp(p.jy/0.22,0,1);Object.assign(T,{hipLx:lerp(T.hipLx,1.6,a),kneeL:lerp(T.kneeL,p.jv>0?-1.15:-0.4,a),hipLz:lerp(T.hipLz||0,-0.14,a),hipRx:lerp(T.hipRx,p.jv>0?-0.45:0.25,a),kneeR:lerp(T.kneeR,-1.95,a),hipRz:lerp(T.hipRz||0,0.55,a),lean:lerp(T.lean,-0.36,a),ry:T.ry});if(!p.net&&!p.live)Object.assign(T,{shL:lerp(T.shL,1.2,a),shLz:lerp(T.shLz,-0.75,a),elL:lerp(T.elL,0.5,a)});fast=true}
     // off the ground going up for it: both arms reaching, one knee driving up, the other leg long
-    if(!hd_&&(p.jy||0)>0.03&&!p.isUser&&!p.net&&!p.live){const a=clamp(p.jy/0.3,0,1);Object.assign(T,{shL:lerp(T.shL,2.85,a),shR:lerp(T.shR,2.85,a),elL:lerp(T.elL,0.25,a),elR:lerp(T.elR,0.25,a),shLz:lerp(T.shLz,0.1,a),shRz:lerp(T.shRz,-0.1,a),hipLx:lerp(T.hipLx,0.95,a),kneeL:lerp(T.kneeL,-1.35,a),hipRx:lerp(T.hipRx,-0.1,a),kneeR:lerp(T.kneeR,-0.3,a),lean:lerp(T.lean,0.04,a),twist:T.twist*(1-a)});fast=true}
+    if(!hd_&&(p.jy||0)>0.03&&!p.isUser&&!p.net&&!p.live){const a=clamp(p.jy/0.3,0,1);Object.assign(T,{shL:lerp(T.shL,2.85,a),shR:lerp(T.shR,2.85,a),elL:lerp(T.elL,0.25,a),elR:lerp(T.elR,0.25,a),shLz:lerp(T.shLz,0.1,a),shRz:lerp(T.shRz,-0.1,a),hipLx:lerp(T.hipLx,0.95,a),kneeL:lerp(T.kneeL,-1.35,a),hipRx:lerp(T.hipRx,-0.1,a),kneeR:lerp(T.kneeR,-0.3,a),lean:lerp(T.lean,0.04,a),twist:T.twist*(1-a)});airUp(p,u,T,a);fast=true}
     if(p.hfUp>0){p.hfUp-=dt;Object.assign(T,{shR:2.45,shRz:-0.15,elR:0.35})}// a teammate puts his hand up for yours
     if(p.stagT>0){const k=Math.sin(clamp(p.stagT/1.0,0,1)*Math.PI),st=Math.sin(G.now*16);u.root.rotation.x=0.32*k;// rocked back on his heels
       Object.assign(T,{lean:0.45*k,shL:1.9*k+0.3,shR:2.1*k+0.3,shLz:-0.9*k,shRz:0.9*k,elL:0.5,elR:0.4,hipLx:0.55*st*k-0.2*k,hipRx:-0.55*st*k-0.2*k,kneeL:-0.6*Math.max(0,st)*k-0.15,kneeR:-0.6*Math.max(0,-st)*k-0.15,twist:0.15*st*k,roll:0.08*st*k})}}
@@ -7816,7 +7916,7 @@ function animPose(p,dt){
   // apply with smoothing
   const k=Math.min(1,dt*(fast?32:16));
   /* on his feet the legs are bent to where the feet are planted (anmLegs, below); in the air, on the ground, kicking or celebrating they follow the pose */
-  const plant=!!u.footL&&!dn&&!p.gu&&!((p.jy||0)>0.03)&&!(T.hop>0)&&!(u.hop>0.01)&&!p.anOff&&!(p.kickT>0)&&!(p.toeT>0)&&!(p.holdK&&(G.state==='kick'||G.state==='wait'))&&!(p.act==='celebrate'&&(G.state==='wait'||G.state==='final'));
+  const plant=!!u.footL&&!dn&&!p.gu&&!((p.jy||0)>0.03)&&!(T.hop>0)&&!(u.hop>0.01)&&!p.anOff&&!(p.knA>0.02)&&!(p.kickT>0)&&!(p.toeT>0)&&!(p.holdK&&(G.state==='kick'||G.state==='wait'))&&!(p.act==='celebrate'&&(G.state==='wait'||G.state==='final'));
   if(!plant){if(u.st)u.st.on=0;u.hipL.rotation.x=lerp(u.hipL.rotation.x,T.hipLx,k);u.hipR.rotation.x=lerp(u.hipR.rotation.x,T.hipRx,k);
   u.hipL.rotation.z=lerp(u.hipL.rotation.z,T.hipLz||0,k);u.hipR.rotation.z=lerp(u.hipR.rotation.z,T.hipRz||0,k);
   u.kneeL.rotation.x=lerp(u.kneeL.rotation.x,T.kneeL,k);u.kneeR.rotation.x=lerp(u.kneeR.rotation.x,T.kneeR,k)}
@@ -7827,7 +7927,7 @@ function animPose(p,dt){
   u.root.rotation.y=lerp(u.root.rotation.y,dn&&p.rg?0:T.hipYaw||0,k);if(!(dn&&p.rg))u.root.rotation.z=lerp(u.root.rotation.z,dn?0:T.roll,Math.min(1,dt*8));
   // head tracking: players watch the ball, the QB, or their man
   const lp=dn||p.live?null:lookPoint(p);let hy=0,hx=p.live?(p.livePitch||0):0;
-  if(lp){const ty=angD(yawTo(p,lp.x,lp.z),u.face)-u.body.rotation.y-u.root.rotation.y;hy=clamp(ty,-1.25,1.25);
+  if(lp){let ay=angD(yawTo(p,lp.x,lp.z),u.face);if(p.trk==='ots'&&Math.abs(ay)>1.9&&Math.sign(ay)!==p.trS)ay+=6.2832*p.trS;/* one shoulder, and he stays on it */const ty=ay-u.body.rotation.y-u.root.rotation.y,hm=p.trk==='ots'?1.42:1.25;hy=clamp(ty,-hm,hm);
     hx=clamp(Math.atan2((lp.y??1.6)-1.75,Math.hypot(lp.x-p.x,lp.z-p.z)+0.1),-0.5,0.75)}
   if(T.headX!=null&&!dn&&!p.live)hx=T.headX+u.body.rotation.x*0.35;
   if(anJ&&p.an.hw)hy=clamp(p.an.hy-u.body.rotation.y*0.5,-1.25,1.25);
@@ -7836,7 +7936,7 @@ function animPose(p,dt){
   if(dn&&p.rgPend){p.rgPend=false;if(p.rg)rgGround(p)}
   u.hop=lerp(u.hop||0,T.hop||0,Math.min(1,dt*20));if(u.hop>0.004)g.position.y+=u.hop;
   if(plant){anmLegs(p,u,T,dt,vx,vz,chop,false);return}
-  looksFeet(u);try{gndSnap(p,dt,dn||!!p.gu)}catch(e){}
+  looksFeet(u);try{gndSnap(p,dt,dn||!!p.gu||p.knA>0.02)}catch(e){}
 }
 
 // ---------- main loop

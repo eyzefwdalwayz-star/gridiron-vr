@@ -2,6 +2,14 @@
 
 Last updated: 23 December 2026
 
+## g456: catches, jukes and footwork
+- Computer players plan each ball in the air (`airPlan`): look back over a shoulder, turn round, jump for high contested balls, drop to the knees or dive for low ones, and catch one-handed with either hand. Beaten defenders play the receiver's hands.
+- New runner's moves in `ANJ`: dead leg, in-and-out, crossover, foot fire, fake spin and low spin. Plants are wider and lower. Runners start a move from up to 2.9 m away, never repeat the last one, and the shifty ones link two or three (`carrierMoves`).
+- A fooled defender bites as the runner plants (`jukeBite`) and can now get his feet crossed (`trip`).
+- Receivers work a man in their face off the line (`rel`); route breaks have a gather step, a wide plant and an arm swing.
+- Hurdles: front leg kicks through, back leg folds to the side. Each player has his own running style.
+- The room maker works all of this out, so friends see it with nothing extra sent. Checked with emulated headsets, not on real ones.
+
 ## g455: Ambience setting
 - "Crowd noise" is now "Ambience" (Sound settings). It turns off the crowd, map loops, park, plaza and weather sounds together.
 
