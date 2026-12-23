@@ -4545,7 +4545,7 @@ function setupPlay(){
   G.xBall=clamp(G.xBall,-HASH,HASH);ENG.length=0;G.kick=null;ball.state='pre';ball.carrier=null;ballMesh.visible=true;
   for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;
   G.rbSide=rnd()<0.5?1:-1;// which way the back's checkdown / handoff goes this play
-  NM.pick=NET.match&&!NET.client&&!NET.pub&&!NM.oneVone?netQbPick():null;
+  NM.pick=NET.match&&!NET.client&&!NET.pub&&!NM.oneVone?netQbPick():null;if(NET.match&&!NET.client)netUnfill(NM.pick&&NM.pick.nr||-1);/* back from quarterback: he has his receiver again before anyone is lined up */
   if(S.demo||G.poss==='away'||(G.poss==='home'&&(defOn()||skillOn()))||(NM.pick&&NM.pick.nr!==mpMe()))demoCall();// the CPU calls the play when it, or a friend, is at quarterback// the CPU quarterback calls a fresh play every snap when you're not the QB (the stick still changes it)
   G.audible=null;callDefense();aiAudible();if(DU.on)duelCall();TNT.pn++;G.sO=spotO();G.sD=spotD(G.look);G.lastPlays.push(G.pi);if(G.lastPlays.length>6)G.lastPlays.shift();
   if(G.audible&&G.poss==='away')0;
@@ -6871,7 +6871,7 @@ function fourthShow(){const n=G.kSel==='punt'?'PUNT':G.kSel==='fake'?'FAKE PUNT'
   const m=[`4TH DOWN · ${ddStr()} · ${n}`,G.kSel?'':PLAYS[G.pi].n,how];if(xrOn)showPanel(m,5);else flashMe(m[0],m[1],m[2])}
 function kickSetFG(kind,kt){
   G.state='kick';G.t=0;G.result=null;G.throwInfo=null;G.ret=null;G.retK=null;G.flags=[];G.clockRun=false;G.kSel=null;G.kAsk=false;panel.visible=false;G.kick=null;
-  for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;ENG.length=0;juiceQbBack();for(const p of[...ALL,QB])juiceFresh(p);if(FLG.on)flagsReset();
+  for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;ENG.length=0;if(NET.match&&!NET.client)netUnfill();juiceQbBack();for(const p of[...ALL,QB])juiceFresh(p);if(FLG.on)flagsReset();
   const users=p=>p.isUser||p.net||p.ghost,dir=Math.sign(zOf(G.los+1)-zOf(G.los))||-1,bx=G.xBall*YD,zl=zOf(G.los);
   const O_=O.filter(p=>!users(p)),D_=D.filter(p=>!users(p)),C=P.C&&!users(P.C)?P.C:null;
   const H=QB.ai&&QB.mesh?QB:O_.find(p=>p!==C&&p.role!=='RB')||null,K_=O_.find(p=>p.role==='RB'&&p!==H)||O_.find(p=>p!==C&&p!==H)||null;
@@ -6912,7 +6912,7 @@ function kickGo(kind,kt){
   if(kind==='fg'||kind==='xp'){if(G.poss!==kt)setPoss(kt);kickSetFG(kind,kt);return}
   if(G.poss!==kt)setPoss(kt);if(kind==='ko'){G.los=G.koFrom||35;G.koFrom=null;G.xBall=0}
   G.state='kick';G.t=0;G.result=null;G.throwInfo=null;G.ret=null;G.retK=null;G.flags=[];G.pat=false;G.clockRun=false;G.kSel=null;G.kAsk=false;panel.visible=false;G.kick=null;
-  for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;ENG.length=0;juiceQbBack();for(const p of[...ALL,QB])juiceFresh(p);if(FLG.on)flagsReset();
+  for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;ENG.length=0;if(NET.match&&!NET.client)netUnfill();juiceQbBack();for(const p of[...ALL,QB])juiceFresh(p);if(FLG.on)flagsReset();
   const len=kind==='ko'?clamp(56+gauss()*5,44,70):clamp(42+gauss()*6,26,60),land=G.los+len;G.retKind=kind;
   const onl=!!NET.match,pkp=onl&&NET.pub&&NM.pubPlaced/* pickup games never move you */,users=p=>p.isUser||p.ghost||(p.net&&pkp),dir=Math.sign(zOf(G.los+1)-zOf(G.los))||-1,bx=G.xBall*YD;
   const O_=O.filter(p=>!users(p)),D_=D.filter(p=>!users(p));
@@ -9419,7 +9419,7 @@ function netMatchStart(){if(!mpMaster()||NET.kind==='practice')return;curtain(ne
 function netCarryIn(C){const me=mpMe(),ids=NET.lbc.myRoomActorsArray().map(a=>a.actorNr),T={};for(const n of ids)if(C.teams&&C.teams[n])T[n]=C.teams[n];else if(MATCH.teams[n])T[n]=MATCH.teams[n];
   if(T[me]==='blue'){for(const n in T)if(T[n]!=='spec')T[n]=T[n]==='blue'?'red':'blue';[C.home,C.away]=[C.away,C.home];[C.toR,C.toB]=[C.toB,C.toR];C.poss=C.poss==='home'?'away':'home';if(Array.isArray(C.tn))C.tn=[C.tn[1],C.tn[0]]}
   T[me]='red';MATCH.teams=T;mpSend({t:'cfg',m:MATCH})}
-function netMatchStart0(){if(!mpMaster()||NET.kind==='practice')return;const C0=NM.carry&&Date.now()-NM.carry.at<30000?NM.carry:null;if(C0)try{netCarryIn(C0)}catch(e){console.warn('carry',e)}if(MATCH.teams[mpMe()]==='spec')MATCH.teams[mpMe()]='red';NET.spec=false;NM.autoSpec=false;NM.fin=false;try{mpMasterRed()}catch(e){}uiSnd('confirm');{const ks=Object.keys(OPPS),a=ks[(Math.random()*ks.length)|0];let b=a;while(b===a)b=ks[(Math.random()*ks.length)|0];MATCH.tn=C0&&Array.isArray(C0.tn)?C0.tn:[a,b]}/* Red plays as one real team, Blue as another */MATCH.flag=FLAGON;NM.sub=null;NM.gen=(NM.gen||0)+1;if(C0){MATCH.tm=C0.tm|0;MATCH.pr=C0.pr|0}else if(NET.pub){const r=rnd();MATCH.tm=r<0.45?0:r<0.7?1:2;const w=rnd();MATCH.pr=w<0.6?0:w<0.8?1:2}/* public games: a different sky every time */NET.match=true;NET.client=false;NM.in={};NM.pubPlaced=false;
+function netMatchStart0(){if(!mpMaster()||NET.kind==='practice')return;const C0=NM.carry&&Date.now()-NM.carry.at<30000?NM.carry:null;if(C0)try{netCarryIn(C0)}catch(e){console.warn('carry',e)}if(MATCH.teams[mpMe()]==='spec')MATCH.teams[mpMe()]='red';NET.spec=false;NM.autoSpec=false;NM.fin=false;try{mpMasterRed()}catch(e){}uiSnd('confirm');{const ks=Object.keys(OPPS),a=ks[(Math.random()*ks.length)|0];let b=a;while(b===a)b=ks[(Math.random()*ks.length)|0];MATCH.tn=C0&&Array.isArray(C0.tn)?C0.tn:[a,b]}/* Red plays as one real team, Blue as another */MATCH.flag=FLAGON;NM.sub=NM.fillU=null;NM.gen=(NM.gen||0)+1;if(C0){MATCH.tm=C0.tm|0;MATCH.pr=C0.pr|0}else if(NET.pub){const r=rnd();MATCH.tm=r<0.45?0:r<0.7?1:2;const w=rnd();MATCH.pr=w<0.6?0:w<0.8?1:2}/* public games: a different sky every time */NET.match=true;NET.client=false;NM.in={};NM.pubPlaced=false;
   if(MATCH.du&&!NET.pub)duelTeams();
   {const ids0=NET.lbc.myRoomActorsArray().map(a=>a.actorNr),red=ids0.filter(n=>(MATCH.teams[n]||'red')==='red').length,blue=ids0.filter(n=>MATCH.teams[n]==='blue').length;NM.oneVone=!NET.pub&&!MATCH.ai&&red===1&&blue===1}
   startGame();G.toB=3;
@@ -9445,7 +9445,7 @@ function netAddPlayer(nr){if(!NET.match||NET.client||!NET.lbc||(NM.asg&&NM.asg[n
   nmCache();const nm=NM.nmc?.[nr],back=nm&&NM.left?.[nm]&&Date.now()-NM.left[nm].t<300000?NM.left[nm]:null;if(back){delete NM.left[nm];if(cnt(back.team)<MATCH.ppt)t=back.team}// a player coming back goes back to their own team
   if(cnt(t)>=MATCH.ppt)t=t==='red'?'blue':'red';if(cnt(t)>=MATCH.ppt){mpSend({t:'tip',to:nr,s:'Both teams are full: you can watch from the sideline'});juiceWatch(nr);return}/* they still need the match to watch it */
   MATCH.teams[nr]=t;const R=netRoles(t),off=t==='red'?TEAMS.HO:TEAMS.AO,def=t==='red'?TEAMS.HD:TEAMS.AD;
-  const free=(L,roles)=>{for(const r of[...(back&&back.team===t?[back.o,back.d]:[]),...roles,'C']){const p=L.find(q=>q.role===r);if(p&&!p.net&&!p.isUser&&p!==ME)return p}return null};
+  const free=(L,roles)=>{for(const r of[...(back&&back.team===t?[back.o,back.d]:[]),...roles,'C']){const p=L.find(q=>q.role===r);if(p&&!p.net&&!p.isUser&&!p.fill&&p!==ME)return p}return null};
   const po=free(off,R.o),pd=free(def,R.d);if(!po||!pd){juiceWatch(nr);return}for(const p of[po,pd]){p.net=nr;netPr(p,nr);p.ghost=false;NM.ghosts=(NM.ghosts||[]).filter(q=>q!==p);if(p.mesh&&(O.includes(p)||D.includes(p)))p.mesh.visible=true}/* their spot was hidden while empty: show it again now, not at the next change of possession */
   NM.asg=NM.asg||{};NM.asg[nr]={team:t,o:po.role,d:pd.role};try{netDressHost(nr)}catch(e){}mpSend({t:'mstart',to:nr,v:NET.venue,m:MATCH,asg:NM.asg,one:false,join:1});mpSend({t:'asg',asg:NM.asg});setTimeout(()=>{try{netLookSend(nr);const L=netList(),ix=[];L.forEach((q,i)=>{if(q===po||q===pd)ix.push(i)});netLookSend(0,ix)}catch(e){}},1500);mpSend({t:'cfg',m:MATCH});
   setTimeout(()=>{const onO=(t==='red')===(G.poss==='home'),q=onO?po:pd,sp=G.state!=='presnap'&&q.x!=null&&!NM.in[nr]&&Math.abs(q.x/YD)<HW?q:(onO?G.sO:G.sD)[q.role]||{x:0,z:zOf(G.los)};mpSend({t:'spot',to:nr,x:sp.x+(sp===q?0:(rnd()-0.5)*2),z:sp.z,f:onO?0:Math.PI})},1800);
@@ -9489,9 +9489,19 @@ function netGrab(nr){if(!NM.float||G.state!=='presnap')return;const red=G.poss==
   NM.float=false;const s=G.sO.QB;netSpotOut(nr);if(nr===mpMe()){QB.net=0;QB.ai=false;placeQB(s.x,s.z)}else{QB.net=nr;QB.ai=true;QB.x=s.x;QB.z=s.z;QB.vx=QB.vz=0;mpSend({t:'spot',to:nr,x:s.x,z:s.z,f:0})}
   G.pc=Math.max(G.pc,15);mpSend({t:'qb',nr});uiSnd('confirm')}
 /* whoever plays quarterback this down has one body: his receiver spot sits out */
-function netSpotOut(nr){const rp=O.find(p=>nr===mpMe()?p.isUser:p.net===nr);if(rp){rp.ghost=true;rp.ghostQB=true;netGhost(rp)}}
+/* a real player at quarterback leaves his receiver spot open: a computer player takes it over until he comes back to it, so nobody is missing.
+   He stays there from play to play (a new body for everyone to build each time would stutter). With computer players off the spot sits empty */
+function netFill(p,nr){const me=nr===mpMe();p.fill=nr;p.fillO={isUser:!!p.isUser,net:p.net||0,pr:p.pr,num:p.num,name:p.name,hands:p.hands,mesh:p.mesh};if(me){p.isUser=false;NM.fillU=p;if(USR===p)USR=null}p.net=0;p.pr=null;p.ghost=p.ghostQB=false;
+  if(p.cpuNum!=null)p.num=p.cpuNum;else if(me)p.num=NUM[p.role]||p.num;if(me)p.name='';p.hands=Math.max(0.6,Math.min(0.8,p.hands||0.7));
+  let m=p.fillM||p.cpuMesh;if(!m){const t=O.find(q=>q!==p&&!q.net&&!q.isUser&&q.role!=='C'&&q.mesh&&q.mesh.userData.mk);if(t){const k=JSON.parse(JSON.stringify(t.mesh.userData.mk));k.num=p.num;k.name='';k.skin=SKIN[(SKIN.indexOf(k.skin)+2)%SKIN.length];try{m=makeModel(k)}catch(e){console.warn('fill',e)}}}
+  if(m){p.fillM=m;netFillBody(p,m)}const s=G.state==='presnap'&&G.sO&&G.sO[p.role];if(s){p.x=s.x;p.z=s.z}p.vx=p.vz=0;p.down=0;if(p.mesh){p.mesh.position.set(p.x||0,0,p.z||0);p.mesh.visible=true}netFillTell(p)}
+function netFillBody(p,m){const o=p.mesh;if(o===m)return;if(o){m.position.copy(o.position);m.rotation.copy(o.rotation);m.userData.face=o.userData.face??0;scene.remove(o)}p.mesh=m;if(m)scene.add(m)}
+function netFillTell(p){const i=netList().indexOf(p);if(i>=0)netLookSend(0,[i])}
+function netUnfill(keep){for(const p of[...(TEAMS.HO||[]),...(TEAMS.AO||[])]){if(!p.fill||keep&&(p.fill===keep||!O.includes(p)))continue;const f=p.fillO,nr=p.fill;p.fill=0;p.fillO=null;const here=nr===mpMe()||!!(NM.asg&&NM.asg[nr]);if(!here)continue;/* he left the game: the computer keeps the spot */
+    p.isUser=f.isUser;p.net=f.net;p.pr=f.pr;p.num=f.num;p.name=f.name;p.hands=f.hands;if(f.isUser){USR=p;NM.fillU=null}if(f.mesh)netFillBody(p,f.mesh);else{if(p.mesh)scene.remove(p.mesh);p.mesh=null}netFillTell(p)}}
+function netSpotOut(nr){if(O.some(p=>p.fill===nr))return;const rp=O.find(p=>nr===mpMe()?p.isUser:p.net===nr);if(rp&&MATCH.ai&&!NET.pub&&!DU.on){netFill(rp,nr);return}if(rp){rp.ghost=true;rp.ghostQB=true;netGhost(rp)}}
 /* a friend is the quarterback and the room maker's build is a quarterback too: he takes a receiver spot for the down instead of having no body at all */
-function netSubOn(){if(USR||G.poss!=='home')return;const p=['X','Z','H','TE','RB'].map(r=>O.find(q=>q.role===r)).find(q=>q&&!q.net&&!q.isUser);if(!p)return;NM.sub={p,g:!!p.ghost};p.ghost=false;p.isUser=true;USR=p;NM.ghosts=(NM.ghosts||[]).filter(q=>q!==p);const i=netList().indexOf(p);if(i>=0)netLookSend(0,[i]);/* and he goes to stand there: he was left on the quarterback's spot, inside the friend who had just taken it */const us=G.sO&&G.sO[p.role],qs=G.sO&&G.sO.QB;if(us){placeQB(us.x,us.z);if(qs){QB.x=qs.x;QB.z=qs.z;QB.vx=QB.vz=0}try{userRoute()}catch(e){}}}
+function netSubOn(){if(USR||G.poss!=='home')return;const p=['X','Z','H','TE','RB'].map(r=>O.find(q=>q.role===r)).find(q=>q&&!q.net&&!q.isUser&&!q.fill);if(!p)return;NM.sub={p,g:!!p.ghost};p.ghost=false;p.isUser=true;USR=p;NM.ghosts=(NM.ghosts||[]).filter(q=>q!==p);const i=netList().indexOf(p);if(i>=0)netLookSend(0,[i]);/* and he goes to stand there: he was left on the quarterback's spot, inside the friend who had just taken it */const us=G.sO&&G.sO[p.role],qs=G.sO&&G.sO.QB;if(us){placeQB(us.x,us.z);if(qs){QB.x=qs.x;QB.z=qs.z;QB.vx=QB.vz=0}try{userRoute()}catch(e){}}}
 function netSubOff(){const s=NM.sub;if(!s)return;NM.sub=null;const p=s.p;p.isUser=false;if(USR===p)USR=null;if(s.g&&!p.net){p.ghost=true;(NM.ghosts=NM.ghosts||[]).push(p)}if(p.mesh)p.mesh.visible=!p.ghost;const i=netList().indexOf(p);if(i>=0)netLookSend(0,[i])}
 function netSelfSync(dt){if(G.mode!=='match')return;const h=headPos(),cd=camDir(),yaw=Math.atan2(-cd.x,-cd.z),k=1/Math.max(dt,1e-3),jy=J.air?Math.max(0,J.y||0):0;
   for(const p of ALL){if(!(p.isUser||p===ME)||!p.mesh||p.ghost)continue;if(p.down>0){p.vx*=0.8;p.vz*=0.8;p.jy=0;p.mesh.visible=false;continue}let vx=(h.x-(p.x??h.x))*k,vz=(h.z-(p.z??h.z))*k;const sp=Math.hypot(vx,vz);if(sp>10){vx=vz=0}
@@ -9847,7 +9857,7 @@ function netTeamKit(team){if(!VRB.o)return;VRB.o=Object.assign({},VRB.o,teamKit(
 function netTeamOf(nr){return nr===mpMe()?(MATCH.teams[nr]||'red'):(NM.asg?.[nr]?.team||MATCH.teams[nr]||'red')}
 function netChangePlay(dir){if(G.state!=='presnap')return;let n=0;do{G.pi=(G.pi+dir+PLAYS.length)%PLAYS.length}while(!playOK(PLAYS[G.pi])&&n++<PLAYS.length);
   hotClear(true);G.sO=spotO();G.sD=spotD(G.look);try{setIcons();updateHud()}catch(e){}if(skillOn()&&USR&&G.poss==='home'){const us=G.sO[USR.role];if(us){placeQB(us.x,us.z);userRoute()}}
-  for(const p of[...O,...D])if(p.net){const sp=(p.team==='O'?G.sO:G.sD)[p.role];if(sp)mpSend({t:'spot',to:p.net,x:sp.x,z:sp.z})}
+  for(const p of[...O,...D])if(p.net&&p.net!==QB.net){/* the quarterback stays where he is: changing the play used to send him out to his receiver spot */const sp=(p.team==='O'?G.sO:G.sD)[p.role];if(sp)mpSend({t:'spot',to:p.net,x:sp.x,z:sp.z})}
   const nm=PLAYS[G.pi].n;for(const p of O)if(p.net)youTip(p,`Play: ${nm}`);if(G.poss==='home')tip(`Play: ${nm}`)}
 function netTimeout(team,from){const told=m=>{if(from===mpMe())tip(m);else mpSend({t:'tip',to:from,s:m})};if(G.state!=='presnap'||!G.clockRun){told('No timeout now · only while the clock runs before a snap');return}
   const n=team==='red'?G.timeouts:(G.toB??3);if(n<=0){told('No timeouts left');return}if(team==='red')G.timeouts--;else G.toB=(G.toB??3)-1;
@@ -9880,7 +9890,7 @@ function netHostTick(dt){try{netEngSync()}catch(e){}try{netHoldStart(dt)}catch(e
   if(G.state==='live'&&NM.ps2!=='live')try{netCoverage()}catch(e){}NM.ps2=G.state;netSelfSync(dt);try{mpPoseSend(dt)}catch(e){}if(NET.pub){NM.scT=(NM.scT||0)-dt;if(NM.scT<=0){NM.scT=8;try{NET.lbc.myRoom().setCustomProperty('sc',`Q${Math.min(G.qtr||1,G.np||4)} · ${S.home} ${G.home} – ${G.away} ${AWAY.name}`)}catch(e){}}}NM.t-=dt;const L=netList();
   if(G.state==='presnap'&&NM.ps!=='presnap'&&NET.pub&&!netOffHumans()){tip('Nobody on Blue yet · Red keeps the ball');changePossession('home',25);setupPlay();NM.ps='';return}// pickup: no bots, so an empty team can't have the ball
   if(G.state==='presnap'&&NM.ps!=='presnap'){NM.prK=(NM.prK||0)+1;QB.net=0;for(const p of[...TEAMS.HO,...TEAMS.AO])if(p.ghostQB){p.ghostQB=false;p.ghost=false;if(p.mesh)p.mesh.visible=true}netSubOff();
-    const pk=!NM.oneVone?(NM.pick||netQbPick()):null;NM.float=false;if(!pk||pk.ai)QB.ai=true;mpSend({t:'qb',nr:0});
+    const pk=!NM.oneVone?(NM.pick||netQbPick()):null;netUnfill(pk&&pk.nr||-1);NM.float=false;if(!pk||pk.ai)QB.ai=true;mpSend({t:'qb',nr:0});
     if(!NET.pub||!NM.pubPlaced)for(const p of[...O,...D])if(p.net){const s=(p.team==='O'?G.sO:G.sD)[p.role];if(s)mpSend({t:'spot',to:p.net,x:s.x,z:s.z,f:p.team==='O'?0:Math.PI})}if(NET.pub)NM.pubPlaced=true;
     if(pk&&pk.nr){const s=G.sO.QB;if(pk.nr===mpMe()){QB.ai=false;QB.net=0;netSpotOut(mpMe());placeQB(s.x,s.z)}else{QB.net=pk.nr;QB.ai=true;QB.x=s.x;QB.z=s.z;QB.vx=QB.vz=0;mpSend({t:'spot',to:pk.nr,x:s.x,z:s.z,f:0});
       netSpotOut(pk.nr);netSubOn()}mpSend({t:'qb',nr:pk.nr})}netFourth()}/* a QB build plays quarterback; his receiver spot sits this play out */NM.ps=G.state;
@@ -10133,7 +10143,7 @@ function rmOpen(){if(!NET.on||NET.pub||!NET.lbc?.isJoinedToRoom?.()||mpN()<2)ret
 function rmVote(){if(!RM.on||RM.v.has(mpMe())||NET.spec)return;RM.v.add(mpMe());mpSend({t:'rmv'});uiSnd('confirm');tip(`Rematch vote · ${RM.v.size} of ${rmNeed()}`);rmCheck()}
 function rmNeed(){try{return NET.lbc.myRoomActorsArray().map(a=>a.actorNr).filter(n=>MATCH.teams[n]!=='spec').length}catch(e){return mpN()}}
 function rmCheck(){if(!RM.on||!mpMaster()||rmNeed()<2||RM.v.size<rmNeed())return;RM.on=false;mpSend({t:'rmgo'});tip('Rematch!');setTimeout(()=>{if(mpMaster()&&!NET.match)netMatchStart()},900)}
-function netMatchOver(){NM.oneVone=false;NM.sub=null;NM.list=null;DU.on=false;if(DU.keep){MATCH.teams=DU.keep;DU.keep=null;if(mpMaster())mpSend({t:'cfg',m:MATCH})}for(const pe of MP.peers.values()){pe.m=null;pe.mk=null;pe.mkT=0;pe.px=null;pe.lx=null;pe.oe=null;pe.fl=null;pe.cr=null;pe.wasDown=false;pe.upT=0}
+function netMatchOver(){NM.oneVone=false;NM.sub=NM.fillU=null;NM.list=null;DU.on=false;if(DU.keep){MATCH.teams=DU.keep;DU.keep=null;if(mpMaster())mpSend({t:'cfg',m:MATCH})}for(const pe of MP.peers.values()){pe.m=null;pe.mk=null;pe.mkT=0;pe.px=null;pe.lx=null;pe.oe=null;pe.fl=null;pe.cr=null;pe.wasDown=false;pe.upT=0}
   if(routeMesh){scene.remove(routeMesh);routeMesh.geometry.dispose();routeMesh=null}NM.iCarry=false;NM.engK=1;NM.pres=false;NM.amQB=false;NM.qbMe=false;for(const p of NM.ghosts||[])p.ghost=false;NM.ghosts=[];NET.match=false;NET.client=false;QB.net=0;NM.in={};NM.fAt=0;NM.waitT=false;NM.float=false;NM.pred=null;NM.thrown=false;if(NM.autoSpec){NM.autoSpec=false;NET.spec=false}for(const m of NM.extra)scene.remove(m);NM.extra=[];for(const p of TEAMS.HO||[])p.net=null;if(NET.on){curtain(()=>{startTutorial(true);if(!(NM.carry&&Date.now()-NM.carry.at<30000))rmOpen()},1)}}
 function mpClear(){for(const p of MP.peers.values())scene.remove(p.av);MP.peers.clear();for(const[nr,pc]of MP.pcs){try{pc.close()}catch(e){}document.getElementById('frAudio'+nr)?.remove()}MP.pcs.clear();MP.pcp&&MP.pcp.clear();MP.sig&&MP.sig.clear();MP.holder=0;try{wbClear()}catch(e){}MP.dc&&MP.dc.clear()}
 // other players in a room show up as their actual MyPlayer (their look, gear and number in their team's colours), walking where they
@@ -12732,7 +12742,7 @@ const juiceBoth=()=>NET.match&&!!PROF.player&&POSDEF[PROF.player.pos]?.side==='D
 const isSkill=()=>DU.on||!!(NET.match&&NM.sub)||(NET.match&&NM.oneVone)||juiceBoth()||(!!PROF.player&&(PROF.player.pos==='WR'||PROF.player.pos==='RB'));
 const skR=k=>isSkill()&&PROF.player&&PROF.player.r&&PROF.player.r[k]!=null?PROF.player.r[k]:72;
 // you are a receiver or back this match: the AI quarterback runs the offense and you run the route
-const skillOn=()=>isSkill()&&G.mode==='match'&&!S.demo&&!(USR&&USR.ghostQB);/* playing quarterback this down: his receiver sits out */
+const skillOn=()=>isSkill()&&G.mode==='match'&&!S.demo&&!(USR&&USR.ghostQB)&&!(NET.match&&NM.fillU);/* playing quarterback this down: his receiver sits out */
 // a defensive player (linebacker / cornerback) sits out offense: a CPU quarterback runs it while you watch from the sideline
 const defOn=()=>!DU.on&&!NET.match&&!!PROF.player&&POSDEF[PROF.player.pos]?.side==='D'&&G.mode==='match'&&!S.demo;
 const userRole=()=>PROF.player&&POSDEF[PROF.player.pos].side==='D'?POSDEF[PROF.player.pos].role:'MLB';
