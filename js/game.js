@@ -6188,7 +6188,7 @@ function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbH
   const h=Math.hypot(vx,vz),yawA=Math.atan2(vx,vz)+gauss()*sig+gauss()*0.1*hitK,pit=Math.atan2(vy,h)+gauss()*sig*0.8+gauss()*0.05*hitK-0.05*hitK,s2=sp*(1+gauss()*(G.netArm?0:QB.ai?0.03:0.015))*(1-0.25*hitK);
   vx=Math.sin(yawA)*Math.cos(pit)*s2;vz=Math.cos(yawA)*Math.cos(pit)*s2;vy=Math.sin(pit)*s2;
   ball.state='air';ball.x=fromX;ball.y=fromY;ball.z=fromZ;ball.vx=vx;ball.vy=vy;ball.vz=vz;ball.carrier=null;ball.spin=0;ball.yaw=null;ball.av=0;ball.tum=0;ball.tip=false;G.reb=null;ball.relT=G.now;
-  QB.relT=G.t;ball.q=!hum?0.78+rnd()*0.2:clamp((G.relQ??0.9)-press*0.15,0.35,1);
+  QB.relT=G.t;ball.q=!hum?0.78+rnd()*0.2:clamp((G.relQ??0.9)-press*0.06,0.35,1);
   if(hitK){ball.q=Math.min(ball.q,0.45);ball.av=(rnd()<0.5?-1:1)*(6+8*hitK);try{padSnd({x:QB.x,y:1.2,z:QB.z},0.8)}catch(e){}}
   else if(ball.q<0.6&&!QB.ai)setTimeout(()=>tip('Wobbly throw'),300);G.relQ=null;
   const passY=yOf(QB.z),deg=Math.atan2(vy,Math.hypot(vx,vz))*180/Math.PI;
@@ -6276,7 +6276,7 @@ function ballUpdate(dt){
     ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.spin+=dt*40*(ball.q??0.9)*N;
     ballMesh.position.set(ball.x,ball.y,ball.z);_v.set(ball.x+ball.vx,ball.y+ball.vy,ball.z+ball.vz);ballMesh.lookAt(_v);
     if(ball.tip){ball.tum+=ball.av*dt;ballMesh.rotateX(ball.tum)}
-    const wb=ball.tip?0:(1-(ball.q??0.9))*0.9;if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}ballMesh.rotateZ(ball.spin);
+    const wb=ball.tip?0:wobA(ball.q);if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}ballMesh.rotateZ(ball.spin);
     catchCheck(dt);
     if(ball.state==='air')bodyBounce();
     if(ball.state==='air'&&ball.y<0.12)landed();
@@ -8508,6 +8508,13 @@ function throwLine(vx,vz,rs){const hz=Math.hypot(vx,vz);if(hz<1)return[vx,vz];le
   const T_=PROF.arm=PROF.arm&&PROF.arm.s===side?PROF.arm:{s:side,a:0,n:0},off=Math.abs(raw);y+=T_.a;
   if(off<0.5){T_.a=clamp(T_.a+(clamp(raw,-0.3,0.3)-T_.a)*(T_.n<6?0.16:0.07),-0.175,0.175);T_.n=Math.min(99,T_.n+1);if(T_.n%5===0)try{profSave()}catch(e){}}
   const dd=angD(g,y),ad=Math.abs(dd),gk=([0.55,0.42,0.3,0.15][isTut()?0:S.diff]??0.42)*(1-clamp((ad-0.16)/0.36,0,1));y+=dd*gk;return[Math.sin(y)*hz,Math.cos(y)*hz]}
+/* how clean the spiral is, from the release alone: the top of the swing, where the hand is within a third of its best speed. The wind-up is somebody bringing the ball
+   back, not a bad throw, and every arm swings on an arc, so a normal bend is free. What costs you is a hand that hooks hard or jerks about as the ball leaves */
+function spiralQ(rs){if(rs.length<3)return 0.9;let bi=0,bs=0;rs.forEach((h,i)=>{const l=Math.hypot(...h.v);if(l>bs){bs=l;bi=i}});if(bs<0.5)return 0.9;let a=bi,b=bi;while(a>0&&Math.hypot(...rs[a-1].v)>bs*0.66)a--;while(b<rs.length-1&&Math.hypot(...rs[b+1].v)>bs*0.66)b++;
+  let x=0,y=0,z=0;for(let i=a;i<=b;i++){x+=rs[i].v[0];y+=rs[i].v[1];z+=rs[i].v[2]}const l=Math.hypot(x,y,z)||1;let d=0,w=0;for(let i=a;i<=b;i++){const h=rs[i],m=Math.hypot(...h.v)||1;d+=m*Math.acos(clamp((h.v[0]*x+h.v[1]*y+h.v[2]*z)/m/l,-1,1));w+=m}
+  return clamp(1.02-Math.max(0,d/w-0.17)*1.25,0.5,1)}
+/* how far a poor spiral tips as it flies: a good one doesn't tip at all */
+const wobA=q=>Math.max(0,0.92-(q??0.92))*0.85;
 function vrRelease(){
   const n=qbHist.length;if(n<3)return;const a=qbHist[n-1];let vx,vy,vz;
   // 1) peak: the fastest controller sample in the last ~150 ms (the true release), lightly smoothed with its neighbours
@@ -8531,7 +8538,7 @@ function vrRelease(){
   // letting go while you wind up (hand moving backwards) isn't a throw: the ball stays in your hand
   {headFwd(_v);const hz_=Math.hypot(vx,vz);if(!G.qbRun&&hz_>0.5&&(vx*_v.x+vz*_v.z)/hz_/(Math.hypot(_v.x,_v.z)||1)<-0.35)return}
   const hs=Math.hypot(vx,vy,vz);
-  {const vs=recent.length?recent:[];let dev=0;if(vs.length>2){const ux=vx/(hs||1),uy=vy/(hs||1),uz=vz/(hs||1);for(const h of vs){const l=Math.hypot(...h.v)||1;dev+=1-(h.v[0]*ux+h.v[1]*uy+h.v[2]*uz)/l}dev/=vs.length}G.relQ=clamp(1-dev*1.3,0.5,1)}
+  G.relQ=spiralQ(recent);
   if(hs<2.0)return;
   // power curve: a normal living-room swing gives a real NFL ball speed (10 m/s hand -> ~20 m/s ball); slider scales it
   // wrist snap: flicking the wrist at release (controller spin, rad/s) adds speed and tightens the spiral; the slider scales it, 0 turns it off
@@ -10512,7 +10519,7 @@ function netFly(P,ms,o){const j=P.a.length-8,g=P.g;_nf.x=P.a[j];_nf.y=P.a[j+1];_
 const _nf={x:0,y:0,z:0,vx:0,vy:0,vz:0,q:0.9};
 function netFlyRun(p,t){while(t>1e-5){const h=Math.min(t,1/60);t-=h;const s=Math.hypot(p.vx,p.vy,p.vz),k=0.004*s*(1+(1-(p.q??0.9))*1.2);p.vx-=p.vx*k*h;p.vy-=(9.81+p.vy*k)*h;p.vz-=p.vz*k*h;p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h}}
 /* the spiral turns on my own clock: twenty snapshots a second of a fast spin only look like a flicker */
-function netSpiral(vx,vy,vz,q,dt){NM.spin=((NM.spin||0)+dt*40*(q||0.9))%6283;_cv.copy(ballMesh.position);_cv.x+=vx;_cv.y+=vy;_cv.z+=vz;ballMesh.lookAt(_cv);const w=(1-(q??0.9))*0.9;if(w>0.02){ballMesh.rotateX(Math.sin(NM.spin*0.35)*w);ballMesh.rotateY(Math.cos(NM.spin*0.35)*w)}ballMesh.rotateZ(NM.spin)}
+function netSpiral(vx,vy,vz,q,dt){NM.spin=((NM.spin||0)+dt*40*(q||0.9))%6283;_cv.copy(ballMesh.position);_cv.x+=vx;_cv.y+=vy;_cv.z+=vz;ballMesh.lookAt(_cv);const w=wobA(q);if(w>0.02){ballMesh.rotateX(Math.sin(NM.spin*0.35)*w);ballMesh.rotateY(Math.cos(NM.spin*0.35)*w)}ballMesh.rotateZ(NM.spin)}
 /* my own throw flies the moment I let go. The room maker's copy is drawn a beat late like everything else, so once it is up my ball follows that real flight,
    only further along it, and the head start melts away before it comes down: no stall, no step back, and it lands when the receiver gets there */
 function netPredTick(dt){const P=NM.pred,F=NM.last,g=F.g;P.age+=dt;
@@ -11288,7 +11295,7 @@ function tutBall(dt){
   if(ball.state==='air'){
     const s=Math.hypot(ball.vx,ball.vy,ball.vz),k=0.004*s;ball.vx-=ball.vx*k*dt;ball.vy-=(9.81+ball.vy*k)*dt;ball.vz-=ball.vz*k*dt;
     ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.spin+=dt*40*(G.relQ??0.9);
-    ballMesh.position.set(ball.x,ball.y,ball.z);_v.set(ball.x+ball.vx,ball.y+ball.vy,ball.z+ball.vz);ballMesh.lookAt(_v);{const wb=(1-(G.relQ??0.9))*0.9;if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}}ballMesh.rotateZ(ball.spin);
+    ballMesh.position.set(ball.x,ball.y,ball.z);_v.set(ball.x+ball.vx,ball.y+ball.vy,ball.z+ball.vz);ballMesh.lookAt(_v);{const wb=wobA(G.relQ);if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}}ballMesh.rotateZ(ball.spin);
     const R_=TUT.ring;if(R_){const rel=new THREE.Vector3(ball.x-R_.p.x,ball.y-R_.p.y,ball.z-R_.p.z),dp=rel.dot(R_.n);
       if(R_.prev!=null&&R_.prev<0&&dp>=0){const lat=rel.sub(R_.n.clone().multiplyScalar(dp)).length();if(lat<R_.r-0.05){TUT.hit=true;R_.m.material.color.set(0x5ee38a);R_.m.material.emissive.set(0x5ee38a);cheer(0.2,1)}}R_.prev=dp}
     const r=TUT.rcv;if(r&&!TUT.caught&&Math.hypot(ball.x-r.x,ball.z-r.z)<1.0&&ball.y>0.4&&ball.y<2.7){TUT.caught=true;TUT.ct=0;ball.state='carried';ball.carrier=r;catchSnd({x:r.x,y:1.4,z:r.z});return}
