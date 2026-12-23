@@ -1,4 +1,4 @@
-# Gridlock documentation
+# Trucked documentation
 
 Start here if you are new to the project. Read in this order:
 

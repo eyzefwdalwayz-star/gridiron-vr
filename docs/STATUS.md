@@ -4,9 +4,13 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g440** on GitHub Pages (`main`).
+Build **g441** on GitHub Pages (`main`).
 
-## In build g440 (this release)
+## In build g441 (this release)
+
+- **The game is now called Trucked** (it was Gridlock). New lettering in the logo path (`GLPATH`, same 581x100 box, football in the D), used on the loading screen, the ball, the plaza sign and the practice wall. The web address and the repository name are unchanged so old links work. Internal lowercase ids that start with `gridlock` (saves, replays, room names, the leaderboard server) are kept on purpose: changing them would lose people's data.
+
+## In build g440
 
 - **Offside** (`lineFolk`, `presnapFouls`, `snapOffside`, `offsideRes`), for you and friends in headsets. Defense: stepping over the line early gives a warning and you can get back. Being over it at the snap is offside: a flag drops and the play goes on as a free play, then the offense keeps the result or takes 5 yards, whichever is better. Turnovers on a free play don't count. Bumping a set player or running more than 2.3 m past the line before the snap is blown dead.
 - Offense: crossing the line before the snap is a false start (0.35 m past, was 1 m).
