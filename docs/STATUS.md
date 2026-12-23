@@ -1,6 +1,14 @@
 # Status
 
-Last updated: 22 December 2026
+Last updated: 23 December 2026
+
+## g447: online fixes for friends' headsets
+- **One body per person.** Friends keep the body list they were sent (`NM.list`); a fresh list pointed at a discarded quarterback body and drew the host twice. When a friend is quarterback, a quarterback host gets a receiver spot (`netSubOn`) and is moved to it.
+- **Same look on both sides of the ball.** The host sends his real outfit (`netHostLook`) and everyone keeps one number and skin on offense and defense. `createTeams` clears `ME.mesh`, which used to carry street clothes into the next match.
+- **Throwing.** A friend's headset applies aim help and arm ratings itself (`netRcvrs`, `netArm`); the host no longer adds computer-quarterback scatter.
+- **Ball in hand.** `netHold` places and turns the ball with the same code as the host. It runs last in the frame, in `netBallEnd`.
+- **Choices.** A friend leading Blue picks punt, fake, or go, going for two, and onside kicks (`netFourth`, messages `ch` and `chs`).
+- **Wrist map and minimap.** The host sends ball position, line-ups and routes before each play (`netPlaySend`, message `pl`); the defensive call only goes to the defense. `netSides` keeps `O` and `D` right on clients.
 
 ## g446: grunts and stronger hits
 - `grunt` sounds are cut from a recording the owner has permission to use (keep that permission on file). `tools/audio/cut-recording.py` does the cutting; the talking in it was left out.
@@ -11,9 +19,9 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g445** on GitHub Pages (`main`).
+Build **g447** on GitHub Pages (`main`).
 
-## In build g445 (this release)
+## In build g445
 
 - **Hit sounds** (`HITS`, `hitSnd`, 19 files `assets/audio/hit-*`, built by `tools/audio/make-hits.py`). Five kinds: tap (hands, blocks meeting), hit (pads), truck (the big one), land (a body on the turf), helm. `padSnd(at,k)` picks the kind from how hard it was: under 0.45 tap, up to 1.3 hit, above that truck. `gndSnd(at,v)` and `helmetSnd(at,k)` play the other two. When one collision asks for several, the biggest wins. The crowd dips for a moment under a truck. The mix (`hitBus`, `hitOut`, levels in `HITS.V`): one limiter, distance makes a hit quieter, duller and slightly late, and an echo only in bowls and closed buildings. Order of loudness: truck, catch, tackle, landing, bump. Tuned for headset speakers, which play almost nothing under 80 Hz. No voices. Built from shaped noise and the leather slap only: tuned rings sound like wood.
 - **No more wood knocks elsewhere**: `thud` (jumps, pickups, handoffs, loose balls), the kick, the ball bounce and the slap were held tones. The kick and ball sounds are now mostly soft noise with a quick pitch drop. `thud` and the body landing are the game's leather catch slowed down (`bump`, `land`), picked by ear.
