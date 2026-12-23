@@ -5746,7 +5746,7 @@ function offAI(p,dt){
   }
 }
 /* go and get it: flat out until he's there, on time or early. He used to ease off over the last three yards as if he was parking, and the ball beat him to the spot */
-function goBall(p,dt){const x=clamp(G.land.x,(-HW+0.7)*YD,(HW-0.7)*YD),z=Math.max(G.land.z,zOf(109.6)),dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),left=Math.max(0.12,(G.landAt??G.t)-G.t-0.08),top=topSpd(p)*1.05,v=d<0.12?0:Math.min(top,Math.max(d/left,d*3.2));accel(p,d>0.01?dx/d*v:0,d>0.01?dz/d*v:0,dt*1.35)}
+function goBall(p,dt){const x=clamp(G.land.x,(-HW+0.7)*YD,(HW-0.7)*YD),z=Math.max(G.land.z,zOf(109.6)),dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),left=Math.max(0.12,(G.landAt??G.t)-G.t-0.08),top=topSpd(p)*1.05,v=d<0.12?0:Math.min(top,Math.max(d/left,d*3.2));accel(p,d>0.01?dx/d*v:0,d>0.01?dz/d*v:0,dt*1.7)}
 /* a ball knocked in the air or dropped is anybody's: work out where it is coming down now and send the closest man from each side, everyone else keeps clear */
 function rebound(){if(ball.state!=='air')return;ball.tip=true;predictLanding();G.reb=[];if(G.landT<0.2)return;for(const T of[O,D]){let b=null,bt=9;for(const p of T){if(p.isUser||p===ME||p.net||p.ghost||p.eng||p.down>0||T===O&&!['WR','TE','RB'].includes(p.pos))continue;const t=dist(p,G.land)/topSpd(p)-(p===G.dropBy?0:0.12);if(t<G.landT+0.35&&t<bt){bt=t;b=p}}if(b){b.tried=false;b.trT=G.t+0.16;G.reb.push(b)}}}
 function rebGo(p,dt){if(!ball.tip||ball.state!=='air'||!G.reb)return false;if(G.reb.includes(p)){goBall(p,dt);return true}if(dist(p,G.land)<3.2){steer(p,p.x,p.z,dt);return true}return false}
@@ -6051,7 +6051,9 @@ function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbH
   G.throwInfo.type=type;G.throwInfo.air=air;
   // targeting
   const elig=[P.X,P.Z,P.H,P.TE,P.RB].filter(r=>r.job==='route'||r.job==='check'||r.settled);
-  let tgt=null,bt=1e9;for(const r of elig){const tt=dist(r,G.land)/topSpd(r)*1.08+0.15;if(tt<G.landT+1.1&&tt<bt){bt=tt;tgt=r}}
+  let tgt=null,bt=1e9;for(const r of elig){const tt=dist(r,G.land)/topSpd(r)*1.08+0.15,q=aimAhead(r,G.landT),sc=tt*0.4+Math.hypot(q.x-G.land.x,q.z-G.land.z)/topSpd(r);/* where his route takes him counts more than where he stands */if(tt<G.landT+1.1&&sc<bt){bt=sc;tgt=r}}
+  /* a computer quarterback knows who he threw it to. It used to go to whoever stood closest, while the man it was meant for carried on with his route */
+  if(QB.ai&&!QB.net&&QB.pick&&QB.pick!=='away'&&O.includes(QB.pick)&&!QB.pick.ghost&&!(QB.pick.down>0)&&!QB.pick.eng)tgt=QB.pick;
   /* thrown to a real player: it is his. A computer teammate who could also get there leaves it alone */
   if(NET.match&&!NET.client){let h=null,hb=2.6;for(const r of O){if(!(r.net||r.isUser)||r.ghost||r.role==='C'||r.down>0)continue;const q=aimAhead(r,G.landT),d=Math.min(dist(r,G.land),Math.hypot(q.x-G.land.x,q.z-G.land.z));if(d<hb){hb=d;h=r}}if(h)tgt=h}
   if(tgt){tgt.job='target'}
@@ -6219,7 +6221,7 @@ function catchCheck(dt){
   if(meCatch())return;
   if(netCatchCheck())return;
   if(NET.match&&!NET.client&&netPend(true))return;
-  for(const p of[...O,...D]){if(p.tried||p.down>0||p.eng||p.isUser||reb&&p.trT>G.t)continue;if(p.ghost||p.net&&NET.match&&netHd(p.net))continue;if(p.team==='O'&&!['WR','TE','RB'].includes(p.pos))continue;
+  for(const p of[...O,...D]){if(p.tried||p.down>0||p.eng||p.isUser||reb&&p.trT>G.t)continue;if(p.ghost||p.net&&NET.match&&netHd(p.net))continue;if(p.team==='O'&&p!==G.target&&!['WR','TE','RB'].includes(p.pos))continue;
     if(p.team==='O'&&G.target&&p!==G.target&&!ball.tip&&(ball.vy>0||G.target.isUser||G.target.net))continue;/* a pass going by on its way to somebody else, above all to a real player: the running back used to pick it out of the air */
     const hd=Math.hypot(p.x-ball.x,p.z-ball.z),meOn=xrOn&&G.poss==='away'&&!ME.tried&&(()=>{const hp=headPos();return Math.hypot(hp.x-ball.x,hp.z-ball.z)<1.4})(),reach=p.team==='O'?(meOn?0.5:ball.y<1.6?1.1:0.95):0.85;if(hd<reach&&ball.y>0.25&&ball.y<2.75+(p.jy||0)*1.1&&Math.abs(ball.x/YD)<HW+0.3&&yOf(ball.z)<110)cands.push([hd,p])}
   if(!cands.length&&ball.y<1.9&&ball.y>0.3)for(const d of D){if(d.tried||d.down>0||d.eng||d.isUser||d.net||d.breakT==null||G.t<d.breakT)continue;
@@ -8784,7 +8786,7 @@ function baitK(r){for(const d of D){if(!(d.isUser||d.net&&!d.ghost)||FUN.man.get
 const _btV=new THREE.Vector3();
 /* where he will be, not where he was heading: a computer receiver's next cut is on the play sheet. A real player is led by how he has been moving over the last
    moment, so one odd step at the throw doesn't send it somewhere else */
-function leadPt(r,T){if(!r.isUser&&!r.net)return aimAhead(r,T);let vx=r.vx||0,vz=r.vz||0;const h=r.hist;if(h&&h.length>3){const o=lagPos(r,0.3),t=G.t-(o.t??G.t);if(t>0.15&&t<0.6){vx=lerp(vx,(r.x-o.x)/t,0.6);vz=lerp(vz,(r.z-o.z)/t,0.6)}}return{x:r.x+vx*T,z:r.z+vz*T}}
+function leadPt(r,T){if(!r.isUser&&!r.net){const q=aimAhead(r,T),v=Math.hypot(r.vx||0,r.vz||0);if(v<2)return q;const dx=q.x-r.x,dz=q.z-r.z,l=Math.hypot(dx,dz)||1,c=(dx*r.vx+dz*r.vz)/(l*v);return c>0.93?q:aimAhead(r,Math.max(0.2,T-0.3*clamp((0.93-c)*1.4,0,1)))}/* a cut costs him a step or two */let vx=r.vx||0,vz=r.vz||0;const h=r.hist;if(h&&h.length>3){const o=lagPos(r,0.3),t=G.t-(o.t??G.t);if(t>0.15&&t<0.6){vx=lerp(vx,(r.x-o.x)/t,0.6);vz=lerp(vz,(r.z-o.z)/t,0.6)}}return{x:r.x+vx*T,z:r.z+vz*T}}
 function demoRelease(){
   const pick=QB.pick;
   if(pick==='away'){const h=handPos().clone(),s=QB.x>0?1:-1;QB.throwT=0.4;throwBall(s*14,6,-8,h.x,h.y,h.z);return}
