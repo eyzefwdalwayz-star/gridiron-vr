@@ -4650,7 +4650,7 @@ const FHOW={};
 function feelHow(k,t){FHOW[k]=(FHOW[k]||0)+1;return FHOW[k]<=3?t:''}/* how-to lines help the first few times, after that they only sit in front of the play */
 function setupPlay(){
   G.fakeP=false;G.fkAI=false;G.onK=false;try{foeLine()}catch(e){console.error(e)}
-  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.lineAt=G.now;spatOff();if(G.mode==='match'&&AC)voxStart();G.pc=25;G.t=0;G.cadT=0;G.offD=null;G.offDec=false;G.setN=(G.setN||0)+1;G.snPc=rnd();G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
+  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.lineAt=G.now;spatOff();if(G.mode==='match'&&AC)voxStart();G.pc=25;G.t=0;G.cadT=0;G.offD=null;G.offDec=false;G.setN=(G.setN||0)+1;G.spPen=null;G.snPc=rnd();G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
   G.xBall=clamp(G.xBall,-HASH,HASH);ENG.length=0;G.kick=null;ball.state='pre';ball.carrier=null;ballMesh.visible=true;
   for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;
   G.rbSide=rnd()<0.5?1:-1;// which way the back's checkdown / handoff goes this play
@@ -7258,7 +7258,7 @@ function kickLive(dt){if(NET.match&&NET.client){kickTick(dt);return}const R_=G.k
     if(tb||cv||K.t>K.T+7){const st=tb?(R_.kind==='ko'?25:20):clamp(100-yOf(K.z),1,99);G.startY=st;G.next=other(G.poss);G.lastMsg=`${R_.kind==='ko'?'Kickoff':'Punt'} · ${tb?'touchback':'downed'}`;flash(tb?'TOUCHBACK':'DOWNED',`${tname(other(G.poss))} start at the ${Math.round(st)}`,'');G.kickR=null;G.kick=null;G.state='wait';G.wait={t:0,dur:2.6,then:advance};updateHud();return}
     for(const o of O)if(o!==K_&&!o.isUser&&!o.net&&!o.ghost){steer(o,K.x,K.z,dt,0.3)}}
   if(K&&K.caught){if(TEE.m)TEE.m.visible=false;const r=R_.r;G.kickR=null;G.kick=null;G.state='live';G.t=0;G.clockRun=true;r.catchT=0.4;retStart(r,'kr');updateHud()}}
-function advance(){if(G.tntPen)tntPen();
+function advance(){if(G.tntPen){const t=G.tntPen;G.tntPen=null;tntPen(t)}if(G.spPen){const f=G.spPen;if(!f.said)spatCall();G.spPen=null;if(f.t){const far=spatFar(f.t);tntPen(f.t);if(far)G.firstY=Math.min(100,G.firstY+10)}}
   panel.visible=false;
   if(G.clock<=0){G.qtr++;G.clock=S.qlen*60;G.clockRun=false;
     const NP=G.np||2;if(G.qtr>NP){if(G.koOT&&G.home===G.away){if(G.qtr<7){G.clock=120;G.timeouts=1;G.toB=1;G.next=G.qtr%2?'home':'away';G.startY=FS.start;G.pat=false;flash('OVERTIME','Still tied · 2 more minutes',`${G.next==='home'?S.home:AWAY.name} get the ball`);G.state='wait';G.wait={t:0,dur:3,then:()=>{G.clock=120;menusFresh(G.next)}};return}if(rnd()<0.5)G.home++;else G.away++}finalScreen();return}
@@ -7926,7 +7926,7 @@ function animPose(p,dt){
   // helping a teammate up / high-fiving the scorer
   if(p.help&&G.state==='wait'&&p.down<=0&&dist(p,p.help)<1.5){if(p.five)looksMob(p,T);else Object.assign(T,{shR:1.2,elR:0.12,shRz:0,lean:-0.42,kneeL:-0.45,kneeR:-0.3})}
   // referee signals after the whistle
-  if(p.isRef&&G.state==='wait'&&G.refSig&&G.wait&&G.wait.t>0.45+(u.pO||0)*0.08&&G.wait.t<3.6+(u.pO||0)*0.05){const w=Math.sin(G.now*7),sg=G.refSig;
+  if(p.isRef&&G.state==='wait'&&G.refSig&&G.wait&&G.wait.t-(G.wait.sg||0)>0.45+(u.pO||0)*0.08&&G.wait.t-(G.wait.sg||0)<3.6+(u.pO||0)*0.05){const w=Math.sin(G.now*7),sg=G.refSig;
     if(sg==='td')Object.assign(T,{shL:3.05,shR:3.05,elL:0.02,elR:0.02,shLz:-0.04,shRz:0.04});
     else if(sg==='first')Object.assign(T,{shR:1.6,elR:0.02,shRz:0,shL:0.1,elL:0.2});
     else if(sg==='inc')Object.assign(T,{shL:1.45,shR:1.45,elL:0.05,elR:0.05,shLz:-0.5+0.8*w,shRz:0.5-0.8*w});
@@ -10198,14 +10198,20 @@ const SPAT={a:null,b:null,t:0,sh:false,n:0,cd:3,said:0,hl:null,hn:0},SPATL=['Wha
 function spatOff(){for(const p of[SPAT.a,SPAT.b,...(SPAT.hl||[])])if(p){p.spat=null;p.ges=null}SPAT.a=SPAT.b=SPAT.hl=null}
 function spatMaybe(res){if(G.mode!=='match'||S.demo||DU.on||FLG.on||NET.match&&NET.client||!G.wait)return;if(SPAT.g!==G.st){SPAT.g=G.st;SPAT.sN=0;SPAT.cd=3}if(--SPAT.cd>0||!['tackle','sack','inc'].includes(res.type))return;if(rnd()>(res.big||res.type==='sack'?0.55:0.34))return;
   const ok=p=>p&&!p.isUser&&!p.net&&!p.ghost&&!(p.down>0)&&!p.gu&&p!==QB&&p.act!=='celebrate'&&!p.help&&p.mesh&&p.mesh.visible;let bs=null,bd=3.6;for(const a of O)if(ok(a))for(const b of D)if(ok(b)){const d=dist(a,b);if(d<bd){bd=d;bs=[a,b]}}
-  if(!bs||Math.abs(bs[0].x)>(HW-1)*YD)return;if(rnd()<0.5)bs.reverse();[SPAT.a,SPAT.b]=bs;SPAT.t=0;SPAT.n=0;SPAT.said=0;SPAT.hl=null;SPAT.sh=(SPAT.sN||0)<2&&rnd()<0.35;if(SPAT.sh)SPAT.sN=(SPAT.sN||0)+1;SPAT.cd=SPAT.sh?8:4;SPAT.a.spat=SPAT.b;SPAT.b.spat=SPAT.a;SPAT.end=SPAT.sh?6.4:3.9;G.wait.dur=Math.max(G.wait.dur,SPAT.end+0.5)}
+  if(!bs||Math.abs(bs[0].x)>(HW-1)*YD)return;if(rnd()<0.5)bs.reverse();[SPAT.a,SPAT.b]=bs;SPAT.t=0;SPAT.n=0;SPAT.said=0;SPAT.hl=null;SPAT.sh=(SPAT.sN||0)<2&&G.clock>0&&!G.pat&&!G.tntPen&&rnd()<0.35;if(SPAT.sh)SPAT.sN=(SPAT.sN||0)+1;SPAT.cd=SPAT.sh?8:4;SPAT.a.spat=SPAT.b;SPAT.b.spat=SPAT.a;SPAT.end=SPAT.sh?8.4:3.9;G.wait.dur=Math.max(G.wait.dur,SPAT.end+0.5)}
 function spatSay(p){const i=netList().findIndex(q=>q.mesh&&q.mesh===p.mesh);if(i<0)return;let k=(rnd()*SPATL.length)|0;if(k===SPAT.l)k=(k+1)%SPATL.length;SPAT.l=k;FUN.said=G.now;SXO.funTalk(i,SPATL[k],p.num);sxOut('funTalk',[i,SPATL[k],p.num])}
 function spatShove(p,q){const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;p.ges={k:'shove',t:0.7,w:0};q.spB=0.55;q.vx+=dx/l*3.6;q.vz+=dz/l*3.6;p.spB=0.25;p.vx+=dx/l*2;p.vz+=dz/l*2;setTimeout(()=>{hitImp(q,dx,dz,0.55);padSnd({x:q.x,y:1.2,z:q.z},0.75)},90)}
+/* a shove stops the clock on the spot, until the next snap, and it costs 15 yards: mostly the man who started it, sometimes the one who hit back, now and then both and nobody moves */
+function spatFoul(a,b){whistle();G.clockRun=false;const r=rnd(),w=r<0.6?a:r<0.85?b:null,off=G.poss;G.spPen={who:w,t:w?(O.includes(w)?off:other(off)):null,said:false};updateHud()}
+/* backed up against the start of a short field there are no yards to take: the first down moves 10 yards away instead */
+const spatFar=t=>t===G.next&&G.next===G.poss&&G.clock>0&&G.firstY<100&&penYds(t)<5;
+function spatCall(){const f=G.spPen;if(!f||f.said)return;f.said=true;G.refSig='flag';if(G.wait)G.wait.sg=G.wait.t;const n=f.t?penYds(f.t):0;
+  if(f.t)flash(`FLAG · Unsportsmanlike conduct, #${f.who.num}`,spatFar(f.t)?`First down moves back 10 yards for ${tname(f.t)}`:`${n} yards on ${tname(f.t)}`,'');else flash('FLAG · Unsportsmanlike conduct','Both teams · the penalties cancel out','')}
 function spatTick(dt){const{a,b}=SPAT;if(!a)return;const t0=SPAT.t,t=SPAT.t+=dt,at=x=>t0<x&&t>=x;if(G.state!=='wait'||a.down>0||b.down>0||t>SPAT.end){spatOff();return}
   if(at(0.7))spatSay(a);if(at(2.1))spatSay(b);
-  if(SPAT.sh){if(at(2.9)){spatShove(a,b);ooh()}if(at(3.7))spatShove(b,a);if(at(4.35)){spatShove(a,b);cheer(0.45,1.5)}
+  if(SPAT.sh){if(at(2.9)){spatShove(a,b);ooh();spatFoul(a,b)}if(at(3.7))spatShove(b,a);if(at(3.3))dropFlag(G.spPen&&G.spPen.who||a);if(at(4.35)){spatShove(a,b);cheer(0.45,1.5)}
     if(at(3.1)){SPAT.hl=[a,b].map(p=>(O.includes(p)?O:D).filter(q=>q!==a&&q!==b&&!q.isUser&&!q.net&&!q.ghost&&!(q.down>0)&&!q.help&&q.act!=='celebrate'&&q.mesh).sort((x,y)=>dist(x,p)-dist(y,p))[0]).filter(Boolean);SPAT.hl.forEach((q,i)=>{q.spat=i?b:a})}
-    if(at(4.7)){whistle();boardFx('BREAK IT UP!',2.4)}}
+    if(at(4.7)){whistle();boardFx('BREAK IT UP!',2.4)}if(at(5.2))spatCall()}
   const apart=SPAT.sh?t>4.9:t>3.3,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;let dx=b.x-a.x,dz=b.z-a.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const k=1-Math.exp(-dt*6);
   for(const[p,s]of[[a,-1],[b,1]]){if(p.spB>0){p.spB-=dt;continue}const r=apart?1.9:0.57+0.06*((a.pos==='OL'||a.pos==='DL')+(b.pos==='OL'||b.pos==='DL')),gx=mx+dx*s*r-p.x,gz=mz+dz*s*r-p.z,d=Math.hypot(gx,gz)||1,v=Math.min(apart?1.5:2.8,d*3.2);p.vx+=(gx/d*v-p.vx)*k;p.vz+=(gz/d*v-p.vz)*k;
     if(!p.ges&&l<2.2)p.ges=apart?{k:'arms',t:1.2,w:0}:{k:(SPAT.n++%3)?'jaw':'arms',t:1.1+rnd()*0.7,w:0}}
@@ -12252,7 +12258,9 @@ function tntTick(dt){const key=TNT.key;TNT.key=false;if(G.mode!=='match'||S.demo
 function tntApply(nr,side,k){const r=TNT.rec[nr]||(TNT.rec[nr]={g:0,p:0,pn:-1,at:-9});if(G.now-r.at<2)return;r.at=G.now;if(r.pn!==TNT.pn){r.pn=TNT.pn;r.p=0}r.p++;r.g++;const mine=nr===0||NET.match&&nr===mpMe(),m=mine?TNTX[k][0]:`${mpName(nr)} ${TNTX[k][1]}`;
   if((r.p>=2||r.g>=5)&&!G.tntPen&&!DU.on&&!G.pat){r.g=0;G.tntPen=side;G.tntSaid=false;const h=mine?headPos():[...ALL,QB].find(p=>p&&p.net===nr)||headPos();dropFlag({x:h.x,z:h.z});whistle();return}
   tip(m);cheer(0.35,1.6);if(NET.match)mpSend({t:'tntm',m:mine?`${gmName()} ${TNTX[k][1]}`:m})}
-function tntPen(){const t=G.tntPen;G.tntPen=null;if(G.clock<=0)return;const lo=realF()?1:FS.start;
+/* 15 yards after the whistle against team t, half the distance when there isn't room. penYds: how many that is from here */
+function penYds(t){const b=G.next===G.poss?G.los:G.startY||25,own=t===G.next;return own?Math.min(15,Math.ceil(b/2),realF()||G.next!==G.poss?99:Math.max(0,b-FS.start)):Math.min(15,Math.floor((100-b)/2))}
+function tntPen(t){if(G.clock<=0)return;const lo=realF()?1:FS.start;
   if(G.ko){G.koFrom=G.ko===t?20:50;return}
   if(G.next===G.poss){if(t===G.poss)G.los=Math.max(lo,G.los-Math.min(15,Math.ceil(G.los/2)));else{G.los=Math.min(99,G.los+Math.min(15,Math.floor((100-G.los)/2)));if(G.los>=G.firstY){G.down=1;G.firstY=mark7(G.los)}}return}
   if(realF()){const y=G.startY||25;G.startY=t===G.next?Math.max(1,y-Math.min(15,Math.ceil(y/2))):Math.min(99,y+Math.min(15,Math.floor((100-y)/2)))}}

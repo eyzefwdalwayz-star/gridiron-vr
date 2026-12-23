@@ -5,6 +5,7 @@ Last updated: 23 December 2026
 ## g460: voices, arguments, snow, new clothes, straighter throws
 
 - **Talking noise** (`voxTalk`, `voxWork`). Speech bubbles come with a talking noise, not spoken words: one soft round voice gliding from note to note, a note per syllable, made on the spot in a worker so it never costs a frame. Every line has a mood (`VOXM`: hyped, angry, urgent, frustrated, sad, cold, cocky, joking, friendly, calm) and `VOXF` says how that mood sounds. A new line without a mood goes by its punctuation.
+- **Shoving is a foul** (`spatFoul`, `spatCall`). The first shove stops the clock until the next snap and draws a flag: 15 yards on the man who started it, sometimes on the one who hit back, now and then offsetting. Arguing alone costs nothing. At most two a match.
 - **Spirals** (`spiralQ`, `wobA`). Judged on the release alone, the top of the swing. The wind-up and the natural bend of an arm are free; a hand that hooks hard as the ball leaves still wobbles. A rusher close by costs very little, one hitting the arm still ruins the throw.
 - **Snap calls** (`qbCall`, `QCALL`) use the same talking noise, but follow the real rhythm, pitch and loudness of a shouted set, hut, blue eighty and red eighteen (`QCALL`), so the snap can be told by ear. Voices need no sound files.
 - **Snap count** (`qbCadence`, `qbCall`). The quarterback calls "Set!" about a second before a computer snap, sometimes a colour first, and "Hut!" when the ball is snapped.
