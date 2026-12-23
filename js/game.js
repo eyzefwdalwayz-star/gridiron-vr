@@ -6475,7 +6475,7 @@ function tacklePhys(c,d){const mc=massOf(c),md=massOf(d),rvx=d.vx-c.vx,rvz=d.vz-
   // which way he goes down: a soft drag-down falls the way he was running, a real hit falls the way he was hit
   const cs_=Math.hypot(c.vx,c.vz),fx=chase?cx0:soft&&cs_>0.5?c.vx/cs_:nx,fz=chase?cz0:soft&&cs_>0.5?c.vz/cs_:nz;
   if(!c.isUser||(NET.match&&!NET.client&&G.mode==='match')){c.down=soft?1.3:big?2.1:1.7;c.act='fall';/* in a match the room maker's own body falls too: everyone else sees it, his own screen only dims */c.fallAng=Math.atan2(fx,fz);c.fallK=soft?0.9:1;c.fallT=0;c.stun=c.down}
-  if(!d.isUser){d.down=soft?1.0:1.5;d.act=big?'dive':'wrap';d.fallAng=Math.atan2(fx,fz);d.fallK=1;d.fallT=0}
+  if(!d.isUser&&!d.net){/* a real tackler stays up: his own headset never knocked him over, so his body lay there while he ran on */d.down=soft?1.0:1.5;d.act=big?'dive':'wrap';d.fallAng=Math.atan2(fx,fz);d.fallK=1;d.fallT=0}
   looksTackle(c,d,big,soft,nx,nz,chase,W,k);return{k,big,soft}}
 /* no two tackles alike. A big hit takes him off his feet and the tackler often stays up over him; a wrap-up hangs on and they go down together;
    a chase-down is dragged from behind round the waist; whoever is close by piles in on top */
@@ -6494,7 +6494,11 @@ function downFade(){if(!DFD.m){DFD.m=new THREE.Mesh(new THREE.PlaneGeometry(2,2)
   if(DFD.m.parent!==camera)camera.add(DFD.m);DFD.t=DFD.t>=0&&DFD.t<0.15?DFD.t:0;DFD.m.visible=true}
 function downFadeTick(dt){if(DFD.t<0||!DFD.m)return;DFD.t+=dt;const t=DFD.t,a=t<0.15?t/0.15:t<0.35?1:Math.max(0,1-(t-0.35)/0.4);DFD.m.material.opacity=0.62*a*a*(3-2*a);
   if(t>=0.75){DFD.t=-1;DFD.m.material.opacity=0;DFD.m.visible=false}}
-function downYou(c){try{if(c.isUser||(c===QB&&!QB.ai&&!QB.net)){downFade();tip('Tackled')}else if(c.net||(c===QB&&QB.net))mpSend({t:'dn',to:c===QB?QB.net:c.net})}catch(e){}}
+/* tackled in a match: your stick lets go until you're back up. It used to keep working, so everyone else saw your body lie there (or slide along) while you
+   ran on, and then jump to wherever you had got to */
+function dnHold(){NM.dnAt=performance.now();J.vx*=0.3;J.vz*=0.3}
+function dnK(){if(!NET.match||!NM.dnAt)return 1;const t=(performance.now()-NM.dnAt)/1000;if(t>2.2){NM.dnAt=0;return 1}return t<0.15?1-t/0.15:t<1.9?0:(t-1.9)/0.3}
+function downYou(c){try{if(c.isUser||(c===QB&&!QB.ai&&!QB.net)){if(NET.match)dnHold();downFade();tip('Tackled')}else if(c.net||(c===QB&&QB.net))mpSend({t:'dn',to:c===QB?QB.net:c.net})}catch(e){}}
 function tackled(c,d){
   if(d&&d.net&&!d.isUser)youTip(d,G.sackNow?'SACK!':Math.hypot(d.vx-c.vx,d.vz-c.vz)>6.5?'BIG HIT!':'Tackle!',0.7);
   // the tackle: momentum decides where they end up; he's down where he was hit
@@ -7809,16 +7813,22 @@ function gpuCollect(root,G_,T_,S_){if(!root)return;const tex=v=>{if(v&&v.isTextu
     const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of ms){for(const k in m)tex(m[k]);if(m.uniforms)for(const k in m.uniforms)tex(m.uniforms[k]?.value)}});
   tex(root.background);tex(root.environment)}
 function gpuDrop(o){GPUF.prune=true;try{gpuCollect(o,GPUF.g,GPUF.t,GPUF.s)}catch(e){}}// call with whatever is being taken out of the scene
+/* every shirt and back plate is painted once and kept so the same player never costs it twice. New names and numbers every match meant the pile only ever
+   grew (about 30 MB a match on a friend's headset) until the headset ran short of memory. Whatever nobody on the field is wearing goes once the pile is big */
+function shirtTrim(used){for(const[C,n]of[[JDM,36],[BPC,36]]){const ks=Object.keys(C);if(ks.length<=n)continue;for(const k of ks){const m=C[k];if(!m||!m.map||used.has(m.map))continue;delete C[k];m.map.dispose();m.dispose()}}}
 function gpuFree(){if(!GPUF.g.size&&!GPUF.t.size&&!GPUF.s.size&&!GPUF.prune)return 0;GPUF.prune=false;const g=new Set(),t=new Set(),sk=new Set();gpuCollect(scene,g,t,sk);
   for(const a of[QB,...(ALL||[]),...(REFS||[]),...(typeof TEAMS!=='undefined'?[...(TEAMS.HO||[]),...(TEAMS.HD||[]),...(TEAMS.AO||[]),...(TEAMS.AD||[])]:[])]){if(a?.mesh)gpuCollect(a.mesh,g,t,sk);if(a?.cpuMesh)gpuCollect(a.cpuMesh,g,t,sk)}// players about to be put back stay
   let n=0;for(const x of GPUF.g)if(!g.has(x)){x.dispose();n++}for(const x of GPUF.t)if(!t.has(x)&&!x.isRenderTargetTexture){x.dispose();n++}for(const x of GPUF.s)if(!sk.has(x))x.dispose();
   GPUF.g.clear();GPUF.t.clear();GPUF.s.clear();GPUF.n+=n;
+  try{shirtTrim(t)}catch(e){}
   // the body-detail and towel lists held old players for good (their parts still had a parent: the old model), keeping each model's data alive
   const keep=new Set([scene]);for(const a of[QB,...(ALL||[]),...(REFS||[])])if(a?.mesh)keep.add(a.mesh);const live=o=>{let q=o;while(q.parent)q=q.parent;return keep.has(q)||keep.has(o)};
   for(const L of[PLOD,TWS])for(const o of L)if(!live(o))L.delete(o);
   try{if(!HL.pend&&HL.list.some(g=>!live(g)))hlReset()}catch(e){}// the highlight recorder kept recording (and holding) every old player too
   return n}
-function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if((st==='menu'||st==='presnap'||st==='wait'||st==='final'||st==='net'||st==='tutorial'||G.paused)&&worldBuilt)try{gpuFree()}catch(e){}if(st==='menu'||st==='presnap'||st==='wait'||st==='final'||G.paused)warmShaders()}
+/* a friend's headset never has the real game state, only what the room maker sends: is a play going on right now? */
+function netLive(){const g=NET.match&&NET.client&&NM.last&&NM.last.g;return !!g&&(g[8]===1||g[23]===1)}
+function warmTick(dt){if((WARM.t-=dt)>0)return;WARM.t=0.5;const st=G.state;if((st==='menu'||st==='presnap'||st==='wait'||st==='final'||st==='net'&&!netLive()||st==='tutorial'||G.paused)&&worldBuilt)try{gpuFree()}catch(e){}if(st==='menu'||st==='presnap'||st==='wait'||st==='final'||G.paused)warmShaders()}
 /* the quality steps. Every step only hides things or moves numbers, never anything that needs a new shader (turning shadows off used to rebuild every
    shader mid-play), so going down or back up costs nothing. 1: player shadows go back to soft spots. 2: half the standing fans, no clouds, thinner
    rain. 3: painted crowd only, very slightly fewer pixels. 4: venue animations stop and the headset runs at 72, a last resort */
@@ -7841,7 +7851,7 @@ function perfTick(now,frame){const d=now-PFM.last;PFM.last=now;
   const s=PFM.t/1000,f=PFM.bad/PFM.n,w=PFM.js/PFM.n/p;PFM.n=PFM.bad=PFM.js=PFM.t=0;perfSet(PERF.lvl);PFM.up+=s;if((PFM.cool-=s)>0)return;
   if(f>0.13||w>0.85||(f>0.05&&PFM.warn)){PFM.warn=0;PFM.ok=0;if(PERF.lvl<4){if(PFM.up<15)PFM.hold=Math.min(300,PFM.hold*2);perfSet(PERF.lvl+1);PFM.cool=1.5}return}
   PFM.warn=f>0.05?1:0;if(f<0.02&&w<0.6)PFM.ok+=s;else PFM.ok=Math.max(0,PFM.ok-s*2);
-  if(PERF.lvl>0&&PFM.ok>PFM.hold&&G.state!=='live'&&G.state!=='kick'){PFM.ok=0;PFM.up=0;PFM.cool=1;perfSet(PERF.lvl-1)}}
+  if(PERF.lvl>0&&PFM.ok>PFM.hold&&G.state!=='live'&&G.state!=='kick'&&!netLive()){PFM.ok=0;PFM.up=0;PFM.cool=1;perfSet(PERF.lvl-1)}}
 const FPS={n:0,t:0,v:0,mesh:null,cv:null,last:-1};
 function fpsTick(dt){FPS.n++;FPS.t+=dt;if(FPS.t<0.5)return;FPS.v=Math.round(FPS.n/FPS.t);FPS.n=0;FPS.t=0;const on=S.fps!==false,hz=xrOn&&renderer.xr.getSession?.()?.frameRate||72,col=FPS.v>=hz*0.96?'#5ee08a':FPS.v>=hz*0.76?'#ffd23f':'#ff6b6b';
   const el=$('fps');el.classList.toggle('hide',!on||xrOn);if(on&&!xrOn){el.textContent=FPS.v+' FPS';el.style.color=col}
@@ -7983,7 +7993,7 @@ function inputFrame(dt){
       const gsp=S.loco!=='stick'?Math.min(maxRun(),Math.max(S.move,stickRun())*spdMul()):S.move*spdMul(),sp=Math.max(gsp,Math.hypot(J.vx,J.vz)),fx=_v.x,fz=_v.z,rx=-fz,rz=fx,tx=(fx*-my+rx*mx)*sp,tz=(fz*-my+rz*mx)*sp,k=Math.min(1,dt*7);J.vx+=(tx-J.vx)*k;J.vz+=(tz-J.vz)*k}}// air control: the stick steers you in the air like on the ground, and you keep your run-up speed
     if(L_&&G.mode!=='lobby'&&G.state!=='final'&&!J.air&&!G.hotAim&&!CBM.lock){const m0=Math.hypot(L_.cur.x,L_.cur.y),mk_=m0>0.22?Math.min(1,(m0-0.22)/0.7)/m0:0,mx=L_.cur.x*mk_,my=L_.cur.y*mk_;if(mk_>0){
       feelFwd(_v);const sp=S.loco!=='stick'?Math.min(maxRun(),stickRun()*spdMul()+asp*0.6):S.move*spdMul();
-      const fx=_v.x,fz=_v.z,rx=-fz,rz=fx;rig.position.x+=(fx*-my+rx*mx)*sp*dt;rig.position.z+=(fz*-my+rz*mx)*sp*dt;mv=Math.max(mv,Math.hypot(mx,my)*sp)}}
+      const dk_=dt*dnK(),fx=_v.x,fz=_v.z,rx=-fz,rz=fx;rig.position.x+=(fx*-my+rx*mx)*sp*dk_;rig.position.z+=(fz*-my+rz*mx)*sp*dk_;mv=Math.max(mv,Math.hypot(mx,my)*sp)}}
     vig.visible=false;pushOut();wallsIn();
     // throw
     gloveTick(dt);
@@ -8000,14 +8010,14 @@ function inputFrame(dt){
     if(keys.KeyJ&&!J.air&&!G.paused){J.crouch=true;camera.position.y=lerp(camera.position.y,1.2,Math.min(1,dt*10))}
     else{if(J.crouch&&!J.air)doJump(4.3);J.crouch=false;camera.position.y=lerp(camera.position.y,1.85,Math.min(1,dt*10))}
     if(mag>0.08&&J.air&&!G.paused){const sp=Math.max(3.5*mag,Math.hypot(J.vx,J.vz)),l=Math.hypot(mx,mz),c=Math.cos(yaw),s=Math.sin(yaw),tx=(mx*c+mz*s)/l*sp,tz=(-mx*s+mz*c)/l*sp,k=Math.min(1,dt*3.5);J.vx+=(tx-J.vx)*k;J.vz+=(tz-J.vz)*k}
-    if(mag>0.08&&G.state!=='final'&&!G.paused&&!J.air){const sp=((keys.ShiftLeft||keys.ShiftRight)?(isTut()?8.8:7):5)*mag*engK(),l=Math.hypot(mx,mz),c=Math.cos(yaw),s=Math.sin(yaw);
+    if(mag>0.08&&G.state!=='final'&&!G.paused&&!J.air){const sp=((keys.ShiftLeft||keys.ShiftRight)?(isTut()?8.8:7):5)*mag*engK()*dnK(),l=Math.hypot(mx,mz),c=Math.cos(yaw),s=Math.sin(yaw);
       rig.position.x+=(mx*c+mz*s)/l*sp*dt;rig.position.z+=(-mx*s+mz*c)/l*sp*dt}
     feelDeskTick(dt);pushOut();wallsIn();
     if(charging){charge=Math.min(1,charge+dt/1.1)}$('chargeBar').style.width=(charging?charge*100:0)+'%';
     $('charge').classList.toggle('hide',ball.state!=='held');
   }
   if(!S.demo&&!G.paused)jumpPhysics(dt);
-  const np=headPos(),U=(G.poss==='away'&&!S.demo&&G.mode!=='tut')?ME:(G.poss==='home'&&skillOn()&&USR&&G.mode!=='tut')?USR:((G.poss==='home'&&defOn())||(NET.match&&QB.net))?SPECT:QB;/* a friend's quarterback goes where the friend is, never where I am */U.vx=dt>0?(np.x-lastHead.x)/dt:0;U.vz=dt>0?(np.z-lastHead.z)/dt:0;if(Math.hypot(U.vx,U.vz)>15){U.vx=U.vz=0}
+  const np=headPos(),U=(G.poss==='away'&&!S.demo&&G.mode!=='tut')?ME:(G.poss==='home'&&skillOn()&&USR&&G.mode!=='tut')?USR:((G.poss==='home'&&defOn())||(NET.match&&QB.net))?SPECT:QB;/* a friend's quarterback goes where the friend is, never where I am */if(NET.match&&!NET.client&&G.mode==='match'&&U.down>0){lastHead.copy(np);return}/* tackled: your body stays where it fell, it doesn't slide along with your head */U.vx=dt>0?(np.x-lastHead.x)/dt:0;U.vz=dt>0?(np.z-lastHead.z)/dt:0;if(Math.hypot(U.vx,U.vz)>15){U.vx=U.vz=0}
   U.x=np.x;U.z=np.z;lastHead.copy(np);
 }
 const SPECT={x:0,z:0,vx:0,vz:0};// you on the sideline while your offense plays
@@ -9439,7 +9449,7 @@ function netMatchStart0(){if(!mpMaster()||NET.kind==='practice')return;const C0=
   NM.asg=asg;
   // AI off: every spot without a real player is taken off the field (the host's own spots stay: his QB and his defender)
   NM.ghosts=[];if(!MATCH.ai){for(const p of[...TEAMS.HO,...TEAMS.AD,...TEAMS.AO,...TEAMS.HD]){if(p.net||p.isUser||p===ME)continue;if(p.role==='QB'||(TEAMS.HO.includes(p)&&p.role==='QB'))continue;p.ghost=true;NM.ghosts.push(p)}}
-  try{netDressHost()}catch(e){console.warn(e)}try{netTeamKit(MATCH.teams[mpMe()]||'red')}catch(e){}
+  try{netDressHost()}catch(e){console.warn(e)}NM.fallP=null;try{NM.fallM=makeModel(netHostLook(true))}catch(e){NM.fallM=null}try{netTeamKit(MATCH.teams[mpMe()]||'red')}catch(e){}
   mpSend({t:'mstart',v:NET.venue,m:MATCH,asg,one:NM.oneVone});rivIntro();NM.t=0;NM.ps='';NM.qbK='';NM.qbO=null;NM.holdT=12;NM.holdM=0;setTimeout(()=>{try{netLookSend(0)}catch(e){}},1200)}
 // ---------- drop in, drop out: a public game never stops for people coming and going
 /* someone who watches still needs the match */
@@ -9509,7 +9519,12 @@ function netSpotOut(nr){if(O.some(p=>p.fill===nr))return;const rp=O.find(p=>nr==
 /* a friend is the quarterback and the room maker's build is a quarterback too: he takes a receiver spot for the down instead of having no body at all */
 function netSubOn(){if(USR||G.poss!=='home')return;const p=['X','Z','H','TE','RB'].map(r=>O.find(q=>q.role===r)).find(q=>q&&!q.net&&!q.isUser&&!q.fill);if(!p)return;NM.sub={p,g:!!p.ghost};p.ghost=false;p.isUser=true;USR=p;NM.ghosts=(NM.ghosts||[]).filter(q=>q!==p);const i=netList().indexOf(p);if(i>=0)netLookSend(0,[i]);/* and he goes to stand there: he was left on the quarterback's spot, inside the friend who had just taken it */const us=G.sO&&G.sO[p.role],qs=G.sO&&G.sO.QB;if(us){placeQB(us.x,us.z);if(qs){QB.x=qs.x;QB.z=qs.z;QB.vx=QB.vz=0}try{userRoute()}catch(e){}}}
 function netSubOff(){const s=NM.sub;if(!s)return;NM.sub=null;const p=s.p;p.isUser=false;if(USR===p)USR=null;if(s.g&&!p.net){p.ghost=true;(NM.ghosts=NM.ghosts||[]).push(p)}if(p.mesh)p.mesh.visible=!p.ghost;const i=netList().indexOf(p);if(i>=0)netLookSend(0,[i])}
-function netSelfSync(dt){if(G.mode!=='match')return;const h=headPos(),cd=camDir(),yaw=Math.atan2(-cd.x,-cd.z),k=1/Math.max(dt,1e-3),jy=J.air?Math.max(0,J.y||0):0;
+/* the room maker has no body on his own headset, so nobody was ever sent his fall: he looked like he shrugged off every tackle and ran on. While he is down, a
+   body only the others see takes the fall for him */
+function netFallTick(dt){let F=NM.fallP;const p=ALL.find(q=>q&&(q.isUser||q===ME)&&!q.mesh&&!q.ghost&&q.down>0);if(!p){NM.fallP=null;return}
+  if(!NM.fallM)NM.fallM=makeModel(netHostLook(true));if(!F||F.p!==p||F.ang!==p.fallAng){const q=Object.create(p),m=NM.fallM,cd=camDir();m.userData.face=Math.atan2(-cd.x,-cd.z);m.userData._hp=0;Object.assign(q,{mesh:m,isUser:false,net:0,rg:null,gu:null,an:null,wrap:null,hug:null,ges:null,fallT:0,jy:0});F=NM.fallP={p,q,ang:p.fallAng}}
+  animModel(F.q,dt)}
+function netSelfSync(dt){try{netFallTick(dt)}catch(e){NM.fallP=null}if(G.mode!=='match')return;const h=headPos(),cd=camDir(),yaw=Math.atan2(-cd.x,-cd.z),k=1/Math.max(dt,1e-3),jy=J.air?Math.max(0,J.y||0):0;
   for(const p of ALL){if(!(p.isUser||p===ME)||!p.mesh||p.ghost)continue;if(p.down>0){p.vx*=0.8;p.vz*=0.8;p.jy=0;p.mesh.visible=false;continue}let vx=(h.x-(p.x??h.x))*k,vz=(h.z-(p.z??h.z))*k;const sp=Math.hypot(vx,vz);if(sp>10){vx=vz=0}
     p.vx=lerp(p.vx||0,vx,0.5);p.vz=lerp(p.vz||0,vz,0.5);p.x=h.x;p.z=h.z;p.jy=jy;p.mesh.userData.face=yaw;p.mesh.visible=false}// hidden for you (you are inside it), shown to everyone else
   const qm=G.poss==='home'?TEAMS.qbH:TEAMS.qbA;if(qm&&QB.mesh!==qm){if(QB.mesh&&QB.mesh!==qm)QB.mesh.visible=false;QB.mesh=qm}
@@ -9909,7 +9924,7 @@ function netHostTick(dt){try{netEngSync()}catch(e){}try{netHoldStart(dt)}catch(e
   if(QB.net&&NM.in[QB.net]&&!(QB.down>0)){const t=NM.in[QB.net],dx=t.x-QB.x,dz=t.z-QB.z,d=Math.hypot(dx,dz),sp=Math.min(9,d/0.07);if(d<0.05){QB.vx=QB.vz=0}else{QB.vx=dx/d*sp;QB.vz=dz/d*sp}QB.x+=QB.vx*dt;QB.z+=QB.vz*dt}
   for(const p of NM.ghosts||[]){if(p.mesh)p.mesh.visible=false;if(G.state!=='live')netGhost(p)}
   if(NM.t>0)return;NM.t=1/20;const a=[];const r3=v=>Math.round(v*1000)/1000;
-  for(const p of L){const g=p.mesh;if(g&&g.userData.root){const u=g.userData;let vis=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))&&!p.ghost?1:0):g===QB.mesh?1:(g===TEAMS.qbH||g===TEAMS.qbA)?0:(g.visible?1:0);if(vis&&((p.down>0&&(p.net||p.isUser||p===ME))||(g===QB.mesh&&QB.down>0)))vis=2;
+  for(const p of L){const g=NM.fallP&&NM.fallP.p===p?NM.fallM:p.mesh;if(g&&g.userData.root){const u=g.userData;let vis=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))&&!p.ghost?1:0):g===QB.mesh?1:(g===TEAMS.qbH||g===TEAMS.qbA)?0:(g.visible?1:0);if(vis&&((p.down>0&&(p.net||p.isUser||p===ME))||(g===QB.mesh&&QB.down>0)))vis=2;
       a.push(r3(g.position.x),r3(g.position.z),r3(g.rotation.y),vis,r3(u.root.rotation.x),r3(u.root.rotation.y),r3(u.root.rotation.z),r3(u.root.position.y+g.position.y),r3(u.body.rotation.x),r3(u.body.rotation.y),r3(u.head.rotation.x),r3(u.head.rotation.y));for(const k of JN)a.push(r3(u[k].rotation.x),r3(u[k].rotation.z))}
     else{const yaw=p===ME?Math.atan2(-camDir().x,-camDir().z):Math.atan2(-(p.vx||0),-(p.vz||0.001));const on=(p===ME||p.isUser)?((O.includes(p)||D.includes(p))&&!p.ghost?1:0):(ALL.includes(p)?1:0);a.push(r3(p.x||0),r3(p.z||0),r3(yaw),on,0,0,0,0,0,0,0,0);for(const k of JN)a.push(0,0)}}
   const q=ballMesh.quaternion;a.push(r3(ballMesh.position.x),r3(ballMesh.position.y),r3(ballMesh.position.z),r3(q.x),r3(q.y),r3(q.z),r3(q.w),ballMesh.visible?1:0);
@@ -10023,7 +10038,9 @@ function netClientHands(dt,g_){if(G.paused||NET.spec)return;const me=mpMe(),c=do
       if(Math.hypot(...v)>4){NM.thrown=true;mpSend({t:'throw',p:[_ch.x,_ch.y,_ch.z],v});netPredNew(_ch.x,_ch.y,_ch.z,v[0],v[1],v[2],0.9);buzz('both',0.5,40)}}NM.hadGrip=grip}
   else{NM.hist=[];NM.rp=null;if(!held)NM.thrown=false;NM.hadGrip=false}}
 /* the real players' and teams' bodies arrive in one go: build them one at a time over a couple of seconds, all at once froze the headset */
-function netLookTick(){const Q=NM.lookB;if(!Q||!Q.length||!NM.list)return;const now=performance.now();if(now<(NM.lookAt||0))return;const t0=now,[i,o]=Q.shift(),h=NM.list[i];if(h)try{netSwapMesh(h,makeModel(o))}catch(e){}
+/* the same player sent again: building his whole body over is a hitch for nothing */
+function lookSame(m,o){const u=m&&m.userData;if(!u||!u.netLk)return false;try{return u.netLk===JSON.stringify(o)}catch(e){return false}}
+function netLookTick(){const Q=NM.lookB;if(!Q||!Q.length||!NM.list)return;const now=performance.now();if(now<(NM.lookAt||0))return;const t0=now,[i,o]=Q.shift(),h=NM.list[i];if(h&&lookSame(h.mesh,o))return;if(h)try{const lk=JSON.stringify(o);netSwapMesh(h,makeModel(o));h.mesh.userData.netLk=lk}catch(e){}
   NM.lookAt=performance.now()+Math.min(120,30+(performance.now()-t0))}
 /* one steady clock for everything drawn from the network. k.off = the quickest trip seen (sender's clock to mine), k.late = how much later than that
    packets tend to come (quick to grow, slow to shrink), k.rc = the moment being drawn, in the sender's time. rc runs at real speed and is only ever nudged a little
@@ -10149,7 +10166,7 @@ function rmOpen(){if(!NET.on||NET.pub||!NET.lbc?.isJoinedToRoom?.()||mpN()<2)ret
 function rmVote(){if(!RM.on||RM.v.has(mpMe())||NET.spec)return;RM.v.add(mpMe());mpSend({t:'rmv'});uiSnd('confirm');tip(`Rematch vote · ${RM.v.size} of ${rmNeed()}`);rmCheck()}
 function rmNeed(){try{return NET.lbc.myRoomActorsArray().map(a=>a.actorNr).filter(n=>MATCH.teams[n]!=='spec').length}catch(e){return mpN()}}
 function rmCheck(){if(!RM.on||!mpMaster()||rmNeed()<2||RM.v.size<rmNeed())return;RM.on=false;mpSend({t:'rmgo'});tip('Rematch!');setTimeout(()=>{if(mpMaster()&&!NET.match)netMatchStart()},900)}
-function netMatchOver(){NM.oneVone=false;NM.sub=NM.fillU=null;NM.list=null;DU.on=false;if(DU.keep){MATCH.teams=DU.keep;DU.keep=null;if(mpMaster())mpSend({t:'cfg',m:MATCH})}for(const pe of MP.peers.values()){pe.m=null;pe.mk=null;pe.mkT=0;pe.px=null;pe.lx=null;pe.oe=null;pe.fl=null;pe.cr=null;pe.wasDown=false;pe.upT=0}
+function netMatchOver(){PFM.hold=20;PFM.up=-99;/* one rough moment in the last match doesn't hold the next one back */if(NM.fallM){gpuDrop(NM.fallM);NM.fallM=null}NM.fallP=null;NM.dnAt=0;NM.oneVone=false;NM.sub=NM.fillU=null;NM.list=null;DU.on=false;if(DU.keep){MATCH.teams=DU.keep;DU.keep=null;if(mpMaster())mpSend({t:'cfg',m:MATCH})}for(const pe of MP.peers.values()){pe.m=null;pe.mk=null;pe.mkT=0;pe.px=null;pe.lx=null;pe.oe=null;pe.fl=null;pe.cr=null;pe.wasDown=false;pe.upT=0}
   if(routeMesh){scene.remove(routeMesh);routeMesh.geometry.dispose();routeMesh=null}NM.iCarry=false;NM.engK=1;NM.pres=false;NM.amQB=false;NM.qbMe=false;for(const p of NM.ghosts||[])p.ghost=false;NM.ghosts=[];NET.match=false;NET.client=false;QB.net=0;NM.in={};NM.fAt=0;NM.waitT=false;NM.float=false;NM.pred=null;NM.thrown=false;if(NM.autoSpec){NM.autoSpec=false;NET.spec=false}for(const m of NM.extra)scene.remove(m);NM.extra=[];for(const p of TEAMS.HO||[])p.net=null;if(NET.on){curtain(()=>{startTutorial(true);if(!(NM.carry&&Date.now()-NM.carry.at<30000))rmOpen()},1)}}
 function mpClear(){for(const p of MP.peers.values())scene.remove(p.av);MP.peers.clear();for(const[nr,pc]of MP.pcs){try{pc.close()}catch(e){}document.getElementById('frAudio'+nr)?.remove()}MP.pcs.clear();MP.pcp&&MP.pcp.clear();MP.sig&&MP.sig.clear();MP.holder=0;try{wbClear()}catch(e){}MP.dc&&MP.dc.clear()}
 // other players in a room show up as their actual MyPlayer (their look, gear and number in their team's colours), walking where they
@@ -10308,7 +10325,7 @@ function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t))
     const pq=Array.isArray(d.q)?netPoseR(d.x,d.y,d.z,d.q,d.lr,d.lg,+d.j||0,+d.se||0,own?d.ts:now):null,vt=typeof d.vt==='number'?clamp(d.vt,now-700,now):null;
     NM.in[from]={x:d.x+ex*lg,z:d.z+ez*lg,rx:d.x,rz:d.z,vx,vz,ex,ez,at,kc,ts:own?d.ts:null,vt,pvt:o&&o.vt!=null&&vt!=null?clamp(o.vt,vt-120,vt):vt,phd:o&&o.hd,y:d.y,base,jy:Math.max(0,+d.j||0),hd:d.hd,gp:d.gp,hv,gT,pq,s:d.s};if(pq&&!dpFresh(from))netPoseIn(from,pq)}// lag-compensated: where they are by now
   else if(d.t==='tip'){if(d.to===me){tip(d.s);if(d.bz)buzz('both',d.bz,90)}}
-  else if(d.t==='dn'){if(d.to===me){downFade();tip('Tackled');buzz('both',0.85,120)}}
+  else if(d.t==='dn'){if(d.to===me){dnHold();downFade();tip('Tackled');buzz('both',0.85,120)}}
   else if(d.t==='hl'){if(d.to===me&&d.k)try{hlMark(d.k)}catch(e){}}
   else if(d.t==='sx'){if(NET.client&&NET.match&&SXO[d.k])try{SXO[d.k](...(Array.isArray(d.a)?d.a:[]))}catch(e){}}
   else if(d.t==='dp'){if(NET.match&&Array.isArray(d.p)&&from!==me){netPoseIn(from,d.p);mpAvatar(from).dpAt=performance.now()}}
@@ -10338,7 +10355,7 @@ function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t))
   else if(d.t==='hike'){if(mpMaster()&&QB.net===from&&G.state==='presnap'&&hikeSet(from))snap()}
   else if(d.t==='throw'){if(mpMaster()&&QB.net===from&&qbHasBall()){QB.pick=null;const lg=lagOf(from)*0.8,[vx,vy,vz]=d.v;G.relQ=typeof d.q==='number'?clamp(d.q,0.4,1):0.9;G.netArm=true;try{throwBall(vx,vy-9.81*lg,vz,d.p[0]+vx*lg,d.p[1]+vy*lg-4.905*lg*lg,d.p[2]+vz*lg)}finally{G.netArm=false}}}// caught up by the delay
   else if(d.t==='qb'){NM.qbNr=d.nr;if(d.nr===me){if(!NM.qbMe){NM.qbMe=true;chime();flash?.('YOU\'RE AT QB','Pull the trigger to hike','')}}else if(d.nr)NM.qbMe=false}
-  else if(d.t==='spot'){if(d.to===me){if(NM.loading){NM.spotQ=d;return}/* still building the field: stand there once it's up, otherwise the start of the match put you somewhere else */if(typeof d.f==='number'){if(xrOn){camera.getWorldQuaternion(_nq);_me.setFromQuaternion(_nq);turnRig(_wrapA(d.f-_me.y))}else{yaw=d.f;rig.rotation.y=yaw}}rig.updateMatrixWorld(true);const h=headPos();rig.position.x+=d.x-h.x;rig.position.z+=d.z-h.z}}
+  else if(d.t==='spot'){if(d.to===me){NM.dnAt=0;if(NM.loading){NM.spotQ=d;return}/* still building the field: stand there once it's up, otherwise the start of the match put you somewhere else */if(typeof d.f==='number'){if(xrOn){camera.getWorldQuaternion(_nq);_me.setFromQuaternion(_nq);turnRig(_wrapA(d.f-_me.y))}else{yaw=d.f;rig.rotation.y=yaw}}rig.updateMatrixWorld(true);const h=headPos();rig.position.x+=d.x-h.x;rig.position.z+=d.z-h.z}}
   else if(d.t==='mend'){if(!NET.match)return;NM.fin=true;flash('FINAL',`${S.home} ${d.h} · ${AWAY.name} ${d.a}`,'');try{if(NET.client&&!d.early){const rv=rivSave(d.h,d.a);if(DU.on)tip(duelPay(myTeam()==='blue'?d.a>d.h:d.h>d.a));else recordNetMatch(d);if(rv)setTimeout(()=>tip(rv),2600)}}catch(e){console.warn('save',e)}const g=NM.gen;setTimeout(()=>{if(NM.gen===g&&NET.match){netMatchOver();if(NET.pub)setTimeout(()=>{if(mpMaster()&&NET.pub&&!NET.match)netMatchStart()},9000)}},6000)}/* a match the room maker ended early doesn't count; a new match started meanwhile is left alone */
   else if(d.t==='team'){if(mpMaster()&&!NET.match&&['red','blue'].includes(d.team)){const n=Object.entries(MATCH.teams).filter(([k,v])=>v===d.team&&+k!==from).length;if(n<MATCH.ppt)MATCH.teams[from]=d.team;else mpSend({t:'tip',to:from,s:d.team.toUpperCase()+' is full'});mpSend({t:'cfg',m:MATCH});frMatch()}}/* full: the cfg puts them back where they were */
   else if(d.t==='sync'){if(d.m)Object.assign(MATCH,d.m);frMatch();if(d.pub)NET.pub=true;if((d.v&&d.v!==NET.venue)||(d.k&&d.k!==NET.kind)){NET.venue=d.v||NET.venue;NET.kind=d.k||NET.kind;frVen();curtain(()=>startTutorial(true),1)}MP.holder=d.holder}}

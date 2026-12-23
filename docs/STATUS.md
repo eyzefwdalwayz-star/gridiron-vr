@@ -2,6 +2,12 @@
 
 Last updated: 23 December 2026
 
+## g451: no more slowdown after a few matches, and tackles that land
+- Painted shirts and back plates were kept for good, and every match brings new names and numbers: about 30 MB more per match on a friend's headset. `shirtTrim` (run by `gpuFree`) drops the ones nobody is wearing. Memory now stays level from match to match.
+- Friends' headsets only tidy graphics memory between plays (`netLive`), quality can climb back between their plays, and every match gets a fresh try at full quality. A look that is sent again without changes no longer rebuilds the whole body (`lookSame`).
+- Tackled real players go down and stay where they fell. The room maker's fall was never sent at all; now a stand-in body (`NM.fallM`, `netFallTick`) takes it for the others to see. The stick lets go for about two seconds (`dnHold`, `dnK`). Real tacklers stay on their feet.
+- Not measured on a real headset.
+
 ## g450: friends play by the same rules as the room maker
 - **Snapping online:** only the quarterback can hike, and not in the first 3 seconds (`hikeSet`, `hikeMine`). The room maker's trigger or A used to snap the ball whoever was quarterback. A real quarterback gets a 35-second play clock (`G.lineAt` = when the teams lined up). Skipping the wait between plays needs 2.5 s online.
 - **Running speed:** `stickRun` reads the play state from the room maker's frames on a friend's headset. He ran a third slower because his own `G.state` is always `net`.
@@ -34,7 +40,7 @@ Last updated: 23 December 2026
 
 ## Live
 
-Build **g450** on GitHub Pages (`main`).
+Build **g451** on GitHub Pages (`main`).
 
 ## In build g445
 
