@@ -2,6 +2,22 @@
 
 Last updated: 23 December 2026
 
+## g459: voices, arguments, snow, new clothes, straighter throws
+
+- **Talking noise** (`voxTalk`, `voxWork`). Speech bubbles come with a talking noise, not spoken words: one soft round voice gliding from note to note, a note per syllable, made on the spot in a worker so it never costs a frame. Every line has a mood (`VOXM`: hyped, angry, urgent, frustrated, sad, cold, cocky, joking, friendly, calm) and `VOXF` says how that mood sounds. A new line without a mood goes by its punctuation.
+- **Snap calls** (`voxSay`) are real recordings. Everything is made from one recording turned into three men (deep, raspy, young); jersey numbers decide who gets which. One file each, `assets/audio/voice-*.bin`, listed under `vox` in `AUD`, loaded when a match starts.
+- `tools/audio/voice`: `voices.py` cleans and changes the recording, `calls.py` packs the snap calls. The original recording is not in the repository.
+- **Snap count** (`qbCadence`, `qbCall`). The quarterback calls "Set!" about a second before a computer snap, sometimes a colour first, and "Hut!" when the ball is snapped.
+- **Arguments** (`SPAT`, `spatMaybe`, `spatTick`). After some plays two computer opponents near each other argue. About one in three turns into shoving (twice a game at most) until teammates pull them apart and the whistle goes. No punches. Real players are never picked.
+- **TACKLED!** fills your view when you are brought down (`tackledBig`), online too.
+- **Throws no longer pull across the body** (`throwLine`). The heading is taken from before the hand swings across, the look is measured before the swing, and the usual miss of each player's arm is learned (`PROF.arm`, 10 degrees at most). On simulated swings the average miss went from 3 to 5 degrees down to about 1.
+- **Two-point tries and made kicks** get the touchdown party (`scoreParty`, `kickParty`).
+- **A quarterback who runs** tucks the ball, faces where he runs and picks the open lane (`qbRuns`).
+- **Snow**: a white field with swept lines, drifts, sparkle, tracks, bigger flakes and snow on uniforms.
+- **Clothes**: 12 new tops and 9 new bottoms with raised flowers, crosses, stars, webs, prints and paint (`PATCHS`, `street`). New items go at the end of `COS.ctop` and `COS.cbot`, because the first one is the default.
+- **Everything in the shop is free** for now (`FREE_SHOP`).
+- Checked with emulated headsets, not on real ones.
+
 ## g458: 9 on 9, and a line that blocks
 
 - **Nine a side.** Two guards (`LG`, `RG`) next to the center and two pass rushers (`LE`, `RE`) across from them. They sit at the end of `OFF` and `DEF`, so roster order for everyone else is unchanged. The center is a lineman now: he snaps and blocks, and no play sends him out. "Center Seam" became "Tight End Seam". Online match sizes go from 1v1 to 9v9.
