@@ -4,9 +4,13 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g443** on GitHub Pages (`main`).
+Build **g444** on GitHub Pages (`main`).
 
-## In build g443 (this release)
+## In build g444 (this release)
+
+- The logo has clear space around it on the Plaza gate (taller beam) and the practice wall (smaller).
+
+## In build g443
 
 - **New logo** (`GLG`, `glDraw`, `GLSVG`). Letters drawn for this word only: the orange T lowers its shoulder and runs through the cream letters, which buckle around it, on one dark block. Three colours: `#ff5a2c`, `#fff3d6`, `#14202e`. It is on the loading screens, the black transition screen, the VR menu, the Plaza gate, the practice wall and stamped on the ball (one colour). `index.html` holds its own copy because it shows before the game file arrives, so change both together.
 - **Icon**: the T alone on yellow (`assets/icon.svg`, `assets/icon-512.png`, and the `icLogo` symbol on the start page).
