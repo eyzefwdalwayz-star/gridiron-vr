@@ -1,4 +1,4 @@
-/* Gridlock career mode: the screens. One set of pages, drawn as a full-screen overlay on desktop and as menu pages in VR.
+/* Trucked career mode: the screens. One set of pages, drawn as a full-screen overlay on desktop and as menu pages in VR.
    A row: {h} heading · {info,val} text line · {label,val,fn} button · {btns:[{label,fn,off,on}]} button group · {input:{v,set,ph,max}} text box · {big} hero card. */
 (function(){'use strict';
 const C=window.GCAR;if(!C)return;

@@ -1,6 +1,6 @@
 /* ============================================================================
-   GRIDLOCK CAREER MODE
-   High school -> college -> GFL (Gridlock Football League), in a living world.
+   TRUCKED CAREER MODE
+   High school -> college -> GFL (Grand Football League), in a living world.
    This file is the whole career: the simulation (players, teams, coaches,
    calendar, recruiting, draft, contracts, news) and its screens. The game
    (js/game.js) only provides a small bridge: it plays your real games and
@@ -372,8 +372,8 @@ function playoffs(lvl,wk){W.po=W.po||{hs:{},col:{},pro:{}};const P=W.po[lvl];
     if(wk===15){const g=P[15][0],c=W.T[win(g)];c.titles++;W.hist.col.push({y:W.year,ch:c.i,ru:W.T[g.h===c.i?g.a:g.h].i});news(`${c.name} are national champions`,'col','champ',[g.h,g.a].includes(userTeamId()));if(c.i===userTeamId())moment('title','NATIONAL CHAMPIONS',`${c.name} win the national championship!`)}}
   if(lvl==='pro'){if(wk===PRO_REG){const s=proStand().slice(0,8);P[15]=[[0,7],[1,6],[2,5],[3,4]].map(([a,b])=>({h:s[a].i,a:s[b].i,hs:null,as:null,rd:'Wild card'}))}
     if(wk===15){const w=P[15].map(win);P[16]=[{h:w[0],a:w[3],hs:null,as:null,rd:'Semifinal'},{h:w[1],a:w[2],hs:null,as:null,rd:'Semifinal'}]}
-    if(wk===16){const w=P[16].map(win);P[17]=[{h:w[0],a:w[1],hs:null,as:null,rd:'Gridlock Bowl'}]}
-    if(wk===17){const g=P[17][0],c=W.T[win(g)];c.titles++;W.hist.pro.push({y:W.year,ch:c.i,ru:W.T[g.h===c.i?g.a:g.h].i});news(`${c.name} win the Gridlock Bowl`,'pro','champ',[g.h,g.a].includes(userTeamId()));if(c.i===userTeamId())moment('title','GFL CHAMPIONS',`${c.name} win the Gridlock Bowl!`)}}}
+    if(wk===16){const w=P[16].map(win);P[17]=[{h:w[0],a:w[1],hs:null,as:null,rd:'Grand Bowl'}]}
+    if(wk===17){const g=P[17][0],c=W.T[win(g)];c.titles++;W.hist.pro.push({y:W.year,ch:c.i,ru:W.T[g.h===c.i?g.a:g.h].i});news(`${c.name} win the Grand Bowl`,'pro','champ',[g.h,g.a].includes(userTeamId()));if(c.i===userTeamId())moment('title','GFL CHAMPIONS',`${c.name} win the Grand Bowl!`)}}}
 
 const statLine=(pos,s)=>{const g=POS[pos].g||pos;const f=[];if(s.att)f.push(`${s.cmp||0}/${s.att} ${s.pyd||0} yds ${s.ptd||0} TD${s.int?` ${s.int} INT`:''}`);if(s.car)f.push(`${s.car} car ${s.ryd||0} yds${s.rtd?` ${s.rtd} TD`:''}`);if(s.rec)f.push(`${s.rec} rec ${s.recyd||0} yds${s.rectd?` ${s.rectd} TD`:''}`);
   if(s.tkl)f.push(`${s.tkl} tkl`);if(s.sk)f.push(`${s.sk} sk`);if(s.dint)f.push(`${s.dint} INT`);if(s.pd)f.push(`${s.pd} PD`);if(s.pnk)f.push(`${s.pnk} pancakes`);if(s.fga)f.push(`${s.fgm}/${s.fga} FG`);if(s.punt)f.push(`${s.punt} punts ${(s.pyds/s.punt).toFixed(1)} avg`);return f.join(' · ')||'no stats'};

@@ -1,1 +1,1 @@
-{"name":"gridlock-testing","private":true,"description":"Test tools for Gridlock","dependencies":{"iwer":"2.9.2","three":"0.160.0"}}
+{"name":"trucked-testing","private":true,"description":"Test tools for Trucked","dependencies":{"iwer":"2.9.2","three":"0.160.0"}}

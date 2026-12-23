@@ -347,7 +347,7 @@ body.vrui .mp-slot .pic,body.vrui #mpCanvas,body.vrui .mp-cr{display:none!import
 .hb-i-play{background-image:url(../assets/card-play.webp)}.hb-i-mp{background-image:url(../assets/card-player.webp)}.hb-i-learn{background-image:url(../assets/card-learn.webp)}.hb-i-credits,.hb-i-bg{background-image:url(../assets/card-bg.webp)}
 
 /* =====================================================================
-   GRIDLOCK UI SYSTEM
+   TRUCKED UI SYSTEM
    One neutral near-black surface family, white type in three weights of
    importance, and gold kept for the single most important thing on a
    screen (the primary action, the live state). Squared-off shapes with a
