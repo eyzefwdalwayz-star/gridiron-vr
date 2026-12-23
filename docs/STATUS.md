@@ -4,9 +4,16 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g439** on GitHub Pages (`main`).
+Build **g440** on GitHub Pages (`main`).
 
-## In build g439 (this release)
+## In build g440 (this release)
+
+- **Offside** (`lineFolk`, `presnapFouls`, `snapOffside`, `offsideRes`), for you and friends in headsets. Defense: stepping over the line early gives a warning and you can get back. Being over it at the snap is offside: a flag drops and the play goes on as a free play, then the offense keeps the result or takes 5 yards, whichever is better. Turnovers on a free play don't count. Bumping a set player or running more than 2.3 m past the line before the snap is blown dead.
+- Offense: crossing the line before the snap is a false start (0.35 m past, was 1 m).
+- The computer quarterback varies when he snaps (`G.snPc`), so a defender can't time the count.
+- Computer defenders are still offside now and then, and that is a free play too.
+
+## In build g439
 
 - **Throwing.** The same arm swing now gives the same throw. `vrRelease` works out the moment your hand is fastest from the whole top of the swing instead of from one frame, which cuts the random up-and-down from about 5 degrees to 1 or 2 (simulated swings). `relReady` keeps the ball with your hand until the swing has topped out, at most 46 ms, so letting go slightly early no longer sails it; letting go well early still lofts it. Friends' headsets use the same code.
 - Aim help (`aimAssist`, `aimAhead`) follows a receiver round the corner of his route, prefers the man you are looking at, adds up to 10% speed to a throw that would come up a little short, and fades out toward its edge. The random miss added to a real player's throw is smaller.
