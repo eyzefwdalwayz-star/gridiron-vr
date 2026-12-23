@@ -4296,7 +4296,7 @@ const G={};
 function newGame(){
   setFieldSize(S.venue||'pro');
   Object.assign(G,{mode:'match',state:'menu',home:0,away:0,qtr:1,clock:S.qlen*60,clockRun:false,down:1,los:FS.start,firstY:markF(FS.start),xBall:0,pc:25,pi:3,pat:false,aim:{home:{},away:{}},covRes:{},covHist:[],lastPlays:[],timeouts:3,
-    t:0,now:0,pbx:{},tend:{deep:0,short:0,run:0},st:{att:0,comp:0,yds:0,td:0,int:0,sk:0,ra:0,ry:0,gr:[]},next:'home',poss:'home',startY:FS.start,tkT:0,ost:{att:0,comp:0,yds:0,td:0,int:0,sk:0,ra:0,ry:0,gr:[]},dst:{tk:0,sk:0,int:0,pbu:0,tfl:0},tendA:{deep:0,short:0,run:0},panelT:0,wait:null,flags:[],paused:false,lastMsg:`7-on-7 · ball on the ${100-FS.start}, going in.`});
+    t:0,now:0,pbx:{},pbxA:null,nps:null,tend:{deep:0,short:0,run:0},st:{att:0,comp:0,yds:0,td:0,int:0,sk:0,ra:0,ry:0,gr:[]},next:'home',poss:'home',startY:FS.start,tkT:0,ost:{att:0,comp:0,yds:0,td:0,int:0,sk:0,ra:0,ry:0,gr:[]},dst:{tk:0,sk:0,int:0,pbu:0,tfl:0},tendA:{deep:0,short:0,run:0},panelT:0,wait:null,flags:[],paused:false,lastMsg:`7-on-7 · ball on the ${100-FS.start}, going in.`});
 }
 
 // ---------- possession: swap which team is on offense; the stadium spins so each offense attacks the right end zone
@@ -5193,7 +5193,8 @@ function vmDrawGame(){const x=VM.ctx,rows=vmRows();vmFit(rows.length);const RED=
   x.font='500 20px Barlow, Arial, sans-serif';x.fillStyle='#93bcc2';x.textAlign='center';x.fillText(on?'Point + trigger  ·  Y / B to close  ·  the game keeps going':'Point + trigger  ·  Y / B to resume',512,1080);VM.tex.needsUpdate=true}
 // per-player numbers for the leaders board
 let _pid=0;const pbxName=p=>p.isUser||(p===QB&&!QB.ai&&!QB.net)?gmName():p===QB&&QB.net?mpName(QB.net):p.net?mpName(p.net):`#${p.num} ${p.name||''}`.trim();
-function pbxAdd(p,tm,k,v){if(!p||!G.pbx)return;const id=p===QB?'QB'+tm:(p._pid||(p._pid=++_pid))+(p.isUser?'u':'');const e=G.pbx[id]||(G.pbx[id]={n:pbxName(p),tm,yds:0,td:0,tk:0,sk:0,py:0,cmp:0,att:0,ptd:0});e.n=pbxName(p);e[k]+=v}
+function pbxAdd(p,tm,k,v){if(!p||!G.pbx)return;const id=p===QB?'QB'+tm:(p._pid||(p._pid=++_pid))+(p.isUser?'u':'');const e=G.pbx[id]||(G.pbx[id]={n:pbxName(p),tm,yds:0,td:0,tk:0,sk:0,py:0,cmp:0,att:0,ptd:0});e.n=pbxName(p);e[k]+=v;
+  /* online, each real player's own numbers, whichever side of the ball or spot he played */const nr=NET.match&&!NET.client?(p===QB?QB.net:p.net)||0:0;if(nr){const N=G.nps||(G.nps={}),o=N[nr]||(N[nr]={td:0,yds:0,tk:0,cmp:0,ptd:0});if(k in o)o[k]+=v}}
 function pbxPlay(res){if(!G.pbx)G.pbx={};const tm=G.poss,dt=tm==='home'?'away':'home',gn=typeof res.y==='number'?Math.round(res.y-G.los):0,c=res.c;
   {const st=tm==='home'?G.st:G.ost,la=G.pbxA||(G.pbxA={home:0,away:0}),da=(st.att||0)-la[tm];if(da>0)pbxAdd(QB,tm,'att',da);la[tm]=st.att||0}
   if(c&&['tackle','oob','td','slide'].includes(res.type)){if(c!==QB&&G.catchY!=null){pbxAdd(QB,tm,'cmp',1);pbxAdd(QB,tm,'py',gn);if(res.type==='td')pbxAdd(QB,tm,'ptd',1)}pbxAdd(c,tm,'yds',gn);if(res.type==='td')pbxAdd(c,tm,'td',1)}
@@ -5724,7 +5725,7 @@ function qbHasBall(){return ball.state==='held'}
 
 // ---------- offense AI
 function offAI(p,dt){
-  if(p.isUser)return;if(p.ghost){netGhost(p);return}if(p.net&&p.net!==QB.net){netDrive(p,dt);return}
+  if(p.isUser)return;if(p.ghost){netGhost(p);return}if(p.net&&p.net!==QB.net&&NM.in[p.net]){netDrive(p,dt);return}
   if(p.down>0){dvSlow(p);return}if(p.drg&&ball.carrier===p)return;/* carrying a tackler: dragTick moves him */
   if(screenFor(p,dt))return
   if(p.eng)return;if(pitChase(p,dt)||pitTrail(p,dt))return;
@@ -5748,7 +5749,9 @@ function offAI(p,dt){
 /* go and get it: flat out until he's there, on time or early. He used to ease off over the last three yards as if he was parking, and the ball beat him to the spot */
 function goBall(p,dt){const x=clamp(G.land.x,(-HW+0.7)*YD,(HW-0.7)*YD),z=Math.max(G.land.z,zOf(109.6)),dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),left=Math.max(0.12,(G.landAt??G.t)-G.t-0.08),top=topSpd(p)*1.05,v=d<0.12?0:Math.min(top,Math.max(d/left,d*3.2));accel(p,d>0.01?dx/d*v:0,d>0.01?dz/d*v:0,dt*1.7)}
 /* a ball knocked in the air or dropped is anybody's: work out where it is coming down now and send the closest man from each side, everyone else keeps clear */
-function rebound(){if(ball.state!=='air')return;ball.tip=true;predictLanding();G.reb=[];if(G.landT<0.2)return;for(const T of[O,D]){let b=null,bt=9;for(const p of T){if(p.isUser||p===ME||p.net||p.ghost||p.eng||p.down>0||T===O&&!['WR','TE','RB'].includes(p.pos))continue;const t=dist(p,G.land)/topSpd(p)-(p===G.dropBy?0:0.12);if(t<G.landT+0.35&&t<bt){bt=t;b=p}}if(b){b.tried=false;b.trT=G.t+0.16;G.reb.push(b)}}}
+function rebound(){if(ball.state!=='air')return;ball.tip=true;predictLanding();G.reb=[];
+  /* a real player who just had his hands on it gets another go, once his own headset has shown him the ball pop up */for(const p of[...O,...D])if(p.tried&&(p.isUser||p===ME||p.net))p.nRe={t:p.net?performance.now()+120:G.now+0.22,rel:ball.relT};
+  if(G.landT<0.2)return;for(const T of[O,D]){let b=null,bt=9;for(const p of T){if(p.isUser||p===ME||p.net||p.ghost||p.eng||p.down>0||T===O&&!['WR','TE','RB'].includes(p.pos))continue;const t=dist(p,G.land)/topSpd(p)-(p===G.dropBy?0:0.12);if(t<G.landT+0.35&&t<bt){bt=t;b=p}}if(b){b.tried=false;b.trT=G.t+0.16;G.reb.push(b)}}}
 function rebGo(p,dt){if(!ball.tip||ball.state!=='air'||!G.reb)return false;if(G.reb.includes(p)){goBall(p,dt);return true}if(dist(p,G.land)<3.2){steer(p,p.x,p.z,dt);return true}return false}
 function blockTo(b,d,goal,dt){
   const gx=goal.x-d.x,gz=goal.z-d.z,l=Math.hypot(gx,gz)||1;
@@ -5856,7 +5859,7 @@ function carrierRun(p,dt){
 }
 
 // ---------- defense AI
-function defAI(d,dt){if(d.ghost){netGhost(d);return}if(d.net){netDrive(d,dt);return}
+function defAI(d,dt){if(d.ghost){netGhost(d);return}if(d.net&&NM.in[d.net]){netDrive(d,dt);return}/* somebody still loading in: the computer plays his man until he is here */
   if(d.isUser)return;
   if(d.down>0){dvSlow(d);return}
   if(d.stun>0){const k=d.stagT>0?0.965:0.9;d.vx*=k;d.vz*=k;return}
@@ -6113,7 +6116,7 @@ function ballUpdate(dt){
     let bd=0.9;if(!pk_)for(const p of[...ALL,QB]){if(p.down>0||p.eng)continue;const hp_=humanPick(p);if(hp_===false)continue;if(hp_===true){best=p;break}const d=Math.hypot(p.x-ball.x,p.z-ball.z);if(d<bd&&ball.y<0.7){bd=d;best=p}}
     if(best){thud(0.2,150);if(G.ret&&best.team!==G.ret.team){if(G.retK==='kr'){endPlay({type:'ret',y:yOf(best.z),c:best,own:true});return}endPlay({type:'ret',y:yOf(best.z),c:best,own:true,back:true});return}
       if(best.team==='D'){if(best.isUser)G.dst.int++;if(G.ret){ball.state='carried';ball.carrier=best;G.ret=best;return}retStart(best,'fum')}
-      else if(best===QB&&!QB.ai){ball.state='held';ball.carrier=QB;if(yOf(QB.z)>G.los||G.throwInfo||G.catchY!=null||G.handT!=null)G.qbRun=true}
+      else if(best===QB&&(!QB.ai||QB.net)){ball.state='held';ball.carrier=QB;if(yOf(QB.z)>G.los||G.throwInfo||G.catchY!=null||G.handT!=null)G.qbRun=true}
       else if(G.pat||best===QB){endPlay({type:'tackle',y:yOf(best.z),c:best===QB?null:best,recover:true})}
       else{ball.state='carried';ball.carrier=best;best.job='carrier';best.catchT=0.3}}
     return}
@@ -6218,6 +6221,7 @@ function catchCheck(dt){
   if(tg&&!G.dpi){for(const d of D){if(d.a?.type==='rush'||d.net)continue;const dd=dist(d,tg);
     if(dd<0.55&&(d.breakT==null||G.t<d.breakT)&&G.landT-(G.t-G.throwInfo.t)>0.3&&rnd()<dt*0.9){G.dpi={y:yOf(G.land.z)};dropFlag(d);break}}}
   const cands=[],reb=!!(ball.tip&&G.reb&&G.reb.length);
+  if(ball.tip)for(const p of[...O,...D]){const q=p.nRe;if(!q)continue;const t=p.net?NM.in[p.net]:null;if(q.rel!==ball.relT||!p.tried)p.nRe=null;else if(p.net?t&&(t.vt??performance.now()-200)>q.t:G.now>q.t){p.nRe=null;p.tried=false}}
   if(meBallPlay())return;
   if(meCatch())return;
   if(netCatchCheck())return;
@@ -6253,7 +6257,7 @@ function catchCheck(dt){
 }
 function caught(p){
   const y=yOf(p.z);
-  if(Math.abs(p.x/YD)>HW-0.15||y>110||Math.abs(ball.x/YD)>HW+0.3){landed(true);if(!QB.ai)tip('Out of bounds · incomplete');return}
+  if(sideX(p)>HW-0.15||y>110||Math.abs(ball.x/YD)>HW+0.3){landed(true);if(!QB.ai)tip('Out of bounds · incomplete');return}
   {const sp=Math.hypot(p.vx,p.vz);if(sp>2.5&&!p.isUser){const lead=((ballMesh.position.x-p.x)*p.vx+(ballMesh.position.z-p.z)*p.vz)/sp;
     if(lead<-0.25){const k=clamp(0.25+(lead+0.9)*0.45,0.2,0.55);p.vx*=k;p.vz*=k;p.slowT=0.4;p.placeK='behind'}else p.placeK=lead>0.2?'stride':null}}
   if(!p.isUser&&!p.net&&!G.opi&&G.throwInfo){let cd=9;for(const d of D)if(!(d.down>0))cd=Math.min(cd,dist(d,p));if(cd<0.7&&rnd()<0.05){G.opi={who:p};dropFlag(p)}}// pushed off to make that catch
@@ -6266,7 +6270,7 @@ function caught(p){
   if(!QB.ai)tip(`Caught by #${p.num} ${p.name}`);try{throwTold(p)}catch(e){console.error(e)}
 }
 function intercepted(d){
-  {const y=yOf(d.z);if(Math.abs(d.x/YD)>HW-0.15||y>110||y<-10||Math.abs(ball.x/YD)>HW+0.3){d.tried=true;landed(true);if(!QB.ai)tip('Picked off out of bounds · incomplete');return}}
+  {const y=yOf(d.z);if(sideX(d)>HW-0.15||y>110||y<-10||Math.abs(ball.x/YD)>HW+0.3){d.tried=true;landed(true);if(!QB.ai)tip('Picked off out of bounds · incomplete');return}}
   ball.state='carried';ball.carrier=d;ball.vx=ball.vy=ball.vz=0;ball.ph=null;d.catchT=0.45;d.cHi=d.cUp||0;d.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};d.tried=true;if(G.offD&&!DU.on){dropAll();endPlay({type:'offside'});return}/* offside: the pick doesn't count */// the ball is in his hands now, not flying on past him
   d.vx*=0.3;d.vz*=0.3;
   catchSnd({x:d.x,y:1.4,z:d.z},'D');dropAll();if(G.poss==='home'){cheer(0.05,1);G.st.int++}else G.ost.int++;
@@ -6307,7 +6311,7 @@ function jarCheck(c,d){if(G.catchAt==null||G.t-G.catchAt>0.5||c===QB||G.ret||!G.
   let vx=d.vx,vz=d.vz;if(d.isUser){vx=G._hvx||0;vz=G._hvz||0}const dx=c.x-d.x,dz=c.z-d.z,l=Math.hypot(dx,dz)||1,vn=((vx-c.vx)*dx+(vz-c.vz)*dz)/l;
   const pj=clamp((vn-2.5)*0.12,0,0.42)*forceOf(d)*(1.3-(c.hands??0.6)*0.6)*(c.isUser?1:1);if(rnd()>=pj)return false;
   ball.state='bounce';ball.carrier=null;ball.ph=null;ball.vx=c.vx*0.4+dx/l*2.2;ball.vz=c.vz*0.4+dz/l*2.2;ball.vy=2.4;padPop(0.3,{x:c.x,y:1.2,z:c.z});hitImp(c,c.x-d.x,c.z-d.z,0.55);ballSnd('slap',{x:c.x,y:1.2,z:c.z},1);
-  if(d.isUser){buzz('both',0.8,90);G.dst.pbu=(G.dst.pbu||0)+1;cheer(0.4,2)}else if(c.isUser)buzz('both',0.9,120);
+  if(d.isUser){buzz('both',0.8,90);G.dst.pbu=(G.dst.pbu||0)+1;cheer(0.4,2)}else if(c.isUser)buzz('both',0.9,120);if(c.net)youTip(c,'Jarred loose!',0.9);if(d.net)youTip(d,'You jarred it loose!',0.8);
   G.jarBy=d;endPlay({type:'inc'});return true}
 /* carried along: a big runner caught softly by a lighter man keeps his legs going with the tackler hanging off him. The play stays live; anybody else who gets
    there ends it, and he goes down forward. A real player is never moved: when he's the tackler, the runner just strides on out of his hands before he falls.
@@ -6332,7 +6336,7 @@ function tackleCheck(c,dt){
   for(const d of D){if(d.stun>0||d.down>0||d.tkCd>0||d.ghost||d===LOW.d)continue;if(sackOnly&&!d.isUser&&!d.net&&!(d.a?.type==='rush'||d.job==='rush'))continue;
     if(FLG.on){if(d.isUser){const h_=meFlag(c);if(h_){d.tkCd=0.45;G.dst.tk++;if(sackOnly)G.dst.sk=(G.dst.sk||0)+1;flagPull(c,d,h_==='both'?null:h_);return true}continue}
       if(d.net&&netHd(d.net)){if(netFlag(d,c)){d.tkCd=0.45;if(sackOnly)G.sackNow=true;flagPull(c,d,null);youTip(d,'Flag pulled!',0.6);return true}continue}
-      if(dist(d,c)<0.85){d.tkCd=0.45;const pf=clamp(0.82+(d.tak-(c.elus||0.3))*0.22-(MV.jukeT>0&&meCarrier()===c?0.4:0)-((c.mvT||0)>G.now?0.18:0),0.5,0.96);if(rnd()<pf){flagPull(c,d);return true}d.stun=0.4;c.slowT=0.25}continue}
+      if(dist(d,c)<0.85){d.tkCd=0.45;const pf=clamp(0.82+(d.tak-(c.elus||0.3))*0.22-(jkOn(c)?0.4:0)-((c.mvT||0)>G.now?0.18:0),0.5,0.96);if(rnd()<pf){flagPull(c,d);return true}d.stun=0.4;c.slowT=0.25}continue}
     if(d.isUser){if(meTackle(c)){d.tkCd=0.45;if(!FLG.on)feelTackle(c);
         // where you got him: wrap the waist or legs and he goes down; grab him up high and a bigger or faster man can drive through it
         let lo=9;for(const s_ of ctrls)if(G.now-(s_.tagT??-9)<0.45)lo=Math.min(lo,s_.tagY??1.2);const low=lo<1.0,high=lo<9&&lo>1.32;
@@ -6346,14 +6350,14 @@ function tackleCheck(c,dt){
       const pr=clamp(0.9-(c.elus||0.3)*0.12+(prR(d,'TAG')-72)*0.005+(low?0.1:0)-(high?0.1+Math.max(0,adv)*0.18:0),0.45,0.99);
       if(rnd()<pr){if(high&&adv>0.1&&!sackOnly&&!G.ret&&c!==QB&&!c.isUser&&!c.net&&!c.ghost){dragStart(c,d,0.3);return true}if(sackOnly)G.sackNow=true;tackled(c,d);return true}
       c.slowT=0.3;youTip(d,'He spun away from the tag!',0.4);continue}
-    if(d.net&&!NM.in[d.net])continue;/* a friend with no tracked hands (phone, computer) tags by getting there */
+    /* a friend with no tracked hands (phone, computer) tags by getting there */
     if(!FLG.on&&!d.net&&cpuDive(d,c))return true;
     if(dist(d,c)<0.9){if(jarCheck(c,d))return true;const tr=truckTry(c,d);if(tr==='win'||tr==='bounce')continue;if(tr==='lose')return true;
-      d.tkCd=0.45;const p=0.86+(d.tak-(c.elus||0.3))*0.25-(MV.jukeT>0&&meCarrier()===c?0.4:0)-((c.mvT||0)>G.now?0.18:0)+(c.isUser||c.net?0:0.05+0.12*(c.brkT||0));
+      d.tkCd=0.45;const p=0.86+(d.tak-(c.elus||0.3))*0.25-(jkOn(c)?0.4:0)-((c.mvT||0)>G.now?0.18:0)+(c.isUser||c.net?0:0.05+0.12*(c.brkT||0));
       if(rnd()<clamp(p+0.04,0.65,0.97)){const T=dragOK(c,d);if(T){c.drgN=G.snapT0;dragStart(c,d,T);return true}tackled(c,d);return true}
       c.brkT=(c.brkT||0)+1;d.stun=0.35;c.slowT=0.35;hitImp(c,c.x-d.x,c.z-d.z,0.3);hitImp(d,c.x-d.x,c.z-d.z,0.35);cheer(0.3,1.2);
       /* a much bigger man at speed runs him over */if(!d.isUser&&!d.net&&!d.ghost&&Math.hypot(c.vx,c.vz)>4.2&&massOf(c)>massOf(d)*1.1&&rnd()<0.55){const v=Math.hypot(c.vx,c.vz);d.vx=c.vx/v*3.4;d.vz=c.vz/v*3.4;d.down=1.7;d.act='fall';d.hug=null;d.fallAng=Math.atan2(c.vx,c.vz);d.fallK=1.1;d.fallT=0;d.stun=0;padSnd({x:d.x,y:1.1,z:d.z},1.5);PFX.turf(d.x,d.z,10,1)}
-      if(d.net)youTip(d,'He spun away from the tag!',0.4);else if(c===meCarrier()){tip(MV.jukeT>0?'Shook him!':'Broke the tackle!');buzz('both',0.45,50);funMove(c)}else{if(c.net)funMove(c);tip('Missed the tag!')}}}
+      if(d.net)youTip(d,'He spun away from the tag!',0.4);else if(c===meCarrier()){tip(MV.jukeT>0?'Shook him!':'Broke the tackle!');buzz('both',0.45,50);funMove(c)}else{if(c.net){funMove(c);youTip(c,jkOn(c)?'Shook him!':'Broke the tackle!',0.45)}tip('Missed the tag!')}}}
   return false;
 }
 // trucking: lower your shoulder into him (dip your head in VR, hold G on a keyboard). Who wins comes down to weight and speed at
@@ -6465,7 +6469,9 @@ function pitTrail(p,dt){const c=ball.carrier;if(p!==G.pitM||!c||p===c||pitOn())r
 function pitHands(dt,hp,go){for(let i=0;i<2;i++){const c=ctrls[i],H=PIT.h[i];if(!c||!c.src||dt<=0){H.x=null;continue}palmPos(c,_pp);const x=_pp.x-hp.x,z=_pp.z-hp.z,g=!!c.cur?.grip;
     if(H.x!=null){const k=0.55;H.vx=lerp(H.vx||0,(x-H.x)/dt,k);H.vz=lerp(H.vz||0,(z-H.z)/dt,k);const v=Math.hypot(H.vx,H.vz);H.pt=(H.pt||0)+dt;if(v>=(H.pk||0)||H.pt>0.13){H.pk=v;H.px=H.vx;H.pz=H.vz;H.pt=0}}
     H.x=x;H.z=z;if(g){H.gt=(H.gt||0)+dt;H.near=_pp.distanceTo(ballMesh.position)<0.32}else{if((H.gt||0)>0.15&&H.near&&H.pk>1.5)go(H.px,H.pz,c);H.gt=0;H.near=false}}}
-function fumbleOut(c,d,vx,vz,why){G.pit=null;ball.state='loose';ball.carrier=null;ball.ph=null;ball.x=c.x;ball.y=1.05;ball.z=c.z;ball.q=0.2;ball.tip=false;
+/* knocked loose from a real player: he stays on his feet and can go after it. His body used to lie there for two seconds while he ran on */
+function fumUp(c){if(NET.match&&(realP(c)||c===QB&&!QB.ai)){c.down=c.stun=0;c.act=null;c.fallAng=null;c.jv=null}}
+function fumbleOut(c,d,vx,vz,why){fumUp(c);G.pit=null;ball.state='loose';ball.carrier=null;ball.ph=null;ball.x=c.x;ball.y=1.05;ball.z=c.z;ball.q=0.2;ball.tip=false;
   ball.vx=vx+(rnd()-0.5)*2.5;ball.vy=1.6+rnd()*1.4;ball.vz=vz+(rnd()-0.5)*2.5;c.job=null;thud(0.3,130);padSnd({x:c.x,y:1.1,z:c.z},1);cheer(0.7,2.8);
   youTip(c,'FUMBLE! Get on it!',1);youTip(d,why==='punch'?'You punched it out!':'Forced fumble!',0.8);G.fumT=G.now}
 // a hard hit: only at real closing speed, and only now and then
@@ -6544,8 +6550,8 @@ function screenFor(p,dt){const c=ball.carrier||(G.qbRun?QB:null),run=c===QB&&G.q
 // ---------- turnover returns: the defender who picks it off or picks it up runs it back the other way
 function retStart(d,k){if(G.offD&&G.state==='live'&&(k==='fum'||k==='int')){ball.state='carried';ball.carrier=d;ball.ph=null;endPlay({type:'offside'});return}G.pit=null;G.pitN=0;G.pitM=null;G.ret=d;G.retK=k;G.retT=0;G.retY=yOf(d.z);ball.state='carried';ball.carrier=d;ball.ph=null;d.job='carrier';d.a=null;
   G.retSafe=null;for(const p of O){p.job='chase';p.route=null;if(k==='kr'&&!p.isUser&&!p.net&&!p.ghost&&(!G.retSafe||p.z>G.retSafe.z))G.retSafe=p}for(const q of D)if(q!==d){q.job='escort';q.a=null}
-  if(d.isUser)youTip(d,'Run it back!',1)}
-function retAI(p,dt){const c=G.ret;if(p.isUser)return;if(p.ghost){netGhost(p);return}if(p.net&&p.net!==QB.net){netDrive(p,dt);return}
+  if(d.isUser||d.net)youTip(d,'Run it back!',1)}
+function retAI(p,dt){const c=G.ret;if(p.isUser)return;if(p.ghost){netGhost(p);return}if(p.net&&p.net!==QB.net&&NM.in[p.net]){netDrive(p,dt);return}
   if(p.eng&&p!==c)return;
   if(p.down>0){dvSlow(p);return}if(p.stun>0){p.vx*=0.85;p.vz*=0.85;return}if(pitChase(p,dt)||pitTrail(p,dt))return;
   if(ball.state==='loose'&&dist(p,ball)<16){steer(p,ball.x+ball.vx*0.3,ball.z+ball.vz*0.3,dt);return}/* knocked out on the return: get on it, both teams */
@@ -6562,13 +6568,13 @@ function retAI(p,dt){const c=G.ret;if(p.isUser)return;if(p.ghost){netGhost(p);re
   if(nb&&nd<12)steer(p,(c.x+nb.x)/2,(c.z+nb.z)/2,dt,1);else steer(p,c.x+(p.x>c.x?2.5:-2.5),c.z+3,dt,0.9)}
 function retCheck(c,dt){G.retT+=dt;const y=yOf(c.z),k=G.retK==='int'?'int':G.retK==='kr'?'ret':'fumbleLost';
   if(y<=0){endPlay({type:k,c,y:0,six:true});return true}
-  if(Math.abs(c.x/YD)>HW||y>110){endPlay({type:k,c,y});return true}
+  if(sideX(c)>HW||y>110){endPlay({type:k,c,y});return true}
   if(G.retT>25){endPlay({type:k,c,y});return true}
   for(const o of[...O,QB]){if(!o||o===LOW.d||o.down>0||o.stun>0||(o.eng&&!o.isUser&&!o.net)||(o.tkCd||0)>0)continue;
     if(o.isUser||(o===QB&&!QB.ai)){const hit=FLG.on?(meFlag(c)||dist(o,c)<0.6):meTackle(c);if(hit){o.tkCd=0.45;if(!FLG.on)feelTackle(c);G.dst.tk++;buzz('both',0.7,90);try{hitstop(0.06)}catch(e){}if(!FLG.on){try{tacklePhys(c,o)}catch(e){}downYou(c)}endPlay({type:k,c,y,d:o});return true}continue}
     if(o.net){const hit=FLG.on?(netFlag(o,c)||!netHd(o.net)&&dist(o,c)<0.85/* bodies are kept 0.7 apart: closer than that never happens */):netHd(o.net)?netTackle(o,c)!=null:dist(o,c)<0.9;if(hit){o.tkCd=0.45;if(!FLG.on){try{tacklePhys(c,o)}catch(e){}downYou(c)}youTip(o,FLG.on?'Flag pulled!':'Tackle!',0.7);endPlay({type:k,c,y,d:o});return true}continue}
-    if(dist(o,c)<0.9){const me_=c===meCarrier(),tr=me_&&!FLG.on?truckTry(c,o):null;if(tr==='win'||tr==='bounce')continue;/* your moves work on returns too */
-      o.tkCd=0.45;if(tr==='stop'||rnd()<clamp(0.8+((o.tak??0.6)-(c.elus??0.35))*0.25-(me_&&MV.jukeT>0?0.4:0),me_&&MV.jukeT>0?0.2:0.55,0.95)){padSnd({x:c.x,y:1.1,z:c.z},0.8);if(!FLG.on){try{tacklePhys(c,o)}catch(e){}downYou(c)}endPlay({type:k,c,y,d:o});return true}o.stun=0.4;c.slowT=0.25;if(me_){tip(MV.jukeT>0?'Shook him!':'Broke the tackle!');buzz('both',0.45,50)}}}
+    if(dist(o,c)<0.9){const me_=c===meCarrier(),hu_=me_||!!c.net,tr=hu_&&!FLG.on?truckTry(c,o):null;if(tr==='win'||tr==='bounce')continue;/* your moves work on returns too */
+      o.tkCd=0.45;if(tr==='stop'||rnd()<clamp(0.8+((o.tak??0.6)-(c.elus??0.35))*0.25-(hu_&&jkOn(c)?0.4:0),hu_&&jkOn(c)?0.2:0.55,0.95)){padSnd({x:c.x,y:1.1,z:c.z},0.8);if(!FLG.on){try{tacklePhys(c,o)}catch(e){}downYou(c)}endPlay({type:k,c,y,d:o});return true}o.stun=0.4;c.slowT=0.25;if(hu_)youTip(c,jkOn(c)?'Shook him!':'Broke the tackle!',0.45)}}
   return false}
 // CPU players leave their feet: jump for a high ball, lay out to knock one down, dive at a runner slipping past
 function cpuAir(dt){for(const p of[...O,...D]){if(p.isUser||p.net||p.ghost)continue;
@@ -6646,7 +6652,7 @@ function liveUpdate(dt){
   for(const d of D)defAI(d,dt)}
   // blockers acquiring targets
   userBlockTick(dt);try{netBlockTick();jamTick();protTick();fakeTick(dt)}catch(e){console.error(e)}engUpdate(dt);
-  for(const p of ALL)if(!p.isUser)boundGuard(p,dt);
+  for(const p of ALL)if(!p.isUser&&!(p.net&&NM.in[p.net]))boundGuard(p,dt);/* a friend's body goes where he goes: held inside the lines, he could never step out of bounds */
   for(const p of ALL){p.x+=p.vx*dt;p.z+=p.vz*dt;
     for(const k of['stun','down','freeT','lostT','tkCd','slowT','stagT'])if(p[k]>0)p[k]-=dt;
     const s=Math.hypot(p.vx,p.vz);if(s>p.spd*0.75)p.stam=Math.max(0.4,p.stam-dt*0.012);}
@@ -6685,8 +6691,8 @@ function liveUpdate(dt){
     const y=yOf(c.z);
     if(c!==QB||ball.state==='held'){
       if(y>=100&&(c!==QB||y>G.los)){endPlay({type:'td',c,y});return}
-      if(Math.abs(c.x/YD)>HW){endPlay({type:'oob',c,y});return}
-      if(c===QB&&!QB.ai&&y>G.los+0.5&&(G.slideReq||(xrOn&&camera.position.y+CAL.dy<0.95&&!offCtrl()?.cur.a))){endPlay({type:'slide',c,y});return}
+      if(sideX(c)>HW){endPlay({type:'oob',c,y});return}
+      if(c===QB&&y>G.los+0.5&&(QB.net?netHd(QB.net)?.t.y<0.95:!QB.ai&&(G.slideReq||(xrOn&&camera.position.y+CAL.dy<0.95&&!offCtrl()?.cur.a)))){endPlay({type:'slide',c,y});return}
       if(tackleCheck(c,dt))return;
       if(y<=-0.0&&c.vz>0&&yOf(c.z)<-0.5){/* keep */}
     }
@@ -6694,6 +6700,8 @@ function liveUpdate(dt){
   G.slideReq=false;
   // refs drift
 }
+/* how far across the field somebody is. A friend's body runs a little ahead of the last word from his headset: he is only out where he really was */
+const sideX=p=>{const nr=p===QB?QB.net:p.net,t=nr&&NM.in?NM.in[nr]:null;return Math.min(Math.abs(p.x),t&&t.rx!=null?Math.abs(t.rx):1e9)/YD};
 // AI players see the sideline and the end line coming: they brake and turn before they get there, never step out
 function boundGuard(p,dt){
   const LIM=(HW-0.5)*YD,look=0.5,nx=p.x+p.vx*look;
@@ -7887,6 +7895,8 @@ function jukeAt(c,hp){const el=c.elus??0.35;let fooled=0,close=9,fell=0;for(cons
     if(rnd()<clamp(0.45+(el-0.3)*0.8+(dd<1.4?0.1:0),0.2,0.85)){d.stun=0.55;d.tkCd=0.5;{const X=hp.x-(d.x-d.vx*0.1),Z=hp.z-(d.z-d.vz*0.1);anmFool(d,X,Z)}fooled++;if(dd<2.2&&!fell&&!d.eng&&rnd()<0.3){fell=1;d.down=1.2;d.stun=1.2;d.tkCd=1.2;d.act='fall';d.fallAng=Math.atan2(d.x-c.x,d.z-c.z);d.fallK=0.9;d.fallT=0;padSnd({x:d.x,y:0.4,z:d.z},0.7)}}}
   PFX.turf(hp.x,hp.z,10,1.3);if(fooled){cheer(0.45,1.6);youTip(c,fell?'Put him on the ground!':fooled>1?'Double juke!':'Juke!',fell?0.8:0.35);if(fell){ooh();PFX.turf(c.x,c.z,12,1.1)};funMove(c);if(c===meCarrier()&&close<1.8)slowmo(0.35,0.45)}else if(c===meCarrier())buzz('both',0.35,40)}
 /* a real person in a match is never knocked over or frozen by a dice roll on someone else's headset: they get a short beat where their tag can't land, and are told why */
+/* in the middle of a juke: yours, or a friend's */
+const jkOn=c=>c===meCarrier()?MV.jukeT>0:(c.jkT||0)>G.now;
 const realP=d=>!!d&&(!!d.net||(NET.match&&G.mode==='match'&&!!d.isUser));
 function realHit(d,msg,k,cd){d.tkCd=Math.max(d.tkCd||0,cd);if(d.net)mpSend({t:'tip',to:d.net,s:msg,bz:k});else if(d.isUser){tip(msg);buzz('both',k,90)}}
 function stiffAt(c,hx,hz,hvx,hvz,hand){if(FLG.on)return false;const hs=Math.hypot(hvx,hvz);if(hs<0.1)return false;let tgt=null,bd=1.8;const L_=G.mode==='tut'?(TUT.mv&&TUT.mv.kind==='sa'?[TUT.mv.d]:[]):G.ret&&c===G.ret?O:D;for(const d of L_){if(d.down>0)continue;const dx=d.x-hx,dz=d.z-hz,dd=Math.hypot(dx,dz);if(dd<bd&&(dx*hvx+dz*hvz)/(dd*hs+1e-6)>0.4){bd=dd;tgt=d}}
@@ -8250,7 +8260,7 @@ function tick(dt){
   precipTick();snowTrailTick(dt);if(!snowDone)snowify();
   if(G.state==='presnap'){
     G.pc-=dt;if(G.clockRun)G.clock-=dt;
-    for(const p of ALL){if(p.ghost){netGhost(p);continue}if(p.net&&NET.match){netDrive(p,dt);p.x+=p.vx*dt;p.z+=p.vz*dt;continue}const s=(p.team==='O'?G.sO:G.sD)[p.role];if(!s)continue;steer(p,s.x,s.z,dt,0.5);p.x+=p.vx*dt;p.z+=p.vz*dt}/* real players aren't dragged to their spot on the room maker's game (they were, until the snap) */
+    for(const p of ALL){if(p.ghost){netGhost(p);continue}if(p.net&&NET.match&&NM.in[p.net]){netDrive(p,dt);p.x+=p.vx*dt;p.z+=p.vz*dt;continue}const s=(p.team==='O'?G.sO:G.sD)[p.role];if(!s)continue;steer(p,s.x,s.z,dt,0.5);p.x+=p.vx*dt;p.z+=p.vz*dt}/* real players aren't dragged to their spot on the room maker's game (they were, until the snap) */
     if(G.clock<=0&&G.clockRun){G.clock=0;G.clockRun=false;G.state='wait';G.next=G.poss;G.wait={t:0,dur:1.5,then:advance};flash('Time expires','')}
     if(presnapFouls(dt)){}else if(G.pc<=0){whistle();delayOfGame();dropFlag(P.C);G.next=G.poss;G.state='wait';G.wait={t:0,dur:3.2,then:advance};updateHud()}
     // ball resting at C (in a Private Arena match it floats at the QB spot until someone grabs it)
@@ -9486,7 +9496,7 @@ function netAddPlayer(nr){if(!NET.match||NET.client||!NET.lbc||(NM.asg&&NM.asg[n
 function netDropPlayer(nr){if(!NM.asg||!NM.asg[nr])return;{const nm=NM.nmc?.[nr];if(nm){(NM.left=NM.left||{})[nm]={...NM.asg[nr],t:Date.now()}}}{const L=netList(),ix=[];for(const p of[...TEAMS.HO,...TEAMS.HD,...TEAMS.AO,...TEAMS.AD]){if(p.net!==nr)continue;p.pr=null;if(p.cpuNum!=null){p.num=p.cpuNum;p.cpuNum=null}if(p.cpuMesh){netSwapMesh(p,p.cpuMesh);p.cpuMesh=null;const i=L.indexOf(p);if(i>=0)ix.push(i)}}if(ix.length)setTimeout(()=>{try{netLookSend(0,ix)}catch(e){}},0)}
   for(const p of[...TEAMS.HO,...TEAMS.HD,...TEAMS.AO,...TEAMS.AD]){if(p.net!==nr)continue;
     if(ball.carrier===p&&G.state==='live'){ball.state='loose';ball.carrier=null;ball.x=p.x;ball.y=1;ball.z=p.z;ball.vx=ball.vz=0;ball.vy=1}p.net=0;if(p.elus0!=null){p.elus=p.elus0;p.elus0=null}p.ghostQB=false;p.ghost=!MATCH.ai;if(p.ghost)(NM.ghosts=NM.ghosts||[]).push(p)}
-  if(QB.net===nr){QB.net=0;if(qbHasBall()&&G.state==='live'){endPlay({type:'clock'})}}delete NM.asg[nr];delete NM.in[nr];mpSend({t:'asg',asg:NM.asg});if(DU.on&&G.state!=='final'){tip(`${mpName(nr)} left · route battle over`);mpSend({t:'mend',h:G.home,a:G.away,early:1});netMatchOver();return}setTimeout(juiceSeat,300);if(NM.votes){delete NM.votes[nr];for(const k in NM.votes)if(NM.votes[k]===nr)delete NM.votes[k];if(NET.pub)qvShare()}}
+  if(QB.net===nr){QB.net=0;QB.ai=true;QB.pk=null;if(qbHasBall()&&G.state==='live'){G.t=Math.min(G.t,2.2);G.p4=2}/* the computer takes over and plays on: it used to cost the down */}delete NM.asg[nr];delete NM.in[nr];mpSend({t:'asg',asg:NM.asg});if(DU.on&&G.state!=='final'){tip(`${mpName(nr)} left · route battle over`);mpSend({t:'mend',h:G.home,a:G.away,early:1});netMatchOver();return}setTimeout(juiceSeat,300);if(NM.votes){delete NM.votes[nr];for(const k in NM.votes)if(NM.votes[k]===nr)delete NM.votes[k];if(NET.pub)qvShare()}}
 function netQbPick(){const off=G.poss==='home'?'red':'blue',hum=[...(off==='red'?[mpMe()]:[]),...Object.entries(NM.asg||{}).filter(([k,v])=>v.team===off).map(([k])=>+k)];
   const vr=nr=>nr===mpMe()?xrOn:!!netHd(nr),isQB=nr=>(nr===mpMe()?PROF.player?.pos==='QB':gmPf(nr)?.player?.pos==='QB')&&vr(nr);let q=0;
   if(NET.pub){const w=qvTally().lead[off];if(w&&hum.includes(w)&&vr(w))q=w}if(!q)q=hum.find(isQB);
@@ -10003,21 +10013,22 @@ function slapAITick(dt){if(!xrOn||G.mode!=='match'||G.state==='live'||(NET.match
   const hp=headPos();for(const p of mates){if(Math.hypot(p.x-hp.x,p.z-hp.z)<1.5&&mine.some(a=>a.p.y>hp.y-0.12))p.hfUp=0.35}
   for(const p of mates){const u=p.mesh.userData;for(const j of[u.elL,u.elR]){if(!j)continue;_sh.set(0,-0.3,0);j.localToWorld(_sh);for(const a of mine){if(a.p.distanceTo(_sh)>0.16)continue;const key='ai'+p.num+a.side;if((SLAP.cd.get(key)||0)>G.now)continue;
         SLAP.cd.set(key,G.now+1.5);slapFx(a.grip?'dap':'hf',a.p.clone().lerp(_sh,0.5),a.side);p.slapT=0.5;funSlap(p)}}}}
-function netMove(from,d){const p=QB.net===from?QB:[...O,...D].find(q=>q.net===from);if(!p)return;const c=carrier();
+function netMove(from,d){const p=QB.net===from?QB:[...O,...D].find(q=>q.net===from);if(!p)return;const c0=carrier(),c=c0===p&&p===QB&&!G.qbRun?null:c0;/* no runner's moves from the pocket, the same as for the room maker */
   if(d.k==='truck')p.trkT=G.now;
-  else if(d.k==='juke'&&c===p&&!(p.jkCd>G.now)){p.jkCd=G.now+0.9;jukeAt(p,{x:p.x,z:p.z})}
+  else if(d.k==='juke'&&c===p&&!(p.jkCd>G.now)){p.jkCd=G.now+0.9;p.jkT=G.now+0.45;jukeAt(p,{x:p.x,z:p.z})}
   else if(d.k==='pitch'){if(c===p&&d.v)pitchTry(p,+d.v[0]||0,+d.v[1]||0)}
-  else if(d.k==='swim'||d.k==='shove'){if(c!==p)rushMove(p,d.k)}
+  else if(d.k==='swim'||d.k==='shove'){if(c0!==p)rushMove(p,d.k)}
   else if(d.k==='stiff'&&c===p&&!(p.saCd>G.now)&&d.h&&d.v){if(stiffAt(p,d.h[0],d.h[2],d.v[0],d.v[1]))p.saCd=G.now+1.2}
   else if(d.k==='swing'&&d.h&&d.v)stripTry(p,d.h[0],d.h[1],d.h[2],d.v[0],d.v[1])}
 // on a client: spot those same moves on your own body and send them to the room maker
 const NMV={base:null,dip:false,dipT:0,hp:null,lat:0,jcd:0,scd:0,hands:[null,null],wcd:0};
 function netClientMoves(dt){if(dt<=0)return;const h=headPos();NMV.jcd-=dt;NMV.scd-=dt;NMV.wcd-=dt;
   NMV.base=NMV.base==null?h.y:h.y>NMV.base?lerp(NMV.base,h.y,Math.min(1,dt*3)):lerp(NMV.base,h.y,Math.min(1,dt*0.25));
-  const dip=NMV.base-h.y;if(dip>0.14&&dip<0.5&&!NMV.dip&&NM.iCarry){NMV.dip=true;NMV.dipT=G.now;mpSend({t:'mv',k:'truck'})}if(dip<0.08||(NMV.dip&&G.now-NMV.dipT>0.7))NMV.dip=false;
+  const g_=NM.last&&NM.last.g,run=NM.iCarry||NM.amQB&&!!g_&&g_[8]===1&&g_[11]===1;/* a quarterback who takes off runs like anybody else */
+  const dip=NMV.base-h.y;if(dip>0.14&&dip<0.5&&!NMV.dip&&run){NMV.dip=true;NMV.dipT=G.now;mpSend({t:'mv',k:'truck'})}if(dip<0.08||(NMV.dip&&G.now-NMV.dipT>0.7))NMV.dip=false;
   headFwd(_mvF);_mvF.y=0;_mvF.normalize();_mvR.set(-_mvF.z,0,_mvF.x);
-  if(NMV.hp){const vx=(h.x-NMV.hp.x)/dt-rigV.x,vz=(h.z-NMV.hp.z)/dt-rigV.z;NMV.lat=lerp(NMV.lat,vx*_mvR.x+vz*_mvR.z,Math.min(1,dt*20));if(NMV.jcd<=0&&Math.abs(NMV.lat)>1.15&&NM.iCarry){NMV.jcd=0.9;mpSend({t:'mv',k:'juke'})}}
-  NMV.hp=(NMV.hp||new THREE.Vector3()).copy(h);if(!NM.iCarry)rushHands(dt,NMV.hp,k=>mpSend({t:'mv',k}));else pitHands(dt,NMV.hp,(x,z,s)=>{mpSend({t:'mv',k:'pitch',v:[Math.round(x*100)/100,Math.round(z*100)/100]});buzz(s,0.4,45)});
+  if(NMV.hp){const vx=(h.x-NMV.hp.x)/dt-rigV.x,vz=(h.z-NMV.hp.z)/dt-rigV.z;NMV.lat=lerp(NMV.lat,vx*_mvR.x+vz*_mvR.z,Math.min(1,dt*20));if(NMV.jcd<=0&&Math.abs(NMV.lat)>1.15&&run){NMV.jcd=0.9;mpSend({t:'mv',k:'juke'})}}
+  NMV.hp=(NMV.hp||new THREE.Vector3()).copy(h);if(!run)rushHands(dt,NMV.hp,k=>mpSend({t:'mv',k}));else if(NM.iCarry)pitHands(dt,NMV.hp,(x,z,s)=>{mpSend({t:'mv',k:'pitch',v:[Math.round(x*100)/100,Math.round(z*100)/100]});buzz(s,0.4,45)});
   ctrls.forEach((c,i)=>{if(!c.src)return;c.g.getWorldPosition(_mvH);const o=NMV.hands[i];NMV.hands[i]=_mvH.clone();if(!o)return;
     const vx=(_mvH.x-o.x)/dt-rigV.x,vy=(_mvH.y-o.y)/dt,vz=(_mvH.z-o.z)/dt-rigV.z,hs=Math.hypot(vx,vz),ex=_mvH.x-h.x,ez=_mvH.z-h.z,ext=Math.hypot(ex,ez),rad=ext>0?(vx*ex+vz*ez)/ext:0;
     const H=[Math.round(_mvH.x*1000)/1000,Math.round(_mvH.y*1000)/1000,Math.round(_mvH.z*1000)/1000],V=[Math.round(vx*100)/100,Math.round(vz*100)/100];
@@ -12562,8 +12573,7 @@ function recordMatch(){if(CARG&&!CARG.done)return carRecord();const st=G.st,ds=G
     extra=`${tm?' · '+tm:''} · +${rp} recruiting pts${s1>s0?` · NOW A ${s1}★ RECRUIT`:''}${o1.length>o0?` · NEW OFFER${o1.length-o0>1?'S':''}: ${o1.slice(o0).join(', ')}`:''}`}
   return`${COINS?`+${coins} coins · `:''}+${xp} XP${lv>lv0?` · LEVEL UP · level ${lv}, MyPlayer OVR +${lv-lv0}`:''}${extra}`}
 // online: the room maker's game keeps everyone's numbers; at the final whistle it sends each person theirs so every headset saves its own game
-function netPlayerStats(){const out={},add=(nr,e)=>{if(!nr||!e)return;const o=out[nr]||(out[nr]={td:0,yds:0,tk:0,cmp:0,ptd:0});for(const k in o)o[k]+=e[k]||0};
-  for(const p of ALL||[])if(p&&p.net&&p._pid!=null)add(p.net,G.pbx?.[p._pid]||G.pbx?.[p._pid+'u']);if(QB.net)add(QB.net,G.pbx?.['QB'+G.poss]||G.pbx?.QBhome||G.pbx?.QBaway);return out}
+function netPlayerStats(){return G.nps||{}}
 function recordNetMatch(d){if(recordNetMatch.last===d)return;recordNetMatch.last=d;const me=mpMe(),team=myTeam(),mine=team==='red'?d.h:d.a,theirs=team==='red'?d.a:d.h,win=mine>theirs,loss=mine<theirs,m=(d.ps&&d.ps[me])||{},S_=PROF.stats;
   S_.games++;if(win)S_.wins++;else if(loss)S_.losses++;else S_.ties++;S_.td+=(m.td||0)+(m.ptd||0);S_.yds+=m.yds||0;S_.tk+=m.tk||0;S_.comp+=m.cmp||0;
   const xp=150+(m.td||0)*40+(m.ptd||0)*40+(m.cmp||0)*8+(m.tk||0)*10+Math.round((m.yds||0)/5)+(win?120:0),bx=()=>PROF.player?PROF.player.xp||0:PROF.xp,lv0=lvlOf(bx());
