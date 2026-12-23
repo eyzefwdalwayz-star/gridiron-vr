@@ -2,6 +2,11 @@
 
 Last updated: 23 December 2026
 
+## g448: catching online
+- The host's copy of the ball bounced off a friend's chest before his hands arrived over the network. `bodyBounce` now lets it through while `nPass` is fresh, and friends on offense have the host's catch reach (0.42 m).
+- A pass near a real receiver belongs to him (`throwBall`). Computer teammates don't pick off a pass meant for somebody else (`catchCheck`).
+- The computer quarterback reads every real receiver the way he reads the host (`demoRead`, `hums`), even when the play doesn't list his spot. `G.dryH` counts passes since each one's last ball.
+
 ## g447: online fixes for friends' headsets
 - **One body per person.** Friends keep the body list they were sent (`NM.list`); a fresh list pointed at a discarded quarterback body and drew the host twice. When a friend is quarterback, a quarterback host gets a receiver spot (`netSubOn`) and is moved to it.
 - **Same look on both sides of the ball.** The host sends his real outfit (`netHostLook`) and everyone keeps one number and skin on offense and defense. `createTeams` clears `ME.mesh`, which used to carry street clothes into the next match.
@@ -19,7 +24,7 @@ Last updated: 23 December 2026
 
 ## Live
 
-Build **g447** on GitHub Pages (`main`).
+Build **g448** on GitHub Pages (`main`).
 
 ## In build g445
 

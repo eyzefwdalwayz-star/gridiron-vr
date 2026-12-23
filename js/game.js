@@ -6036,6 +6036,8 @@ function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbH
   // targeting
   const elig=[P.X,P.Z,P.H,P.TE,P.RB].filter(r=>r.job==='route'||r.job==='check'||r.settled);
   let tgt=null,bt=1e9;for(const r of elig){const tt=dist(r,G.land)/topSpd(r)*1.08+0.15;if(tt<G.landT+0.6&&tt<bt){bt=tt;tgt=r}}
+  /* thrown to a real player: it is his. A computer teammate who could also get there leaves it alone */
+  if(NET.match&&!NET.client){let h=null,hb=2.6;for(const r of O){if(!(r.net||r.isUser)||r.ghost||r.role==='C'||r.down>0)continue;const q=aimAhead(r,G.landT),d=Math.min(dist(r,G.land),Math.hypot(q.x-G.land.x,q.z-G.land.z));if(d<hb){hb=d;h=r}}if(h)tgt=h}
   if(tgt){tgt.job='target'}
   G.target=tgt;G.lookoff=!QB.ai&&G.poss==='home'&&!!EYE.long&&tgt&&EYE.long!==tgt&&dist(EYE.long,tgt)>9;
   for(const d of D){if(d.a?.type==='rush'||d.job==='rush'||d.eng)continue;const delay=0.1+(1-clamp(d.cov,0,1.1))*0.32;
@@ -6121,6 +6123,7 @@ function bodyBounce(){
   for(const p of list){if(!p||p.x==null)continue;
     if(pitOn()&&(p===G.pit.from||p.team===G.pit.from.team))continue;
     if(p===QB&&G.now-(ball.relT??-9)<0.45)continue;// just let go of it
+    if(p.net&&ball.state==='air'&&!p.tried&&p.nPass&&p.nPass.rel===ball.relT&&performance.now()-p.nPass.t<600&&NET.match&&!NET.client)continue;/* a friend's hands for this moment are still on the way here: it used to bounce off his chest before he could catch it */
     let top=1.55,bot=0.12,x=p.x,z=p.z;
     if(p.isUser||(p===QB&&!QB.ai)){if(!xrOn)continue;_bbH.copy(headPos());x=_bbH.x;z=_bbH.z;top=_bbH.y-0.22;bot=Math.max(0.12,_bbH.y-1.55)}
     if(p.down>0){top=0.32;bot=0.1}
@@ -6176,7 +6179,7 @@ function netCatchCheck(late){if(!NET.match||NET.client||ball.state!=='air'&&!lat
   for(const p of[...O,...D]){if(!p.net||p===QB||p.ghost||p.tried||p.down>0||p.eng)continue;if(p.team==='O'&&!['WR','TE','RB'].includes(p.pos))continue;const t=NM.in[p.net];
     if(!t||!Array.isArray(t.hd)||now-(t.at||0)>1000)continue;const rw=clamp((pingOf(p.net)||80)+100,80,450),A=ballHistAt(t.vt!=null?Math.min(t.pvt,t.vt-20):now-rw-34),B_=ballHistAt(t.vt!=null?t.vt:now-rw);if(!A||!B_)continue;/* where the ball was on his own screen when he sent these hands */
     let hands=0,grab=false,hi=-9;for(let k=0;k<2;k++){const q=k*3,y=t.hd[q+1];if(!(y>0))continue;_ctH.set(t.hd[q],y,t.hd[q+2]);
-      if(segDist(_ctH,A.x,A.y,A.z,B_.x,B_.y,B_.z)<0.3){hands++;hi=Math.max(hi,y);if((t.gp&&t.gp[k])||now-((t.gT&&t.gT[k])||-9e9)<250)grab=true}}
+      if(segDist(_ctH,A.x,A.y,A.z,B_.x,B_.y,B_.z)<(p.team==='O'?0.42:0.3)/* the same reach the room maker's hands have */){hands++;hi=Math.max(hi,y);if((t.gp&&t.gp[k])||now-((t.gT&&t.gT[k])||-9e9)<250)grab=true}}
     if(!hands&&p.ncw&&p.ncw.rel===ball.relT&&now-p.ncw.t0<300){const H=t.hd;for(let k=0;k<2;k++){const y=H[k*3+1];if(!(y>0))continue;_ctH.set(H[k*3],y,H[k*3+2]);
         if(_ctH.distanceTo(ball)<0.75){hands=Math.max(1,p.ncw.hands);hi=Math.max(hi,y);if((t.gp&&t.gp[k])||now-((t.gT&&t.gT[k])||-9e9)<300)grab=true}}}
     if(!hands)continue;
@@ -6201,6 +6204,7 @@ function catchCheck(dt){
   if(netCatchCheck())return;
   if(NET.match&&!NET.client&&netPend(true))return;
   for(const p of[...O,...D]){if(p.tried||p.down>0||p.eng||p.isUser)continue;if(p.ghost||p.net&&NET.match&&netHd(p.net))continue;if(p.team==='O'&&!['WR','TE','RB'].includes(p.pos))continue;
+    if(p.team==='O'&&G.target&&p!==G.target&&!ball.tip&&(ball.vy>0||G.target.isUser||G.target.net))continue;/* a pass going by on its way to somebody else, above all to a real player: the running back used to pick it out of the air */
     const hd=Math.hypot(p.x-ball.x,p.z-ball.z),meOn=xrOn&&G.poss==='away'&&!ME.tried&&(()=>{const hp=headPos();return Math.hypot(hp.x-ball.x,hp.z-ball.z)<1.4})(),reach=p.team==='O'?(meOn?0.5:ball.y<1.6?1.1:0.95):0.85;if(hd<reach&&ball.y>0.25&&ball.y<2.75+(p.jy||0)*1.1&&Math.abs(ball.x/YD)<HW+0.3&&yOf(ball.z)<110)cands.push([hd,p])}
   if(!cands.length&&ball.y<1.9&&ball.y>0.3)for(const d of D){if(d.tried||d.down>0||d.eng||d.isUser||d.net||d.breakT==null||G.t<d.breakT)continue;
     const hd=Math.hypot(d.x-ball.x,d.z-ball.z);if(hd<0.85||hd>1.9)continue;const tgt=G.target;if(tgt&&Math.hypot(tgt.x-ball.x,tgt.z-ball.z)<0.6&&rnd()<0.5)continue;
@@ -8705,7 +8709,7 @@ function demoRead(nd){
   if(G.jail&&G.t<3.1&&QB.ai&&!G.aiRun){QB.readR=P[PLAYS[G.pi].prog[G.t<1.9?0:1]]||null;return}/* staring downfield, never sees the rusher */
   if(DU.on){duelRead();return}
   if(QB.ai&&protHold()){QB.readR=P[PLAYS[G.pi].prog[G.t<2?0:1]]||QB.readR;return}
-  const pl=PLAYS[G.pi],t=G.t+(G.hotR?0.8:0),prog=pl.prog.map(r=>P[r]).filter(r=>r&&(r.job==='route'||r.job==='check'));
+  const pl=PLAYS[G.pi],t=G.t+(G.hotR?0.8:0),prog=pl.prog.map(r=>P[r]).filter(r=>r&&!r.ghost&&(r.job==='route'||r.job==='check')),hums=O.filter(r=>(r.isUser||r.net)&&!r.ghost&&!(r.down>0)&&r.role!=='C'),dryK=r=>r.isUser?'me':r.net,dry=r=>r.isUser&&!NET.match?(G.youDry|0):((G.dryH=G.dryH||{})[dryK(r)]|0);
   const togo=G.firstY-G.los,need=G.down>=3?togo:0;
   // screens and trick plays are built around one man: get it to him as soon as he's turned around, unless he's smothered
   if((pl.scr||pl.trick)&&!G.pat&&t>0.75){const k=P[pl.key];if(k&&!k.isUser&&!(k.down>0)&&(k.job==='route'||k.job==='check')&&((k.wi|0)>=1||t>1.3)){let cu=9;for(const d of D)if(!(d.down>0))cu=Math.min(cu,dist(d,k));
@@ -8724,9 +8728,11 @@ function demoRead(nd){
   // raise your hand to call for it: he looks your way and throws it if it's a catchable ball (a real window, a clear lane). Covered is covered: he won't force it
   /* you're on the field: you get the ball when you're open, but so do your teammates. An open teammate wins when he's clearly more open,
      the QB won't lock on to you every single snap, and raising your hand still calls for it */
-  let meC=null;{const me=prog.find(r=>r.isUser)||prog.find(r=>r.net&&(G.hrN?.[r.net]||0)>0.15);if(me){const w=win(me),req=me.isUser?G.handReq>0.15:true,sh=w.y-G.los,sc=w.sc+0.5+(sh<6?0.5:sh<12?0.3:0);
-    if(w.y>G.los-1&&sc>(req?-1.1:Math.max(-1.3,0.5-(t-1.3)*2.2)-(nd<3?0.4:0)-Math.min(0.9,(G.youDry|0)*0.3)))meC={r:me,raw:w.sc+0.35,req};// you get the same contested balls as your teammates, a little sooner
-    else if(req&&(me.isUser?G.handReq:(G.hrN?.[me.net]||0))>0.7&&!G.reqTip){G.reqTip=true;youTip(me,'Covered · get open')}}}
+  /* online, every real receiver gets that same look, whether or not the play lists his spot: friends used to be read only with a hand in the air.
+     Of two who are open, the one who has waited longer for a ball gets it */
+  let meC=null;for(const me of(NET.match?hums:prog.filter(r=>r.isUser))){const w=win(me),hr=me.isUser?G.handReq:(G.hrN?.[me.net]||0),req=hr>0.15,sh=w.y-G.los,sc=w.sc+0.5+(sh<6?0.5:sh<12?0.3:0),dr=dry(me);
+    if(w.y>G.los-1&&sc>(req?-1.1:Math.max(-1.3,0.5-(t-1.3)*2.2)-(nd<3?0.4:0)-Math.min(0.9,dr*0.3))){const rank=w.sc+dr*0.6+(req?0.6:0);if(!meC||rank>meC.rank)meC={r:me,raw:w.sc+(NET.match?0.7:0.35),req,rank,dr}}// you get the same contested balls as your teammates, a little sooner
+    else if(req&&hr>0.7&&!G.reqTip){G.reqTip=true;youTip(me,'Covered · get open')}}
   /* a real read: every receiver who has made his break is live (the back is the outlet, later or under pressure). Each window is worth its
      cushion plus the yards it gains, the first reads get a nudge, and a little per-play randomness stops the same throw every snap.
      He wants a clear window early and takes a tighter one as the play goes on or the rush gets close */
@@ -8736,16 +8742,16 @@ function demoRead(nd){
     if(gain<1&&!G.pat&&!pl.scr&&pl.trick!=='dbl')v-=t<2.6&&nd>=3?1.1:0.35;// a throw behind the line only when nothing else is there
     return v};
   let oth=null;{const thr=G.pat?0.4:Math.max(-2.1,0.4-(t-1.2)*2.4)-(nd<3?0.4:0);let bv=-9;
-    for(let i=0;i<prog.length;i++){const r=prog[i];if(r.isUser)continue;const ready=r.job==='check'?(t>2.1||nd<3):((r.wi|0)>=1||t>1.75);if(!ready)continue;
+    for(let i=0;i<prog.length;i++){const r=prog[i];if(r.isUser||NET.match&&r.net)continue;const ready=r.job==='check'?(t>2.1||nd<3):((r.wi|0)>=1||t>1.75);if(!ready)continue;
       const w=win(r);if(w.y<=G.los-1&&!(nd<2.2))continue;if(w.sc<=thr)continue;const v=val(r,i,w);if(v<0&&!G.pat&&!pl.scr&&nd>=3&&t<2.6)continue;/* a poor option early: keep reading */if(v>bv){bv=v;oth={r,sc:w.sc}}}}
-  if(meC&&(meC.req||!oth||meC.raw+((G.youStreak|0)>=2?-0.8:0.2+Math.min(1.5,(G.youDry|0)*0.45))>=oth.sc))pick=meC.r;else if(oth)pick=oth.r;// on the try, the end zone is so small that any decent look is the throw
+  if(meC&&(meC.req||!oth||meC.raw+(!NET.match&&(G.youStreak|0)>=2?-0.8:0.2+Math.min(1.5,meC.dr*0.45))>=oth.sc))pick=meC.r;else if(oth)pick=oth.r;// on the try, the end zone is so small that any decent look is the throw
   // the clock is running out: take the best window, or throw it away rather than eat a loss of down
-  if(!pick&&(t>2.95||nd<1.5)){let b=-9,bv=-9;for(let i=0;i<prog.length;i++){const r=prog[i],w=win(r),v=val(r,i,w)+(r.isUser?0.3:0);if(v>bv){bv=v;b=w.sc;pick=r}}
+  if(!pick&&(t>2.95||nd<1.5)){let b=-9,bv=-9;const all=NET.match?[...prog,...hums.filter(r=>!prog.includes(r))]:prog;for(let i=0;i<all.length;i++){const r=all[i],w=win(r),v=val(r,i,w)+(r.isUser?0.3:0)+(NET.match&&(r.isUser||r.net)?0.4+Math.min(1,dry(r)*0.3):0);if(v>bv){bv=v;b=w.sc;pick=r}}
     if(b<-0.9&&QB.ai&&!G.aiRun&&!G.qbRun&&t>2.9){let lb=-9;for(let k=-2;k<=2;k++){const a=k*0.4;lb=Math.max(lb,laneScore(QB,Math.sin(a),-Math.cos(a)))}if(lb>-0.1){G.aiRun=true;return}}// nobody open but there's grass: take off
     if(b<-1.6&&(t>3.3||nd<1.5)){QB.pick='away';QB.aimX=QB.x+(QB.x>0?14:-14);QB.aimZ=QB.z-8;QB.windup=0.2;return}
     if(b<-1.6)pick=null}
   if(!pick){QB.readR=prog[Math.min(prog.length-1,Math.max(0,reach-1))]||null;return}
-  QB.pick=pick;QB.readR=pick;QB.aimX=pick.x;QB.aimZ=pick.z;QB.windup=0.26;G.youStreak=pick.isUser?(G.youStreak|0)+1:0;G.youDry=pick.isUser?0:(G.youDry|0)+1;/* passes since the last one to you: the longer it's been, the harder he looks your way */
+  QB.pick=pick;QB.readR=pick;QB.aimX=pick.x;QB.aimZ=pick.z;QB.windup=0.26;G.youStreak=pick.isUser?(G.youStreak|0)+1:0;G.youDry=pick.isUser?0:(G.youDry|0)+1;for(const r of hums){G.dryH=G.dryH||{};G.dryH[dryK(r)]=r===pick?0:(G.dryH[dryK(r)]|0)+1}/* passes since the last one to you: the longer it's been, the harder he looks your way */
 }
 /* leave your man some room and look somewhere else, and the quarterback thinks he's open */
 function baitK(r){for(const d of D){if(!(d.isUser||d.net&&!d.ghost)||FUN.man.get(d)!==r)continue;const g=dist(d,r);if(g<2.3||g>8)return 0;let k=0.35;if(d.isUser){camera.getWorldDirection(_btV);const dx=r.x-d.x,dz=r.z-d.z,l=Math.hypot(_btV.x,_btV.z)||1;if((_btV.x*dx+_btV.z*dz)/(l*(g||1))<0.55)k=1.1}return k}return 0}
@@ -10116,7 +10122,7 @@ function netClientTick(dt){try{mpPoseSend(dt)}catch(e){}try{netDpTick(dt)}catch(
   if(routeMesh)routeFade(!!(g_[12]||g_[8]));
   if(NM.iCarry&&xrOn){if(ctrls.some(c=>c.src)){ballMesh.visible=true;NM.bk=3;NM.hk='carry'}}
   if(NM.iCarry||!xrOn||NET.spec)NM.pc=null;
-  else{const c17=g_[17];if(c17===1&&!NM.pc&&!NM.pred&&!NM.amQB){for(const c of ctrls){if(!c.src)continue;palmPos(c,_cv);if(_cv.distanceTo(ballMesh.position)<0.24){NM.pc={c,t:performance.now()};buzz(c,0.35,30);break}}}
+  else{const c17=g_[17];if(c17===1&&!NM.pc&&!NM.pred&&!NM.amQB){for(const c of ctrls){if(!c.src)continue;palmPos(c,_cv);if(_cv.distanceTo(ballMesh.position)<0.34){NM.pc={c,t:performance.now()};buzz(c,0.35,30);break}}}
     if(NM.pc){const age=performance.now()-NM.pc.t,other=!!g_[13]&&g_[13]!==mpMe();if(age>700||other||c17===2||c17===4||c17===5||!NM.pc.c.src)NM.pc=null;else{ballMesh.visible=true;NM.bk=3;NM.hk='catch'}}}/* the ball sticks in your hands the moment it gets there, while the room maker confirms the catch */
   try{updateHud()}catch(e){}
   if(xrOn)netClientHands(dt,g_)}
