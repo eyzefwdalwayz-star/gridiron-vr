@@ -11,6 +11,11 @@ Last updated: 23 December 2026
 - **Holder** (`holdOn`) gets up once the kick is away. He used to stay on his knee through the next kick.
 - **New host** taking over a match no longer announces a kickoff.
 - **Street wear**: four puffer jackets (`pjak`) and ten pairs of shoes, with panels, side flash and checks laid on as geometry (`streetShoe`).
+- **Polos** (`po`, `pr:'polo'`): folded collar, placket, crest, a quarterback emblem, city name and sleeve numbers taken from your own number (`patchGeo('d0'..'d9')`).
+- **Hair** is a shop shelf (`COS.hair`, 27 styles, 16 colours; the look itself still lives in `PROF.look`). Every style is built from overlapping locks over a shell (`walk`, `wisp`, `curl`, `tone`). `hairMine` lists what the look menus may switch to. The first six styles come with every player.
+- **Headwear**: skull caps, durags, bandana, sweatband, ski mask (`wrapHead`, `tieTails`). Under a helmet a durag shows its ties at the back.
+- **Baggy sweatpants** (`sw`, `cu`): open, cuffed and side-stripe.
+- **Tattoos** (`tatTex`, `tatSkin`) follow the arm's real outline and blend into the skin. Old designs redrawn; snake, flames, mandala and web added.
 - **Gloves at quarterback**: bare until you put a pair on. `Bare hands` is on the glove shelf for every position (`bareQB`, `equip.glS`).
 
 ## g461: the computer quarterback leads real players
