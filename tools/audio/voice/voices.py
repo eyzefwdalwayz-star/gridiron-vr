@@ -4,9 +4,9 @@ import sys,json,os,glob,struct,hashlib,subprocess,numpy as np,pyworld as pw
 from multiprocessing import Pool
 SR=24000;REC,CUT,LC,SC,OUT,GAME=sys.argv[1:7]
 X=np.fromfile(REC,np.float32).astype(np.float64);CU=json.load(open(CUT));L=json.load(open(LC))[0][3];MD=[l[0] for l in open(SC)]
-#      pitch  mouth size  swing  grit  air  low end(dB)
-CH={'a':(-3.6,.915,1.15,.09,0.0,2.5),'b':(-1.0,.975,1.25,.13,.05,0.5),'c':(2.6,1.075,1.25,.02,0.0,-1.0)}
-LIFT=dict(h=1.6,a=1.2,u=1.2,x=1.0,f=.8,j=.8,w=.3,c=.2,q=.5,k=0,s=-.6,d=-1.0);SHOUT='haux';GN=dict(s=.68,d=.78,k=.82,w=.87,q=.87,j=.92,c=.92,f=.96)
+#     talks at, yells at (hertz), size of the man, grit, low end (dB)
+CH={'a':(96,186,.90,.10,4.5),'b':(108,212,.935,.14,3.0),'c':(124,240,.985,.05,1.5)}
+LIFT=dict(f=2.6,j=2.2,w=1.2,c=1.0,q=1.5,k=0,s=-1.0,d=-1.5,h=0,a=-.5,u=-1,x=1.0);SHOUT='haux';GN=dict(s=.68,d=.78,k=.82,w=.87,q=.87,j=.92,c=.92,f=.96)
 def filt(x,f):
     n=2*len(x);return np.fft.irfft(np.fft.rfft(x,n)*f(np.fft.rfftfreq(n,1/SR)))[:len(x)]
 bump=lambda q,f,db,w:10**(db/20*np.exp(-(np.log2(np.maximum(q,1)/f)/w)**2))
@@ -24,21 +24,29 @@ def grab(parts):
         y=clean(X[max(0,int((a-.06)*SR)):int((b+.10)*SR)]);n=int(.012*SR);y[:n]*=np.linspace(0,1,n);n=int(.05*SR);y[-n:]*=np.linspace(1,0,n);out.append(y)
         if k<len(parts)-1:out.append(np.zeros(int(.12*SR)))
     return np.concatenate(out)
+def stretch(A,k):
+    """a yell is held longer than a word: the vowels are, the consonants are not"""
+    f0,t,S,ap=A;n=len(f0);e=S.sum(1);r=1+(k-1)*(f0>0)*np.clip(e/np.percentile(e,80),0,1)**.4;pos=np.concatenate([[0],np.cumsum(r)[:-1]]);m=int(pos[-1]);i=np.clip(np.round(np.interp(np.arange(m),pos,np.arange(n))).astype(int),0,n-1);return f0[i],np.arange(m)*.005,S[i],ap[i]
 def player(x,A,c,m):
-    f0,t,S,ap=A;sh,fm,sw,gr,air,low=CH[c];v=f0>0;fr=np.linspace(0,SR/2,S.shape[1])
+    lo,hi,fm,gr,low=CH[c];yl=m in SHOUT
+    if yl:A=stretch(A,1.12 if m=='u' else 1.22)
+    f0,t,S,ap=A;v=f0>0;fr=np.linspace(0,SR/2,S.shape[1]);f=f0
     if v.sum()>5:
-        st=12*np.log2(np.where(v,f0,1));i=np.arange(len(st));st=np.interp(i,i[v],st[v]);md=np.median(st[v]);dv=np.clip(st-md,-10,10);k=(sw if m not in 'dk' else 1.1);y=md+sh+LIFT[m]+9*np.tanh(dv*k/9);f=np.where(v,np.clip(2**(y/12),62,460),0)
-    else:f=f0
-    S2=np.array([np.interp(fr/fm,fr,r) for r in S]);a2=np.array([np.interp(fr/fm,fr,r) for r in ap])
-    if air:a2=np.clip(a2+air*(1-a2)*np.clip(fr/4000,0,1)[None],0,1)
-    z=pw.synthesize(f,S2,a2,SR,5)[:len(x)]
-    if gr:# rasp: the voice breaks up a little on every other beat of the cords, more when he yells
-        g=gr*(1.25 if m in SHOUT else .7);ph=2*np.pi*np.cumsum(np.interp(np.arange(len(z))/SR,t,f))/SR;n=np.convolve(np.random.default_rng(5).standard_normal(len(z)),np.ones(140)/140,'same');n/=np.abs(n).max();z=z*(1+.35*g*np.sin(ph/2)+.8*g*n)
-    return fx(z,m,low,gr)
+        st=12*np.log2(np.where(v,f0,1));md=np.median(st[v]);y=12*np.log2(hi if yl else lo)+LIFT[m]+8*np.tanh((st-md)*(1.25 if yl else 1.15 if m in 'dk' else 1.45)/8)
+        if yl:y+=1.6*np.sin(np.pi*np.clip(np.arange(len(y))/len(y)*1.15,0,1))-.6
+        f=np.where(v,np.clip(2**(y/12),58,440),0)
+    w=np.full(len(fr),fm)
+    if yl:w=w*(1+.2*np.exp(-(fr/1100)**4))# the jaw drops: the first resonance goes up while the man stays the same size
+    S2=np.array([np.interp(fr/w,fr,r) for r in S]);a2=np.array([np.interp(fr/fm,fr,r) for r in ap])
+    if yl:# pushing hard: the cords slam shut, so the high end jumps and the breath goes
+        db=12*np.clip(np.log2(np.maximum(fr,1)/700)/2,0,1)-5*np.clip((fr-6500)/4000,0,1)-4*np.exp(-(fr/260)**2);S2=S2*10**(db/10)[None];a2=a2*.65
+    z=pw.synthesize(f,S2.copy(order='C'),a2.copy(order='C'),SR,5);z/=np.abs(z).max()
+    g=gr*(1.9 if yl else .7);ph=2*np.pi*np.cumsum(np.interp(np.arange(len(z))/SR,t,f))/SR;n=np.convolve(np.random.default_rng(5).standard_normal(len(z)),np.ones(140)/140,'same');n/=np.abs(n).max();z=z*(1+.35*g*np.sin(ph/2)+.8*g*n)
+    return fx(z,m,0 if yl else low,gr)
 def fx(z,m,low,gr):
     loud=m in SHOUT;w=int(.012*SR);e=np.sqrt(np.convolve(z*z,np.ones(w)/w,'same'))+1e-6;p=np.percentile(e,95);g=np.minimum(4,(p/np.maximum(e,p*.1))**(.38 if loud else .32));g=np.convolve(g,np.ones(w)/w,'same');z=z*g/np.abs(z*g).max()
-    z=filt(z,lambda q:bump(q,150,low,.8)*bump(q,330,-2,.6)*bump(q,2300,4.5 if loud else 4,1.0)*bump(q,5200,2,.7))
-    k=(1.7 if loud else 1.1)+2*gr;z=np.tanh(k*z/np.abs(z).max())/np.tanh(k)
+    z=filt(z,lambda q:bump(q,150,low,.8)*bump(q,330,-2,.6)*bump(q,2300,3 if loud else 4,1.0)*bump(q,5200,2,.7))
+    k=(2.5 if loud else 1.1)+2*gr;z=np.tanh(k*z/np.abs(z).max())/np.tanh(k)
     # inside a helmet: short reflections off the shell and a small resonance
     y=z.copy()
     for ms,a in((1.7,.13),(3.1,-.09),(5.3,.06)):
@@ -50,7 +58,7 @@ def fx(z,m,low,gr):
         for ms,a in((95,.085),(170,.055),(255,.03)):
             d=int(ms*SR/1000);r[d:]+=a*q[:-d]
         z=r
-    r=np.sqrt(np.mean(z[np.abs(z)>.05*np.abs(z).max()]**2));z=z*.24/r;z=np.tanh(z*1.05);n=60;z[:n]*=np.linspace(0,1,n);n=int(.05*SR);z[-n:]*=np.linspace(1,0,n);return z*GN.get(m,1)
+    r=np.sqrt(np.mean(z[np.abs(z)>.05*np.abs(z).max()]**2));z=z*.24/r;z=np.tanh(z*1.05);n=60;z[:n]*=np.linspace(0,1,n);n=int(.05*SR);z[-n:]*=np.linspace(1,0,n);return z*GN.get(m,1)*(1.15 if loud else .82)
 def one(c):
     i=c[0];parts=c[1] if isinstance(c[1],list) else [[c[1],c[2]]];x=grab(parts);m=MD[i];x=x/np.abs(x).max()*.8;f0,t=pw.harvest(x,SR,f0_floor=62,f0_ceil=480);f0=pw.stonemask(x,f0,t,SR);A=(f0,t,pw.cheaptrick(x,f0,t,SR),pw.d4c(x,f0,t,SR));x.astype(np.float32).tofile(f'{OUT}/raw_{i:03d}.f32')
     for n in CH:player(x,A,n,m).astype(np.float32).tofile(f'{OUT}/{n}_{i:03d}.f32')

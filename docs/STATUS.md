@@ -4,8 +4,9 @@ Last updated: 23 December 2026
 
 ## g459: voices, arguments, snow, new clothes, straighter throws
 
-- **Players talk out loud** (`VOX`, `voxSay`). Every line in a speech bubble is also spoken, from where the player stands. The lines were recorded for the game and turned into three men: deep (`a`), raspy (`b`) and young (`c`), with a light helmet sound, and an echo off the stands on the yelled ones. Jersey numbers decide who gets which. One file each, `assets/audio/voice-*.bin`, listed under `vox` in `AUD`. They load when a match starts and lines are decoded when needed.
-- `tools/audio/voice`: `voices.py` cleans, changes and packs the recording. `cuts.json` holds where each line sits in it, `lc.json` the lines, `script.txt` the mood of each. The original recording is not in the repository. A line without a clip still shows its bubble.
+- **Talking noise** (`voxTalk`, `voxMix`). Speech bubbles come with a talking noise, not spoken words: short syllables one after another, as many as the line has. Shouts are higher, faster and louder, questions rise at the end. It works for any text, so new lines need no recording.
+- **Snap calls** (`voxSay`) are real recordings. Everything is made from one recording turned into three men (deep, raspy, young); jersey numbers decide who gets which. One file each, `assets/audio/voice-*.bin`, listed under `vox` in `AUD`, loaded when a match starts.
+- `tools/audio/voice`: `voices.py` cleans and changes the recording, `talk.py` cuts the syllables and packs the files. The original recording is not in the repository.
 - **Snap count** (`qbCadence`, `qbCall`). The quarterback calls "Set!" about a second before a computer snap, sometimes a colour first, and "Hut!" when the ball is snapped.
 - **Arguments** (`SPAT`, `spatMaybe`, `spatTick`). After some plays two computer opponents near each other argue. About one in three turns into shoving (twice a game at most) until teammates pull them apart and the whistle goes. No punches. Real players are never picked.
 - **TACKLED!** fills your view when you are brought down (`tackledBig`), online too.
