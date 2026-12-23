@@ -4639,7 +4639,7 @@ function curBuild(){if(CUR.scene)return;const tex=curLogoTex(),lm=()=>new THREE.
 // a new tip each time the screen goes black
 function curTip(){const L=window.GLTIPS;if(!L||!CUR.tip)return;const t=L[(CUR.tk=(CUR.tk??(Math.random()*L.length|0))+1)%L.length];CUR.tip.textContent=t;const x=CUR.tipC.getContext('2d');x.clearRect(0,0,1024,64);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#a3abb7';x.font='500 30px Barlow, Arial, sans-serif';x.fillText(t,512,32,1000);CUR.tipT.needsUpdate=true}
 function curOk(){return !!renderer&&performance.now()-(HKA.last||0)<400}// only when the draw loop is running (it moves the fade along)
-function curtain(fn,fast){if(CUR.fn){const a=CUR.fn;CUR.fn=()=>{a();fn()};return}// one already waiting: keep them in order
+function curtain(fn,fast){curQuiet(false);if(CUR.fn){const a=CUR.fn;CUR.fn=()=>{a();fn()};return}// one already waiting: keep them in order
   if(CUR.busy||!curOk()){fn();return}try{curBuild()}catch(e){fn();return}
   CUR.busy=true;CUR.fn=fn;CUR.tgt=1;CUR.full=0;CUR.hold=-1;CUR.t0=performance.now();curTip();if(fast){CUR.a=1;curApply()}
   setTimeout(()=>{if(CUR.fn&&CUR.busy)curRun()},fast?250:600)}// the loop stalled: go anyway
@@ -4662,6 +4662,42 @@ function curDraw(){// fully black: draw only the logo, floating in front of you
   camera.updateWorldMatrix(true,false);camera.getWorldPosition(_v);camera.getWorldQuaternion(CUR.logoB.quaternion);
   CUR.logoB.position.set(0,0,-2.2).applyQuaternion(CUR.logoB.quaternion).add(_v);CUR.logoB.material.opacity=0.6+0.4*Math.sin(performance.now()/420)**2;
   renderer.render(CUR.scene,camera)}
+
+/* ---------- the loading screen inside the headset. You can press VR as soon as the game's file is in: the stadium is then built while you
+   stand in front of this. The logo fills up as it goes, with a tip under it. It hangs in the room and drifts after you when you turn */
+const LDV={on:false,req:false,ready:false,p:0,sh:0,txt:'',fr:0,sc:null};
+LDV.done=new Promise(r=>LDV.ok=r);
+function curQuiet(q){if(CUR.logoA){CUR.logoA.visible=CUR.logoB.visible=!q}}
+function ldvBuild(){if(LDV.sc)return;const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return[c.getContext('2d'),t]};
+  const[x,tx]=cv(1024,184);x.translate(6,4);x.scale(1012/581,1012/581);x.fillStyle='#fff';x.fill(new Path2D(GLPATH),'evenodd');
+  const m=LDV.m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:tx},p:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:`uniform sampler2D t;uniform float p;varying vec2 q;void main(){float a=texture2D(t,q).a,f=1.0-smoothstep(p-0.002,p+0.002,q.x),e=(1.0-smoothstep(0.002,0.0045,abs(q.x-p)))*step(p,0.995)*step(0.005,p);
+      vec3 c=mix(vec3(0.035,0.042,0.055),vec3(1.0),f);gl_FragColor=vec4(mix(c,vec3(0.88,0.54,0.03),e),max(a,e));
+      #include <colorspace_fragment>
+    }`});
+  const[c2,t2]=cv(1024,300);t2.colorSpace=THREE.SRGBColorSpace;LDV.x=c2;LDV.t=t2;
+  const g=LDV.g=new THREE.Group(),a=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.27),m),b=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.44),new THREE.MeshBasicMaterial({map:t2,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+  a.position.y=0.1;b.position.y=-0.29;a.frustumCulled=b.frustumCulled=false;g.add(a,b);
+  const c=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.1),new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));{const[y,ty]=cv(1024,68);ty.colorSpace=THREE.SRGBColorSpace;y.textAlign='center';y.textBaseline='middle';y.fillStyle='#f2c230';y.font="600 34px Oswald,'Arial Narrow',Impact,sans-serif";y.fillText('7 - O N - 7   F O O T B A L L',512,34);c.material.map=ty}c.position.y=0.32;c.frustumCulled=false;g.add(c);
+  g.scale.setScalar(1.25);LDV.r=new THREE.Group();LDV.r.matrixAutoUpdate=false;LDV.r.add(g);LDV.sc=new THREE.Scene();LDV.sc.background=new THREE.Color(0);LDV.sc.add(LDV.r)}
+function ldvDraw(){ldvBuild();const now=performance.now(),dt=Math.min(0.05,(now-(LDV.at||now))/1000);LDV.at=now;LDV.fr++;
+  LDV.sh+=(LDV.p-LDV.sh)*(1-Math.exp(-dt*7));if(LDV.p-LDV.sh<0.3)LDV.sh=LDV.p;LDV.m.uniforms.p.value=LDV.sh/100;
+  /* in front of you at eye height, level. Small turns of the head leave it where it is */
+  const yaw=(_e1.setFromQuaternion(camera.quaternion,'YXZ')).y;if(LDV.yaw==null||LDV.fr<4){LDV.yaw=yaw;LDV.y=camera.position.y}const off=angD(yaw,LDV.yaw);if(Math.abs(off)>0.5)LDV.mv=true;if(Math.abs(off)<0.05)LDV.mv=false;if(LDV.mv)LDV.yaw+=off*(1-Math.exp(-dt*4));LDV.y=lerp(LDV.y,camera.position.y,1-Math.exp(-dt*3));
+  LDV.g.position.set(camera.position.x-Math.sin(LDV.yaw)*2.3,LDV.y,camera.position.z-Math.cos(LDV.yaw)*2.3);LDV.g.rotation.y=LDV.yaw;rig.updateMatrixWorld(true);LDV.r.matrix.copy(rig.matrixWorld);
+  if(!(LDV.tt>now)){LDV.tt=now+5200;const L=window.GLTIPS||[''];LDV.tip=L[(LDV.tk=(LDV.tk??(Math.random()*L.length|0))+1)%L.length];LDV.key=''}
+  const k=Math.round(LDV.sh)+LDV.txt+LDV.tip;if(k!==LDV.key){LDV.key=k;const x=LDV.x;x.clearRect(0,0,1024,300);x.textBaseline='middle';x.font='500 34px Barlow, Arial, sans-serif';x.fillStyle='#c3cbd6';x.textAlign='left';x.fillText(LDV.txt,6,34,820);x.textAlign='right';x.fillStyle='#f2c230';x.font='600 34px Barlow, Arial, sans-serif';x.fillText(Math.round(LDV.sh)+'%',1018,34);
+    x.textAlign='center';x.fillStyle='#a3abb7';x.font='500 32px Barlow, Arial, sans-serif';const W=LDV.tip.split(' '),ln=[''];for(const w of W){const t=(ln[ln.length-1]+' '+w).trim();if(x.measureText(t).width>820)ln.push(w);else ln[ln.length-1]=t}ln.forEach((l,i)=>x.fillText(l,512,150+i*44));LDV.t.needsUpdate=true}
+  renderer.render(LDV.sc,camera)}
+/* let the headset draw what we just wrote before the next heavy stretch. If it's still opening, give it a moment */
+async function ldvBeat(){await nap(60);const t0=performance.now();while(LDV.req&&!LDV.on&&performance.now()-t0<4000)await nap(40);if(LDV.on){const f=LDV.fr,t1=performance.now();while(LDV.on&&LDV.fr<f+3&&performance.now()-t1<600)await nap(16)}}
+/* you're in: wait for the build to finish, open the field behind the screen, then fade from black */
+async function ldvRun(then){LDV.was=true;LDV.open=false;LDV.fr=0;LDV.yaw=null;LDV.at=0;if(LDV.ready){LDV.sh=0;LDV.p=60;LDV.txt='Opening the field…'}else LDV.txt='Loading…';LDV.on=true;LDV.req=false;if(!$('loading').classList.contains('hide'))ldLeave();
+  await LDV.done;if(!LDV.on)return;try{perfSet(PERF.lvl)}catch(e){}LDV.p=94;LDV.txt='Opening the field…';await ldvBeat();if(!LDV.on)return;
+  LDV.open=true;try{then()}catch(e){console.warn('open',e)}if(CUR.fn)curRun();else{try{curUpload()}catch(e){}}
+  LDV.p=100;LDV.txt='Ready';for(const t1=performance.now();LDV.on&&LDV.sh<100&&performance.now()-t1<900;)await nap(16);if(!LDV.on)return;
+  try{curBuild();curQuiet(true);CUR.busy=true;CUR.a=1;CUR.tgt=1;CUR.hold=3;curApply()}catch(e){}LDV.on=false}
+const _e1=new THREE.Euler();
 
 // ---------- controllers
 
@@ -7854,7 +7890,7 @@ function feelCamSync(){if(!renderer.xr.isPresenting)return;const c=renderer.xr.g
   const y=feelLocalYaw(),x=camera.position.x,z=camera.position.z;
   if(FEELC.n>0){FEELC.n--;const dy=angD(y,FEELC.py);if(FEELC.ok&&(Math.hypot(x-FEELC.px,z-FEELC.pz)>0.1||Math.abs(dy)>0.12)){FEELC.n=0;_feA.set(FEELC.px,camera.position.y,FEELC.pz);rig.updateMatrixWorld(true);rig.localToWorld(_feA);rig.rotation.y-=dy;rig.updateMatrixWorld(true);const h=headPos();rig.position.x+=_feA.x-h.x;rig.position.z+=_feA.z-h.z;rig.updateMatrixWorld(true);qbHist.length=0;SW.I=0;for(const s of ctrls){s.rp=null;s.wp=null;s.ppt=null}rigP.copy(rig.position)}}
   FEELC.px=x;FEELC.pz=z;FEELC.py=y;FEELC.ok=true}
-function loopBody(t,frame){const t0=HKA.last=performance.now();if(xrOn)try{feelCamSync()}catch(e){}
+function loopBody(t,frame){const t0=HKA.last=performance.now();if(LDV.on){ldvDraw();return}if(xrOn)try{feelCamSync()}catch(e){}
   let dt=Math.min(0.05,clockEl.getDelta());/* in the headset, time moves by when each picture is shown, not by when the code happened to start: that wobbles by a few milliseconds, and running wobbled with it */
   if(xrOn&&frame&&t>0){const d=(t-FEELC.t)/1000;FEELC.t=t;if(d>0.004&&d<0.05)dt=d}try{curtainTick(dt)}catch(e){}try{warmTick(dt)}catch(e){}mpvShared(dt);try{shopTick(dt)}catch(e){console.warn('shop',e)}fpsTick(dt);try{downFadeTick(dt)}catch(e){}
   if(xrOn)perfTick(t0,frame);
@@ -11894,11 +11930,11 @@ async function xrStart(then){
   initAudio();
   try{S.gfx=$('sGfx').value;renderer.xr.setFramebufferScaleFactor?.(S.gfx==='perf'?0.88:S.gfx==='high'&&QUEST?1.12:1);// render resolution by quality level: Low trades sharpness for a steady frame rate
     const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
-    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.2:S.gfx==='perf'?0.8:0.45);PERF.ask=0;PERF.vs=1;Object.assign(PFM,{cool:6,ok:0,vs:1,hold:20,up:-99});perfSet(PERF.lvl);/* asks the headset for 90 */
-    s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
+    xrOn=true;await renderer.xr.setSession(s);renderer.xr.setFoveation?.(S.gfx==='high'?0.2:S.gfx==='perf'?0.8:0.45);PERF.ask=0;PERF.vs=1;Object.assign(PFM,{cool:6,ok:0,vs:1,hold:20,up:-99});if(LDV.ready)perfSet(PERF.lvl);/* asks the headset for 90 */
+    s.addEventListener('end',()=>{xrOn=false;vig.material.opacity=0;if(LDV.on){LDV.on=false;if(!LDV.open){ldBack();return}}/* taken off while it was still loading: back to the start page */rig.position.set(0,0,0);rig.rotation.set(0,0,0);toMenu()});
     if(isNewPlayer()&&then!==startTutorial)then=()=>menusFirst();// first time ever: pick a position and play
-    then();
-  }catch(e){$('vrNote').textContent='Could not start VR: '+(e.message||e)}
+    await ldvRun(then);
+  }catch(e){LDV.req=false;$('vrNote').textContent='Could not start VR: '+(e.message||e)}
 }
 $('bVR').onclick=()=>{if(xrOn){vruiClose();curtain(startGame);return}xrStart(startGame)};
 $('bTutVR').onclick=()=>{if(xrOn){vruiClose();curtain(()=>startTutorial());return}xrStart(startTutorial)};
@@ -13272,18 +13308,25 @@ function vrbTick(dt){
 
 // ---------- loading screen: builds the stadium in stages with real progress
 // p: how far along we are, t: what's happening, s: how long the next busy stretch usually takes (the bar glides through it and never runs past it)
-function ldSet(p,t,s){ldTo(p,s);if(t)$('ldStep').textContent=t}
+function ldSet(p,t,s){ldTo(p,s);if(t)$('ldStep').textContent=t;LDV.p=p*0.92;if(t)LDV.txt=t}
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function boot(){
+  /* on a headset the heavy part waits for you: press VR and it all loads in there. (Building first would freeze the page just as you reach for the button) */
+  let ok=false;try{ok=!!navigator.xr?.isSessionSupported&&await Promise.race([navigator.xr.isSessionSupported('immersive-vr'),nap(1500)])===true}catch(e){}
+  if(ok){ldGoVR.ok=true;ldSet(50,'Ready when you are');$('ldGo').textContent='Play on this screen';$('ldGo').classList.add('alt');$('ldGoVR').classList.remove('hide');$('ldGo').classList.remove('hide');$('ldGoVR').focus();await new Promise(r=>LDV.go=r);
+    if(LDV.req)while(LDV.req&&!LDV.on)await nap(40)}/* wait for the headset (or for it to say no) */
   ldSet(50,'Loading fonts…');await fontsReady();
-  ldSet(78,'Lighting the stadium…',5);await nap(60);
+  ldSet(78,'Lighting the stadium…',5);await ldvBeat();
   readSettings();newGame();G.state='menu';buildWorld();
-  ldSet(90,'Suiting up the players…',1.6);await nap(60);
+  ldSet(90,'Suiting up the players…',1.6);await ldvBeat();
   createTeams();setupPlay();G.state='menu';
-  ldSet(98,'Warming up…',1.6);await nap(60);
+  ldSet(98,'Warming up…',1.6);await ldvBeat();
   rig.position.set(18,9,zOf(G.los)+16);rig.rotation.y=0.75;camera.rotation.set(-0.35,0,0);
   try{warmShaders(true)}catch(e){}
-  ldSet(100,'Ready for kickoff',0.4);
+  ldSet(100,'Ready for kickoff',0.4);LDV.ready=true;LDV.ok();
+  if(!LDV.on&&!LDV.req&&!LDV.scr)ldButtons();
+}
+function ldButtons(){
   if(isNewPlayer()){$('ldGo').textContent='Play now';$('ldStep').textContent='Pick a position and you are on the field.';
     if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('ldGo').textContent='Play on this screen';$('ldGo').classList.add('alt')}}).catch(()=>{})}
   else $('ldGo').textContent='Continue';
@@ -13294,11 +13337,12 @@ async function boot(){
 }
 function isNewPlayer(){return!PROF.tut&&!(PROF.builds||[]).some(Boolean)}
 const ldGoVR={ok:null};
-function ldLeave(){initAudio();loadUISounds();clearInterval(window.ldTips);const L=$('loading');L.classList.add('out');setTimeout(()=>L.classList.add('hide'),520)}
-$('ldGo').onclick=()=>{ldLeave();if(isNewPlayer()){xrOn=false;demoMode=false;startPractice();menusFirst()}else{startPractice();showHub()}};
+function ldLeave(){initAudio();loadUISounds();clearInterval(window.ldTips);const L=$('loading');L.classList.add('out');clearTimeout(ldGoVR.t);ldGoVR.t=setTimeout(()=>L.classList.add('hide'),520)}
+function ldBack(){clearTimeout(ldGoVR.t);const L=$('loading');L.classList.remove('out','hide');if(LDV.ready){$('ldStep').textContent='Ready for kickoff';ldButtons()}}
+$('ldGo').onclick=()=>{if(!LDV.ready){if(LDV.scr)return;LDV.scr=true;$('ldGoVR').classList.add('hide');$('ldGo').classList.add('hide');LDV.go?.();LDV.done.then(()=>{LDV.scr=false;$('ldGo').onclick()});return}/* still to build: do it, then go */ldLeave();if(isNewPlayer()){xrOn=false;demoMode=false;startPractice();menusFirst()}else{startPractice();showHub()}};
 $('ldGoVR').onclick=()=>{
   if(!navigator.xr||ldGoVR.ok===false){$('ldStep').textContent=navigator.xr?'No VR headset found. Open this page in the Meta Quest Browser to play in VR.':window.isSecureContext?'No VR here. Open this page in the Meta Quest Browser to play in VR.':'VR needs a secure link: open the https:// address of the game in the Meta Quest Browser.';return}
-  ldLeave();xrStart(menusHomeVR).then(()=>{if(!xrOn){tip('Could not start VR · playing on screen');$('ldGo').onclick()}})};/* if the headset refuses, you land on screen instead of a blank page *//* straight into the headset: new players pick a position, everyone else gets the main menu */
+  if(LDV.req||LDV.on)return;if(LDV.scr)return;LDV.req=true;LDV.was=false;LDV.go?.();xrStart(menusHomeVR).then(()=>{if(xrOn||LDV.was)return;if(LDV.ready){tip('Could not start VR · playing on screen');$('ldGo').onclick()}else $('ldStep').textContent='Could not start VR. Try again in a moment.'})};/* if the headset refuses, you land on screen instead of a blank page *//* straight into the headset: new players pick a position, everyone else gets the main menu */
 $('ldSkip').onclick=()=>{ldLeave();PROF.tut=true;profSave();startPractice();showHub()};
 $('tSkip').onclick=()=>tutSkip();
 boot();
