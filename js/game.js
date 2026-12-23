@@ -4319,7 +4319,7 @@ function aiQB(dt){
   // AI quarterback: a real drop (3 or 5 steps, a fake first on play-action), then he never just stands in the pocket. His feet keep moving,
   // he resets his spot every half second, slides away from the nearest rusher, steps up when the edges close in, scrambles out when it collapses,
   // and after the ball is gone he follows the play. On runs he carries out a bootleg fake the other way.
-  if(G.state==='presnap'){G.handReq=0;G.reqTip=false;QB.pk=null;QB.relT=null;if(QB.net)return;if(G.pc<(DU.on?22.3:NET.match?17-G.snPc*2.5:G.poss==='home'&&!defOn()?funSet():G.poss==='away'?22.1-G.snPc*2:21.8))snap();return}/* never the same count twice: on defense you have to watch the ball, not guess */
+  if(G.state==='presnap'){G.handReq=0;G.reqTip=false;QB.pk=null;QB.relT=null;if(QB.net)return;if(G.pc<(DU.on?21:NET.match?17-G.snPc*2.5:G.poss==='home'&&!defOn()?funSet():G.poss==='away'?22.1-G.snPc*2:21.8))snap();return}/* never the same count twice: on defense you have to watch the ball, not guess */
   if(G.state!=='live')return;
   G.handReq=(ball.state==='held'&&USR&&handUp())?(G.handReq||0)+dt:0;if(G.handReq>0.15){G.callS=G.snapT0;G.callT=G.now}// you calling for the ball
   if(NET.match&&!NET.client){G.hrN=G.hrN||{};for(const r of O){if(!r||!r.net)continue;const H=netHd(r.net),up=ball.state==='held'&&!!H&&H.h.some(h=>h.y>(H.t.y||1.6)+0.08);G.hrN[r.net]=up?(G.hrN[r.net]||0)+dt:0}}
@@ -4409,7 +4409,9 @@ function feelCatch(sp,hands,big){const h=headPos(),at={x:ball.x,y:ball.y,z:ball.
   setTimeout(()=>{buzz('both',0.28,70);nzHit(at,0.07,420,0.8,0.09)},130);if(xrOn){PFX.hit(ball.x,ball.y,ball.z,big?0.5:0.2);HITP.t=Math.max(HITP.t,0.04)}
   G.cStrk=(G.cStrk||0)+1;const n=G.cStrk;if(n>=3&&n%2===1)funLater(1.1,()=>funTell(`${n} catches in a row`))}
 /* a pass on its way to you: light ticks in both hands that come quicker as it gets close, so you can time the grab without staring at your gloves */
-const INC={t:0};function incomingTick(dt){if(!xrOn||G.state!=='live'||ball.state!=='air'||!G.throwInfo)return;const to=G.poss==='home'?USR&&G.target===USR:ME&&G.target&&dist(ME,G.target)<2.2;if(!to)return;const h=headPos(),d=Math.hypot(ball.x-h.x,ball.z-h.z),v=Math.max(6,Math.hypot(ball.vx,ball.vz)),t=d/v;if(t>1.1)return;INC.t-=dt;if(INC.t<=0){INC.t=clamp(t*0.28,0.05,0.24);buzz('both',0.1+0.18*(1-t/1.1),14)}}
+const INC={t:0};function incomingNet(dt){const g=NM.rg||NM.last&&NM.last.g;if(!xrOn||!g||g[8]!==1||ball.state!=='air'||NM.amQB||NM.pred||NET.spec)return;const h=headPos(),rx=h.x-ball.x,rz=h.z-ball.z,v2=ball.vx*ball.vx+ball.vz*ball.vz;if(v2<9)return;const t=(rx*ball.vx+rz*ball.vz)/v2;if(t<0||t>1.1||Math.hypot(rx-ball.vx*t,rz-ball.vz*t)>1.8)return;
+  INC.t-=dt;if(INC.t<=0){INC.t=clamp(t*0.28,0.05,0.24);buzz('both',0.1+0.18*(1-t/1.1),14)}}
+function incomingTick(dt){if(NET.match&&NET.client){incomingNet(dt);return}if(!xrOn||G.state!=='live'||ball.state!=='air'||!G.throwInfo)return;const to=G.poss==='home'?USR&&G.target===USR:ME&&G.target&&dist(ME,G.target)<2.2;if(!to)return;const h=headPos(),d=Math.hypot(ball.x-h.x,ball.z-h.z),v=Math.max(6,Math.hypot(ball.vx,ball.vz)),t=d/v;if(t>1.1)return;INC.t-=dt;if(INC.t<=0){INC.t=clamp(t*0.28,0.05,0.24);buzz('both',0.1+0.18*(1-t/1.1),14)}}
 function cwEnd(){CW.t0=-1;CW.has=false;CW.hand=null}
 function vrCatchWin(rad){
   if(CW.t0>=0&&G.now-CW.t0>0.6)cwEnd();
@@ -4541,7 +4543,7 @@ const FHOW={};
 function feelHow(k,t){FHOW[k]=(FHOW[k]||0)+1;return FHOW[k]<=3?t:''}/* how-to lines help the first few times, after that they only sit in front of the play */
 function setupPlay(){
   G.fakeP=false;G.fkAI=false;G.onK=false;try{foeLine()}catch(e){console.error(e)}
-  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.pc=25;G.t=0;G.cadT=0;G.offD=null;G.offDec=false;G.setN=(G.setN||0)+1;G.snPc=rnd();G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
+  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.lineAt=G.now;G.pc=25;G.t=0;G.cadT=0;G.offD=null;G.offDec=false;G.setN=(G.setN||0)+1;G.snPc=rnd();G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
   G.xBall=clamp(G.xBall,-HASH,HASH);ENG.length=0;G.kick=null;ball.state='pre';ball.carrier=null;ballMesh.visible=true;
   for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;
   G.rbSide=rnd()<0.5?1:-1;// which way the back's checkdown / handoff goes this play
@@ -4570,9 +4572,9 @@ function setupPlay(){
   const f4=realF()&&G.down===4&&!G.pat&&!G.kAsk,pmt=f4?(G.kSel?1e5:3400):G.pat||G.now-(G.npT??-9)<0.1?2400:550;
   if(DU.on)duelMsg();else if(G.poss==='away'){const m=[`DEFENSE · ${ddStr()}`,`${COVN[G.call]} · ${ME.hint}`,FSK.note||feelHow('d',xrOn?'Two-hand touch: tag the ball carrier with both hands. Squeeze grip to pick off a pass.':TOUCH?'Tap TAG when you reach the ball carrier.':'Click when you reach the ball carrier.')];FSK.note='';G.wpN=0;
     if(xrOn)setTimeout(()=>{if(G.state==='presnap')showPanel(m,m[2]?4:2.8)},pmt);else flashMe(m[0],m[1],m[2])}
-  else if(defOn()){const m=[`${ddStr()} · ${PLAYS[G.pi].n}`,'Your offense has the ball',`${xrOn?'Press A':TOUCH?'Tap SNAP':'Press Space'} to skip to your next series on defense`];const show=(G.wpN=(G.wpN||0)+1)%4===1;
+  else if(defOn()){const m=[`${ddStr()} · ${PLAYS[G.pi].n}`,'Your offense has the ball',NET.match?'':`${xrOn?'Press A':TOUCH?'Tap SNAP':'Press Space'} to skip to your next series on defense`];const show=(G.wpN=(G.wpN||0)+1)%4===1;
     if(!show);else if(xrOn)setTimeout(()=>{if(G.state==='presnap'&&G.poss==='home')showPanel(m,3)},pmt);else flashMe(m[0],m[1],m[2])}
-  else if(skillOn()&&USR){const rt=PLAYS[G.pi].r[USR.role]||'flat',m=[`${ddStr()} · ${PLAYS[G.pi].n}`,`Your route: ${RTN[rt]||rt} · follow the gold line`,feelHow('o',xrOn?'A to snap · catch with your hands and squeeze grip · run it in':TOUCH?'SNAP to start · the ball is yours when it reaches you':'Space to snap · the ball is yours when it reaches you')];
+  else if(skillOn()&&USR){const rt=PLAYS[G.pi].r[USR.role]||'flat',m=[`${ddStr()} · ${PLAYS[G.pi].n}`,`Your route: ${RTN[rt]||rt} · follow the gold line`,feelHow('o',NET.match&&xrOn?'Catch with your hands and squeeze grip · run it in':xrOn?'A to snap · catch with your hands and squeeze grip · run it in':TOUCH?'SNAP to start · the ball is yours when it reaches you':'Space to snap · the ball is yours when it reaches you')];
     if(xrOn)setTimeout(()=>{if(G.state==='presnap')showPanel(m,m[2]?4:2.8)},pmt);else flashMe(m[0],m[1],m[2])}
   else if(xrOn&&G.state==='presnap'&&!G.kAsk)setTimeout(()=>{if(G.state==='presnap'){const a=feelHow('q','Press A or the RIGHT TRIGGER to snap'),b=a?'Right stick up/down changes the play · hold the OTHER trigger, point at a receiver and flick the stick for a hot route':'';showPanel([`${ddStr()} · ${PLAYS[G.pi].n}`,a,b],a?4:2.2)}},pmt);
 }
@@ -5633,6 +5635,10 @@ function feelSkipTick(dt){if(!FSK.go)return false;if(G.paused)return true;if(!fe
       tick(1/30);if((i&7)===7&&performance.now()-t0>9)break}}
   finally{G.ffw=false;window.setTimeout=st;if(mg)mg.setTargetAtTime(1,AC.currentTime+0.15,0.12)}
   if(!feelWatching())feelSkipEnd();return true}
+/* online: only the quarterback hikes it, and never before everybody had time to line up (any trigger pull by the room maker used to snap it) */
+const HIKE={at:0};
+function hikeSet(nr){if(G.now-(G.lineAt??-9)>=3)return true;if(G.now-HIKE.at>1.5){HIKE.at=G.now;const m='Hold on · everyone is lining up';if(nr)mpSend({t:'tip',to:nr,s:m});else tip(m)}return false}
+function hikeMine(){if(G.poss==='away')return false;if(QB.ai||QB.net){if(G.now-HIKE.at>4){HIKE.at=G.now;tip(QB.net?`${mpName(QB.net)} is the quarterback · they snap it`:'The quarterback snaps it')}return false}return hikeSet(0)}
 function actionA(){
   if(G.paused){setPause(false);return}
   if(NET.match&&NET.client&&G.mode==='match'){if(netAnswer('a'))return;if(NM.pres&&NM.amQB){mpSend({t:'hike'});return}if(!NM.pres&&!(NM.huCd>G.now)){NM.huCd=G.now+1;mpSend({t:'hu'})}return}
@@ -5640,9 +5646,9 @@ function actionA(){
   if(feelWatching()&&!(G.state==='wait'&&G.tryK&&G.tryK.ask)){feelSkip();return}
   if(G.mode==='tut'){if(TUT.practice){if(RM.on&&NET.on&&!RM.v.has(mpMe())){rmVote();return}if(MCH.on&&MCH.rt){mchHut();return}rcvGo();return}if(TUT.adv>0&&TUT.step<TSTEPS.length-1){tutGo(TUT.step+1);return}/* the NEXT arrow */if(TUT.step===TSTEPS.length-1)tutFinish();else if(TCUR().ack&&TUT.adv<=0)TUT.ack=true;else rcvGo();return}
   if(G.state==='wait'&&G.tryK&&G.tryK.ask&&!G.tryK.two){if(!netCapOff())return;/* a friend's call */tryTwo();buzz('both',0.35,90);return}
-  if(G.state==='presnap'){if(NET.match&&NM.float)return;if(G.poss!=='away'||S.demo)snap()}
-  else if(G.state==='wait'&&G.wait&&G.wait.then===advance&&G.mode==='match'&&(!NET.on||(NET.match&&!NET.client))&&G.poss==='home'&&G.next===G.poss&&!G.pat&&G.wait.t>0.6&&!G.hurry&&G.clock>0){G.hurry=true;G.wait.t=Math.max(G.wait.t,G.wait.dur-0.1);uiSnd('toggle');buzz('both',0.3,40)}
-  else if(G.state==='wait'&&G.wait&&G.wait.t>0.6)G.wait.t=99;
+  if(G.state==='presnap'){if(NET.match&&NM.float)return;if(NET.match&&!hikeMine())return;if(G.poss!=='away'||S.demo)snap()}
+  else if(G.state==='wait'&&G.wait&&G.wait.then===advance&&G.mode==='match'&&(!NET.on||(NET.match&&!NET.client))&&G.poss==='home'&&G.next===G.poss&&!G.pat&&G.wait.t>(NET.match?2.5:0.6)&&!G.hurry&&G.clock>0){G.hurry=true;G.wait.t=Math.max(G.wait.t,G.wait.dur-0.1);uiSnd('toggle');buzz('both',0.3,40)}
+  else if(G.state==='wait'&&G.wait&&G.wait.t>(NET.match?2.5:0.6))G.wait.t=99;
   else if(G.state==='final'){if(menusPG.d&&G.now-menusPG.at<1.5)return;if(xrOn&&menusPG.d&&!NET.on&&!VM.open){menusFinalVR();return}restart()}/* a button still held from the last play doesn't skip the result */
 }
 function timeout(){if(NET.match&&NET.client){mpSend({t:'to'});return}if(NET.match&&!NET.client){netTimeout(netTeamOf(mpMe()),mpMe());return}
@@ -5882,7 +5888,7 @@ function sitPlay(res,x){const H=SIT.h;if(x.next!==x.off||x.score){SIT.h={};SIT.t
     if(H[c.role]>=2&&SIT.told!==c.role){SIT.told=c.role;const n=c.isUser?'you':'#'+c.num;for(const{p,k}of funHum())if(p.team==='O'||p===QB)funLater(3.4,()=>funTo(k,'funSay',[p===c?'They’re sitting on you now · go deep':`They’re sitting on ${n} · go deep or look away`,4]))}}}
 function manAI(d,t,dt){
   if(t.job==='pb'||t.job==='fake'&&G.t>0.9){if(G.t>1.1){d.job='rush';rushAI(d,dt)}else steer(d,d.x,d.z,dt,0.4);return}
-  const delay=0.27-0.17*clamp(d.cov,0,1.1)+(G.pat?0.3:0)+(t.isUser?(skR('RTE')-72)*0.006+0.04*badge('route'):0.13*clamp(t.elus??0.4,0,0.9)),sit=sitK(t);const L=lagPos(t,delay*(1-0.5*sit));// sharp route runners win at the break
+  const delay=0.27-0.17*clamp(d.cov,0,1.1)+(G.pat?0.3:0)+(t.isUser?(skR('RTE')-72)*0.006+0.04*badge('route'):t.net&&t.pr?(prR(t,'RTE')-72)*0.006:0.13*clamp(t.elus??0.4,0,0.9)),sit=sitK(t);const L=lagPos(t,delay*(1-0.5*sit));// sharp route runners win at the break
   if(t.settled||(t.job==='route'&&Math.hypot(t.vx,t.vz)<2&&G.t>1)){// he's sitting down: get between him and the ball
     const qx=QB.x-t.x,qz=QB.z-t.z,l=Math.hypot(qx,qz)||1;steer(d,t.x+qx/l*0.95,t.z+qz/l*0.95,dt);return}
   const px=L.x+L.vx*delay*0.7,pz=L.z+L.vz*delay*0.7,inside=Math.sign(G.xBall*YD-px)*0.5,hb=habOn(d,t)?HAB.k:'',deep=hb==='soft'&&ball.state!=='air'?-4.2:hb==='press'?(G.t<1.4?-0.2:0.9):lerp(yOf(t.z)-G.los>10?-1.9+0.12*S.diff:-1+0.06*S.diff,0.35,ball.state==='air'?0:sit);
@@ -6237,7 +6243,7 @@ function caught(p){
   if(Math.abs(p.x/YD)>HW-0.15||y>110||Math.abs(ball.x/YD)>HW+0.3){landed(true);if(!QB.ai)tip('Out of bounds · incomplete');return}
   {const sp=Math.hypot(p.vx,p.vz);if(sp>2.5&&!p.isUser){const lead=((ballMesh.position.x-p.x)*p.vx+(ballMesh.position.z-p.z)*p.vz)/sp;
     if(lead<-0.25){const k=clamp(0.25+(lead+0.9)*0.45,0.2,0.55);p.vx*=k;p.vz*=k;p.slowT=0.4;p.placeK='behind'}else p.placeK=lead>0.2?'stride':null}}
-  if(!p.isUser&&!G.opi&&G.throwInfo){let cd=9;for(const d of D)if(!(d.down>0))cd=Math.min(cd,dist(d,p));if(cd<0.7&&rnd()<0.05){G.opi={who:p};dropFlag(p)}}// pushed off to make that catch
+  if(!p.isUser&&!p.net&&!G.opi&&G.throwInfo){let cd=9;for(const d of D)if(!(d.down>0))cd=Math.min(cd,dist(d,p));if(cd<0.7&&rnd()<0.05){G.opi={who:p};dropFlag(p)}}// pushed off to make that catch
   ball.state='carried';ball.carrier=p;p.job='carrier';p.gapX=null;p.catchT=0.45;p.cHi=p.cUp||0;p.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};if(Math.abs(p.x/YD)>HW-1.3){p.toeT=0.75;if(!QB.ai)setTimeout(()=>tip('Toe-tap · both feet in!'),200)}if(!G.pat)(G.poss==='home'?G.st:G.ost).comp++;G.catchY=y;
   for(const d of D)d.readT=G.t+0.08-0.01*S.diff+(0.2-0.02*S.diff)*(1-clamp(d.cov,0,1));
   catchSnd({x:p.x,y:1.4,z:p.z},p.act==='dcatch'?'A':D.some(d=>!d.down&&dist(d,p)<1.3)?'D':null);setTimeout(()=>{if(G.poss==='home')cheer(0.3,1.5)},150);if(G.dpi)G.dpi=null;
@@ -6395,7 +6401,7 @@ function holdMul(c,d){if(c&&c.net&&c!==meCarrier())return holdMulNet(c,d);if(!c|
     if(Math.abs(ds)>0.15&&Math.abs(bs)>0.06)m*=Math.sign(bs)===Math.sign(ds)?1.5:0.7}
   return m}
 function prR(p,k){return p&&p.pr&&p.pr[k]!=null?p.pr[k]:72}
-function netPr(p,nr){try{const pf=gmPf(nr),pl=pf&&pf.player;if(pl&&pl.r&&POSDEF[pl.pos]){p.pr=pl.r;p.ppos=pl.pos;p.parch=pl.arch;p.pbody=pl.body}else p.pr=null}catch(e){p.pr=null}}
+function netPr(p,nr){try{const pf=gmPf(nr),pl=pf&&pf.player;if(pl&&pl.r&&POSDEF[pl.pos]){p.pr=pl.r;p.ppos=pl.pos;p.parch=pl.arch;p.pbody=pl.body;if(p.elus0==null)p.elus0=p.elus??null;p.elus=clamp(0.3+(prR(p,'ELU')-72)*0.012,0.05,0.75)/* as hard to bring down as the room maker with the same build */}else p.pr=null}catch(e){p.pr=null}}
 function forceOf(d){if(d.pr&&POSDEF[d.ppos]?.side==='D')return(FORCEP[d.ppos]??1)*(0.75+0.5*(d.tak??0.6))*(1+(prR(d,'TAG')-72)*0.01);const pos=d.isUser&&PROF.player&&POSDEF[PROF.player.pos].side==='D'?PROF.player.pos:d.pos;let f=(FORCEP[pos]??1)*(0.75+0.5*(d.tak??0.6));if(d.isUser)f*=1+(defR('TAG')-72)*0.01;return f}
 // tell one person something: you if it's you, or a friend in the room
 function youTip(p,msg,bz){if(!p)return;if(p.isUser||(p===QB&&!QB.ai&&!QB.net)){tip(msg);if(bz)buzz('both',bz,90)}else if(p.net||(p===QB&&QB.net)){mpSend({t:'tip',to:p===QB?QB.net:p.net,s:msg,bz:bz||0})}}
@@ -6603,7 +6609,7 @@ function piTick(){netPiTick();if(!xrOn||G.state!=='live'||ball.state!=='air'||!G
     if(Math.hypot(_hsA.x-tg.x,_hsA.z-tg.z)<0.3&&_hsA.y>0.8&&_hsA.y<1.7){G.dpi={y:yOf(G.land.z)};dropFlag(ME);whistle?.();buzz('both',0.5,80);return}}}
   if(G.poss==='home'&&skillOn()&&USR&&left<0.7&&left>-0.1&&dist(USR,G.land)<3){for(const s_ of ctrls){if(!s_.src)continue;const hv=Math.hypot(s_.pvx||0,s_.pvz||0);if(hv<2.5)continue;palmPos(s_,_hsA);
     for(const d of D){if(d.down>0)continue;if(Math.hypot(_hsA.x-d.x,_hsA.z-d.z)<0.3&&_hsA.y>0.8&&_hsA.y<1.7){G.opi={who:USR};dropFlag(USR);return}}}}}
-function trickTick(){if(G.state!=='live'||ball.state!=='carried'||G.ret)return;const pl=PLAYS[G.pi],c=ball.carrier;if(!pl.trick||G.trickDone||!c||c.isUser||c!==P.X||G.catchAt==null)return;
+function trickTick(){if(G.state!=='live'||ball.state!=='carried'||G.ret)return;const pl=PLAYS[G.pi],c=ball.carrier;if(!pl.trick||G.trickDone||!c||c.isUser||c.net/* never throw it out of a friend's hands */||c!==P.X||G.catchAt==null)return;
   const since=G.t-G.catchAt;
   if(pl.trick==='dbl'&&since>0.45){// he sets his feet and goes deep to whoever is open
     let best=null,bs=-9;for(const r of[P.Z,P.H,P.TE]){if(!r||r.down>0)continue;let cu=9;for(const d of D)if(!(d.down>0))cu=Math.min(cu,dist(d,r));const sc=cu+(yOf(r.z)-yOf(c.z))*0.05;if(sc>bs){bs=sc;best=r}}
@@ -6652,7 +6658,7 @@ function liveUpdate(dt){
   // a real back who never took the handoff: the CPU quarterback tosses it to him (still a catch: hands and grip)
   if(pl.t==='run'&&QB.ai&&!QB.net&&(P.RB.isUser||P.RB.net)&&qbHasBall()&&!G.pitched&&G.t>=3.6&&!(P.RB.down>0)){G.pitched=true;G.hoOut=0;QB.pick=P.RB;demoRelease()}
   // you're the back and you got out ahead of the handoff: the QB pitches it to you instead (catch it like any ball)
-  if(pl.t==='run'&&P.RB.isUser&&QB.ai&&qbHasBall()&&!G.pitched&&G.t>1&&G.t<1.8){/* not at the snap: some formations line the back up this far off, and he was never offered the handoff */const d=dist(QB,P.RB);if(d>=2.4&&d<9){G.pitched=true;QB.pick=P.RB;demoRelease()}}
+  if(pl.t==='run'&&(P.RB.isUser||P.RB.net)&&QB.ai&&!QB.net&&qbHasBall()&&!G.pitched&&G.t>1&&G.t<1.8){/* not at the snap: some formations line the back up this far off, and he was never offered the handoff */const d=dist(QB,P.RB);if(d>=2.4&&d<9){G.pitched=true;QB.pick=P.RB;demoRelease()}}
   if(pl.t==='pa'&&G.t<0.9&&qbHasBall()&&dist(QB,P.RB)<1.2)G.bitePA=true;
   // carrier checks
   const c=carrier();if(lowTick(c,dt))return;
@@ -7043,7 +7049,7 @@ function advance(){if(G.tntPen)tntPen();
 function menusFresh(team){if(realF())G.ko=other(team);else if(team===G.poss)changePossession(team,FS.start);advanceTo(team)}
 function advanceTo(team){
   if(realF()&&!G.ko&&team!==G.poss&&!G._fd){G._fd=true;FH=0.55;G.state='wait';G.wait={t:0,dur:0.34,then:()=>advanceTo(team)};return}G._fd=false;
-  if(realF()&&G.ko){const kt=G.ko;G.ko=null;G.state='wait';G.next=team;G.koT=kt;const my=koMine(),cp=netCap(kt);if(cp&&!my){NM.cap=cp;setTimeout(()=>{if(koOpen())netAsk('ko','NORMAL KICKOFF','Deep kick, or try to win it back with a short one')},500)}G.onK=!my&&!cp&&aiOnside(kt);flash('KICKOFF',my&&!TOUCH?`${xrOn?'Press B':'Press P'} for an onside kick`:`${tname(kt)} kick off to ${tname(other(kt))}`,'');G.wait={t:0,dur:my?3:cp?3.6:2.2,ko:1,then:()=>kickStart('ko',kt)};updateHud();return}
+  if(realF()&&G.ko){const kt=G.ko;G.ko=null;G.state='wait';G.next=team;G.koT=kt;const my=koMine(),cp=netCap(kt);if(cp&&!my){NM.cap=cp;setTimeout(()=>{if(koOpen())netAsk('ko','NORMAL KICKOFF','Deep kick, or try to win it back with a short one')},500)}G.onK=!my&&!cp&&aiOnside(kt);{const kl=`${tname(kt)} kick off to ${tname(other(kt))}`;if(my&&!TOUCH){flashMe('KICKOFF',`${xrOn?'Press B':'Press P'} for an onside kick`,'');if(NET.match)mpSend({t:'fl',a:['KICKOFF',kl,'']});/* only the one who kicks is told how */}else flash('KICKOFF',kl,'')}G.wait={t:0,dur:my?3:cp?3.6:2.2,ko:1,then:()=>kickStart('ko',kt)};updateHud();return}
   if(team!==G.poss){
     if(S.demo&&team==='away'){oppDrive();return}
     changePossession(team,G.startY||25);
@@ -7335,7 +7341,7 @@ function anmBlend(g,b,ib,a,ia,f,q){const u=g.userData,A=ANM;if(!u.footL||!u.hipL
   anmFrame(u,g);for(let k=0;k<2;k++){const j=k*3,x=lerp(_anP[j],_anP[j+6],f)-A.gx,y=lerp(_anP[j+1],_anP[j+7],f)/A.ky,z=lerp(_anP[j+2],_anP[j+8],f)-A.gz;anmIK(u,k,(x*A.c-z*A.s)/A.kx,y-u.root.position.y,(x*A.s+z*A.c)/A.kz)}}
 /* breaking the huddle: everyone jogs the last few steps up to his spot and settles into his stance. A quick snap finds them all in place */
 function looksBreak(p,o){if(p.isUser||p.net||p.ghost||!p.mesh||p===P.C||(NET.match&&NM.oneVone)||(G.poss==='home'&&defOn())||G.motion)return;const hx=G.xBall*YD,hz=zOf(G.los)+(p.team==='O'?7:-9)*YD,dx=hx-o.x,dz=hz-o.z,l=Math.hypot(dx,dz);if(l<1)return;const m=Math.min(3.4,l*0.6)*(0.75+rnd()*0.25);p.x+=dx/l*m;p.z+=dz/l*m;p.vx=-dx/l*2.2;p.vz=-dz/l*2.2;p.lkS=true}
-function looksSet(){if(G.state!=='presnap')return;for(const p of ALL){if(!p.lkS)continue;p.lkS=false;if(p.isUser||p.net||p.ghost)continue;const o=(p.team==='O'?G.sO:G.sD)?.[p.role];if(o&&!(G.motion&&G.motion.p===p)&&Math.hypot(p.x-o.x,p.z-o.z)>0.45&&G.pc>21.5){p.x=o.x;p.z=o.z;p.vx=p.vz=0}}}
+function looksSet(){if(G.state!=='presnap')return;for(const p of ALL){if(!p.lkS)continue;p.lkS=false;if(p.isUser||p.net||p.ghost)continue;const o=(p.team==='O'?G.sO:G.sD)?.[p.role];if(o&&!(G.motion&&G.motion.p===p)&&Math.hypot(p.x-o.x,p.z-o.z)>0.45&&(NET.match?G.now-(G.lineAt??-9)<3.5:G.pc>21.5)){p.x=o.x;p.z=o.z;p.vx=p.vz=0}}}
 function looksStar(res,score,gained,off,stop){const hero=score==='td'||res.type==='int'||res.type==='fumbleLost'?res.c:stop?res.d:res.type==='inc'?G.pbu:gained>=5?res.c:null;if(!hero||G.result&&G.result.title.startsWith('FLAG'))return;const on=O.includes(hero)||hero===QB,h=(on===(off==='home')),me=hero.isUser||(hero===QB&&!QB.ai&&!QB.net);
   G.lkP={t:G.now||0,num:hero.num,name:me?(PROF.name||'Rookie'):String(NET.match&&hero.net?pbxName(hero):hero.name||''),team:h?S.home:AWAY.name,col:h?S.homeColor:AWAY.color,what:score==='td'?`${Math.max(1,Math.round(gained))}-yard touchdown`:res.type==='int'?'Interception':res.type==='fumbleLost'?'Fumble recovery':res.type==='sack'?'Sack':stop?'Tackle for loss':res.type==='inc'?'Pass broken up':`Gain of ${Math.round(gained)}`}}
 /* after the whistle: who reacts how, and where everybody goes. Same team's ball: back to the huddle. A score or a turnover: the beaten side trudges off */
@@ -8268,7 +8274,7 @@ function lineFolk(){const L=[];
   const z0=zOf(G.los);for(const h of L){h.d=h.o?z0-h.z:h.z-z0;/* metres past the line. A friend whose headset hasn't put them in their spot yet can't jump the snap */if(h.p.net){if(h.d<=OFFS.w)h.p._onK=NM.prK;else if(h.p._onK!==NM.prK)h.d=-1}}
   return L}
 const OFFS={o:0.35/* a lean isn't a false start */,w:0.3/* the width of the ball, and your head in front of your feet */,far:2.3};
-function presnapFouls(dt){if(G.mode!=='match'||S.demo||G.pc>23.2||(NET.match&&(NET.client||NM.float)))return false;
+function presnapFouls(dt){if(G.mode!=='match'||S.demo||(NET.match?G.now-(G.lineAt??-9)<2.5:G.pc>23.2)||(NET.match&&(NET.client||NM.float)))return false;
   const L=lineFolk();
   for(const h of L){let over=h.d>(h.o?OFFS.o:OFFS.w);
     if(over&&!h.o){if(h.p._offW!==G.setN){h.p._offW=G.setN;youTip(h.p,'You\u2019re over the line · get back before the snap',0.5)}
@@ -8792,7 +8798,7 @@ function updateTV(dt){
 const SW={I:0,spd:0,dir:new THREE.Vector3()},J={air:false,y:0,vy:0,vx:0,vz:0,min:9,stand:1.65,prevH:1.65,crouch:false,peak:0};
 const _hw=new THREE.Vector3();
 /* the stick alone is a real run in a play (faster with the ball); pumping your arms takes you to a full sprint */
-function stickRun(){if(G.mode!=='match')return Math.min(S.move,3.2);const c=G.state==='live'&&ball.carrier&&ball.carrier.isUser;const run=G.state==='live'&&ball.state==='carried'&&!c;/* chasing him down, or getting out in front to block: as fast as when you carry it */return c||run?5.6:G.state==='live'||G.state==='kick'?4.8:4}
+function stickRun(){if(G.mode!=='match')return Math.min(S.move,3.2);if(NET.match&&NET.client){const g=NM.last&&NM.last.g;return !g?4:g[8]===1&&g[17]===3?5.6:g[8]===1||g[23]?4.8:4}/* a friend's headset never has the state 'live': he ran a third slower than the room maker */const c=G.state==='live'&&ball.carrier&&ball.carrier.isUser;const run=G.state==='live'&&ball.state==='carried'&&!c;/* chasing him down, or getting out in front to block: as fast as when you carry it */return c||run?5.6:G.state==='live'||G.state==='kick'?4.8:4}
 function maxRun(){return(G.mode==='tut'?8.8:7.4)*spdMul()}
 // arm-swing running. Measured from how your hands pump up/down and forward/back in the room, NOT relative to your head:
 // looking around, leaning or nodding moves your head past still hands and used to read as a swing (the creep forward
@@ -8815,7 +8821,7 @@ function armSwing(dt){
   const tgt=SW.on?clamp((SW.I-0.6)*2.9,0,maxRun()):0;SW.spd=lerp(SW.spd,tgt,Math.min(1,dt*(tgt>SW.spd?2.6:7)));if(!SW.on&&SW.spd<0.2)SW.spd=0;
   return SW.spd;
 }
-function doJump(vy){vy*=1.12;if(NET.client&&NET.match){J.air=true;J.vy=vy;J.vx=clamp(rigV?.x||0,-9,9);J.vz=clamp(rigV?.z||0,-9,9);J.min=9;J.peak=0;thud(0.12,160);return}if(G.poss==='away')vy*=1+(defR('JMP')-72)*0.005;else if(skillOn())vy*=1+(skR('JMP')-72)*0.005;J.air=true;J.vy=vy;J.vx=clamp(xrOn?rigV.x:QB.vx,-9,9);J.vz=clamp(xrOn?rigV.z:QB.vz,-9,9);J.min=9;J.peak=0;thud(0.12,160)}
+function doJump(vy){vy*=1.12;if(NET.client&&NET.match){if(myDef())vy*=1+(defR('JMP')-72)*0.005;else if(isSkill())vy*=1+(skR('JMP')-72)*0.005;J.air=true;J.vy=vy;J.vx=clamp(rigV?.x||0,-9,9);J.vz=clamp(rigV?.z||0,-9,9);J.min=9;J.peak=0;thud(0.12,160);return}if(G.poss==='away')vy*=1+(defR('JMP')-72)*0.005;else if(skillOn())vy*=1+(skR('JMP')-72)*0.005;J.air=true;J.vy=vy;J.vx=clamp(xrOn?rigV.x:QB.vx,-9,9);J.vz=clamp(xrOn?rigV.z:QB.vz,-9,9);J.min=9;J.peak=0;thud(0.12,160)}
 function jumpPhysics(dt){
   // a little hang time at the top (less gravity near the peak), a bit more on the way down, then a short knee-bend on landing
   if(J.air){const gr=Math.abs(J.vy)<1.1?7.2:J.vy<0?11:9.81;J.vy-=gr*dt;J.y+=J.vy*dt;rig.position.x+=J.vx*dt;rig.position.z+=J.vz*dt;J.peak=Math.max(J.peak,J.y);
@@ -9452,7 +9458,7 @@ function netAddPlayer(nr){if(!NET.match||NET.client||!NET.lbc||(NM.asg&&NM.asg[n
   if(G.state!=='live')NM.ps='';tip(back?`${mpName(nr)} is back`:`${mpName(nr)} joined the ${mTeam(t).n}`)}
 function netDropPlayer(nr){if(!NM.asg||!NM.asg[nr])return;{const nm=NM.nmc?.[nr];if(nm){(NM.left=NM.left||{})[nm]={...NM.asg[nr],t:Date.now()}}}{const L=netList(),ix=[];for(const p of[...TEAMS.HO,...TEAMS.HD,...TEAMS.AO,...TEAMS.AD]){if(p.net!==nr)continue;p.pr=null;if(p.cpuNum!=null){p.num=p.cpuNum;p.cpuNum=null}if(p.cpuMesh){netSwapMesh(p,p.cpuMesh);p.cpuMesh=null;const i=L.indexOf(p);if(i>=0)ix.push(i)}}if(ix.length)setTimeout(()=>{try{netLookSend(0,ix)}catch(e){}},0)}
   for(const p of[...TEAMS.HO,...TEAMS.HD,...TEAMS.AO,...TEAMS.AD]){if(p.net!==nr)continue;
-    if(ball.carrier===p&&G.state==='live'){ball.state='loose';ball.carrier=null;ball.x=p.x;ball.y=1;ball.z=p.z;ball.vx=ball.vz=0;ball.vy=1}p.net=0;p.ghostQB=false;p.ghost=!MATCH.ai;if(p.ghost)(NM.ghosts=NM.ghosts||[]).push(p)}
+    if(ball.carrier===p&&G.state==='live'){ball.state='loose';ball.carrier=null;ball.x=p.x;ball.y=1;ball.z=p.z;ball.vx=ball.vz=0;ball.vy=1}p.net=0;if(p.elus0!=null){p.elus=p.elus0;p.elus0=null}p.ghostQB=false;p.ghost=!MATCH.ai;if(p.ghost)(NM.ghosts=NM.ghosts||[]).push(p)}
   if(QB.net===nr){QB.net=0;if(qbHasBall()&&G.state==='live'){endPlay({type:'clock'})}}delete NM.asg[nr];delete NM.in[nr];mpSend({t:'asg',asg:NM.asg});if(DU.on&&G.state!=='final'){tip(`${mpName(nr)} left · route battle over`);mpSend({t:'mend',h:G.home,a:G.away,early:1});netMatchOver();return}setTimeout(juiceSeat,300);if(NM.votes){delete NM.votes[nr];for(const k in NM.votes)if(NM.votes[k]===nr)delete NM.votes[k];if(NET.pub)qvShare()}}
 function netQbPick(){const off=G.poss==='home'?'red':'blue',hum=[...(off==='red'?[mpMe()]:[]),...Object.entries(NM.asg||{}).filter(([k,v])=>v.team===off).map(([k])=>+k)];
   const vr=nr=>nr===mpMe()?xrOn:!!netHd(nr),isQB=nr=>(nr===mpMe()?PROF.player?.pos==='QB':gmPf(nr)?.player?.pos==='QB')&&vr(nr);let q=0;
@@ -9862,7 +9868,7 @@ function netChangePlay(dir){if(G.state!=='presnap')return;let n=0;do{G.pi=(G.pi+
 function netTimeout(team,from){const told=m=>{if(from===mpMe())tip(m);else mpSend({t:'tip',to:from,s:m})};if(G.state!=='presnap'||!G.clockRun){told('No timeout now · only while the clock runs before a snap');return}
   const n=team==='red'?G.timeouts:(G.toB??3);if(n<=0){told('No timeouts left');return}if(team==='red')G.timeouts--;else G.toB=(G.toB??3)-1;
   G.clockRun=false;G.pc=25;flash('Timeout',`${mTeam(team).n} · ${n-1} left this half`);whistle()}
-function netHurry(){if(G.state==='wait'&&G.wait&&G.wait.then===advance&&G.next===G.poss&&!G.pat&&G.wait.t>0.6&&!G.hurry&&G.clock>0){G.hurry=true;G.wait.t=Math.max(G.wait.t,G.wait.dur-0.1);for(const p of O)if(p.net)youTip(p,'Hurry up!')}}
+function netHurry(){if(G.state==='wait'&&G.wait&&G.wait.then===advance&&G.next===G.poss&&!G.pat&&G.wait.t>(NET.match?2.5:0.6)&&!G.hurry&&G.clock>0){G.hurry=true;G.wait.t=Math.max(G.wait.t,G.wait.dur-0.1);for(const p of O)if(p.net)youTip(p,'Hurry up!')}}
 function netRouteShow(f){if(routeMesh){scene.remove(routeMesh);routeMesh.geometry.dispose();routeMesh=null}if(!Array.isArray(f)||f.length<4)return;const pts=[];for(let i=0;i+1<f.length;i+=2)pts.push({x:f[i],z:f[i+1]});
   routeLine(pts)}
 /* everything a friend's wrist map needs to draw the same play the room maker's does: where the ball is across the field, everyone's spots, the routes. The defense's call only goes to the defense */
@@ -9893,9 +9899,9 @@ function netHostTick(dt){try{netEngSync()}catch(e){}try{netHoldStart(dt)}catch(e
     const pk=!NM.oneVone?(NM.pick||netQbPick()):null;netUnfill(pk&&pk.nr||-1);NM.float=false;if(!pk||pk.ai)QB.ai=true;mpSend({t:'qb',nr:0});
     if(!NET.pub||!NM.pubPlaced)for(const p of[...O,...D])if(p.net){const s=(p.team==='O'?G.sO:G.sD)[p.role];if(s)mpSend({t:'spot',to:p.net,x:s.x,z:s.z,f:p.team==='O'?0:Math.PI})}if(NET.pub)NM.pubPlaced=true;
     if(pk&&pk.nr){const s=G.sO.QB;if(pk.nr===mpMe()){QB.ai=false;QB.net=0;netSpotOut(mpMe());placeQB(s.x,s.z)}else{QB.net=pk.nr;QB.ai=true;QB.x=s.x;QB.z=s.z;QB.vx=QB.vz=0;mpSend({t:'spot',to:pk.nr,x:s.x,z:s.z,f:0});
-      netSpotOut(pk.nr);netSubOn()}mpSend({t:'qb',nr:pk.nr})}netFourth()}/* a QB build plays quarterback; his receiver spot sits this play out */NM.ps=G.state;
+      netSpotOut(pk.nr);netSubOn()}G.pc=Math.max(G.pc,35);/* a real quarterback gets time to look it over */mpSend({t:'qb',nr:pk.nr})}netFourth()}/* a QB build plays quarterback; his receiver spot sits this play out */NM.ps=G.state;
   if(NM.oneVone&&G.state==='live'&&qbHasBall()&&G.t>3.0&&!G.oneT){G.oneT=1;const X=O.find(p=>p.role==='X');if(X){QB.pick=X;demoRelease()}}if(G.state!=='live')G.oneT=0;
-  if(G.state==='presnap'&&QB.net&&G.pc<4&&G.pc>0)snap();/* a real QB who doesn't hike in time gets the snap anyway: no more endless delay-of-game flags */
+  if(G.state==='presnap'&&QB.net&&G.pc<1&&G.pc>0)snap();/* a real QB who doesn't hike in time gets the snap anyway: no more endless delay-of-game flags */
   // the room maker grabs the floating ball with a hand
   if(NM.float&&G.state==='presnap'&&xrOn&&!G.paused){for(const c of ctrls){if(!c.src||!c.cur.grip)continue;c.g.getWorldPosition(_gh);if(_gh.distanceTo(ballMesh.position)<0.4){netGrab(mpMe());break}}}
   if(NM.float&&G.state==='presnap'&&!xrOn&&G.poss==='home'&&TUT.click)netGrab(mpMe());
@@ -10125,7 +10131,7 @@ function netClientTick(dt){try{mpPoseSend(dt)}catch(e){}try{netDpTick(dt)}catch(
       if(xrOn)showPanel(m,4);else flash(m[0],m[1],m[2]);try{chime()}catch(e){}}else if(!NM.pres)NM.huddle=0}
   // QB snap prompt: every snap, not only the first time you're named QB, plus a nudge when the play clock runs low
   if(NM.pres&&NM.amQB){if(!NM.snapP){NM.snapP=1;const m=['YOU\'RE AT QB','Pull the RIGHT TRIGGER to snap','Right stick up/down changes the play'];if(xrOn)showPanel(m,4);else flash(m[0],m[1],m[2])}
-    if(NM.snapP===1&&G.pc>0&&G.pc<9){NM.snapP=2;tip('Snap it! Pull the trigger');try{buzz('right',0.5,90)}catch(e){}}}else NM.snapP=0;
+    if(NM.snapP===1&&G.pc>0&&G.pc<7){NM.snapP=2;tip('Snap it! Pull the trigger');try{buzz('right',0.5,90)}catch(e){}}}else NM.snapP=0;
   if(g_[15]!=null){NM.toR=g_[15];NM.toB=g_[16]}
   if(g_[17]!=null){const c=NM.pred?1:g_[17],mineHeld=(c===2&&NM.amQB)||(c===3&&NM.iCarry);ball.state=c===1?'air':mineHeld?'held':(c===2||c===3)?'carried':c===4?'loose':'net';
     ball.x=ballMesh.position.x;ball.y=ballMesh.position.y;ball.z=ballMesh.position.z;ball.q=g_[18];const pv=NM.pred&&NM.pred.ld==null?NM.pred:null;ball.vx=pv?pv.vx:g_[19];ball.vy=pv?pv.vy:g_[20];ball.vz=pv?pv.vz:g_[21];if(ball.state!=='carried'&&ball.state!=='held')ball.carrier=null}
@@ -10329,7 +10335,7 @@ function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t))
   else if(d.t==='ch'){if(d.to===me&&NET.client&&NET.match)netAskGot(d)}
   else if(d.t==='pl'){if(d.to===me&&NET.client&&NET.match)netPlayGot(d)}
   else if(d.t==='chs')netAnswerGot(from,d.k)
-  else if(d.t==='hike'){if(mpMaster()&&QB.net===from&&G.state==='presnap')snap()}
+  else if(d.t==='hike'){if(mpMaster()&&QB.net===from&&G.state==='presnap'&&hikeSet(from))snap()}
   else if(d.t==='throw'){if(mpMaster()&&QB.net===from&&qbHasBall()){QB.pick=null;const lg=lagOf(from)*0.8,[vx,vy,vz]=d.v;G.relQ=typeof d.q==='number'?clamp(d.q,0.4,1):0.9;G.netArm=true;try{throwBall(vx,vy-9.81*lg,vz,d.p[0]+vx*lg,d.p[1]+vy*lg-4.905*lg*lg,d.p[2]+vz*lg)}finally{G.netArm=false}}}// caught up by the delay
   else if(d.t==='qb'){NM.qbNr=d.nr;if(d.nr===me){if(!NM.qbMe){NM.qbMe=true;chime();flash?.('YOU\'RE AT QB','Pull the trigger to hike','')}}else if(d.nr)NM.qbMe=false}
   else if(d.t==='spot'){if(d.to===me){if(NM.loading){NM.spotQ=d;return}/* still building the field: stand there once it's up, otherwise the start of the match put you somewhere else */if(typeof d.f==='number'){if(xrOn){camera.getWorldQuaternion(_nq);_me.setFromQuaternion(_nq);turnRig(_wrapA(d.f-_me.y))}else{yaw=d.f;rig.rotation.y=yaw}}rig.updateMatrixWorld(true);const h=headPos();rig.position.x+=d.x-h.x;rig.position.z+=d.z-h.z}}
