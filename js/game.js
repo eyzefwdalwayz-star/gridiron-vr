@@ -4,7 +4,7 @@ window.__gvr=true;
 // re-downloads this page). They're fetched before anything else runs; each file name carries a fingerprint of its contents
 // sounds and sky photos are real files now (assets/audio, assets/sky): the browser decodes them itself, off the main thread,
 // and only when they're first needed, so the game starts sooner and doesn't stall turning text back into sound
-const AUD={"vox":["assets/audio/voice-a.42a56ca5.bin", "assets/audio/voice-b.8f9677d5.bin", "assets/audio/voice-c.e86e0683.bin"],"amb":{"backyard-night":"assets/audio/amb-backyard-night.195fd3f6.mp3","backyard":"assets/audio/amb-backyard.25c3e044.mp3","beach":"assets/audio/amb-beach.b5b4e3be.mp3","cage":"assets/audio/amb-cage.66e3432f.mp3","college":"assets/audio/amb-college.655c3107.mp3","dome":"assets/audio/amb-dome.861a4ed8.mp3","hs":"assets/audio/amb-hs.9da97724.mp3","indoor":"assets/audio/amb-indoor.a949b8f1.mp3","pro":"assets/audio/amb-pro.205e505a.mp3","roof":"assets/audio/amb-roof.96e03a97.mp3"},"hit":{"bump1":"assets/audio/hit-bump1.600a61f2.wav","bump2":"assets/audio/hit-bump2.0d8b3643.wav","bump3":"assets/audio/hit-bump3.bad998f9.wav","helm1":"assets/audio/hit-helm1.ef03d88c.wav","helm2":"assets/audio/hit-helm2.1827fcec.wav","helm3":"assets/audio/hit-helm3.56e29f0a.wav","hit1":"assets/audio/hit-hit1.6b34f0c0.wav","hit2":"assets/audio/hit-hit2.4b354c3d.wav","hit3":"assets/audio/hit-hit3.f2adf7e3.wav","hit4":"assets/audio/hit-hit4.dbbd1f98.wav","land1":"assets/audio/hit-land1.62f2cfcd.wav","land2":"assets/audio/hit-land2.eb90a154.wav","land3":"assets/audio/hit-land3.570c3f44.wav","tap1":"assets/audio/hit-tap1.cbdbe01e.wav","tap2":"assets/audio/hit-tap2.179c594c.wav","tap3":"assets/audio/hit-tap3.1dd2a158.wav","truck1":"assets/audio/hit-truck1.90369de9.wav","truck2":"assets/audio/hit-truck2.571c6531.wav","truck3":"assets/audio/hit-truck3.a58b22e3.wav","grunt1":"assets/audio/hit-grunt1.9d27d7c1.wav","grunt2":"assets/audio/hit-grunt2.c5e5369b.wav","grunt3":"assets/audio/hit-grunt3.c7e2d573.wav","grunt4":"assets/audio/hit-grunt4.680c5b2a.wav","grunt5":"assets/audio/hit-grunt5.d015cf3b.wav","grunt6":"assets/audio/hit-grunt6.e6d18cfc.wav","grab1":"assets/audio/hit-grab1.040c8874.wav","grab2":"assets/audio/hit-grab2.3cfeb8c1.wav","grab3":"assets/audio/hit-grab3.fb5e996a.wav","snag1":"assets/audio/hit-snag1.ff231423.wav","snag2":"assets/audio/hit-snag2.b2c6f4ee.wav","snag3":"assets/audio/hit-snag3.dd92d56a.wav","throw1":"assets/audio/hit-throw1.a62c5474.wav","throw2":"assets/audio/hit-throw2.863a0fca.wav","throw3":"assets/audio/hit-throw3.da166a29.wav"},"ui":{"back":"assets/audio/ui-back.b5876e26.wav","click":"assets/audio/ui-click.045225c3.wav","close":"assets/audio/ui-close.b7e8be15.wav","confirm":"assets/audio/ui-confirm.7fd663ef.wav","error":"assets/audio/ui-error.7a9753ac.wav","final":"assets/audio/ui-final.d60356bd.wav","open":"assets/audio/ui-open.1391e822.wav","select":"assets/audio/ui-select.6a6581d9.wav","tick":"assets/audio/ui-tick.6f328409.wav","toggle":"assets/audio/ui-toggle.34323b03.wav","catchF1":"assets/audio/ui-catchF1.1257a9b2.wav","catchS1":"assets/audio/ui-catchS1.132e6c2e.wav","catchF2":"assets/audio/ui-catchF2.609519c3.wav","catchS2":"assets/audio/ui-catchS2.7b734fc9.wav","catchF3":"assets/audio/ui-catchF3.011498ab.wav","catchS3":"assets/audio/ui-catchS3.364552b5.wav","clockT":"assets/audio/ui-clockT.645b0aa9.wav","clockK":"assets/audio/ui-clockK.74b1fa7e.wav"},"crowd":{"bed":"assets/audio/crowd-bed.77e41286.mp3","roar":"assets/audio/crowd-roar.a46f95ae.mp3","clap":"assets/audio/crowd-clap.abc92f62.mp3","ooh":"assets/audio/crowd-ooh.0891acaf.mp3","aww":"assets/audio/crowd-aww.9782af53.mp3","boo":"assets/audio/crowd-boo.27f8acaf.mp3","erupt":"assets/audio/crowd-erupt.42f684d4.mp3","chant":"assets/audio/crowd-chant.d40bfcee.mp3"},"park":"assets/audio/park.95b86ba3.mp3","sky":{"day":{"src":"assets/sky/day.4b291094.jpg","su":0.499755859375,"hz":"#daf7ff"},"clear":{"src":"assets/sky/clear.b3e1c4e3.jpg","su":0.497802734375,"hz":"#c9cbc6"},"dusk":{"src":"assets/sky/dusk.d7e34a5d.jpg","su":0.496337890625,"hz":"#ac4c27"},"night":{"src":"assets/sky/night.e7a11941.jpg","su":null,"hz":"#665a6b"},"rain":{"src":"assets/sky/rain.d86ec593.jpg","su":0.497802734375,"hz":"#6c706f"},"snow":{"src":"assets/sky/snow.ab5b05b9.jpg","su":0.498291015625,"hz":"#9092ad"}}};
+const AUD={"amb":{"backyard-night":"assets/audio/amb-backyard-night.195fd3f6.mp3","backyard":"assets/audio/amb-backyard.25c3e044.mp3","beach":"assets/audio/amb-beach.b5b4e3be.mp3","cage":"assets/audio/amb-cage.66e3432f.mp3","college":"assets/audio/amb-college.655c3107.mp3","dome":"assets/audio/amb-dome.861a4ed8.mp3","hs":"assets/audio/amb-hs.9da97724.mp3","indoor":"assets/audio/amb-indoor.a949b8f1.mp3","pro":"assets/audio/amb-pro.205e505a.mp3","roof":"assets/audio/amb-roof.96e03a97.mp3"},"hit":{"bump1":"assets/audio/hit-bump1.600a61f2.wav","bump2":"assets/audio/hit-bump2.0d8b3643.wav","bump3":"assets/audio/hit-bump3.bad998f9.wav","helm1":"assets/audio/hit-helm1.ef03d88c.wav","helm2":"assets/audio/hit-helm2.1827fcec.wav","helm3":"assets/audio/hit-helm3.56e29f0a.wav","hit1":"assets/audio/hit-hit1.6b34f0c0.wav","hit2":"assets/audio/hit-hit2.4b354c3d.wav","hit3":"assets/audio/hit-hit3.f2adf7e3.wav","hit4":"assets/audio/hit-hit4.dbbd1f98.wav","land1":"assets/audio/hit-land1.62f2cfcd.wav","land2":"assets/audio/hit-land2.eb90a154.wav","land3":"assets/audio/hit-land3.570c3f44.wav","tap1":"assets/audio/hit-tap1.cbdbe01e.wav","tap2":"assets/audio/hit-tap2.179c594c.wav","tap3":"assets/audio/hit-tap3.1dd2a158.wav","truck1":"assets/audio/hit-truck1.90369de9.wav","truck2":"assets/audio/hit-truck2.571c6531.wav","truck3":"assets/audio/hit-truck3.a58b22e3.wav","grunt1":"assets/audio/hit-grunt1.9d27d7c1.wav","grunt2":"assets/audio/hit-grunt2.c5e5369b.wav","grunt3":"assets/audio/hit-grunt3.c7e2d573.wav","grunt4":"assets/audio/hit-grunt4.680c5b2a.wav","grunt5":"assets/audio/hit-grunt5.d015cf3b.wav","grunt6":"assets/audio/hit-grunt6.e6d18cfc.wav","grab1":"assets/audio/hit-grab1.040c8874.wav","grab2":"assets/audio/hit-grab2.3cfeb8c1.wav","grab3":"assets/audio/hit-grab3.fb5e996a.wav","snag1":"assets/audio/hit-snag1.ff231423.wav","snag2":"assets/audio/hit-snag2.b2c6f4ee.wav","snag3":"assets/audio/hit-snag3.dd92d56a.wav","throw1":"assets/audio/hit-throw1.a62c5474.wav","throw2":"assets/audio/hit-throw2.863a0fca.wav","throw3":"assets/audio/hit-throw3.da166a29.wav"},"ui":{"back":"assets/audio/ui-back.b5876e26.wav","click":"assets/audio/ui-click.045225c3.wav","close":"assets/audio/ui-close.b7e8be15.wav","confirm":"assets/audio/ui-confirm.7fd663ef.wav","error":"assets/audio/ui-error.7a9753ac.wav","final":"assets/audio/ui-final.d60356bd.wav","open":"assets/audio/ui-open.1391e822.wav","select":"assets/audio/ui-select.6a6581d9.wav","tick":"assets/audio/ui-tick.6f328409.wav","toggle":"assets/audio/ui-toggle.34323b03.wav","catchF1":"assets/audio/ui-catchF1.1257a9b2.wav","catchS1":"assets/audio/ui-catchS1.132e6c2e.wav","catchF2":"assets/audio/ui-catchF2.609519c3.wav","catchS2":"assets/audio/ui-catchS2.7b734fc9.wav","catchF3":"assets/audio/ui-catchF3.011498ab.wav","catchS3":"assets/audio/ui-catchS3.364552b5.wav","clockT":"assets/audio/ui-clockT.645b0aa9.wav","clockK":"assets/audio/ui-clockK.74b1fa7e.wav"},"crowd":{"bed":"assets/audio/crowd-bed.77e41286.mp3","roar":"assets/audio/crowd-roar.a46f95ae.mp3","clap":"assets/audio/crowd-clap.abc92f62.mp3","ooh":"assets/audio/crowd-ooh.0891acaf.mp3","aww":"assets/audio/crowd-aww.9782af53.mp3","boo":"assets/audio/crowd-boo.27f8acaf.mp3","erupt":"assets/audio/crowd-erupt.42f684d4.mp3","chant":"assets/audio/crowd-chant.d40bfcee.mp3"},"park":"assets/audio/park.95b86ba3.mp3","sky":{"day":{"src":"assets/sky/day.4b291094.jpg","su":0.499755859375,"hz":"#daf7ff"},"clear":{"src":"assets/sky/clear.b3e1c4e3.jpg","su":0.497802734375,"hz":"#c9cbc6"},"dusk":{"src":"assets/sky/dusk.d7e34a5d.jpg","su":0.496337890625,"hz":"#ac4c27"},"night":{"src":"assets/sky/night.e7a11941.jpg","su":null,"hz":"#665a6b"},"rain":{"src":"assets/sky/rain.d86ec593.jpg","su":0.497802734375,"hz":"#6c706f"},"snow":{"src":"assets/sky/snow.ab5b05b9.jpg","su":0.498291015625,"hz":"#9092ad"}}};
 async function fetchRetry(u,kind){for(let k=0;k<4;k++){try{const r=await fetch(u);if(r.ok)return kind==='buf'?await r.arrayBuffer():await r.text()}catch(_){}await new Promise(r=>setTimeout(r,400*(k+1)))}console.warn('could not load',u);return null}
 await Promise.all([...[...document.querySelectorAll('script[type="text/plain"][data-src]')].map(async e=>{if(e.textContent.trim())return;const t=await fetchRetry(e.dataset.src);if(t)e.textContent=t})]);
 // ---------- VR hands: "Low Poly Hand (Rigged)" by erik90mx (Blend Swap #4598, CC0 public domain), converted from the .blend:
@@ -4650,7 +4650,7 @@ const FHOW={};
 function feelHow(k,t){FHOW[k]=(FHOW[k]||0)+1;return FHOW[k]<=3?t:''}/* how-to lines help the first few times, after that they only sit in front of the play */
 function setupPlay(){
   G.fakeP=false;G.fkAI=false;G.onK=false;try{foeLine()}catch(e){console.error(e)}
-  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.lineAt=G.now;spatOff();if(G.mode==='match')voxLoad();G.pc=25;G.t=0;G.cadT=0;G.offD=null;G.offDec=false;G.setN=(G.setN||0)+1;G.snPc=rnd();G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
+  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.lineAt=G.now;spatOff();if(G.mode==='match'&&AC)voxStart();G.pc=25;G.t=0;G.cadT=0;G.offD=null;G.offDec=false;G.setN=(G.setN||0)+1;G.spPen=null;G.snPc=rnd();G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
   G.xBall=clamp(G.xBall,-HASH,HASH);ENG.length=0;G.kick=null;ball.state='pre';ball.carrier=null;ballMesh.visible=true;
   for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;
   G.rbSide=rnd()<0.5?1:-1;// which way the back's checkdown / handoff goes this play
@@ -6188,7 +6188,7 @@ function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbH
   const h=Math.hypot(vx,vz),yawA=Math.atan2(vx,vz)+gauss()*sig+gauss()*0.1*hitK,pit=Math.atan2(vy,h)+gauss()*sig*0.8+gauss()*0.05*hitK-0.05*hitK,s2=sp*(1+gauss()*(G.netArm?0:QB.ai?0.03:0.015))*(1-0.25*hitK);
   vx=Math.sin(yawA)*Math.cos(pit)*s2;vz=Math.cos(yawA)*Math.cos(pit)*s2;vy=Math.sin(pit)*s2;
   ball.state='air';ball.x=fromX;ball.y=fromY;ball.z=fromZ;ball.vx=vx;ball.vy=vy;ball.vz=vz;ball.carrier=null;ball.spin=0;ball.yaw=null;ball.av=0;ball.tum=0;ball.tip=false;G.reb=null;ball.relT=G.now;
-  QB.relT=G.t;ball.q=!hum?0.78+rnd()*0.2:clamp((G.relQ??0.9)-press*0.15,0.35,1);
+  QB.relT=G.t;ball.q=!hum?0.78+rnd()*0.2:clamp((G.relQ??0.9)-press*0.06,0.35,1);
   if(hitK){ball.q=Math.min(ball.q,0.45);ball.av=(rnd()<0.5?-1:1)*(6+8*hitK);try{padSnd({x:QB.x,y:1.2,z:QB.z},0.8)}catch(e){}}
   else if(ball.q<0.6&&!QB.ai)setTimeout(()=>tip('Wobbly throw'),300);G.relQ=null;
   const passY=yOf(QB.z),deg=Math.atan2(vy,Math.hypot(vx,vz))*180/Math.PI;
@@ -6276,7 +6276,7 @@ function ballUpdate(dt){
     ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.spin+=dt*40*(ball.q??0.9)*N;
     ballMesh.position.set(ball.x,ball.y,ball.z);_v.set(ball.x+ball.vx,ball.y+ball.vy,ball.z+ball.vz);ballMesh.lookAt(_v);
     if(ball.tip){ball.tum+=ball.av*dt;ballMesh.rotateX(ball.tum)}
-    const wb=ball.tip?0:(1-(ball.q??0.9))*0.9;if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}ballMesh.rotateZ(ball.spin);
+    const wb=ball.tip?0:wobA(ball.q);if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}ballMesh.rotateZ(ball.spin);
     catchCheck(dt);
     if(ball.state==='air')bodyBounce();
     if(ball.state==='air'&&ball.y<0.12)landed();
@@ -7258,7 +7258,7 @@ function kickLive(dt){if(NET.match&&NET.client){kickTick(dt);return}const R_=G.k
     if(tb||cv||K.t>K.T+7){const st=tb?(R_.kind==='ko'?25:20):clamp(100-yOf(K.z),1,99);G.startY=st;G.next=other(G.poss);G.lastMsg=`${R_.kind==='ko'?'Kickoff':'Punt'} · ${tb?'touchback':'downed'}`;flash(tb?'TOUCHBACK':'DOWNED',`${tname(other(G.poss))} start at the ${Math.round(st)}`,'');G.kickR=null;G.kick=null;G.state='wait';G.wait={t:0,dur:2.6,then:advance};updateHud();return}
     for(const o of O)if(o!==K_&&!o.isUser&&!o.net&&!o.ghost){steer(o,K.x,K.z,dt,0.3)}}
   if(K&&K.caught){if(TEE.m)TEE.m.visible=false;const r=R_.r;G.kickR=null;G.kick=null;G.state='live';G.t=0;G.clockRun=true;r.catchT=0.4;retStart(r,'kr');updateHud()}}
-function advance(){if(G.tntPen)tntPen();
+function advance(){if(G.tntPen){const t=G.tntPen;G.tntPen=null;tntPen(t)}if(G.spPen){const f=G.spPen;if(!f.said)spatCall();G.spPen=null;if(f.t){const far=spatFar(f.t);tntPen(f.t);if(far)G.firstY=Math.min(100,G.firstY+10)}}
   panel.visible=false;
   if(G.clock<=0){G.qtr++;G.clock=S.qlen*60;G.clockRun=false;
     const NP=G.np||2;if(G.qtr>NP){if(G.koOT&&G.home===G.away){if(G.qtr<7){G.clock=120;G.timeouts=1;G.toB=1;G.next=G.qtr%2?'home':'away';G.startY=FS.start;G.pat=false;flash('OVERTIME','Still tied · 2 more minutes',`${G.next==='home'?S.home:AWAY.name} get the ball`);G.state='wait';G.wait={t:0,dur:3,then:()=>{G.clock=120;menusFresh(G.next)}};return}if(rnd()<0.5)G.home++;else G.away++}finalScreen();return}
@@ -7926,7 +7926,7 @@ function animPose(p,dt){
   // helping a teammate up / high-fiving the scorer
   if(p.help&&G.state==='wait'&&p.down<=0&&dist(p,p.help)<1.5){if(p.five)looksMob(p,T);else Object.assign(T,{shR:1.2,elR:0.12,shRz:0,lean:-0.42,kneeL:-0.45,kneeR:-0.3})}
   // referee signals after the whistle
-  if(p.isRef&&G.state==='wait'&&G.refSig&&G.wait&&G.wait.t>0.45+(u.pO||0)*0.08&&G.wait.t<3.6+(u.pO||0)*0.05){const w=Math.sin(G.now*7),sg=G.refSig;
+  if(p.isRef&&G.state==='wait'&&G.refSig&&G.wait&&G.wait.t-(G.wait.sg||0)>0.45+(u.pO||0)*0.08&&G.wait.t-(G.wait.sg||0)<3.6+(u.pO||0)*0.05){const w=Math.sin(G.now*7),sg=G.refSig;
     if(sg==='td')Object.assign(T,{shL:3.05,shR:3.05,elL:0.02,elR:0.02,shLz:-0.04,shRz:0.04});
     else if(sg==='first')Object.assign(T,{shR:1.6,elR:0.02,shRz:0,shL:0.1,elL:0.2});
     else if(sg==='inc')Object.assign(T,{shL:1.45,shR:1.45,elL:0.05,elR:0.05,shLz:-0.5+0.8*w,shRz:0.5-0.8*w});
@@ -8508,6 +8508,13 @@ function throwLine(vx,vz,rs){const hz=Math.hypot(vx,vz);if(hz<1)return[vx,vz];le
   const T_=PROF.arm=PROF.arm&&PROF.arm.s===side?PROF.arm:{s:side,a:0,n:0},off=Math.abs(raw);y+=T_.a;
   if(off<0.5){T_.a=clamp(T_.a+(clamp(raw,-0.3,0.3)-T_.a)*(T_.n<6?0.16:0.07),-0.175,0.175);T_.n=Math.min(99,T_.n+1);if(T_.n%5===0)try{profSave()}catch(e){}}
   const dd=angD(g,y),ad=Math.abs(dd),gk=([0.55,0.42,0.3,0.15][isTut()?0:S.diff]??0.42)*(1-clamp((ad-0.16)/0.36,0,1));y+=dd*gk;return[Math.sin(y)*hz,Math.cos(y)*hz]}
+/* how clean the spiral is, from the release alone: the top of the swing, where the hand is within a third of its best speed. The wind-up is somebody bringing the ball
+   back, not a bad throw, and every arm swings on an arc, so a normal bend is free. What costs you is a hand that hooks hard or jerks about as the ball leaves */
+function spiralQ(rs){if(rs.length<3)return 0.9;let bi=0,bs=0;rs.forEach((h,i)=>{const l=Math.hypot(...h.v);if(l>bs){bs=l;bi=i}});if(bs<0.5)return 0.9;let a=bi,b=bi;while(a>0&&Math.hypot(...rs[a-1].v)>bs*0.66)a--;while(b<rs.length-1&&Math.hypot(...rs[b+1].v)>bs*0.66)b++;
+  let x=0,y=0,z=0;for(let i=a;i<=b;i++){x+=rs[i].v[0];y+=rs[i].v[1];z+=rs[i].v[2]}const l=Math.hypot(x,y,z)||1;let d=0,w=0;for(let i=a;i<=b;i++){const h=rs[i],m=Math.hypot(...h.v)||1;d+=m*Math.acos(clamp((h.v[0]*x+h.v[1]*y+h.v[2]*z)/m/l,-1,1));w+=m}
+  return clamp(1.02-Math.max(0,d/w-0.17)*1.25,0.5,1)}
+/* how far a poor spiral tips as it flies: a good one doesn't tip at all */
+const wobA=q=>Math.max(0,0.92-(q??0.92))*0.85;
 function vrRelease(){
   const n=qbHist.length;if(n<3)return;const a=qbHist[n-1];let vx,vy,vz;
   // 1) peak: the fastest controller sample in the last ~150 ms (the true release), lightly smoothed with its neighbours
@@ -8531,7 +8538,7 @@ function vrRelease(){
   // letting go while you wind up (hand moving backwards) isn't a throw: the ball stays in your hand
   {headFwd(_v);const hz_=Math.hypot(vx,vz);if(!G.qbRun&&hz_>0.5&&(vx*_v.x+vz*_v.z)/hz_/(Math.hypot(_v.x,_v.z)||1)<-0.35)return}
   const hs=Math.hypot(vx,vy,vz);
-  {const vs=recent.length?recent:[];let dev=0;if(vs.length>2){const ux=vx/(hs||1),uy=vy/(hs||1),uz=vz/(hs||1);for(const h of vs){const l=Math.hypot(...h.v)||1;dev+=1-(h.v[0]*ux+h.v[1]*uy+h.v[2]*uz)/l}dev/=vs.length}G.relQ=clamp(1-dev*1.3,0.5,1)}
+  G.relQ=spiralQ(recent);
   if(hs<2.0)return;
   // power curve: a normal living-room swing gives a real NFL ball speed (10 m/s hand -> ~20 m/s ball); slider scales it
   // wrist snap: flicking the wrist at release (controller spin, rad/s) adds speed and tightens the spiral; the slider scales it, 0 turns it off
@@ -10128,15 +10135,11 @@ function funBub(s,num){let B=FUN.say;if(!B){const cv=document.createElement('can
   const x=B.cv.getContext('2d');x.clearRect(0,0,512,160);let f=46;x.font=`700 ${f}px Barlow, Arial, sans-serif`;while(x.measureText(s).width>440&&f>24){f-=2;x.font=`700 ${f}px Barlow, Arial, sans-serif`}
   const w=Math.max(150,x.measureText(s).width+56),l=256-w/2;x.fillStyle='rgba(12,14,17,.55)';x.beginPath();x.roundRect(l+4,14,w,96,26);x.fill();x.fillStyle='#ffffff';x.beginPath();x.roundRect(l,8,w,96,26);x.fill();x.beginPath();x.moveTo(236,100);x.lineTo(276,100);x.lineTo(256,142);x.closePath();x.fill();
   x.fillStyle='#14171b';x.textAlign='center';x.textBaseline='middle';x.fillText(s,256,58);B.tex.needsUpdate=true;return B}
-/* the players' voices. The quarterback's calls are real recordings; everything in a speech bubble is a talking noise made on the spot (voxMix).
-   Three men, a little higher or lower from player to player. One file of calls per man: a list of [where, how long], then the clips */
-const VOX={b:null,ld:false,buf:new Map()};
-function voxLoad(){if(VOX.ld||!AC)return;VOX.ld=true;voxStart();VOX.b=AUD.vox.map(()=>null);AUD.vox.forEach((u,i)=>fetchRetry(u,'buf').then(b=>{if(!b)return;const n=new DataView(b).getUint32(0,true);VOX.b[i]={b,ix:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o:4+n}}).catch(()=>{}))}
-const voxMan=num=>{const n=Math.abs(num|0);return[(n*7+3)%AUD.vox.length,0.95+((n*13)%9)/9*0.1]};
+/* the players' voices: a talking noise made on the spot (voxWork), for speech bubbles and for the quarterback's calls. No recordings.
+   Three men, a little higher or lower from player to player */
+const VOX={};
+const voxMan=num=>{const n=Math.abs(num|0);return[(n*7+3)%3,0.95+((n*13)%9)/9*0.1]};
 function voxOut(b,at,gain){const s=AC.createBufferSource();s.buffer=b;hitOut(s,gain,{x:at.x,y:at.y??1.75,z:at.z},4,0.75,0.35);return s}
-/* a snap call */
-function voxSay(key,num,at,gain=1){if(!AC||!at)return;voxLoad();const[i,rate]=voxMan(num),F=VOX.b[i],e=F&&F.ix[key];if(!e)return;const k=i+key,go=b=>{voxOut(b,at,gain).playbackRate.value=rate};
-  const c=VOX.buf.get(k);if(c){go(c);return}const t0=performance.now();AC.decodeAudioData(F.b.slice(F.o+e[0],F.o+e[0]+e[1])).then(b=>{VOX.buf.set(k,b);if(performance.now()-t0<600)go(b)}).catch(()=>{})}
 /* a line as a talking noise: one soft round voice gliding from note to note, a note per syllable, the mouth opening on each. It never says a word.
    Every line has a mood (VOXM; a line that isn't listed goes by its punctuation) and the mood does the acting:
    up: how high (semitones), rng: how far the notes jump, arc: rise and fall over the line, slide: bend inside each note, spd: seconds a note, sw: long-short swagger,
@@ -10159,15 +10162,17 @@ const VOXF={h:{up:6,rng:1.5,arc:u=>3*u,slide:1.6,spd:.088,sw:0,dip:.45,br:1.25,g
   c:{up:0,rng:1.3,arc:u=>1.2*Math.sin(Math.PI*u)-2.4*u,slide:2,spd:.118,sw:.34,dip:.4,br:.92,gr:.05,air:.01,vib:.12,g:.82,end:2},j:{up:3,rng:2.5,arc:u=>1.6*Math.sin(3*Math.PI*u)+u,slide:1.8,spd:.096,sw:.2,dip:.5,br:1,gr:0,air:0,vib:.4,g:.82,end:1.7},
   w:{up:1,rng:1,arc:u=>2.2*Math.sin(Math.PI*u),slide:1.1,spd:.116,sw:.1,dip:.28,br:.8,gr:0,air:.03,vib:.25,g:.78,end:1.9},k:{up:-1,rng:.8,arc:u=>-1.8*u,slide:.4,spd:.112,sw:.08,dip:.36,br:.82,gr:0,air:.02,vib:.1,g:.78,end:1.5}};
 /* 24 kHz. A buzz like vocal cords through three resonances (the shape of the mouth), worked out in one pass: a few milliseconds for a whole line */
-function mix(text,man,rate,md){const F=VOXF[md],ask=/\?\W*$/.test(text),SR=24000,W=String(text).toLowerCase().replace(/[’']/g,'').match(/[a-z0-9]+|[.,!?…]+/g)||[],N=[];let t=0.012,h=text.length*31,q=0,v=-1;
+function mix(text,man,rate,md,tr){const F=VOXF[md],ask=/\?\W*$/.test(text),SR=24000,W=String(text).toLowerCase().replace(/[’']/g,'').match(/[a-z0-9]+|[.,!?…]+/g)||[],N=[];let t=0.012,h=text.length*31,q=0,v=-1;
   for(const w of W){if(/[^a-z0-9]/.test(w)){t+=0.07;if(N.length)N[N.length-1].fin=1;continue}const n=clamp((w.replace(/e$/,'').match(/[aeiouy]+/g)||[1]).length,1,4);for(let k=0;k<n&&N.length<15;k++){h=(h*33+w.charCodeAt(k%w.length)+k*7)>>>0;let s_=(h>>>4)%5;if(s_===v)s_=(s_+1)%5;v=s_;const d=F.spd*(1+F.sw*(q++%2?-1:1))*(k?0.94:1.05);N.push({t,d,p:((h%7)-3)*0.62*F.rng+(k?-0.4:0.5),v:s_,st:k?0:1});t+=d}}
-  if(!N.length)return null;while(N.length<2){const b=N[0];N.push({t,d:F.spd,p:b.p-1.5,v:(b.v+2)%5,st:0});t+=F.spd}
-  const L=N.length,Z=N[L-1];Z.d*=F.end;const len=Math.ceil((Z.t+Z.d+0.14)*SR),out=new Float32Array(len),big=[0.88,0.95,1.04][man],f0=[92,108,128][man]*rate;
+  if(tr){N.length=0;const n=tr.v.length,d=tr.p.length*0.01/n;tr.v.forEach((v,k)=>N.push({t:0.012+k*d,d,p:0,v,st:1}))}
+  if(!N.length)return null;while(N.length<2&&!tr){const b=N[0];N.push({t,d:F.spd,p:b.p-1.5,v:(b.v+2)%5,st:0});t+=F.spd}
+  const L=N.length,Z=N[L-1];if(!tr)Z.d*=F.end;const len=Math.ceil((Z.t+Z.d+0.14)*SR),out=new Float32Array(len),big=[0.88,0.95,1.04][man],f0=[92,108,128][man]*rate;
   /* mouth shapes: ah, oh, eh, uh, oo */const V=[[690,1080],[500,860],[540,1540],[590,1220],[370,820]],R=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],bw=[95,130,210],gn=[1,0.6*F.br,0.24*F.br*F.br];
   let i=0,ph=0,f=0,A=0,m1=300,m2=900,lp=0,lp2=0,ns=1,pk=0;const TAU=2*Math.PI;
   for(let k=0;k<len;k++){const x=k/SR;while(i<L-1&&x>=N[i+1].t)i++;const o=N[i],u=clamp((x-o.t)/o.d,0,1.6),U=L>1?i/(L-1):0;
     if(!(k&15)){const last=i===L-1,st=F.up+o.p+F.arc(Math.min(1,U+u/L))+F.slide*(u-0.5)*(last?1.5:1)+(ask&&U>0.6?(U-0.6)*9+(last?5*u:0):0)+F.vib*Math.sin(x*TAU*5.6)*Math.min(1,u*1.5),tf=f0*Math.pow(2,st/12);f=f?f+(tf-f)*0.055:tf;
-      /* the note swells and closes again without ever quite stopping inside a word */const open=x<o.t?0:Math.sin(Math.PI*clamp(0.16+u*0.8,0,1)),gap=(o.fin||last)&&u>0.8?clamp((1.12-u)/0.32,0,1):1,ta=x>o.t+o.d+0.02?0:(1-F.dip+F.dip*open)*gap*(o.st?1.08:0.94);A+=(ta-A)*(ta>A?0.13:0.085);
+      if(tr){const w=clamp((x-0.012)*100,0,tr.p.length-1),a=w|0,b=Math.min(a+1,tr.p.length-1),st2=(tr.p[a]+(tr.p[b]-tr.p[a])*(w-a))/10;f=k?f+(f0*Math.pow(2,st2/12)-f)*0.12:f0*Math.pow(2,st2/12)}
+      /* the note swells and closes again without ever quite stopping inside a word */const open=x<o.t?0:Math.sin(Math.PI*clamp(0.16+u*0.8,0,1)),gap=(o.fin||last)&&u>0.8?clamp((1.12-u)/0.32,0,1):1,ta=x>o.t+o.d+0.02?0:(1-F.dip+F.dip*open)*gap*(o.st?1.08:0.94);{const w=(x-0.012)*100|0,q=tr?(x<0.012||w>=tr.l.length?0:tr.l[w]/99):ta;A+=(q-A)*(q>A?0.13:0.085)}
       const c=V[o.v],on=1-Math.exp(-Math.max(0,x-o.t)/0.022);m1+=(c[0]*big*(0.52+0.48*on)*(F.br>1.2?1.1:1)-m1)*0.12;m2+=(c[1]*big*(0.8+0.2*on)-m2)*0.09;
       const fr=[m1,m2,2480*big];for(let j=0;j<3;j++){const r=Math.exp(-Math.PI*bw[j]/SR),a=2*r*Math.cos(TAU*fr[j]/SR);R[j][2]=a;R[j][3]=-r*r;R[j][4]=(1-r)*Math.sqrt(1-2*r*Math.cos(2*TAU*fr[j]/SR)+r*r)}}
     const p0=ph%1;ph+=f/SR;/* cords: open slowly, shut fast */const oq=0.62,g=p0<oq?0.5*(1-Math.cos(Math.PI*p0/oq)):p0<oq+0.16?Math.cos(Math.PI/2*(p0-oq)/0.16):0;ns=(ns*16807)%2147483647;const nz=ns/1073741823.5-1,src=(g-lp)*(1+F.gr*0.55*Math.sin(Math.PI*ph))+nz*(F.air+F.gr*0.03)*(0.3+g);lp=g;
@@ -10177,12 +10182,14 @@ function mix(text,man,rate,md){const F=VOXF[md],ask=/\?\W*$/.test(text),SR=24000
   return out}
 return mix}
 VOX.w=null;VOX.q=new Map();VOX.n=0;
-function voxPlay(d,at){if(!d)return;const b=AC.createBuffer(1,d.length,24000);b.getChannelData(0).set(d);voxOut(b,at,1)}
+function voxPlay(d,at,gain){if(!d)return;const b=AC.createBuffer(1,d.length,24000);b.getChannelData(0).set(d);voxOut(b,at,gain)}
 function voxStart(){if(VOX.w!==null)return;VOX.w=false;try{const u=URL.createObjectURL(new Blob(['const mix=('+voxWork+')();onmessage=e=>{const[n,...a]=e.data,d=mix(...a);postMessage([n,d],d?[d.buffer]:[])}'],{type:'text/javascript'})),w=new Worker(u);
-  w.onmessage=e=>{const[n,d]=e.data,o=VOX.q.get(n);VOX.q.delete(n);if(o&&performance.now()-o.t<700)voxPlay(d,o.at)};w.onerror=()=>{VOX.w=false;VOX.q.clear()};VOX.w=w}catch(e){}}
-function voxTalk(text,num,at){if(!AC||!at)return;voxStart();if(!VOX.w)return;const[i,rate]=voxMan(num),n=++VOX.n;VOX.q.set(n,{at,t:performance.now()});VOX.w.postMessage([n,text,i,rate,voxMood(text)])}
+  w.onmessage=e=>{const[n,d]=e.data,o=VOX.q.get(n);VOX.q.delete(n);if(o&&performance.now()-o.t<700)voxPlay(d,o.at,o.gain)};w.onerror=()=>{VOX.w=false;VOX.q.clear()};VOX.w=w}catch(e){}}
+function voxTalk(text,num,at,md,gain=1,tr=null){if(!AC||!at)return;voxStart();if(!VOX.w)return;const[i,rate]=voxMan(num),n=++VOX.n;VOX.q.set(n,{at,gain,t:performance.now()});VOX.w.postMessage([n,text,i,rate,md||voxMood(text),tr])}
 /* the quarterback's call: "Set!", sometimes a colour first, and "Hut!" as the ball is snapped */
-SXO.qbCall=(k,x,z,n)=>voxSay(String(k),n,{x:+x||0,y:1.75,z:+z||0},k==='set'||k==='hut'||k==='huthut'?1.5:1.3);
+/* the calls keep the pitch (p, tenths of a semitone) and loudness (l) of a man really shouting set, hut, blue eighty and red eighteen, a step every 10 ms; v: mouth shapes in order */
+const QCALL={set:{p:[130,124,117,110,110,109,109,109,108,108,107,107,107,108,109,111,114,116,118,119,119,118,116,115,113,112,111,110,110,111,111,111,111,109,105,99,89,87,96,105,117,131,138,135,134,132,133,133],l:[26,69,94,92,83,85,93,99,97,90,83,73,68,68,72,80,88,87,72,62,64,61,53,48,44,44,47,49,47,46,45,45,45,45,46,42,46,45,31,29,31,30,28,22,13,2,1,1],v:[2]},hut:{p:[109,111,116,121,130,137,139,137,133,124,115,102,90,83,80,78,80,85,85],l:[40,68,90,99,97,83,74,77,71,65,55,41,33,36,33,19,3,3,2],v:[3]},huthut:{p:[109,111,116,121,130,137,139,137,133,124,115,102,90,83,80,78,81,86,87,87,88,89,90,90,91,92,92,93,94,94,95,96,96,97,98,99,99,100,101,101,102,103,103,104,104,105,106,106,107,108,108,109,110,110,111,111,112,113,109,108,111,116,121,130,137,139,137,133,124,115,102,90,83,80,78,80,85,85],l:[40,68,90,99,97,83,74,77,71,65,55,41,33,36,33,19,3,3,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,3,4,40,68,90,99,97,83,74,77,71,65,55,41,33,36,33,19,3,3,2],v:[3,3]},blue:{p:[67,70,74,81,89,96,101,104,105,108,112,115,118,119,119,116,113,111,111,112,115,120,123,125,124,120,113,105,96,88,82,76,69,61,51,40,30,20,12,7,4,2,2],l:[14,21,27,32,35,35,35,36,37,35,37,40,45,53,72,91,78,46,45,57,78,99,96,67,41,36,30,22,20,21,21,23,27,28,29,27,21,20,20,15,3,2,1],v:[4,2,0]},red:{p:[55,56,59,65,79,89,98,104,108,111,114,116,118,119,117,114,112,109,107,106,106,101,94,91,92,94,99,109,115,118,121,124,126,129,131,133,135,136,136,135,132,129,124,119,111,101,91,78,66,55,44,34,27,21,18,16,16,16],l:[14,22,50,72,70,57,58,68,83,92,95,97,94,92,98,99,85,67,57,44,29,28,25,19,14,12,9,2,2,2,1,1,3,32,53,65,71,73,74,72,69,65,54,45,41,34,29,28,27,23,18,12,10,11,10,3,2,2],v:[2,2,1]}};
+SXO.qbCall=(k,x,z,n)=>{const c=QCALL[k];if(c)voxTalk(k,n,{x:+x||0,y:1.75,z:+z||0},'u',1.4,c)};
 function qbCall(k){if(G.mode!=='match'||S.demo||NET.match&&NET.client)return;const a=[k,Math.round(QB.x*10)/10,Math.round(QB.z*10)/10,QB.num|0];SXO.qbCall(...a);sxOut('qbCall',a)}
 function qbCadence(left){if(G.setS===G.lineAt||left>1.9)return;if(G.setC!==G.lineAt){G.setC=G.lineAt;if(rnd()<0.3&&left>1.6){qbCall(rnd()<0.5?'blue':'red');return}}if(left<1){G.setS=G.lineAt;qbCall('set')}}
 /* two men who have had enough of each other. After the whistle, now and then, a blocker and a defender (or a receiver and his corner) stay
@@ -10191,14 +10198,20 @@ const SPAT={a:null,b:null,t:0,sh:false,n:0,cd:3,said:0,hl:null,hn:0},SPATL=['Wha
 function spatOff(){for(const p of[SPAT.a,SPAT.b,...(SPAT.hl||[])])if(p){p.spat=null;p.ges=null}SPAT.a=SPAT.b=SPAT.hl=null}
 function spatMaybe(res){if(G.mode!=='match'||S.demo||DU.on||FLG.on||NET.match&&NET.client||!G.wait)return;if(SPAT.g!==G.st){SPAT.g=G.st;SPAT.sN=0;SPAT.cd=3}if(--SPAT.cd>0||!['tackle','sack','inc'].includes(res.type))return;if(rnd()>(res.big||res.type==='sack'?0.55:0.34))return;
   const ok=p=>p&&!p.isUser&&!p.net&&!p.ghost&&!(p.down>0)&&!p.gu&&p!==QB&&p.act!=='celebrate'&&!p.help&&p.mesh&&p.mesh.visible;let bs=null,bd=3.6;for(const a of O)if(ok(a))for(const b of D)if(ok(b)){const d=dist(a,b);if(d<bd){bd=d;bs=[a,b]}}
-  if(!bs||Math.abs(bs[0].x)>(HW-1)*YD)return;if(rnd()<0.5)bs.reverse();[SPAT.a,SPAT.b]=bs;SPAT.t=0;SPAT.n=0;SPAT.said=0;SPAT.hl=null;SPAT.sh=(SPAT.sN||0)<2&&rnd()<0.35;if(SPAT.sh)SPAT.sN=(SPAT.sN||0)+1;SPAT.cd=SPAT.sh?8:4;SPAT.a.spat=SPAT.b;SPAT.b.spat=SPAT.a;SPAT.end=SPAT.sh?6.4:3.9;G.wait.dur=Math.max(G.wait.dur,SPAT.end+0.5)}
+  if(!bs||Math.abs(bs[0].x)>(HW-1)*YD)return;if(rnd()<0.5)bs.reverse();[SPAT.a,SPAT.b]=bs;SPAT.t=0;SPAT.n=0;SPAT.said=0;SPAT.hl=null;SPAT.sh=(SPAT.sN||0)<2&&G.clock>0&&!G.pat&&!G.tntPen&&rnd()<0.35;if(SPAT.sh)SPAT.sN=(SPAT.sN||0)+1;SPAT.cd=SPAT.sh?8:4;SPAT.a.spat=SPAT.b;SPAT.b.spat=SPAT.a;SPAT.end=SPAT.sh?8.4:3.9;G.wait.dur=Math.max(G.wait.dur,SPAT.end+0.5)}
 function spatSay(p){const i=netList().findIndex(q=>q.mesh&&q.mesh===p.mesh);if(i<0)return;let k=(rnd()*SPATL.length)|0;if(k===SPAT.l)k=(k+1)%SPATL.length;SPAT.l=k;FUN.said=G.now;SXO.funTalk(i,SPATL[k],p.num);sxOut('funTalk',[i,SPATL[k],p.num])}
 function spatShove(p,q){const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;p.ges={k:'shove',t:0.7,w:0};q.spB=0.55;q.vx+=dx/l*3.6;q.vz+=dz/l*3.6;p.spB=0.25;p.vx+=dx/l*2;p.vz+=dz/l*2;setTimeout(()=>{hitImp(q,dx,dz,0.55);padSnd({x:q.x,y:1.2,z:q.z},0.75)},90)}
+/* a shove stops the clock on the spot, until the next snap, and it costs 15 yards: mostly the man who started it, sometimes the one who hit back, now and then both and nobody moves */
+function spatFoul(a,b){whistle();G.clockRun=false;const r=rnd(),w=r<0.6?a:r<0.85?b:null,off=G.poss;G.spPen={who:w,t:w?(O.includes(w)?off:other(off)):null,said:false};updateHud()}
+/* backed up against the start of a short field there are no yards to take: the first down moves 10 yards away instead */
+const spatFar=t=>t===G.next&&G.next===G.poss&&G.clock>0&&G.firstY<100&&penYds(t)<5;
+function spatCall(){const f=G.spPen;if(!f||f.said)return;f.said=true;G.refSig='flag';if(G.wait)G.wait.sg=G.wait.t;const n=f.t?penYds(f.t):0;
+  if(f.t)flash(`FLAG · Unsportsmanlike conduct, #${f.who.num}`,spatFar(f.t)?`First down moves back 10 yards for ${tname(f.t)}`:`${n} yards on ${tname(f.t)}`,'');else flash('FLAG · Unsportsmanlike conduct','Both teams · the penalties cancel out','')}
 function spatTick(dt){const{a,b}=SPAT;if(!a)return;const t0=SPAT.t,t=SPAT.t+=dt,at=x=>t0<x&&t>=x;if(G.state!=='wait'||a.down>0||b.down>0||t>SPAT.end){spatOff();return}
   if(at(0.7))spatSay(a);if(at(2.1))spatSay(b);
-  if(SPAT.sh){if(at(2.9)){spatShove(a,b);ooh()}if(at(3.7))spatShove(b,a);if(at(4.35)){spatShove(a,b);cheer(0.45,1.5)}
+  if(SPAT.sh){if(at(2.9)){spatShove(a,b);ooh();spatFoul(a,b)}if(at(3.7))spatShove(b,a);if(at(3.3))dropFlag(G.spPen&&G.spPen.who||a);if(at(4.35)){spatShove(a,b);cheer(0.45,1.5)}
     if(at(3.1)){SPAT.hl=[a,b].map(p=>(O.includes(p)?O:D).filter(q=>q!==a&&q!==b&&!q.isUser&&!q.net&&!q.ghost&&!(q.down>0)&&!q.help&&q.act!=='celebrate'&&q.mesh).sort((x,y)=>dist(x,p)-dist(y,p))[0]).filter(Boolean);SPAT.hl.forEach((q,i)=>{q.spat=i?b:a})}
-    if(at(4.7)){whistle();boardFx('BREAK IT UP!',2.4)}}
+    if(at(4.7)){whistle();boardFx('BREAK IT UP!',2.4)}if(at(5.2))spatCall()}
   const apart=SPAT.sh?t>4.9:t>3.3,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;let dx=b.x-a.x,dz=b.z-a.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const k=1-Math.exp(-dt*6);
   for(const[p,s]of[[a,-1],[b,1]]){if(p.spB>0){p.spB-=dt;continue}const r=apart?1.9:0.57+0.06*((a.pos==='OL'||a.pos==='DL')+(b.pos==='OL'||b.pos==='DL')),gx=mx+dx*s*r-p.x,gz=mz+dz*s*r-p.z,d=Math.hypot(gx,gz)||1,v=Math.min(apart?1.5:2.8,d*3.2);p.vx+=(gx/d*v-p.vx)*k;p.vz+=(gz/d*v-p.vz)*k;
     if(!p.ges&&l<2.2)p.ges=apart?{k:'arms',t:1.2,w:0}:{k:(SPAT.n++%3)?'jaw':'arms',t:1.1+rnd()*0.7,w:0}}
@@ -10512,7 +10525,7 @@ function netFly(P,ms,o){const j=P.a.length-8,g=P.g;_nf.x=P.a[j];_nf.y=P.a[j+1];_
 const _nf={x:0,y:0,z:0,vx:0,vy:0,vz:0,q:0.9};
 function netFlyRun(p,t){while(t>1e-5){const h=Math.min(t,1/60);t-=h;const s=Math.hypot(p.vx,p.vy,p.vz),k=0.004*s*(1+(1-(p.q??0.9))*1.2);p.vx-=p.vx*k*h;p.vy-=(9.81+p.vy*k)*h;p.vz-=p.vz*k*h;p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h}}
 /* the spiral turns on my own clock: twenty snapshots a second of a fast spin only look like a flicker */
-function netSpiral(vx,vy,vz,q,dt){NM.spin=((NM.spin||0)+dt*40*(q||0.9))%6283;_cv.copy(ballMesh.position);_cv.x+=vx;_cv.y+=vy;_cv.z+=vz;ballMesh.lookAt(_cv);const w=(1-(q??0.9))*0.9;if(w>0.02){ballMesh.rotateX(Math.sin(NM.spin*0.35)*w);ballMesh.rotateY(Math.cos(NM.spin*0.35)*w)}ballMesh.rotateZ(NM.spin)}
+function netSpiral(vx,vy,vz,q,dt){NM.spin=((NM.spin||0)+dt*40*(q||0.9))%6283;_cv.copy(ballMesh.position);_cv.x+=vx;_cv.y+=vy;_cv.z+=vz;ballMesh.lookAt(_cv);const w=wobA(q);if(w>0.02){ballMesh.rotateX(Math.sin(NM.spin*0.35)*w);ballMesh.rotateY(Math.cos(NM.spin*0.35)*w)}ballMesh.rotateZ(NM.spin)}
 /* my own throw flies the moment I let go. The room maker's copy is drawn a beat late like everything else, so once it is up my ball follows that real flight,
    only further along it, and the head start melts away before it comes down: no stall, no step back, and it lands when the receiver gets there */
 function netPredTick(dt){const P=NM.pred,F=NM.last,g=F.g;P.age+=dt;
@@ -11288,7 +11301,7 @@ function tutBall(dt){
   if(ball.state==='air'){
     const s=Math.hypot(ball.vx,ball.vy,ball.vz),k=0.004*s;ball.vx-=ball.vx*k*dt;ball.vy-=(9.81+ball.vy*k)*dt;ball.vz-=ball.vz*k*dt;
     ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.spin+=dt*40*(G.relQ??0.9);
-    ballMesh.position.set(ball.x,ball.y,ball.z);_v.set(ball.x+ball.vx,ball.y+ball.vy,ball.z+ball.vz);ballMesh.lookAt(_v);{const wb=(1-(G.relQ??0.9))*0.9;if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}}ballMesh.rotateZ(ball.spin);
+    ballMesh.position.set(ball.x,ball.y,ball.z);_v.set(ball.x+ball.vx,ball.y+ball.vy,ball.z+ball.vz);ballMesh.lookAt(_v);{const wb=wobA(G.relQ);if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}}ballMesh.rotateZ(ball.spin);
     const R_=TUT.ring;if(R_){const rel=new THREE.Vector3(ball.x-R_.p.x,ball.y-R_.p.y,ball.z-R_.p.z),dp=rel.dot(R_.n);
       if(R_.prev!=null&&R_.prev<0&&dp>=0){const lat=rel.sub(R_.n.clone().multiplyScalar(dp)).length();if(lat<R_.r-0.05){TUT.hit=true;R_.m.material.color.set(0x5ee38a);R_.m.material.emissive.set(0x5ee38a);cheer(0.2,1)}}R_.prev=dp}
     const r=TUT.rcv;if(r&&!TUT.caught&&Math.hypot(ball.x-r.x,ball.z-r.z)<1.0&&ball.y>0.4&&ball.y<2.7){TUT.caught=true;TUT.ct=0;ball.state='carried';ball.carrier=r;catchSnd({x:r.x,y:1.4,z:r.z});return}
@@ -12245,7 +12258,9 @@ function tntTick(dt){const key=TNT.key;TNT.key=false;if(G.mode!=='match'||S.demo
 function tntApply(nr,side,k){const r=TNT.rec[nr]||(TNT.rec[nr]={g:0,p:0,pn:-1,at:-9});if(G.now-r.at<2)return;r.at=G.now;if(r.pn!==TNT.pn){r.pn=TNT.pn;r.p=0}r.p++;r.g++;const mine=nr===0||NET.match&&nr===mpMe(),m=mine?TNTX[k][0]:`${mpName(nr)} ${TNTX[k][1]}`;
   if((r.p>=2||r.g>=5)&&!G.tntPen&&!DU.on&&!G.pat){r.g=0;G.tntPen=side;G.tntSaid=false;const h=mine?headPos():[...ALL,QB].find(p=>p&&p.net===nr)||headPos();dropFlag({x:h.x,z:h.z});whistle();return}
   tip(m);cheer(0.35,1.6);if(NET.match)mpSend({t:'tntm',m:mine?`${gmName()} ${TNTX[k][1]}`:m})}
-function tntPen(){const t=G.tntPen;G.tntPen=null;if(G.clock<=0)return;const lo=realF()?1:FS.start;
+/* 15 yards after the whistle against team t, half the distance when there isn't room. penYds: how many that is from here */
+function penYds(t){const b=G.next===G.poss?G.los:G.startY||25,own=t===G.next;return own?Math.min(15,Math.ceil(b/2),realF()||G.next!==G.poss?99:Math.max(0,b-FS.start)):Math.min(15,Math.floor((100-b)/2))}
+function tntPen(t){if(G.clock<=0)return;const lo=realF()?1:FS.start;
   if(G.ko){G.koFrom=G.ko===t?20:50;return}
   if(G.next===G.poss){if(t===G.poss)G.los=Math.max(lo,G.los-Math.min(15,Math.ceil(G.los/2)));else{G.los=Math.min(99,G.los+Math.min(15,Math.floor((100-G.los)/2)));if(G.los>=G.firstY){G.down=1;G.firstY=mark7(G.los)}}return}
   if(realF()){const y=G.startY||25;G.startY=t===G.next?Math.max(1,y-Math.min(15,Math.ceil(y/2))):Math.min(99,y+Math.min(15,Math.floor((100-y)/2)))}}
