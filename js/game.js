@@ -4337,6 +4337,7 @@ function aiQB(dt){
       if(QB.ai&&QB.eyeR&&QB.eyeR!==pk.r){if(pk.r&&G.t>1.3){pk.t=0.4;pk.ox=clamp((QB.eyeR.x-QB.x)*0.06,-0.5,0.5);pk.oz=-0.15}pk.r=QB.eyeR}/* next read: he resets his feet with a step that way */
       let near=null,nd=99;for(const d of D){if(d.eng||d.down>0)continue;const dd=dist(d,QB);if(dd<nd){nd=dd;near=d}}
       if(!G.hotR&&!G.jail){const u=D.find(q=>(q.isUser||q===ME||q.net)&&!q.ghost&&!(q.down>0)&&q.z>zOf(G.los)+0.3&&dist(q,QB)<9&&!protOn(q));G.hotRT=u?(G.hotRT||0)+dt:0;if(G.hotRT>0.25)G.hotR=1}// a real player is coming free: he sees it and speeds up
+      if(G.jail&&nd<3.6&&(G.jailT+=dt)>0.1)G.jail=0;/* he hears him coming a beat late, then plays on. He used to stare downfield with a man in his face until he was sacked */
       if(G.jail&&G.t<3.1&&nd>1.3)near=null;/* he hasn't felt the rush yet */
       if(G.t<1.3){// the drop: on play-action a half-turn fake toward the back first
         if(pl.t==='pa'&&G.t<0.55){tx=spot.x+pk.side*0.9;tz=spot.z+0.5;sp=3.2}else{tx=spot.x;tz=spot.z-fwd*pk.deep*YD;sp=pl.t==='pa'?5.2:4.6}}
@@ -5685,7 +5686,7 @@ function snap(){
 }
 /* pressure: on some dropbacks a rusher times the snap and comes right away. The computer quarterback holds it a beat too long on those,
    so he gets sacked now and then; you get a warning, and have to get it out quickly or slip him */
-function feelRush(pl){G.jail=0;G.hotR=0;G.hotRT=0;if(DU.on)return;if(pl.t==='run'||pl.scr||pl.trick||G.pat||QB.net)return;if(rnd()>=(QB.ai?0.2:[0.07,0.12,0.16,0.2][S.diff|0]??0.12))return;
+function feelRush(pl){G.jail=0;G.jailT=-0.35*rnd();G.hotR=0;G.hotRT=0;if(DU.on)return;if(pl.t==='run'||pl.scr||pl.trick||G.pat||QB.net)return;if(rnd()>=(QB.ai?0.3:[0.07,0.12,0.16,0.2][S.diff|0]??0.12))return;
   const d=D.find(q=>q.a?.type==='rush'&&!q.isUser&&!q.net&&!q.ghost);if(!d)return;G.jail=1;G.rushAt=QB.ai?0.35:0.8;if(!QB.ai){tip('Blitz! · get it out quick');buzz('both',0.4,60)}}
 function assignJobs(pl){
   // 7-on-7: nobody blocks; the center snaps and releases, every eligible runs his route
@@ -5769,10 +5770,17 @@ function passBlock(p,dt){
 }
 function c0(){return carrier()&&ball.state==='carried'?carrier():QB}
 function runBlock(p,dt){
+  if(PLAYS[G.pi].scr&&PLAYS[G.pi].key==='RB'&&scrWall(p,dt))return;
   if(!p.blk||p.blk.down>0){const gx=P.RB?.gapX??P.RB?.x??p.x;let best=null,bd=13;for(const d of D){if(d.eng||d.down>0||O.some(o=>o!==p&&o.job==='rblk'&&o.blk===d))continue;const dd=dist(d,p)+0.45*Math.hypot(d.x-gx,d.z-zOf(G.los+1));if(dd<bd){bd=dd;best=d}}p.blk=best}/* one man each, the biggest threat to the hole first */
   if(!p.blk){steerDir(p,0,-1,dt,0.5);return}
   const tgt=carrier()&&carrier()!==QB?carrier():P.RB;blockTo(p,p.blk,tgt,dt);
 }
+/* a screen to the back: get out in front of where he'll catch it and take the man who can get there first. They used to pick up whoever stood across from them at the snap and
+   follow him down the field, away from the play */
+function scrWall(p,dt){const k=P[PLAYS[G.pi].key],e=k&&k.route&&k.route.pts;if(!e||!e.length)return false;const s=e[e.length-1],sd=Math.sign(s.x-G.xBall*YD)||1,near=d=>Math.hypot(d.x-s.x,d.z-s.z);
+  let best=null,bd=99;for(const d of D){if(d.eng||d.down>0||(d.a?.type==='rush'||d.job==='rush')&&d.z>p.z||O.some(o=>o!==p&&o.job==='rblk'&&o.blk===d))continue;const q=near(d)+0.45*dist(d,p)-(p.blk===d?1.2:0);if(q<bd){bd=q;best=d}}p.blk=best;
+  if(best&&dist(p,best)<3.2){blockTo(p,best,s,dt);return true}
+  const n=['H','TE','C'].indexOf(p.role);steer(p,s.x+sd*(1-n)*2.6,Math.min(zOf(G.los+1.5),s.z-3),dt);return true}
 function leadBlock(p,dt){
   const c=carrier();if(!c){steer(p,p.x,p.z,dt);return}
   if(!p.blk||p.blk.down>0||p.blk.eng||dist(p.blk,c)>14){let best=null,bd=1e9;
@@ -5849,13 +5857,14 @@ function carrierRun(p,dt){
   carrierMoves(p);
   let dx=0,dz=-1;
   if(yOf(p.z)>=G.los-0.5||p.gapX==null){/* past the line: pick the best of seven lanes, and stick with it unless another is clearly better */
-    let best=null,bs=-99;for(let k=-3;k<=3;k++){const a=k*0.38,ax=Math.sin(a),az=-Math.cos(a),sc=laneScore(p,ax,az)+(p.lane===k?0.15:0);if(sc>bs){bs=sc;best=k}}
+    let best=null,bs=-99;for(let k=-3;k<=3;k++){const a=k*0.38,ax=Math.sin(a),az=-Math.cos(a),sc=laneScore(p,ax,az)-az*0.3+(p.lane===k?0.08:0);if(sc>bs){bs=sc;best=k}}
     p.lane=best;const a=best*0.38;dx=Math.sin(a)*1.6;dz=-Math.cos(a)*1.6}
   if(p.gapX!=null&&yOf(p.z)<G.los+0.5){dx=p.gapX-p.x;dz=zOf(G.los+1)-p.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}
   for(const d of D){if(d.stun>0||d.down>0)continue;const rx=d.x-p.x,rz=d.z-p.z,dd=Math.hypot(rx,rz);if(dd>9||rz>2.5)continue;
-    const w=(d.eng?0.2:1)*7/Math.max(1,dd*dd);dx-=rx/dd*w;dz-=rz/dd*w*0.35}
+    const w=(d.eng?0.2:1)*(rz>0.3?0.35:1)*7/Math.max(1,dd*dd);dx-=rx/dd*w;dz-=rz/dd*w*0.35}
+  if(yOf(p.z)>G.los+0.5||p.gapX==null){dz=Math.min(dz,-0.5);dx=clamp(dx,dz*1.5,-dz*1.5)}/* a man chasing him from the side is outrun up the field, not across it */
   const ex=p.x/YD;if(ex>HW-5)dx-=(ex-(HW-5))*0.45;if(ex<-HW+5)dx+=(-HW+5-ex)*0.45;
-  dz=Math.min(dz,-0.3);steerDir(p,dx,dz,dt,0.89);/* carrying the ball costs a step, so chasers can run him down */
+  dz=Math.min(dz,-0.3);steerDir(p,dx,dz,dt,0.86);/* carrying the ball costs a step, so chasers can run him down */
 }
 
 // ---------- defense AI
@@ -8782,7 +8791,7 @@ function demoRead(nd){
     if(gain<1&&!G.pat&&!pl.scr&&pl.trick!=='dbl')v-=t<2.6&&nd>=3?1.1:0.35;// a throw behind the line only when nothing else is there
     return v};
   let oth=null;{const thr=G.pat?0.4:Math.max(-2.1,0.4-(t-1.2)*2.4)-(nd<3?0.4:0);let bv=-9;
-    for(let i=0;i<prog.length;i++){const r=prog[i];if(r.isUser||NET.match&&r.net)continue;const ready=r.job==='check'?(t>2.1||nd<3):((r.wi|0)>=1||t>1.75);if(!ready)continue;
+    for(let i=0;i<prog.length;i++){const r=prog[i];if(r.isUser||NET.match&&r.net)continue;const ready=r.job==='check'?(t>2.1||nd<3):((r.wi|0)>=1||t>1.75||(r.route?.pts?.length|0)<2);if(!ready)continue;
       const w=win(r);if(w.y<=G.los-1&&!(nd<2.2))continue;if(w.sc<=thr)continue;const v=val(r,i,w);if(v<0&&!G.pat&&!pl.scr&&nd>=3&&t<2.6)continue;/* a poor option early: keep reading */if(v>bv){bv=v;oth={r,sc:w.sc}}}}
   if(meC&&(meC.req||!oth||meC.raw+(!NET.match&&(G.youStreak|0)>=2?-0.8:0.2+Math.min(1.5,meC.dr*0.45))>=oth.sc))pick=meC.r;else if(oth)pick=oth.r;// on the try, the end zone is so small that any decent look is the throw
   // the clock is running out: take the best window, or throw it away rather than eat a loss of down
