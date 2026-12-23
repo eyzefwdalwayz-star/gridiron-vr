@@ -4,9 +4,14 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g444** on GitHub Pages (`main`).
+Build **g445** on GitHub Pages (`main`).
 
-## In build g444 (this release)
+## In build g445 (this release)
+
+- **Hit sounds** (`HITS`, `hitSnd`, 19 files `assets/audio/hit-*`, built by `tools/audio/make-hits.py`). Five kinds: tap (hands, blocks meeting), hit (pads), truck (the big one), land (a body on the turf), helm. `padSnd(at,k)` picks the kind from how hard it was: under 0.45 tap, up to 1.3 hit, above that truck. `gndSnd(at,v)` and `helmetSnd(at,k)` play the other two. When one collision asks for several, the biggest wins. The crowd dips for a moment under a truck. The mix (`hitBus`, `hitOut`, levels in `HITS.V`): one limiter, distance makes a hit quieter, duller and slightly late, and an echo only in bowls and closed buildings. Order of loudness: truck, catch, tackle, landing, bump. Tuned for headset speakers, which play almost nothing under 80 Hz. No voices. Built from shaped noise and the leather slap only: tuned rings sound like wood.
+- **No more wood knocks elsewhere**: `thud` (jumps, pickups, handoffs, loose balls), the kick, the ball bounce and the slap were held tones. The kick and ball sounds are now mostly soft noise with a quick pitch drop. `thud` and the body landing are the game's leather catch slowed down (`bump`, `land`), picked by ear.
+
+## In build g444
 
 - The logo has clear space around it on the Plaza gate (taller beam) and the practice wall (smaller).
 
