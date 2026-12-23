@@ -19,8 +19,8 @@ def crack(b,t,g):  # the pop where they meet: very short, very wide
 def crunch(b,t0,d,n,g,lo=350,hi=6000):  # pads, straps and jersey giving way: dozens of tiny uneven scrapes packed together, thinning out
     for u in rg.random(n)**1.9:
         c=np.exp(rg.uniform(np.log(lo*1.4),np.log(hi*.6)));add(b,nz(c*.55,c*1.9,rg.uniform(.002,.009),.0006),t0+u*d,g*rg.uniform(.25,1)*(1-u)**1.2)
-def whump(b,t,g,dec,lo=75,hi=330):  # two bodies: air and weight, not a note
-    add(b,nz(lo,hi,dec,.002),t,g);n=int(.12*SR);f=70+190*np.exp(-T(n)/.012);y=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-T(n)/(dec*.55))*np.minimum(1,T(n)/.001);add(b,y,t,g*.5)
+def whump(b,t,g,dec,lo=75,hi=330,tone=.5):  # two bodies: air and weight, not a note
+    add(b,nz(lo,hi,dec,.002),t,g);n=int(.12*SR);f=70+190*np.exp(-T(n)/.012);y=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-T(n)/(dec*.55))*np.minimum(1,T(n)/.001);add(b,y,t,g*tone)
 def cloth(b,t,d,g):
     n=int(d*SR);y=filt(rg.standard_normal(n),500,5200,1);m=filt(rg.standard_normal(n),1,28,1);m=abs(m)/abs(m).max();y=y*m*np.sin(np.pi*np.minimum(1,T(n)/d)**.45);add(b,y/abs(y).max(),t,g)
 def slap(b,t,r,g,lp=7000):add(b,filt(pitch(SL[rg.integers(2)],r),110,lp),t,g)
@@ -37,7 +37,7 @@ def hit():
 def truck():
     b=Z(1.1);crack(b,0,1);crack(b,rg.uniform(.007,.011),.7);slap(b,0,.6,.8);whump(b,.001,1.7,.075,60,300);whump(b,.05,.8,.1,55,220);crunch(b,.001,.2,110,.85,250,7000);k=rg.uniform(.055,.075);crack(b,k,.4);slap(b,k,.55,.55,2600);crunch(b,k,.24,60,.45);cloth(b,.08,.42,.25);return fin(room(b,1),.98,3.8,55)
 def land():
-    b=Z(.6);whump(b,0,1.3,.05,65,260);add(b,nz(200,1500,.02,.003),.002,.4);crunch(b,.004,.16,40,.38);crunch(b,.0,.12,40,.22,2500,9000);cloth(b,.03,.3,.24);return fin(b,.85,2.2,60)
+    b=Z(.6);whump(b,0,1,.042,60,480,.2);add(b,nz(200,2600,.03,.003),.002,.75);crunch(b,.004,.16,40,.38);crunch(b,.0,.12,40,.22,2500,9000);cloth(b,.03,.3,.24);return fin(b,.85,2.2,60)
 def helm():
     b=Z(.3);crack(b,0,1);add(b,nz(900,2600,.009),.0008,.7);add(b,nz(260,900,.014),0,.5);crack(b,rg.uniform(.014,.024),.45);crunch(b,.004,.06,18,.4,900,7000);return fin(b,.8,2.4,150)
 for k,f,n in(('tap',tap,3),('hit',hit,4),('truck',truck,3),('land',land,3),('helm',helm,3)):

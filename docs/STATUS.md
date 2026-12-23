@@ -9,6 +9,7 @@ Build **g445** on GitHub Pages (`main`).
 ## In build g445 (this release)
 
 - **Hit sounds** (`HITS`, `hitSnd`, 16 files `assets/audio/hit-*`, built by `tools/audio/make-hits.py`). Five kinds: tap (hands, blocks meeting), hit (pads), truck (the big one), land (a body on the turf), helm. `padSnd(at,k)` picks the kind from how hard it was: under 0.45 tap, up to 1.3 hit, above that truck. `gndSnd(at,v)` and `helmetSnd(at,k)` play the other two. When one collision asks for several, the biggest wins. The crowd dips for a moment under a truck. Tuned for headset speakers, which play almost nothing under 80 Hz. No voices. Built from shaped noise and the leather slap only: tuned rings sound like wood.
+- **No more wood knocks elsewhere**: `thud` (jumps, pickups, handoffs, loose balls), the kick, the ball bounce and the slap were held tones. They are now mostly soft noise with a quick pitch drop.
 
 ## In build g444
 
