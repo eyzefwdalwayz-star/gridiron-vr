@@ -4,7 +4,7 @@ window.__gvr=true;
 // re-downloads this page). They're fetched before anything else runs; each file name carries a fingerprint of its contents
 // sounds and sky photos are real files now (assets/audio, assets/sky): the browser decodes them itself, off the main thread,
 // and only when they're first needed, so the game starts sooner and doesn't stall turning text back into sound
-const AUD={"ui":{"back":"assets/audio/ui-back.b5876e26.wav","click":"assets/audio/ui-click.045225c3.wav","close":"assets/audio/ui-close.b7e8be15.wav","confirm":"assets/audio/ui-confirm.7fd663ef.wav","error":"assets/audio/ui-error.7a9753ac.wav","final":"assets/audio/ui-final.d60356bd.wav","open":"assets/audio/ui-open.1391e822.wav","select":"assets/audio/ui-select.6a6581d9.wav","tick":"assets/audio/ui-tick.6f328409.wav","toggle":"assets/audio/ui-toggle.34323b03.wav","catchF1":"assets/audio/ui-catchF1.1257a9b2.wav","catchS1":"assets/audio/ui-catchS1.132e6c2e.wav","catchF2":"assets/audio/ui-catchF2.609519c3.wav","catchS2":"assets/audio/ui-catchS2.7b734fc9.wav","catchF3":"assets/audio/ui-catchF3.011498ab.wav","catchS3":"assets/audio/ui-catchS3.364552b5.wav","clockT":"assets/audio/ui-clockT.645b0aa9.wav","clockK":"assets/audio/ui-clockK.74b1fa7e.wav"},"crowd":{"bed":"assets/audio/crowd-bed.77e41286.mp3","roar":"assets/audio/crowd-roar.a46f95ae.mp3","clap":"assets/audio/crowd-clap.abc92f62.mp3","ooh":"assets/audio/crowd-ooh.0891acaf.mp3","aww":"assets/audio/crowd-aww.9782af53.mp3","boo":"assets/audio/crowd-boo.27f8acaf.mp3","erupt":"assets/audio/crowd-erupt.42f684d4.mp3","chant":"assets/audio/crowd-chant.d40bfcee.mp3"},"park":"assets/audio/park.95b86ba3.mp3","sky":{"day":{"src":"assets/sky/day.4b291094.jpg","su":0.499755859375,"hz":"#daf7ff"},"clear":{"src":"assets/sky/clear.b3e1c4e3.jpg","su":0.497802734375,"hz":"#c9cbc6"},"dusk":{"src":"assets/sky/dusk.d7e34a5d.jpg","su":0.496337890625,"hz":"#ac4c27"},"night":{"src":"assets/sky/night.e7a11941.jpg","su":null,"hz":"#665a6b"},"rain":{"src":"assets/sky/rain.d86ec593.jpg","su":0.497802734375,"hz":"#6c706f"},"snow":{"src":"assets/sky/snow.ab5b05b9.jpg","su":0.498291015625,"hz":"#9092ad"}}};
+const AUD={"hit":{"helm1":"assets/audio/hit-helm1.05c39ae0.wav","helm2":"assets/audio/hit-helm2.ef1d2d49.wav","helm3":"assets/audio/hit-helm3.e5b967cd.wav","hit1":"assets/audio/hit-hit1.36914aed.wav","hit2":"assets/audio/hit-hit2.69c49231.wav","hit3":"assets/audio/hit-hit3.1b8c8bc5.wav","hit4":"assets/audio/hit-hit4.0d31293a.wav","land1":"assets/audio/hit-land1.95233d8d.wav","land2":"assets/audio/hit-land2.6a5d0042.wav","land3":"assets/audio/hit-land3.95ac1dbf.wav","tap1":"assets/audio/hit-tap1.9995c250.wav","tap2":"assets/audio/hit-tap2.cdb95711.wav","tap3":"assets/audio/hit-tap3.1df3f082.wav","truck1":"assets/audio/hit-truck1.6269a7dc.wav","truck2":"assets/audio/hit-truck2.c1b3d759.wav","truck3":"assets/audio/hit-truck3.ad7ab68b.wav"},"ui":{"back":"assets/audio/ui-back.b5876e26.wav","click":"assets/audio/ui-click.045225c3.wav","close":"assets/audio/ui-close.b7e8be15.wav","confirm":"assets/audio/ui-confirm.7fd663ef.wav","error":"assets/audio/ui-error.7a9753ac.wav","final":"assets/audio/ui-final.d60356bd.wav","open":"assets/audio/ui-open.1391e822.wav","select":"assets/audio/ui-select.6a6581d9.wav","tick":"assets/audio/ui-tick.6f328409.wav","toggle":"assets/audio/ui-toggle.34323b03.wav","catchF1":"assets/audio/ui-catchF1.1257a9b2.wav","catchS1":"assets/audio/ui-catchS1.132e6c2e.wav","catchF2":"assets/audio/ui-catchF2.609519c3.wav","catchS2":"assets/audio/ui-catchS2.7b734fc9.wav","catchF3":"assets/audio/ui-catchF3.011498ab.wav","catchS3":"assets/audio/ui-catchS3.364552b5.wav","clockT":"assets/audio/ui-clockT.645b0aa9.wav","clockK":"assets/audio/ui-clockK.74b1fa7e.wav"},"crowd":{"bed":"assets/audio/crowd-bed.77e41286.mp3","roar":"assets/audio/crowd-roar.a46f95ae.mp3","clap":"assets/audio/crowd-clap.abc92f62.mp3","ooh":"assets/audio/crowd-ooh.0891acaf.mp3","aww":"assets/audio/crowd-aww.9782af53.mp3","boo":"assets/audio/crowd-boo.27f8acaf.mp3","erupt":"assets/audio/crowd-erupt.42f684d4.mp3","chant":"assets/audio/crowd-chant.d40bfcee.mp3"},"park":"assets/audio/park.95b86ba3.mp3","sky":{"day":{"src":"assets/sky/day.4b291094.jpg","su":0.499755859375,"hz":"#daf7ff"},"clear":{"src":"assets/sky/clear.b3e1c4e3.jpg","su":0.497802734375,"hz":"#c9cbc6"},"dusk":{"src":"assets/sky/dusk.d7e34a5d.jpg","su":0.496337890625,"hz":"#ac4c27"},"night":{"src":"assets/sky/night.e7a11941.jpg","su":null,"hz":"#665a6b"},"rain":{"src":"assets/sky/rain.d86ec593.jpg","su":0.497802734375,"hz":"#6c706f"},"snow":{"src":"assets/sky/snow.ab5b05b9.jpg","su":0.498291015625,"hz":"#9092ad"}}};
 async function fetchRetry(u,kind){for(let k=0;k<4;k++){try{const r=await fetch(u);if(r.ok)return kind==='buf'?await r.arrayBuffer():await r.text()}catch(_){}await new Promise(r=>setTimeout(r,400*(k+1)))}console.warn('could not load',u);return null}
 await Promise.all([...[...document.querySelectorAll('script[type="text/plain"][data-src]')].map(async e=>{if(e.textContent.trim())return;const t=await fetchRetry(e.dataset.src);if(t)e.textContent=t})]);
 // ---------- VR hands: "Low Poly Hand (Rigged)" by erik90mx (Blend Swap #4598, CC0 public domain), converted from the .blend:
@@ -215,7 +215,8 @@ function flightTick(){if(!AC)return;const air=ball.state==='air'&&!G.paused&&!G.
 // ---------- interface sounds: Kenney "Interface Sounds" (CC0, kenney.nl), soft clicks and muted taps, pitched down and with the high end rolled off, embedded as short WAVs so they play instantly everywhere
 const UIS={buf:{},vol:{click:0.4,select:0.38,tick:0.26,confirm:0.4,open:0.36,close:0.36,back:0.36,toggle:0.36,error:0.36,final:0.42},last:{},gap:{tick:0.09}};
 function loadUISounds(){if(!AC||UIS.loading)return;UIS.loading=true;
-  for(const[k,url]of Object.entries(AUD.ui)){fetchRetry(url,'buf').then(b=>b&&AC.decodeAudioData(b)).then(b=>UIS.buf[k]=b).catch(()=>{})}}
+  for(const[k,url]of Object.entries(AUD.ui)){fetchRetry(url,'buf').then(b=>b&&AC.decodeAudioData(b)).then(b=>UIS.buf[k]=b).catch(()=>{})}
+  for(const[k,url]of Object.entries(AUD.hit))fetchRetry(url,'buf').then(b=>b&&AC.decodeAudioData(b)).then(b=>{if(b)HITS.buf[k]=b}).catch(()=>{})}
 // catches: the supplied recording, cut into its three catches.
 // F1-F3 = full catch (slap + the ball being secured), S1-S3 = just the first slap (snap into the QB's hands, picking the ball up).
 // Kinds: 'B' = short/soft, 'A' = chest (a touch deeper), 'D' = contested (deeper, heavier), none = a normal catch.
@@ -276,7 +277,7 @@ function initAudio(){
   if(AC) return;
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();try{const D=AC.destination,M=AC.createGain();M.connect(D);AC.MASTER=M;const oc=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d,...a){return oc.call(this,d===D?M:d,...a)}}catch(e){}setTimeout(loadUISounds,0);
-    crowdG=AC.createGain();crowdG.gain.value=1;crowdG.connect(AC.destination);setTimeout(loadCrowd,0);
+    crowdG=AC.createGain();crowdG.gain.value=1;HITS.duck=AC.createGain();crowdG.connect(HITS.duck).connect(AC.destination);setTimeout(loadCrowd,0);
   }catch(e){AC=null}
 }
 function whistle(){
@@ -296,9 +297,19 @@ function nzHit(at,vol,f,q,len,type='bandpass',dl=0){if(!AC||vol<0.005)return;con
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.004);g.gain.exponentialRampToValueAtTime(0.0008,t+len);n.connect(fl).connect(g).connect(sfxOut(at,3,1.2));n.start(t,Math.random()*1.2);n.stop(t+len+0.05)}
 function stepSnd(p,sp){const at={x:p.x,y:0.05,z:p.z},v=Math.min(1,sp/8),wet=S.prec==='rain',sn=S.prec==='snow';
   nzHit(at,0.05+0.07*v,sn?900:wet?600:420,sn?0.7:1.1,0.07);nzHit(at,(0.02+0.03*v)*(wet?1.6:1),wet?2200:1700,2,0.035)}// thump of the cleat, a little bite of turf
-function padSnd(at,k=1){nzHit(at,0.22*k,260,0.8,0.14);nzHit(at,0.12*k,700,1.2,0.07,'bandpass',0.008)}
-function gndSnd(){thud(0.18,90)}
-function helmetSnd(at,k=1){nzHit(at,0.1*k,1350,6,0.06);nzHit(at,0.07*k,1150,6,0.05,'bandpass',0.03)}
+/* contact: recordings made for this game, five kinds. tap = a hand or a light bump, hit = pads meeting, truck = the big one (helmet, pads, weight, and the
+   echo off the stands), land = a body on the turf, helm = helmet on helmet. Takes rotate and the pitch moves a little, so no two sound alike.
+   One collision often asks for several of these at once: the biggest one wins and the rest stay quiet */
+const HITS={buf:{},last:{},duck:null,near:[],R:{tap:0,helm:0,land:1,hit:2,truck:3},N:{tap:3,hit:4,truck:3,land:3,helm:3},V:{tap:[0.55,2.5,1.2],helm:[0.42,3,1.1],land:[0.75,3.5,1.1],hit:[1,5,0.95],truck:[1.5,11,0.7]}};
+function hitSnd(kind,at,v=1){if(!AC||!at)return;const t=AC.currentTime,r=HITS.R[kind];HITS.near=HITS.near.filter(e=>t-e.t<0.14);
+  for(const e of HITS.near)if(Math.hypot(e.x-at.x,e.z-at.z)<2.2&&(e.k===kind||e.r>=2&&r<=e.r&&kind!=='land'))return;
+  HITS.near.push({x:at.x,z:at.z,t,r,k:kind});let i=1+Math.floor(Math.random()*HITS.N[kind]);if(i===HITS.last[kind])i=i%HITS.N[kind]+1;HITS.last[kind]=i;const b=HITS.buf[kind+i];if(!b){loadUISounds();thud(0.3*v,100,at);return}
+  const[g0,ref,roll]=HITS.V[kind],n=AC.createBufferSource(),g=AC.createGain();n.buffer=b;n.playbackRate.value=(kind==='truck'?1.02-0.08*Math.min(1,v):1)*(0.95+Math.random()*0.1);g.gain.value=g0*v;n.connect(g).connect(sfxOut({x:at.x,y:at.y??1,z:at.z},ref,roll));n.start();
+  if(kind==='truck'&&HITS.duck){const d=HITS.duck.gain;d.cancelScheduledValues(t);d.setTargetAtTime(0.35,t,0.012);d.setTargetAtTime(1,t+0.13,0.16)}}// the crowd drops out for a blink so the hit lands
+// k is how hard: under 0.45 a tap, up to 1.3 pads, above that a truck
+function padSnd(at,k=1){if(k<0.45)hitSnd('tap',at,0.5+k);else if(k<1.3)hitSnd('hit',at,clamp(0.35+0.6*k,0.5,1));else hitSnd('truck',at,clamp(k-0.6,0.7,1))}
+function gndSnd(at,v=0.6){if(at)hitSnd('land',at,v);else thud(0.18,90)}
+function helmetSnd(at,k=1){hitSnd('helm',at,Math.min(1,k))}
 const STEP={list:[],t:0};
 function stepsTick(dt){if(!AC||G.state!=='live'&&G.state!=='dead')return;STEP.t-=dt;if(STEP.t<=0){STEP.t=0.25;const h=headPos();STEP.list=ALL.filter(p=>!p.isUser&&Math.hypot(p.x-h.x,p.z-h.z)<14).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z)).slice(0,QUEST?3:5)}
   for(const p of STEP.list){const sp=Math.hypot(p.vx,p.vz);if(sp<1.2||p.down>0){p.stepD=0;continue}p.stepD=(p.stepD||0)+sp*dt;const stride=0.75+sp*0.09;if(p.stepD>stride){p.stepD-=stride;stepSnd(p,sp)}}}
@@ -4015,7 +4026,7 @@ function celPreview(){const it=eqC('cfx');if(!it.kind||!worldBuilt)return;const 
 const HITP={t:0};
 /* a solid, everyday tackle: a small comic burst, a ring of dust on the grass, a deep thump. Scales with how hard it was */
 function hitPop(at,k,me){k=clamp(k,0,1);if(G.ffw||!worldBuilt)return;const h=headPos();if(Math.hypot(h.x-at.x,h.z-at.z)>45)return;styleBurst(at.x,1.1,at.z,'#ffd08a',0.26+0.24*k);PFX.turf(at.x,at.z,PLO()?6:12,0.8+0.5*k);
-  thud(0.25+0.25*k,85-20*k,{x:at.x,y:1,z:at.z});if(k>0.5)helmetSnd(at,0.6);cheer(0.3+0.2*k,1);if(me&&xrOn){HITP.t=0.12+0.1*k;setTimeout(()=>buzz('both',0.35+0.3*k,45),90)}}
+  if(k>0.5)helmetSnd(at,0.6);cheer(0.3+0.2*k,1);if(me&&xrOn){HITP.t=0.12+0.1*k;setTimeout(()=>buzz('both',0.35+0.3*k,45),90)}}
 /* the hardest hits knock something loose: a helmet comes off, or a mouthpiece goes flying. Only computer players lose gear, and it's back on by the next play */
 const GEARF={L:[],pn:-9,mg:null,mm:null};
 function gearFly(p,k,vx,vy,vz){if(!p||!p.mesh||!p.mesh.visible||GEARF.L.length>3)return;const u=p.mesh.userData,g=new THREE.Group();p.mesh.updateWorldMatrix(true,true);let r=0.03;
@@ -4031,7 +4042,7 @@ function gearTick(dt){const L=GEARF.L;for(let i=L.length-1;i>=0;i--){const e=L[i
 function hardHit(c,d,cs){ooh();const ai=p=>p&&p.mesh&&!p.isUser&&!p.net&&!p.ghost&&!(p===QB&&!QB.ai),v=ai(c)?c:ai(d)?d:null;if(!v)return;const k=v.mesh.userData.hp?.length&&TNT.pn-GEARF.pn>=10&&rnd()<clamp(0.05+(cs-6.5)*0.03,0.05,0.12)?1:0;if(k)GEARF.pn=TNT.pn;else if(rnd()>=0.28)return;/* helmets rare, mouthpieces uncommon, most big hits knock nothing loose */
   const l=Math.hypot(d.vx,d.vz)||1,sg=v===c?1:-1,sp=k?2.6+rnd()*1.4:2+rnd()*1.6,a=[netList().findIndex(q=>q.mesh===v.mesh),k,d.vx/l*sp*sg+(rnd()-0.5)*1.2,k?3.2+rnd()*0.9:2.6+rnd(),d.vz/l*sp*sg+(rnd()-0.5)*1.2];if(a[0]<0)return;SXO.gear(...a);sxOut('gear',a)}
 function bigHit(pos,me){PFX.turf(pos.x,pos.z,PLO()?16:30,1.6);styleBurst(pos.x,1.15,pos.z,'#ff9a3a',0.62);
-  thud(0.55,70,{x:pos.x,y:1,z:pos.z});cheer(0.6,1.6);if(me&&xrOn){HITP.t=0.28;buzz('both',1,120)}}
+  cheer(0.6,1.6);if(me&&xrOn){HITP.t=0.28;buzz('both',1,120)}}
 // ---------- touchdown call-out: a big retro banner low in the middle of your view ("TOUCHDOWN" / who scored), and the word floating over the scorer's head
 function txDraw(x,text,cx,top,maxW,maxH,col,left){let sz=Math.floor(maxH*0.8);x.font=`800 ${sz}px ${SPA}`;const w=x.measureText(text).width;if(w>maxW){sz=Math.floor(sz*maxW/w);x.font=`800 ${sz}px ${SPA}`}
   x.textAlign=left?'left':'center';x.textBaseline='middle';const y=top+maxH/2;x.lineJoin='round';x.lineWidth=Math.max(4,sz*0.16);x.strokeStyle='rgba(0,0,0,.85)';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=sz*0.12;x.shadowOffsetY=sz*0.05;
@@ -4364,8 +4375,8 @@ function netTackle(d,c_){const H=netHd(d.net);if(!H)return null;const t=H.t,w=ne
 /* your tackle: the hit, then the two of you landing. How hard you closed on him decides how big it is */
 const TKF={t:0};
 function feelTackle(c){const h=headPos(),v=Math.hypot(c.vx||0,c.vz||0),u=ALL.find(q=>q.isUser),m=u?Math.hypot((c.vx||0)-(u.vx||0),(c.vz||0)-(u.vz||0)):v,k=clamp((m-1)/7,0.15,1),at={x:c.x,y:1.1,z:c.z};
-  padSnd(at,0.7+0.5*k);thud(0.35+0.3*k,95-30*k,at);PFX.hit(c.x,1.25,c.z,0.35+0.6*k);hitPop(at,0.35+0.6*k,false);buzz('both',0.6+0.4*k,70+70*k);if(xrOn)HITP.t=Math.max(HITP.t,0.1+0.12*k);
-  setTimeout(()=>{if(G.state==='menu')return;const x=c.mesh?c.mesh.position:c;PFX.turf(x.x,x.z,PLO()?8:16,1+0.6*k);thud(0.3+0.3*k,62,{x:x.x,y:0.2,z:x.z});buzz('both',0.3+0.3*k,60)},330);
+  padSnd(at,k>0.8?1.5:0.7+0.5*k);PFX.hit(c.x,1.25,c.z,0.35+0.6*k);hitPop(at,0.35+0.6*k,false);buzz('both',0.6+0.4*k,70+70*k);if(xrOn)HITP.t=Math.max(HITP.t,0.1+0.12*k);
+  setTimeout(()=>{if(G.state==='menu')return;const x=c.mesh?c.mesh.position:c;PFX.turf(x.x,x.z,PLO()?8:16,1+0.6*k);gndSnd({x:x.x,y:0.2,z:x.z},0.5+0.5*k);buzz('both',0.3+0.3*k,60)},330);
   if(k>0.72)funLater(1,()=>funTell('Big hit'))}
 function meTackle(c){
   const hp=headPos(),d=Math.hypot(hp.x-c.x,hp.z-c.z);
@@ -5920,7 +5931,7 @@ function jamTick(){if(FLG.on||G.state!=='live'||ball.state!=='held'||G.t>1.5||G.
       if(!n)continue;d.jamS=G.snapT0;const ux=r.x-d.x,uz=r.z-d.z,l=Math.hypot(ux,uz)||1,k=n>1?1:0.6;r.vx=ux/l*1.6*k+r.vx*0.1;r.vz=uz/l*1.6*k+r.vz*0.1;r.slowT=1.1*k;r.jamS=G.snapT0;hitImp(r,ux,uz,0.6*k);padSnd({x:r.x,y:1.2,z:r.z},0.5+0.4*k);youTip(d,n>1?'Jammed him!':'Got a hand on him',0.4+0.4*k);break}}}
 /* hit him on the run and you put him on his back instead of locking up with him */
 function flatten(u,d){const l=dist(u,d)||1,ux=(d.x-u.x)/l,uz=(d.z-u.z)/l,v=(u.vx||0)*ux+(u.vz||0)*uz;if(d.isUser||d.net||v<3.1||rnd()>clamp(0.4+(blkPow(u)/Math.max(0.2,shedPow(d))-1)*0.5+(v-3.1)*0.14,0.15,0.85))return false;
-  u.fb=G.snapT0;u.flat=G.snapT0;d.vx=ux*(2.4+v*0.4);d.vz=uz*(2.4+v*0.4);d.down=1.7;d.act='fall';d.fallAng=Math.atan2(ux,uz);d.fallK=1.1;d.fallT=0;d.stun=0;u.lostT=0.4;const at={x:d.x,y:1.1,z:d.z};padSnd(at,1);PFX.hit(d.x,1.2,d.z,0.7);cheer(0.45,1.8);youTip(u,'Flattened him!',0.9);return true}
+  u.fb=G.snapT0;u.flat=G.snapT0;d.vx=ux*(2.4+v*0.4);d.vz=uz*(2.4+v*0.4);d.down=1.7;d.act='fall';d.fallAng=Math.atan2(ux,uz);d.fallK=1.1;d.fallT=0;d.stun=0;u.lostT=0.4;const at={x:d.x,y:1.1,z:d.z};padSnd(at,1.5);PFX.hit(d.x,1.2,d.z,0.7);cheer(0.45,1.8);youTip(u,'Flattened him!',0.9);return true}
 function netBlockTick(){if(!NET.match||NET.client||G.state!=='live')return;const c=ball.carrier;if(!c||!(ball.state==='carried'||(ball.state==='held'&&G.qbRun))||!(O.includes(c)||c===QB))return;
   for(const u of O){if(!u||!u.net||u===c||u.eng||u.down>0||(u.lostT||0)>0)continue;const H=netHd(u.net);if(!H)continue;let best=null,bd=9;
     for(const d of D){if(d.down>0||d.stun>0||d.eng||(d.freeT||0)>0)continue;const dd=dist(u,d);if(dd>1.2||dd>=bd)continue;let n=0;for(const h of H.h)if(Math.hypot(h.x-d.x,h.z-d.z)<0.55&&h.y>0.7&&h.y<1.8)n++;if(n<2)continue;best=d;bd=dd}
@@ -5934,7 +5945,7 @@ function userBlockTick(dt){const u=USR;if(!u||u.eng||u.down>0||G.state!=='live'|
   if(best&&!flatten(u,best)){engage(u,best);u.blkT=0;tip('Block!');if(xrOn)buzz('both',0.5,60)}}
 function engage(b,d){
   if(d.eng){if(d.eng.n<2&&d.eng.b!==b){d.eng.n=2;d.eng.b2=b;b.eng=d.eng}return}
-  const e={b,d,b2:null,n:1,t:0};if((d.isUser||d.net)&&qbHasBall())rushTip(d);ENG.push(e);b.eng=e;d.eng=e;b.fb=G.snapT0;thud(0.12,140);hitImp(d,d.x-b.x,d.z-b.z,0.3);hitImp(b,b.x-d.x,b.z-d.z,0.15);
+  const e={b,d,b2:null,n:1,t:0};if((d.isUser||d.net)&&qbHasBall())rushTip(d);ENG.push(e);b.eng=e;d.eng=e;b.fb=G.snapT0;padSnd({x:(b.x+d.x)/2,y:1.2,z:(b.z+d.z)/2},0.42);hitImp(d,d.x-b.x,d.z-b.z,0.3);hitImp(b,b.x-d.x,b.z-d.z,0.15);
 }
 /* ---------- pass rush. When a real player goes after the quarterback, the back (or the center) stays in to block him, most of the time.
    Beat the blocker with your hands: one hand up and over his shoulder is a swim, both hands driven into his chest is a shove.
@@ -6318,7 +6329,7 @@ function tackleCheck(c,dt){
       d.tkCd=0.45;const p=0.86+(d.tak-(c.elus||0.3))*0.25-(MV.jukeT>0&&meCarrier()===c?0.4:0)-((c.mvT||0)>G.now?0.18:0)+(c.isUser||c.net?0:0.05+0.12*(c.brkT||0));
       if(rnd()<clamp(p+0.04,0.65,0.97)){const T=dragOK(c,d);if(T){c.drgN=G.snapT0;dragStart(c,d,T);return true}tackled(c,d);return true}
       c.brkT=(c.brkT||0)+1;d.stun=0.35;c.slowT=0.35;hitImp(c,c.x-d.x,c.z-d.z,0.3);hitImp(d,c.x-d.x,c.z-d.z,0.35);cheer(0.3,1.2);
-      /* a much bigger man at speed runs him over */if(!d.isUser&&!d.net&&!d.ghost&&Math.hypot(c.vx,c.vz)>4.2&&massOf(c)>massOf(d)*1.1&&rnd()<0.55){const v=Math.hypot(c.vx,c.vz);d.vx=c.vx/v*3.4;d.vz=c.vz/v*3.4;d.down=1.7;d.act='fall';d.hug=null;d.fallAng=Math.atan2(c.vx,c.vz);d.fallK=1.1;d.fallT=0;d.stun=0;padSnd({x:d.x,y:1.1,z:d.z},0.9);PFX.turf(d.x,d.z,10,1)}
+      /* a much bigger man at speed runs him over */if(!d.isUser&&!d.net&&!d.ghost&&Math.hypot(c.vx,c.vz)>4.2&&massOf(c)>massOf(d)*1.1&&rnd()<0.55){const v=Math.hypot(c.vx,c.vz);d.vx=c.vx/v*3.4;d.vz=c.vz/v*3.4;d.down=1.7;d.act='fall';d.hug=null;d.fallAng=Math.atan2(c.vx,c.vz);d.fallK=1.1;d.fallT=0;d.stun=0;padSnd({x:d.x,y:1.1,z:d.z},1.5);PFX.turf(d.x,d.z,10,1)}
       if(d.net)youTip(d,'He spun away from the tag!',0.4);else if(c===meCarrier()){tip(MV.jukeT>0?'Shook him!':'Broke the tackle!');buzz('both',0.45,50);funMove(c)}else{if(c.net)funMove(c);tip('Missed the tag!')}}}
   return false;
 }
@@ -6337,7 +6348,7 @@ function truckTry(c,d){if(d.isUser||(c.trkCd||0)>G.now)return null;const sc=Math
   if(!intent)return null;
   const mc=c.isUser?(MASS[c.pos]||95):massOf(c),md=massOf(d),sd=Math.max(2,Math.hypot(d.vx,d.vz));
   const Pc=mc*Math.sqrt(sc)*(0.7+0.6*B.str),Pd=md*Math.sqrt(sd)*(0.7+0.6*(d.tak??0.6)),pr=clamp(0.34+(Pc/Pd-1)*0.6+(B.str-0.5)*0.35+(B.hand-0.5)*0.2+(timed?0.14:0),0.08,0.85),r=rnd();
-  c.trkCd=G.now+2;const at={x:(c.x+d.x)/2,y:1.2,z:(c.z+d.z)/2};padSnd(at,1.1);
+  c.trkCd=G.now+2;const at={x:(c.x+d.x)/2,y:1.2,z:(c.z+d.z)/2};padSnd(at,r<pr?(Pc/Pd>1.45?1.6:1.45):1.1);
   if(r<pr){// he staggers backwards the way you were running (a real mismatch puts him on the ground); you stumble on through it
     const ux=c.vx/sc,uz=c.vz/sc;
     if(realP(d)){realHit(d,'Trucked!',1,0.8)}else if(Pc/Pd>1.45){d.down=1.8;d.act='fall';d.fallAng=Math.atan2(c.vx,c.vz);d.fallK=1;d.fallT=0;d.stun=1.8;d.tkCd=1.8;d.vx=ux*4;d.vz=uz*4}
@@ -6484,7 +6495,7 @@ function tackled(c,d){
     if(bz&&bz.y>y&&bz.y-y<1.7&&Math.abs(bz.x/YD)<HW){if(bz.y>=100&&y<100)reachTD=true;y=Math.min(bz.y,110)}}}
   if(TP.big)cheer(0.55,2.2);
   if(fum){fumbleOut(c,d,svx*0.5+d.vx*0.3,svz*0.5+d.vz*0.3,'hit');return}// it comes out before he's down: the play goes on
-  {const at={x:(c.x+d.x)/2,y:1.2,z:(c.z+d.z)/2};padSnd(at,clamp(cs/7,0.4,1.2));PFX.hit(at.x,1.25,at.z,clamp((cs-1.5)/6,0.15,1));if(cs>5)hitstop(0.035+0.03*clamp((cs-5)/4,0,1));const me_=d.isUser||c===QB&&!QB.ai||c.isUser;if(cs>6.5){helmetSnd(at);bigHit(at,me_);G.hard=c;try{hardHit(c,d,cs)}catch(e){console.error(e)}}else if(cs>3.4)hitPop(at,(cs-3.4)/3.1,me_)}  ballSnd('slap',{x:c.x,y:1.1,z:c.z},0.35);
+  {const at={x:(c.x+d.x)/2,y:1.2,z:(c.z+d.z)/2};padSnd(at,cs>6.5?clamp(0.75+cs*0.1,1.4,1.6):clamp(cs/7,0.45,1.1));PFX.hit(at.x,1.25,at.z,clamp((cs-1.5)/6,0.15,1));if(cs>5)hitstop(0.035+0.03*clamp((cs-5)/4,0,1));const me_=d.isUser||c===QB&&!QB.ai||c.isUser;if(cs>6.5){helmetSnd(at);bigHit(at,me_);G.hard=c;try{hardHit(c,d,cs)}catch(e){console.error(e)}}else if(cs>3.4)hitPop(at,(cs-3.4)/3.1,me_)}  ballSnd('slap',{x:c.x,y:1.1,z:c.z},0.35);
   if(xrOn&&c===QB&&!QB.ai)buzz('both',0.4,60);if(c.isUser||d.isUser){buzz('both',clamp(0.4+cs*0.08,0.5,1),Math.round(60+cs*14));if(d.isUser&&cs>6.5&&!G.sackNow)funTell('BIG HIT!')}
   downYou(c);if(reachTD){endPlay({type:'td',c,y:100});return}endPlay({type:c===QB&&ball.state==='held'&&!G.qbRun&&y<G.los&&PLAYS[G.pi].t!=='run'?'sack':'tackle',y,c,d,touch:true});
 }
@@ -7621,7 +7632,7 @@ function animPose(p,dt){
     const TH=p.hug&&p.hug.down>0?1.3:1.5,sub=Math.max(1,Math.ceil(dt/0.008)),h=dt/sub;let alpha=0;
     const DV=(p.act==='dive'||p.act==='dcatch')&&R.typ==='F';if(DV&&!R.dv){R.dv=1;R.w=Math.max(R.w,5.2);R.ld=rnd()<0.5?1:-1/* the leg he pushes off */;R.one=p.act==='dive'&&rnd()<0.4?(rnd()<0.5?1:-1):0/* sometimes he stretches with one arm */;R.fl=0}
     for(let i=0;i<sub;i++){if(DV&&R.th<TH){R.w=Math.max(2,5.2*(1-0.6*R.th/TH));R.th+=R.w*h}else if(R.th<TH){const a_=9.81*Math.sin(Math.max(R.th,0.03))/0.95-0.5*R.w;R.w+=a_*h;alpha+=a_/sub;R.th+=R.w*h}
-      if(R.th>=TH){R.th=TH;if(R.w>0.5){const iv=R.w;if(!R.hit){R.hit=1;R.hitT=0;R.iv=iv;PFX.turf(p.x,p.z,10,0.85);gndSnd({x:p.x,y:0.2,z:p.z},clamp(0.35+iv*0.1,0.4,0.85));if(p.boom){p.boom=0;PFX.turf(p.x,p.z,PLO()?10:20,1.4);styleRing(p.x,0.07,p.z,'#fff2dc',0.3,2.1,0.55,0.8);thud(0.4,60,{x:p.x,y:0.2,z:p.z})}if(p.isUser)buzz('both',0.55,80);
+      if(R.th>=TH){R.th=TH;if(R.w>0.5){const iv=R.w;if(!R.hit){R.hit=1;R.hitT=0;R.iv=iv;PFX.turf(p.x,p.z,10,0.85);gndSnd({x:p.x,y:0.2,z:p.z},clamp(0.35+iv*0.1,0.4,0.85));if(p.boom){p.boom=0;PFX.turf(p.x,p.z,PLO()?10:20,1.4);styleRing(p.x,0.07,p.z,'#fff2dc',0.3,2.1,0.55,0.8);}if(p.isUser)buzz('both',0.55,80);
             for(const k of RG_J)R.lim[k][1]+=(RG_IMP[k]||1)*iv*(0.6+rnd()*0.5)*(k.endsWith('R')||k==='shRz'?1+R.as:1-R.as)}// the jolt runs through every joint
           R.w=-iv*0.12;R.th=TH-0.001}else{R.w=0}}}
     if(R.hit)R.hitT+=dt;
@@ -10800,7 +10811,7 @@ function tutActors(dt){
       if(!xrOn&&m.kind==='sa'&&TUT.click&&dd<1.8){m.ok=true;d.down=3;d.act='fall';d.fallDir=1;d.fallT=0;d.vx=(d.x-hp.x)/dd*3.5;d.vz=(d.z-hp.z)/dd*3.5;thud(0.25,120);tip('Stiff arm!')}
       if(m.kind==='trk'&&dd<0.95){const intent=xrOn?(MV.dipOn||G.now-(MV.trkT||-9)<0.6):!!keys.KeyG;
         if(intent&&TUT.speed>1.6){m.ok=true;d.down=3;d.act='fall';d.fallAng=Math.atan2(QB.vx,QB.vz);d.fallK=1;d.fallT=0;const l=Math.hypot(QB.vx,QB.vz)||1;d.vx=QB.vx/l*4;d.vz=QB.vz/l*4;
-          const at={x:(d.x+hp.x)/2,y:1.2,z:(d.z+hp.z)/2};padSnd(at,1.1);helmetSnd(at);PFX.turf(d.x,d.z,14,1.3);buzz('both',1,110);setTimeout(()=>buzz('both',0.6,60),140);cheer(0.5,2);tip('Trucked him!')}
+          const at={x:(d.x+hp.x)/2,y:1.2,z:(d.z+hp.z)/2};padSnd(at,1.5);PFX.turf(d.x,d.z,14,1.3);buzz('both',1,110);setTimeout(()=>buzz('both',0.6,60),140);cheer(0.5,2);tip('Trucked him!')}
         else{m.reset=2;m.fails++;thud(0.4,80);buzz('both',0.6,60);tip(TUT.speed<=1.6?'Get some speed up · run right at him':'Dip your head just as you hit him')}}
       else if(m.kind==='sa'&&dd<0.75){m.reset=2;m.fails++;thud(0.35,90);buzz('both',0.5,50);tip('He got you · shove your free hand out before he reaches you')}}}
   for(const a of TUT.actors){a.x+=a.vx*dt;a.z+=a.vz*dt;if(a.down>0)a.down-=dt*0.6;animModel(a,dt)}ballToHands();

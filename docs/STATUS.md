@@ -4,9 +4,13 @@ Last updated: 22 December 2026
 
 ## Live
 
-Build **g444** on GitHub Pages (`main`).
+Build **g445** on GitHub Pages (`main`).
 
-## In build g444 (this release)
+## In build g445 (this release)
+
+- **Hit sounds** (`HITS`, `hitSnd`, 16 files `assets/audio/hit-*`, built by `tools/audio/make-hits.py`). Five kinds: tap (hands, blocks meeting), hit (pads), truck (the big one), land (a body on the turf), helm. `padSnd(at,k)` picks the kind from how hard it was: under 0.45 tap, up to 1.3 hit, above that truck. `gndSnd(at,v)` and `helmetSnd(at,k)` play the other two. When one collision asks for several, the biggest wins. The crowd dips for a moment under a truck. Tuned for headset speakers, which play almost nothing under 80 Hz. No voices.
+
+## In build g444
 
 - The logo has clear space around it on the Plaza gate (taller beam) and the practice wall (smaller).
 
