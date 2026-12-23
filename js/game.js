@@ -346,14 +346,14 @@ function sxFade(b,to,tm=1.5){const t=AC.currentTime;b.g.gain.cancelScheduledValu
 function sxStop(k){const b=SX[k];if(!b)return;SX[k]=null;sxFade(b,0.0001,1.2);setTimeout(()=>{try{b.srcs.forEach(n=>n.stop());b.g.disconnect()}catch(e){}},1500)}
 /* every map has its own background: a recorded loop, fetched the first time you play there and faded over when you go somewhere else. Behind a crowd it is quiet */
 const AMBV={v:null,k:null,cur:null,G:{pro:0.17,dome:0.2,college:0.17,hs:0.2,indoor:0.4,roof:0.38,cage:0.34,backyard:0.34,'backyard-night':0.34,beach:0.4}};
-function ambWant(){const v=AMBV.v;if(!v||S.demo||G.mode==='tut'&&(TUT.plaza||TUT.locker)||G.mode==='lobby'||G.state==='menu')return null;const n=S.tod&&S.tod!=='match'?S.tod==='night':S.wx==='night';return v==='backyard'&&n?'backyard-night':AUD.amb[v]?v:null}
+function ambWant(){const v=AMBV.v;if(!v||S.crowdSndOff||S.demo||G.mode==='tut'&&(TUT.plaza||TUT.locker)||G.mode==='lobby'||G.state==='menu')return null;const n=S.tod&&S.tod!=='match'?S.tod==='night':S.wx==='night';return v==='backyard'&&n?'backyard-night':AUD.amb[v]?v:null}
 function ambMapTick(){const k=ambWant();if(k===AMBV.k)return;AMBV.k=k;const o=AMBV.cur;AMBV.cur=null;if(o){o.g.gain.setTargetAtTime(0,AC.currentTime,0.5);setTimeout(()=>{try{o.n.stop();o.n.disconnect();o.g.disconnect()}catch(e){}},2600)}
   if(!k)return;fetchRetry(AUD.amb[k],'buf').then(b=>b&&AC.decodeAudioData(b)).then(b=>{if(!b||AMBV.k!==k||AMBV.cur)return;const n=AC.createBufferSource(),g=AC.createGain();n.buffer=b;n.loop=true;n.loopStart=0.5;n.loopEnd=32.5;g.gain.value=0;g.gain.setTargetAtTime(AMBV.G[k]||0.3,AC.currentTime,1);n.connect(g).connect(AC.destination);n.start(0,0.5+Math.random()*31);AMBV.cur={n,g,k}}).catch(()=>{})}
-function sxAmbTick(){if(!AC)return;ambMapTick();
-  const plz=G.mode==='tut'&&!!TUT.plaza;if(plz&&!SX.amb){SX.amb=sxBed([['bandpass',1100,0.5,1.0,0.97],['highpass',3200,0.7,0.35,1.03]],{x:0,y:0.8,z:0});sxFade(SX.amb,0.11);
+function sxAmbTick(){if(!AC)return;ambMapTick();if(AMB.m)AMB.m.gain.value=S.crowdSndOff?0:1;/* the Ambience setting covers the crowd, the map sounds, the park, the plaza and the weather */
+  const plz=G.mode==='tut'&&!!TUT.plaza&&!S.crowdSndOff;if(plz&&!SX.amb){SX.amb=sxBed([['bandpass',1100,0.5,1.0,0.97],['highpass',3200,0.7,0.35,1.03]],{x:0,y:0.8,z:0});sxFade(SX.amb,0.11);
     SX.air=sxBed([['lowpass',200,0.7,1.0,0.6],['bandpass',520,0.4,0.25,0.8]]);sxFade(SX.air,0.06)}// the fountain (you hear more as you walk closer) and low city air
   if(!plz&&SX.amb){sxStop('amb');sxStop('air')}
-  const w=rain&&G.state&&G.state!=='menu'&&!plz?(S.prec==='snow'?'snow':'rain'):null;
+  const w=rain&&!S.crowdSndOff&&G.state&&G.state!=='menu'&&!plz?(S.prec==='snow'?'snow':'rain'):null;
   if(w!==SX.wk){SX.wk=w;sxStop('wx');if(w==='rain'){SX.wx=sxBed([['bandpass',5200,0.35,1.0],['lowpass',900,0.6,0.5,0.7],['highpass',8000,0.5,0.25]]);sxFade(SX.wx,0.09,2.5)}
     else if(w==='snow'){SX.wx=sxBed([['lowpass',420,0.9,1.0,0.5],['bandpass',900,0.6,0.25,0.6]]);sxFade(SX.wx,0.07,2.5)}}
   if(SX.wk==='snow'&&SX.wx){const k=0.05+0.035*(0.5+0.5*Math.sin(AC.currentTime*0.35)*Math.sin(AC.currentTime*0.13));SX.wx.g.gain.setTargetAtTime(k,AC.currentTime,0.5)}}// gusts
@@ -4961,7 +4961,7 @@ function vmSetRows(){const t=VM.stab|0,home=!vmCtx(),on=NET.on||PZ.c;
     {k:'msz',label:'Menu size: '+MSZN[S.menuSz||'l']+'  ›'},...(home?[{k:'cal',label:'Recalibrate height and arms'},{k:'mtour',label:'Menu tour'}]:[])];
   const D_=[{k:'gfxq',label:'Render quality: '+({perf:'Low',auto:'Regular',high:'High'}[S.gfx]||'Regular')+'  ›'},{k:'perfm',label:'Performance mode: '+(S.perfMode?'On (field + sky)':'Off')},
     {k:'tod',label:'Time of day: '+TODN[S.tod||'match']+'  ›'},{k:'crowd',label:'Crowd: '+(S.crowdOff?'Off':'On')},{k:'names',label:'Usernames: '+(namesOn()?'On':'Off')},{k:'cos',label:'Cosmetics in games: '+($('sCos').checked?'On':'Off')}];
-  const A_=[{k:'crowdsnd',label:'Crowd noise: '+(S.crowdSndOff?'Off':'On')},...(on?[{k:'mic',label:'Mic: '+MICN[S.mic||'open']+'  ›'},{k:'hear',label:'Other players’ voices: '+(S.hear===false?'Muted':'On')}]:[])];
+  const A_=[{k:'crowdsnd',label:'Ambience: '+(S.crowdSndOff?'Off':'On')},...(on?[{k:'mic',label:'Mic: '+MICN[S.mic||'open']+'  ›'},{k:'hear',label:'Other players’ voices: '+(S.hear===false?'Muted':'On')}]:[])];
   return[tabs,...[G_,C_,D_,A_][t],{k:'back',label:'‹ Back'}]}
 
 // the friend-room / match menu gets its own look: team cards, setting chips, a big start button
@@ -5530,7 +5530,7 @@ function vmDo(r){if(!r){return}if(r.off){uiSnd('error');return}if(r.fn){uiSnd('c
   else if(r.k==='vigc'){$('sVig').value=String(((S.vig|0)+1)%3);saveThrow();readSettingsLite();vmDraw()}
   else if(r.k==='msz'){const o=['n','l','x'];S.menuSz=o[(o.indexOf(S.menuSz||'l')+1)%3];saveThrow();const K=msK();VM.mesh.scale.set((VM.page==='home'?HCW/1024:1)*K,K,K);vmPlace(true);gmSync();vmDraw()}
   else if(r.k==='gfxq'){const o=['perf','auto','high'],v=o[(o.indexOf($('sGfx').value)+1)%3];$('sGfx').value=v;saveThrow();readSettingsLite();uiSnd('toggle');tip(`Render quality: ${{perf:'Low',auto:'Regular',high:'High'}[v]} · full effect next time you load a game or enter VR`);vmDraw()}
-  else if(r.k==='crowdsnd'){S.crowdSndOff=!S.crowdSndOff;saveThrow();uiSnd('toggle');tip(S.crowdSndOff?'Crowd noise off':'Crowd noise on');vmDraw()}
+  else if(r.k==='crowdsnd'){S.crowdSndOff=!S.crowdSndOff;saveThrow();uiSnd('toggle');tip(S.crowdSndOff?'Ambience off':'Ambience on');vmDraw()}
   else if(r.k==='crowd'){S.crowdOff=!S.crowdOff;saveThrow();applyPerf();uiSnd('toggle');tip(S.crowdOff?'Crowd off · empty stands':'Crowd on');vmDraw()}
   else if(r.k==='perfm'){$('sPerfM').checked=!S.perfMode;saveThrow();readSettingsLite();vmDraw()}
   else if(r.k==='tod'){$('sTod').value=TODS[(TODS.indexOf(S.tod||'match')+1)%TODS.length];saveThrow();readSettingsLite();vmDraw()}
@@ -12049,7 +12049,7 @@ const AMB={on:false,nodes:null,buf:null,src:null,gain:null};
 async function startAmbience(){
   if(AMB.on||!AC)return;AMB.on=true;
   try{
-    if(!AMB.el){AMB.el=streamEl(AUD.park);const src=AC.createMediaElementSource(AMB.el),g=AC.createGain(),soft=AC.createBiquadFilter();g.gain.value=0;soft.type='lowpass';soft.frequency.value=5500;src.connect(soft).connect(g).connect(AC.destination);AMB.g=g}
+    if(!AMB.el){AMB.el=streamEl(AUD.park);const src=AC.createMediaElementSource(AMB.el),g=AC.createGain(),soft=AC.createBiquadFilter();g.gain.value=0;soft.type='lowpass';soft.frequency.value=5500;AMB.m=AC.createGain();src.connect(soft).connect(g).connect(AMB.m).connect(AC.destination);AMB.g=g}
     if(!AMB.on)return;await AMB.el.play();if(!AMB.on){AMB.el.pause();return}const t=AC.currentTime;AMB.g.gain.cancelScheduledValues(t);AMB.g.gain.setValueAtTime(AMB.g.gain.value,t);AMB.g.gain.linearRampToValueAtTime(0.09,t+4);
     AMB.src=true;AMB.gain=AMB.g;
   }catch(e){console.warn('ambience',e)}
