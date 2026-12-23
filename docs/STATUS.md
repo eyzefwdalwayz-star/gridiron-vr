@@ -2,6 +2,14 @@
 
 Last updated: 23 December 2026
 
+## g457: running, throwing, handoffs and tackles
+- Running (`animPose`): big lean while getting up to speed, tall at full speed, elbows driving back, hands up to the chin in front, higher knees. Stride length and knee lift differ from player to player (`u.stK`).
+- Runners cover the ball with both arms in traffic and just after a handoff (`cvT`, `cvW`).
+- Throws (`qbWind`, `qbThrow`, keys in `QTK` and `QFK`): the hands break, the ball drops and loops behind the ear, hips open before shoulders, and he finishes across his body. `QB.thS`: normal, deep, side-arm, or falling away from pressure. The wind-up takes 0.30 to 0.36 s (it was 0.20 to 0.26).
+- The quarterback drops back side-on, tucks the ball when he scrambles, and hides an empty hand on his hip after a handoff.
+- Defenders sink and widen as they close on the runner (`bdW`). New tackle (`fmT`, set in `looksTackle`): shoulder in the waist, legs driving, one of the runner's legs lifted, then down on his back.
+- Real players are never posed by any of this. Checked with emulated headsets, not on real ones.
+
 ## g456: catches, jukes and footwork
 - Computer players plan each ball in the air (`airPlan`): look back over a shoulder, turn round, jump for high contested balls, drop to the knees or dive for low ones, and catch one-handed with either hand. Beaten defenders play the receiver's hands.
 - New runner's moves in `ANJ`: dead leg, in-and-out, crossover, foot fire, fake spin and low spin. Plants are wider and lower. Runners start a move from up to 2.9 m away, never repeat the last one, and the shifty ones link two or three (`carrierMoves`).
