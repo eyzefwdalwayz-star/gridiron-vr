@@ -5,9 +5,13 @@ Last updated: 23 December 2026
 ## g457: running, throwing, handoffs and tackles
 - Running (`animPose`): big lean while getting up to speed, tall at full speed, elbows driving back, hands up to the chin in front, higher knees. Stride length and knee lift differ from player to player (`u.stK`).
 - Runners cover the ball with both arms in traffic and just after a handoff (`cvT`, `cvW`).
-- Throws (`qbWind`, `qbThrow`, keys in `QTK` and `QFK`): the hands break, the ball drops and loops behind the ear, hips open before shoulders, and he finishes across his body. `QB.thS`: normal, deep, side-arm, or falling away from pressure. The wind-up takes 0.30 to 0.36 s (it was 0.20 to 0.26).
+- Throws (`qbWind`, `qbThrow`, keys in `QTK` and `QFK`): the hands break, the ball drops and loops behind the ear, hips open before shoulders, and he finishes across his body. `QB.thS`: normal, deep, side-arm, or falling away from pressure, jump throw (4) or diving throw (5). `qbAir` runs the jump, the dive and the landing. The wind-up is longer than before, but less so with a rusher close.
 - The quarterback drops back side-on, tucks the ball when he scrambles, and hides an empty hand on his hip after a handoff.
 - Defenders sink and widen as they close on the runner (`bdW`). New tackle (`fmT`, set in `looksTackle`): shoulder in the waist, legs driving, one of the runner's legs lifted, then down on his back.
+- Computer players' joints follow their poses on springs (`sprJ`, speeds in `u.jv`), so no move starts or stops dead. Jukes, catches, tackles, stiff arms, hurdles and getting up all take a little longer.
+- Handoffs are taken with both arms round the ball (`WRAP`). Forearms can now turn inward (`T.elLz`, `T.elRz`).
+- Spins (`ANJ.spin`, `ANJ.whirl`) turn the runner's back into the defender, pivot on the far foot and keep going upfield.
+- Fixed: a player could stay floating after a lift tackle was cut short.
 - Real players are never posed by any of this. Checked with emulated headsets, not on real ones.
 
 ## g456: catches, jukes and footwork
