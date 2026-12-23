@@ -32,6 +32,7 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 
 ## Moves
 
+- Computer runners use dead legs, crossovers, spins, fake spins, foot fire and in-and-outs, and can link them. Computer receivers track the ball over a shoulder, jump, kneel, dive and catch one-handed.
 - Juke: a quick real sidestep. Stiff arm: shove the free hand at a defender. Truck: dip the head. Pump fake: a throwing motion without letting go.
 - Hot route: point at a receiver before the snap.
 - Taunts: wave bye on the way to the end zone, point at the man you beat, stand over a tackle. A second on the same play, or five in a game, is a 15-yard penalty.
