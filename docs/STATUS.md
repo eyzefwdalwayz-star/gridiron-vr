@@ -2,6 +2,16 @@
 
 Last updated: 23 December 2026
 
+## g454: flat drawn crowd, cleaner light
+- The whole crowd is flat drawn people now, in every stadium, on headset and computer. `crowdAtlas` draws 32 people whole (sitting and standing, with an ink line); everything round them is see-through, so rows overlap like cut-outs. The bowl uses one strip per row (`rowJitter`), the high school bleachers and the crowd outside use instances (`flatFans`). The old block people (`liteFans`) are gone.
+- Every other row sits half a seat along; aisles and doorways are left clear; seats are dark grey so shirts stand out. Crowd Off now really empties the seats.
+- Crowd brightness is one colour per time of day (`CRWT`), so stands are never left in the dark. Stand concrete is grey, not purple.
+- Sunset: whiter sun, so lines and white uniforms stay close to white. Night: brighter middle, darker edges, bigger glow on the lights.
+- The soft spot under a player fades in only where the real shadow runs out (`blobRender`).
+- Hands: palm and back smoothed (`HANDG`).
+- Every map has its own recorded background loop (`AMBV`, `assets/audio/amb-*`, built by `tools/audio/make-ambience.py`). Maps with no people have no crowd noise or reactions at all (`CRW.vs` 0): practice facility, rooftop, cage, backyard, beach and the empty practice field.
+- Cost in a software renderer: whole-field view 3 to 4% more, a view filled with stands up to 16% more. Not measured on a real headset.
+
 ## g453: better picture, and one uniform for everybody
 - Real players wear exactly their team's uniform online (`teamKit`: same trousers, stripe and face mask as the computer players). Gear in 'team colour' uses the colour of the team you play for (`inTeamCol`); a player on Blue used to get Red's. A quarterback whose look arrives late is dressed when it does.
 - Light (`LITU`, `litSet`): the edge light and shade on players follow the time of day, and floodlights pool on the grass at night (`gLit`).
@@ -63,7 +73,7 @@ Last updated: 23 December 2026
 
 ## Live
 
-Build **g453** on GitHub Pages (`main`).
+Build **g454** on GitHub Pages (`main`).
 
 ## In build g445
 
