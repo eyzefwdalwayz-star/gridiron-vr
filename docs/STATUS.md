@@ -2,6 +2,10 @@
 
 Last updated: 23 December 2026
 
+## g449: nobody missing when a player is quarterback
+- Changing the play (`netChangePlay`) sent a friend at quarterback back out to his receiver spot. He now stays put.
+- A real player at quarterback used to leave his receiver spot empty. `netFill` puts a computer player there and `netUnfill` gives the spot back. With computer players off it stays empty. `p.fill` = whose spot it is, `NM.fillU` = the room maker's own.
+
 ## g448: catching online
 - The host's copy of the ball bounced off a friend's chest before his hands arrived over the network. `bodyBounce` now lets it through while `nPass` is fresh, and friends on offense have the host's catch reach (0.42 m).
 - A pass near a real receiver belongs to him (`throwBall`). Computer teammates don't pick off a pass meant for somebody else (`catchCheck`).
@@ -24,7 +28,7 @@ Last updated: 23 December 2026
 
 ## Live
 
-Build **g448** on GitHub Pages (`main`).
+Build **g449** on GitHub Pages (`main`).
 
 ## In build g445
 
