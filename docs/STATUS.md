@@ -2,6 +2,21 @@
 
 Last updated: 23 December 2026
 
+## g452: smarter computer players
+- A computer quarterback's pass now belongs to the man he threw it to (`QB.pick` becomes `G.target`); it used to go to whoever stood closest. Receivers sprint to the ball (`goBall`), throws lead a man through his cut (`leadPt`), long throws miss less, and he doesn't settle for a throw to you at the line.
+- He hikes about 2.5 seconds after you line up, about 4 online (`funSet`, `netHikeAt`), steps away from pressure and sees open deep men earlier.
+- Most drops and knocked-down passes fall; some pop up (`dropBall`, `tipBall`), and then the closest man from each side goes for it (`rebound`, `rebGo`). Defenders hold on to far more interceptions (about 8% of throws).
+- Runners go upfield instead of drifting sideways; back screens get a wall (`scrWall`).
+- Defenders chase pitches and picked-up fumbles, both teams go for a ball knocked loose on a return, Cover 4 has somebody in the middle, and everybody runs to the throw.
+- Known: `G.runPlay` is never true, so the code behind it does nothing. There is no spike or kneel.
+
+## g452: friends can do what the room maker can
+- A friend can run or catch out of bounds (`sideX`; `boundGuard` no longer holds real players inside the lines), slide as a quarterback, pick up a bad snap and play on, and juke or truck on returns and quarterback runs. No runner's moves from the pocket.
+- After a ball pops off a real player's hands he gets another try at it (`nRe`, set in `rebound`). A real player who fumbles stays on his feet (`fumUp`).
+- Match stats are kept per real player (`G.nps`), whatever spots he played.
+- The computer plays a joining player's man until his headset is sending, and takes over when a quarterback leaves mid-play instead of ending the down.
+- Checked in a simulated room and with emulated headsets, not on real ones.
+
 ## g451: no more slowdown after a few matches, and tackles that land
 - Painted shirts and back plates were kept for good, and every match brings new names and numbers: about 30 MB more per match on a friend's headset. `shirtTrim` (run by `gpuFree`) drops the ones nobody is wearing. Memory now stays level from match to match.
 - Friends' headsets only tidy graphics memory between plays (`netLive`), quality can climb back between their plays, and every match gets a fresh try at full quality. A look that is sent again without changes no longer rebuilds the whole body (`lookSame`).
@@ -40,7 +55,7 @@ Last updated: 23 December 2026
 
 ## Live
 
-Build **g451** on GitHub Pages (`main`).
+Build **g452** on GitHub Pages (`main`).
 
 ## In build g445
 
