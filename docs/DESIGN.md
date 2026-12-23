@@ -24,7 +24,7 @@ Players must not all look thin. Seven builds (lean, norm, cut, tall, stock, big,
 
 ## Sound (decided)
 
-Only the quarterback's snap calls are spoken words, from a real recording. Player comments and arguments are a smooth, wordless talking noise that carries the mood of the line, never spoken lines. No generated voices and no announcer. Player grunts are only allowed as real recordings with a license that permits it. The crowd stays.
+Nobody speaks real words. Player comments, arguments and the quarterback's snap calls are a smooth, wordless talking noise that carries the mood of the line, never spoken lines. No generated voices and no announcer. Player grunts are only allowed as real recordings with a license that permits it. The crowd stays.
 
 ## Menu (decided)
 
