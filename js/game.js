@@ -520,6 +520,8 @@ function sculpt(rings,o={}){const seg=Math.max(MLO<0.25?8:10,Math.round((o.seg||
 // upper and a moulded sole; each changes the shape: classic, speed (low and sleek), mid-cut, high-top,
 // lineman (wide, thick sole, strap) and knit collar (laceless, sock-like ankle).
 const CLEATM={classic:{w:1,h:1,l:1,sol:1},speed:{w:0.9,h:0.84,l:1.05,sol:0.8},mid:{w:1,h:1.02,l:1,sol:1},high:{w:1.02,h:1.04,l:1,sol:1.05},lineman:{w:1.13,h:1.1,l:1.03,sol:1.45},knit:{w:0.96,h:0.94,l:1.02,sol:0.95}};
+/* the fat rolls of a puffer: round and full between the stitch lines, pinched at them */
+const PUFR=(y,p)=>0.885+0.125*Math.pow(Math.abs(Math.sin(Math.PI*y/p)),0.6);
 /* street shoes. Built in plan view: each station along the foot is [distance forward, half width, bottom, top, sideways], heights from the ground. s: which foot, so the
    shoe curves in toward the big toe like a real one */
 function streetShoe(o,s=1){const C=x=>new THREE.Color(x),P=[],Z=o.cz.shoe,k=Z.k,cc=C(o.cleat),sole=C(o.sole),lo=MLO<0.4,mid=MLO<0.95,sg=mid?0.62:1,/* on the field a shoe is a hand's width on screen: fewer slices than in the shop */G=-0.414,add=(g,c)=>{P.push([g,c==null?null:typeof c==='string'?c:c.getStyle()]);return g},shd=(c,f)=>c.clone().multiplyScalar(f),
@@ -531,20 +533,32 @@ function streetShoe(o,s=1){const C=x=>new THREE.Color(x),P=[],Z=o.cz.shoe,k=Z.k,
     add(loft(L.map(([t,w])=>[t,w,0.006+sp(t),top(t)+sp(t)*0.6,0,0.5]),{n:3.6,st:2}),c);if(tread)add(loft(L.map(([t,w])=>[t*0.985,Math.max(0.003,w-0.002),sp(t),0.0085+sp(t),0,0.5]),{n:3.6,st:2}),tread);return top};
   if(k==='low'||k==='high'||k==='run'){
     const run=k==='run',hi=k==='high',U=[[-0.07,0.016,0.016,0.062],[-0.064,0.031,0.014,0.094],[-0.048,0.041,0.014,0.107],[-0.02,0.0445,0.014,0.108],[0.01,0.0455,0.014,0.103],[0.035,0.0465,0.014,0.09],[0.06,0.0485,0.014,0.077],[0.09,0.0515,0.014,0.0665],[0.12,0.0525,0.014,0.061],[0.145,0.0505,0.014,0.0575],[0.167,0.0435,0.014,0.052],[0.184,0.031,0.015,0.043],[0.194,0.016,0.018,0.034],[0.197,0.005,0.021,0.028]].map(r=>Z.fat?[r[0],r[1]*1.1,r[2],r[3]*(r[0]<0.02?1.03:1.1)]:r);
-    const ov=streetLum(o.cleat)<0.12?cc.clone().lerp(C('#ffffff'),0.13):shd(cc,hi?0.95:0.74),ton=shd(cc,0.88),cap=k==='high'?C(Z.cap||'#f4f4f4'):cc;
+    const pan=Z.pan?C(Z.pan):null,toe=Z.toe?C(Z.toe):null,mkc=Z.mk?C(Z.mk):null,chk=Z.chk?C(Z.chk):null,ov=pan||(streetLum(o.cleat)<0.12?cc.clone().lerp(C('#ffffff'),0.13):shd(cc,hi?0.95:0.74)),ton=shd(cc,0.88),cap=k==='high'?C(Z.cap||'#f4f4f4'):cc;
     /* the upper, its panels painted on: mudguard, heel counter, toe box, an eyestay either side of the laces */
-    const col=(a,t)=>{const y=Math.sin(a),x=Math.abs(Math.cos(a));if(run&&y>-0.35&&y<0.55&&t>-0.03&&t<0.1&&Math.sin((t+y*0.045)*150)>0.35)return acc;if(t<-0.034&&y<0.8)return Z.acc?acc:ov;if(!run&&t>0.135)return hi?cap:cc;if(y>0.86&&t>0.012&&t<0.115)return ton;if(y>0.55&&y<=0.86&&t>0.01&&t<0.12)return ov;if(y<-0.12&&t>0.06)return ov;return cc};
+    const col=(a,t)=>{const y=Math.sin(a),x=Math.abs(Math.cos(a));
+      if(pan||mkc||chk||toe){if(y>0.86&&t>0.012&&t<0.115)return ton;return cc}if(run&&y>-0.35&&y<0.55&&t>-0.03&&t<0.1&&Math.sin((t+y*0.045)*150)>0.35)return acc;if(t<-0.034&&y<0.8)return Z.acc?acc:ov;if(!run&&t>0.135)return hi?cap:cc;if(y>0.86&&t>0.012&&t<0.115)return ton;if(y>0.55&&y<=0.86&&t>0.01&&t<0.12)return ov;if(y<-0.12&&t>0.06)return ov;return cc};
     add(loft(U,{n:2.35,st:4,seg:lo?14:40*sg,col}));
-    under(U,run?0.047:0.032,run?0.034:0.027,run?0.0075:0.0055,sole,Z.tread||shd(sole,0.55));
-    if(!mid&&!run)add(loft(U.map(([t,w])=>[t*1.012+(t<0?-0.0045:0.0035),w+0.0062,0.0185,0.0215,0,0.5]),{n:3.6,st:2}),Z.acc?acc:shd(sole,0.8));/* a line round the sole */
+    /* panels, the side flash and checks are cut out and laid on the upper, so their edges stay sharp however few points the shoe has */
+    const surf=(t,q,off)=>{const r=at(U,t),[,w,bt,h]=r,m=bt+(h-bt)*0.42,e=2/2.35,cx=Math.cos(q),sy=Math.sin(q);return[inn(t)+Math.sign(cx)*Math.pow(Math.abs(cx),e)*(w+off),G+m+(sy>0?Math.pow(sy,e)*(h-m+off):-Math.pow(-sy,e)*(m-bt+off)),-t]},
+      sheet=(f,nu,nv,c)=>{const v=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)v.push(...f(i/nu,j/nv));for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const k=i*(nv+1)+j;ix.push(k,k+1,k+nv+2,k,k+nv+2,k+nv+1)}
+        /* wound so it faces out */const A_=new THREE.Vector3(...v.slice(0,3)),B_=new THREE.Vector3(...v.slice(3,6)),D_=new THREE.Vector3(...v.slice((nv+1)*3,(nv+1)*3+3)),n_=B_.sub(A_).cross(D_.sub(A_)),mid_=f(0.5,0.5);if(n_.x*(mid_[0]-inn(0))+n_.y*(mid_[1]-G-0.03)+n_.z*(Math.abs(mid_[2])>0.12||mid_[2]>0.05?mid_[2]:0)<0)for(let i=0;i<ix.length;i+=3){const q=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=q}
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(v.length/3*2),2));g.setIndex(ix);g.computeVertexNormals();add(g,c)},hp=Math.PI/2,sg_=lo?3:mid?5:8;
+    if(pan&&!Z.boot)for(const q of[1,-1]){const A=a=>q>0?a:Math.PI-a;/* mudguard round the toe, heel counter, and the eyestay */
+      sheet((u,v)=>surf(lerp(0.075,0.19,u),A(lerp(-0.7,lerp(0.12,0.5,Math.min(1,u*1.6)),v)),0.003),lo?4:10,lo?2:5,pan);sheet((u,v)=>surf(lerp(-0.066,lerp(-0.012,-0.034,v),u),A(lerp(-0.7,1.25,v)),0.0016),lo?2:4,sg_,pan);if(!lo)sheet((u,v)=>surf(lerp(0.004,0.112,u),A(lerp(0.74,1.08,v)),0.0014),sg_,2,pan)}
+    if(toe&&!lo)sheet((u,v)=>surf(lerp(0.128,0.192,u),lerp(0.1,Math.PI-0.1,v),0.0028),9,18,toe);
+    if(mkc)for(const q of[1,-1]){const A=a=>q>0?a:Math.PI-a,L=[[-0.022,-0.12,0.05],[0.036,0.52,0.2],[0.046,0.12,0.2],[0.112,0.66,0.03]];/* a lightning flash down the side */for(let i=0;i<3;i++){const[a0,b0,w0]=L[i],[a1,b1,w1]=L[i+1];sheet((u,v)=>surf(lerp(a0,a1,u),A(lerp(b0,b1,u)+(v-0.5)*2*lerp(w0,w1,u)),0.0026),i===1?1:lo?2:4,2,mkc)}}
+    if(chk&&!lo)for(let i=0;i<13;i++)for(let j=0;j<10;j++){if((i+j)&1)continue;const t0=-0.058+i*0.0172,a0=-0.28+j*0.37;if(t0>0.145||t0<0.03&&t0>-0.03&&j>2&&j<7)continue;sheet((u,v)=>surf(t0+u*0.0172,a0+v*0.37,0.0011),2,2,chk)}
+    under(U,run?0.047:Z.boot?0.04:0.032,run?0.034:Z.boot?0.032:0.027,run?0.0075:0.0055,sole,Z.tread||shd(sole,0.55));
+    if(Z.boot&&!lo)add(loft(U.map(([t,w])=>[t*1.012+(t<0?-0.0055:0.0045),w+0.0075,0.029,0.0345,0,0.5]),{n:3.6,st:2}),shd(sole,0.6));/* the welt of a boot */
+    if(!mid&&!run&&!Z.boot)add(loft(U.map(([t,w])=>[t*1.012+(t<0?-0.0045:0.0035),w+0.0062,0.0185,0.0215,0,0.5]),{n:3.6,st:2}),Z.acc?acc:shd(sole,0.8));/* a line round the sole */
     const y1=hi?-0.262:-0.311,yb=-0.332;/* the collar: a soft padded ring leaning up at the heel */
     if(hi)add(sculpt([[y1,0.0435,0.044,0.046,0,0.003],[-0.29,0.0445,0.0445,0.0475,0,0.004],[yb,0.0455,0.049,0.051,0,0.006]],{seg:lo?12:30*sg,n:2.1,capS:false,capE:false}),cc);
     const pad=new THREE.TorusGeometry(hi?0.0415:0.0405,lo?0.007:Z.fat?0.0125:0.0085,lo?5:mid?6:9,lo?12:mid?16:28);pad.rotateX(Math.PI/2);pad.scale(1,1.15,1.09);pad.rotateX(hi?0.06:-0.27);pad.translate(0,y1,0.004);add(pad,Z.acc?acc:ov);
     if(!lo){const tg=new THREE.SphereGeometry(1,mid?8:14,mid?6:10);tg.scale(0.0205,hi?0.026:0.027,0.008);tg.rotateX(hi?-0.12:-0.62);tg.translate(0,y1+(hi?0:-0.004),hi?-0.0465:-0.049);add(tg,ton);/* tongue */
       const hl=new THREE.CapsuleGeometry(0.0055,0.02,mid?1:3,mid?5:8);hl.scale(1.3,1,0.7);hl.translate(0,y1-0.002,0.0555);add(hl,acc);/* pull tab */
-      const lc=C(o.lace||(streetLum(o.cleat)>0.8?'#d9dce1':'#f4f4f4'));for(let q=0;q<5;q++){const t=0.03+q*0.0185,r=at(U,t),l=new THREE.CapsuleGeometry(Z.fat?0.0052:0.0033,0.037+q*0.001,mid?1:3,mid?4:7);l.rotateZ(Math.PI/2);l.rotateY((q%2?1:-1)*0.1);l.translate(inn(t),G+r[3]+0.0012,-t);add(l,lc)}
+      const lc=C(o.lace||(streetLum(o.cleat)>0.8?'#d9dce1':'#f4f4f4'));if(!Z.slip)for(let q=0;q<5;q++){const t=0.03+q*0.0185,r=at(U,t),l=new THREE.CapsuleGeometry(Z.fat?0.0052:0.0033,0.037+q*0.001,mid?1:3,mid?4:7);l.rotateZ(Math.PI/2);l.rotateY((q%2?1:-1)*0.1);l.translate(inn(t),G+r[3]+0.0012,-t);add(l,lc)}
       if(hi)for(const y of[-0.281,-0.298,-0.315]){const l=new THREE.CapsuleGeometry(0.0033,0.032,mid?1:3,mid?4:7);l.rotateZ(Math.PI/2);l.translate(0,y,-0.0475);add(l,lc)}}
-    if(hi&&!lo){const bd=new THREE.SphereGeometry(1,12,8);for(const q of[-1,1]){const b=bd.clone();b.scale(0.0035,0.0105,0.0105);b.translate(q*0.0455,-0.3,0.004);add(b,Z.acc?acc:C('#f4f4f4'))}}}// round ankle patch
+    if(hi&&!lo&&!Z.boot&&!mkc){const bd=new THREE.SphereGeometry(1,12,8);for(const q of[-1,1]){const b=bd.clone();b.scale(0.0035,0.0105,0.0105);b.translate(q*0.0455,-0.3,0.004);add(b,Z.acc?acc:C('#f4f4f4'))}}}// round ankle patch
   else{/* open shoes: the foot itself (or a sock) standing on a thick footbed */
     const clog=k==='clog',bed=clog?0.03:0.026,fc=sock||skin,F=[[-0.056,0.014,0,0.034],[-0.051,0.026,0,0.052],[-0.038,0.033,0,0.075],[-0.012,0.036,0,0.088],[0.018,0.0365,0,0.079],[0.045,0.038,0,0.062],[0.075,0.0415,0,0.047],[0.105,0.044,0,0.037],[0.128,0.0435,0,0.031],...(sock?[[0.15,0.039,0,0.028],[0.168,0.028,0.001,0.024],[0.177,0.012,0.004,0.017]]:[[0.143,0.04,0,0.026],[0.15,0.034,0.002,0.022]])].map(([t,w,b,h])=>[t,w,b+bed-0.004,h+bed-0.004]);
     add(loft(F,{n:2.2}),fc);if(!sock&&!lo)for(let i=0;i<5;i++){const u=i/4,g=new THREE.SphereGeometry(1,mid?7:10,mid?5:8),r=[0.0125,0.0095,0.009,0.0085,0.008][i],t=[0.158,0.16,0.156,0.149,0.139][i];g.scale(r,r*0.92,r*1.65);g.translate(inn(t)-s*(0.0305-u*0.0635),G+bed+r*0.75,-t);add(g,skin)}
@@ -625,8 +639,9 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
   const T=[...(FIT==='tuck'?[[0.972,0.147,0.074,0.084,0,-0.044],[1.0,0.149,0.077,0.087,0,-0.043],[1.028,0.158,0.099,0.101,0,-0.036]]:FIT==='crop'?[[1.165,0.171,0.118,0.11,0,-0.032]]:[[0.935,0.163,0.108,0.112,0,-0.035],[0.965,0.162,0.107,0.11,0,-0.035],[1.06,0.158,0.106,0.106,0,-0.033]]),[1.18,0.166,0.114,0.106,0,-0.032],[1.3,0.183,0.124,0.108,0,-0.032],
     [1.4,0.198,0.12,0.108,0,-0.034],[1.45,0.205,0.11,0.104,0,-0.036],[1.488,0.21,0.1,0.097,0,-0.04],[1.513,0.197,0.091,0.09,0,-0.046],[1.535,0.172,0.081,0.082,0,-0.053],[1.553,0.138,0.07,0.073,0,-0.061],[1.567,0.102,0.068,0.07,0,-0.07],[1.579,0.085,0.066,0.072,0,-0.078]];
   /* street wear: a tee, tank, long sleeve or hoodie, with shorts or joggers. Hoodies hang a little fuller */
-  const CZ=o.cz||null,HOOD=!!CZ&&CZ.top.k==='hood',LS=HOOD||!!CZ&&CZ.top.k==='long',PUF=!!CZ&&CZ.top.k==='puff',BOX=!!CZ&&!!CZ.top.box,WID=!!CZ&&!!CZ.bot.bag,ARM=CZ&&CZ.top.arm||shirt,JOG=!!CZ&&CZ.bot.k==='jog';
+  const CZ=o.cz||null,PJK=!!CZ&&CZ.top.k==='pjak',HOOD=!!CZ&&(CZ.top.k==='hood'||!!CZ.top.hd),LS=HOOD||PJK||!!CZ&&CZ.top.k==='long',PUF=PJK||!!CZ&&CZ.top.k==='puff',BOX=!!CZ&&!!CZ.top.box,WID=!!CZ&&!!CZ.bot.bag,ARM=CZ&&CZ.top.arm||shirt,JOG=!!CZ&&CZ.bot.k==='jog';
   if(CZ)for(const r of T){const k=clamp((1.12-r[0])/0.12,0,1),q=clamp((r[0]-1.5)/0.03,0,1);const h=clamp((1.04-r[0])/0.07,0,1);r[1]+=0.019*h+0.001*k;r[2]+=0.017*h+0.003*k+0.019*q;r[3]+=0.022*h+0.003*k}/* the hem hangs clear of the shorts, and the neckline covers the neck */
+  if(PJK)for(const r of T){const k=clamp((1.5-r[0])/0.12,0,1);r[1]+=0.012*k;r[2]+=0.014*k;r[3]+=0.014*k}
   if(BOX||PUF)for(const r of T){const k=clamp((1.5-r[0])/0.12,0,1),w=PUF?0.017:0.013;r[1]+=w*k;r[2]+=w*k;r[3]+=w*k}
   if(CZ){const sl={1.06:0.154,1.18:0.163,1.3:0.196,1.4:0.22,1.45:0.224,1.488:0.212,1.513:0.182,1.535:0.146,1.553:0.115,1.567:0.093},ch={1.3:[0.006,0.004],1.4:[0.013,0.009],1.45:[0.013,0.011],1.488:[0.009,0.01],1.513:[0.004,0.007]};for(const r of T){if(sl[r[0]])r[1]=sl[r[0]]+(PUF?0.008:0);if(ch[r[0]]){r[2]+=ch[r[0]][0];r[3]+=ch[r[0]][1]}}}/* no pads under street clothes: the shoulders slope down from the neck */
   if(HOOD)for(const r of T){const k=clamp((1.56-r[0])/0.05,0,1);r[1]+=0.012*k;r[2]+=0.013*k;r[3]+=0.013*k}
@@ -927,7 +942,7 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
       const rc=new THREE.TorusGeometry(0.0685,0.0085,8,30);rc.rotateX(Math.PI/2);rc.scale(1,1.15,1.02);rc.translate(dx,-0.082,0);// the rolled cuff
       const rt=new THREE.TorusGeometry(0.0742,0.0028,6,30);rt.rotateX(Math.PI/2);rt.translate(dx,-0.081,0);
       L_R=[[sr,shirt],[rc,C(shirt).multiplyScalar(0.86).getStyle()],[rt,o.ref?'#141414':(o.sleeveTrim||'#111111')]]}
-    const L2=[[o.armSleeve&&o.sleeveP?sculpt(AK([[0.0,0.022,0.022,0.022,dx,0],[-0.012,0.05,0.052,0.052,dx,0],[-0.03,0.06,0.063,0.061,dx,0],[-0.09,0.06,0.066,0.063,dx,0.002],[-0.15,0.0575,0.068,0.06,dx,0.001],[-0.2,0.052,0.059,0.055,dx,0],[-0.25,0.046,0.0475,0.047,dx,0],[-0.29,0.0445,0.0445,0.0445,dx,0],[-0.315,0.034,0.034,0.034,dx,0]]),{seg:24,n:2,col:slvPat(o.armSleeve,o.sleeveP,0,-0.315)}):up,o.armSleeve&&o.sleeveP?null:sk],...(LS?[[sculpt(AK([[0.014,0.016,0.018,0.018,dx+s*0.01,0],[0.004,0.041,0.046,0.045,dx+s*0.006,0],[-0.018,0.059,0.064,0.062,dx+s*0.001,0],[-0.05,0.068,0.074,0.072,dx,0],[-0.1,0.068,0.075,0.071,dx,0],[-0.2,0.0605,0.067,0.0635,dx,0],[-0.28,0.056,0.058,0.0575,dx,0],[-0.32,0.05,0.052,0.052,dx,0]]),{seg:26,n:2.1,fs:3,rip:(a,y)=>1+0.028*clamp((-0.12-y)/0.08,0,1)*clamp((y+0.31)/0.03,0,1)*Math.sin(y*110+Math.sin(a*2))}),ARM],...(CZ.top.ap?patchSet(CZ.top.ap,AK([[0.014,0.016,0.018,0.018,dx+s*0.01,0],[0.004,0.041,0.046,0.045,dx+s*0.006,0],[-0.018,0.059,0.064,0.062,dx+s*0.001,0],[-0.05,0.068,0.074,0.072,dx,0],[-0.1,0.068,0.075,0.071,dx,0],[-0.2,0.0605,0.067,0.0635,dx,0],[-0.28,0.056,0.058,0.0575,dx,0],[-0.32,0.05,0.052,0.052,dx,0]]),2.1,s,null,'arm',CZ.top.a1,CZ.top.a2):[])]:L_R||[[sl,ARM],[r,o.ref?'#141414':ARM!==shirt?C(ARM).multiplyScalar(0.84).getStyle():(o.sleeveTrim||'#111111')]])];
+    const L2=[[o.armSleeve&&o.sleeveP?sculpt(AK([[0.0,0.022,0.022,0.022,dx,0],[-0.012,0.05,0.052,0.052,dx,0],[-0.03,0.06,0.063,0.061,dx,0],[-0.09,0.06,0.066,0.063,dx,0.002],[-0.15,0.0575,0.068,0.06,dx,0.001],[-0.2,0.052,0.059,0.055,dx,0],[-0.25,0.046,0.0475,0.047,dx,0],[-0.29,0.0445,0.0445,0.0445,dx,0],[-0.315,0.034,0.034,0.034,dx,0]]),{seg:24,n:2,col:slvPat(o.armSleeve,o.sleeveP,0,-0.315)}):up,o.armSleeve&&o.sleeveP?null:sk],...(PJK?[[sculpt(AK([[0.014,0.018,0.02,0.02,dx+s*0.01,0],[0.004,0.05,0.055,0.054,dx+s*0.006,0],[-0.018,0.069,0.075,0.073,dx+s*0.001,0],[-0.05,0.079,0.086,0.084,dx,0],[-0.1,0.08,0.088,0.084,dx,0],[-0.2,0.074,0.081,0.077,dx,0],[-0.28,0.069,0.072,0.071,dx,0],[-0.32,0.06,0.062,0.062,dx,0]]),{seg:26,n:2.1,fs:5,steps:6,rip:(a,y)=>PUFR(y,0.079)}),ARM]]:LS?[[sculpt(AK([[0.014,0.016,0.018,0.018,dx+s*0.01,0],[0.004,0.041,0.046,0.045,dx+s*0.006,0],[-0.018,0.059,0.064,0.062,dx+s*0.001,0],[-0.05,0.068,0.074,0.072,dx,0],[-0.1,0.068,0.075,0.071,dx,0],[-0.2,0.0605,0.067,0.0635,dx,0],[-0.28,0.056,0.058,0.0575,dx,0],[-0.32,0.05,0.052,0.052,dx,0]]),{seg:26,n:2.1,fs:3,rip:(a,y)=>1+0.028*clamp((-0.12-y)/0.08,0,1)*clamp((y+0.31)/0.03,0,1)*Math.sin(y*110+Math.sin(a*2))}),ARM],...(CZ.top.ap?patchSet(CZ.top.ap,AK([[0.014,0.016,0.018,0.018,dx+s*0.01,0],[0.004,0.041,0.046,0.045,dx+s*0.006,0],[-0.018,0.059,0.064,0.062,dx+s*0.001,0],[-0.05,0.068,0.074,0.072,dx,0],[-0.1,0.068,0.075,0.071,dx,0],[-0.2,0.0605,0.067,0.0635,dx,0],[-0.28,0.056,0.058,0.0575,dx,0],[-0.32,0.05,0.052,0.052,dx,0]]),2.1,s,null,'arm',CZ.top.a1,CZ.top.a2):[])]:L_R||[[sl,ARM],[r,o.ref?'#141414':ARM!==shirt?C(ARM).multiplyScalar(0.84).getStyle():(o.sleeveTrim||'#111111')]])];
     if(CZ&&CZ.tb)L2.push([sculpt(AK(!LS&&!BOX?[[-0.18,0.054,0.062,0.0565,dx,0.001],[-0.185,0.0585,0.0665,0.061,dx,0.001],[-0.221,0.054,0.06,0.0565,dx,0],[-0.226,0.049,0.054,0.051,dx,0]]:BOX?[[-0.226,0.05,0.055,0.053,dx,0.001],[-0.23,0.0545,0.0595,0.0575,dx,0.001],[-0.264,0.0515,0.0545,0.053,dx,0],[-0.268,0.047,0.05,0.049,dx,0]]:(LS)?[[-0.166,0.063,0.07,0.066,dx,0],[-0.17,0.0665,0.0735,0.0695,dx,0],[-0.212,0.0645,0.0705,0.0675,dx,0],[-0.217,0.06,0.066,0.063,dx,0]]:[[-0.158,0.058,0.067,0.0605,dx,0.001],[-0.164,0.0605,0.0695,0.063,dx,0.001],[-0.2,0.0562,0.064,0.0587,dx,0],[-0.207,0.052,0.059,0.055,dx,0]]),{seg:24,n:2,capS:false,capE:false}),CZ.tb]);// team-colour band, so you can tell the sides apart in street wear
     if(o.band&&o.band.bicep)L2.push([sculpt(AK([[-0.158,0.058,0.067,0.0605,dx,0.001],[-0.164,0.0605,0.0695,0.063,dx,0.001],[-0.19,0.057,0.065,0.0595,dx,0],[-0.197,0.054,0.061,0.057,dx,0]]),{seg:24,n:2,capS:false,capE:false}),o.band.c]);// bicep band just below the sleeve
     return mergeParts(L2,[0,0,0],true)};
@@ -935,7 +950,7 @@ function mannParts0(o){if(o.pants==null||o.legging==null||o.cleat==null||o.sole=
       wEnd=o.vrb?[[-0.245,0.0275,0.0275,0.026,dx,0],[-0.262,0.0262,0.0262,0.025,dx,0],[-0.272,0.023,0.023,0.022,dx,0],[-0.279,0.016,0.016,0.0155,dx,0],[-0.282,0.005,0.005,0.005,dx,0]]:[[-0.245,0.028,0.028,0.026,dx,0],[-0.26,0.021,0.021,0.021,dx,0]];
     const fa=sculpt(AKw([[0.03,0.034,0.034,0.034,dx,0],[0.0,0.044,0.045,0.045,dx,0],[-0.05,0.048,0.049,0.046,dx,0],[-0.09,0.0485,0.049,0.043,dx,0],[-0.14,0.0395,0.04,0.036,dx,0],[-0.19,0.0325,0.032,0.03,dx,0],...wEnd]),{seg:22,n:2});
     const P_=[[o.foreSleeve&&o.sleeveP?sculpt(AKw([[0.03,0.034,0.034,0.034,dx,0],[0.0,0.044,0.045,0.045,dx,0],[-0.05,0.048,0.049,0.046,dx,0],[-0.09,0.0485,0.049,0.043,dx,0],[-0.14,0.0395,0.04,0.036,dx,0],[-0.19,0.0325,0.032,0.03,dx,0],...wEnd]),{seg:22,n:2,col:slvPat(fs,o.sleeveP,0.03,-0.26)}):fa,o.foreSleeve&&o.sleeveP?null:fs]];if(o.pom){const h=new THREE.SphereGeometry(1,16,12);h.scale(0.028,0.05,0.042);h.translate(dx,-0.305,-0.004);P_.push([h,SK]);return mergeParts(P_,[0,0,0],true)}
-    if(LS){const sc=C(CZ.top.arm||shirt),st=sc.getStyle();P_.push([sculpt(AKw([[0.04,0.05,0.051,0.051,dx,0],[0.0,0.0555,0.057,0.059,dx,0],[-0.06,0.055,0.056,0.054,dx,0],[-0.13,0.049,0.05,0.047,dx,0],[-0.19,0.0445,0.0445,0.042,dx,0],[-0.215,0.0445,0.0445,0.042,dx,0],[-0.226,0.036,0.036,0.034,dx,0]]),{seg:22,n:2,capS:false,capE:false}),st],
+    if(LS){const sc=C(CZ.top.arm||shirt),st=sc.getStyle();P_.push([PJK?sculpt(AKw([[0.04,0.06,0.062,0.062,dx,0],[0.0,0.067,0.069,0.07,dx,0],[-0.06,0.067,0.068,0.066,dx,0],[-0.13,0.062,0.063,0.06,dx,0],[-0.185,0.057,0.057,0.054,dx,0],[-0.212,0.05,0.05,0.047,dx,0],[-0.226,0.037,0.037,0.035,dx,0]]),{seg:22,n:2,fs:5,steps:6,capS:false,capE:false,rip:(a,y)=>PUFR(y-0.02,0.075)}):sculpt(AKw([[0.04,0.05,0.051,0.051,dx,0],[0.0,0.0555,0.057,0.059,dx,0],[-0.06,0.055,0.056,0.054,dx,0],[-0.13,0.049,0.05,0.047,dx,0],[-0.19,0.0445,0.0445,0.042,dx,0],[-0.215,0.0445,0.0445,0.042,dx,0],[-0.226,0.036,0.036,0.034,dx,0]]),{seg:22,n:2,capS:false,capE:false}),st],
       [sculpt(AKw([[-0.215,0.035,0.036,0.034,dx,0],[-0.222,0.0375,0.0385,0.0365,dx,0],[-0.248,0.036,0.037,0.035,dx,0],[-0.253,0.031,0.032,0.03,dx,0]]),{seg:20,n:2,capS:false,capE:false}),sc.clone().multiplyScalar(0.8).getStyle()]);if(CZ.top.ap)P_.push(...patchSet(CZ.top.ap,AKw([[0.04,0.05,0.051,0.051,dx,0],[0.0,0.0555,0.057,0.059,dx,0],[-0.06,0.055,0.056,0.054,dx,0],[-0.13,0.049,0.05,0.047,dx,0],[-0.19,0.0445,0.0445,0.042,dx,0],[-0.215,0.0445,0.0445,0.042,dx,0],[-0.226,0.036,0.036,0.034,dx,0]]),2,s,null,'fore',CZ.top.a1,CZ.top.a2))}// long sleeve down to a ribbed cuff
     const gc=(o.ref||o.coach)?SK:(o.glove||'#f0f0f0');
     if(MLO<0.3){const h=new THREE.SphereGeometry(1,8,6);h.scale(0.03,0.075,0.045);h.translate(dx,-0.315,-0.006);P_.push([h,gc])}// far-away baked people: a simple hand shape
@@ -1202,7 +1217,7 @@ function patchSet(ap,rows,n,s,rip,where,c1,c2){const L=[],far=MLO<0.4,A=u=>s>0?-
   const P={thigh:[[0.95,-0.13,0.043,0.1],[1.75,-0.24,0.03,-0.2],[0.1,-0.25,0.046,0],[1.05,-0.335,0.04,0.15],[-1.1,-0.16,0.04,-0.1],[-1.5,-0.31,0.046,0.1],[-0.55,-0.36,0.028,0.2],[2.3,-0.35,0.026,0.1]],shin:[[0.25,-0.03,0.04,0],[1.45,-0.12,0.036,0.15],[0.1,-0.21,0.042,-0.1],[-1.4,-0.1,0.044,0.1]],arm:[[0.25,-0.105,0.036,0],[1.4,-0.09,0.026,0.2],[0.15,-0.262,0.026,0.1]],box:[[0.25,-0.115,0.034,0.05]],fore:[[0.2,-0.05,0.03,0],[0.2,-0.145,0.026,0.05]]}[where]||[];
   if(ap==='paint'){const C_=['#f4f4f4','#ff5a3c','#ffd23f','#3fa7ff','#38c98a','#ff7ac0'];P.forEach(([u,y,h],i)=>{for(let k=0;k<(far?1:3);k++)add('blot',u+(k-1)*0.42,y+(k%2?0.03:-0.022)*(k?1:0.4),h*[0.6,0.32,0.2][(i+k)%3],i+k*1.3,C_[(i*2+k+(s>0?0:3))%6])});return L}
   for(const[u,y,h,r]of P)add(ap,u,y,h,r+(ap==='bloom'?u*2+y*30+s:0));return L}
-function streetTop(o){const Z=o.cz.top,nb=o.num?String(o.num):'',nm=(o.name||'').toUpperCase().slice(0,12),tn=(o.tname||'').toUpperCase().slice(0,10),k=['cz',o.jersey,o.trim,Z.k,Z.pr,Z.arm||'',Z.box||0,tn,nm,nb].join('|');if(JDM[k])return JDM[k];
+function streetTop(o){const Z=o.cz.top,nb=o.num?String(o.num):'',nm=(o.name||'').toUpperCase().slice(0,12),tn=(o.tname||'').toUpperCase().slice(0,10),k=['cz',o.jersey,o.trim,Z.k,Z.pr,Z.arm||'',Z.box||0,Z.yk||'',Z.gl||0,tn,nm,nb].join('|');if(JDM[k])return JDM[k];
   const W=QUEST?512:1024,H=W/2,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),A=new THREE.Color(o.jersey).getStyle(),B=o.trim,lt=new THREE.Color(o.jersey),dk=lt.clone().multiplyScalar(0.55).getStyle(),V=v=>(1-v)*H,U=W/1024;x.scale(1,1);x.fillStyle=A;x.fillRect(0,0,W,H);
   let sd=(nb.length*97+o.jersey.length*13+Z.pr.length*7919)%2147483647||7;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const tx=(t,cx,cy,px,mx,c=B,it='')=>{if(!t)return;x.save();x.translate(cx*W,V(cy));x.scale(1.5,1);x.font=`${it}800 ${px*U}px Oswald, Impact, "Arial Black", sans-serif`;x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width,m=mx*W/1.5;if(w>m)x.scale(m/w,1);x.fillStyle=c;x.fillText(t,0,0);x.restore()};
@@ -1231,7 +1246,8 @@ function streetTop(o){const Z=o.cz.top,nb=o.num?String(o.num):'',nm=(o.name||'')
   else if(Z.pr==='jers'){x.fillStyle='rgba(0,0,0,0.16)';const q=Math.max(4,8*U);for(let yy=q/2;yy<H;yy+=q)for(let xx=(Math.round(yy/q)%2)*q/2;xx<W;xx+=q)x.fillRect(xx,yy,q*0.3,q*0.3);x.fillStyle=B;for(const v of[0.93,0.12,0.075])x.fillRect(0,V(v),W,H*0.022)}
   else if(Z.pr==='rugby'){const cr=lt.r+lt.g+lt.b>1.9?'#1f3a5f':'#efe6d2';for(const v of[0.82,0.56,0.3]){x.fillStyle=cr;x.fillRect(0,V(v),W,H*0.13)}x.fillStyle='#f4f4f4';x.fillRect(0.485*W,V(1),0.03*W,H*0.26);x.fillStyle='#8a8f98';for(const v of[0.93,0.86,0.79]){x.beginPath();x.ellipse(0.5*W,V(v),5*U*1.4,5*U,0,0,7);x.fill()}}
   if(Z.pr==='zip'||Z.pr==='czip'){x.fillStyle='#f4f4f4';x.beginPath();x.moveTo(0.46*W,V(1));x.lineTo(0.5*W,V(0.72));x.lineTo(0.54*W,V(1));x.fill();x.strokeStyle='#b9c0c9';x.lineWidth=7*U;x.beginPath();x.moveTo(0.5*W,V(0.72));x.lineTo(0.5*W,H);x.stroke();x.strokeStyle='rgba(0,0,0,0.35)';x.lineWidth=2*U;x.setLineDash([3*U,3*U]);x.beginPath();x.moveTo(0.5*W,V(0.72));x.lineTo(0.5*W,H);x.stroke();x.setLineDash([])}
-  if(Z.pr==='puff'){const n=6;for(let i=0;i<n;i++){const y0=H*i/n,h=H/n,g=x.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,'rgba(0,0,0,0.42)');g.addColorStop(0.16,'rgba(255,255,255,0.06)');g.addColorStop(0.4,'rgba(255,255,255,0.24)');g.addColorStop(0.75,'rgba(0,0,0,0.05)');g.addColorStop(1,'rgba(0,0,0,0.42)');x.fillStyle=g;x.fillRect(0,y0,W,h)}x.fillStyle=dk;x.fillRect(0.49*W,0,0.02*W,H);x.fillStyle='#c9d1da';x.fillRect(0.4975*W,0,0.005*W,H)}
+  if(Z.yk){x.fillStyle=Z.yk;x.fillRect(0,0,W,V(0.6667))}
+  if(Z.pr==='puff'){if(Z.gl){for(let i=0;i<6;i++){const y0=H*(i+0.24)/6,g=x.createLinearGradient(0,y0,0,y0+H*0.05);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(255,255,255,0.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,y0,W,H*0.05)}}const n=6;for(let i=0;i<n;i++){const y0=H*i/n,h=H/n,g=x.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,'rgba(0,0,0,0.42)');g.addColorStop(0.16,'rgba(255,255,255,0.06)');g.addColorStop(0.4,'rgba(255,255,255,0.24)');g.addColorStop(0.75,'rgba(0,0,0,0.05)');g.addColorStop(1,'rgba(0,0,0,0.42)');x.fillStyle=g;x.fillRect(0,y0,W,h)}if(Z.k==='pjak'){/* a small stitched label on the chest, and pocket slits */x.fillStyle='#ff5a2c';x.fillRect(0.575*W,V(0.735),0.034*W,H*0.045);x.fillStyle='#fff3d6';x.font=`800 ${26*U}px Oswald, Impact, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('T',0.592*W,V(0.711));x.strokeStyle='rgba(0,0,0,0.5)';x.lineWidth=6*U;x.lineCap='round';for(const q of[0.4,0.6]){x.beginPath();x.moveTo((q-0.012)*W,V(0.36));x.lineTo((q+0.012)*W,V(0.16));x.stroke()}}x.fillStyle=dk;x.fillRect(0.49*W,0,0.02*W,H);x.fillStyle='#c9d1da';x.fillRect(0.4975*W,0,0.005*W,H)}
   else if(Z.pr==='vars'){x.fillStyle=dk;x.fillRect(0.4965*W,0,0.007*W,H);x.fillStyle='#efe6d2';for(let i=0;i<6;i++){x.beginPath();x.ellipse(0.512*W,V(0.92-i*0.15),8*U*1.4,8*U,0,0,7);x.fill()}for(const v of[0.085,0.045])x.fillRect(0,V(v),W,H*0.016);tx(tn[0]||'H',0.585,0.68,150,0.12,'#efe6d2');x.strokeStyle='rgba(0,0,0,0.35)';x.lineWidth=5*U;for(const q of[0.42,0.58]){x.beginPath();x.moveTo((q-0.012)*W,V(0.38));x.lineTo((q+0.012)*W,V(0.18));x.stroke()}}
   else if(Z.pr==='drip'){x.fillStyle='#e3b341';x.fillRect(0,0,W,V(0.86));for(let i=0;i<26;i++){const a=(i+0.5)/26*W,w=W/26*0.62,l=V(0.86)+H*(0.05+0.2*rr());x.beginPath();x.moveTo(a-w,V(0.87));x.lineTo(a-w*0.5,l);x.arc(a,l,w*0.5,Math.PI,0,true);x.lineTo(a+w,V(0.87));x.fill()}}
   if(Z.k==='hood'){x.strokeStyle=dk;x.lineWidth=4*U;x.fillStyle='rgba(0,0,0,0.13)';x.beginPath();x.moveTo(0.415*W,V(0.1));x.lineTo(0.415*W,V(0.22));x.lineTo(0.45*W,V(0.36));x.lineTo(0.55*W,V(0.36));x.lineTo(0.585*W,V(0.22));x.lineTo(0.585*W,V(0.1));x.closePath();x.fill();x.stroke();// the pocket, then the drawstrings
@@ -1263,8 +1279,8 @@ function street(o,shop){if(o.cz||o.ref||o.coach||o.pom)return o;let sd=((o.num|0
     col=(k,i,L)=>i.fix?i.c:o.cas?o.cas[k+'C']||i.c:one(L),same=(streetLum(o.helm||tc)>0.5)===light?[o.helm||tc,o.helm||tc,o.helm||tc]:[],top=col('ctop',tp,[...(light?STLIGHT:STDARK),...same]),bot=col('cbot',bt,bt.dn?['#5b7ba6','#3d5478','#8fa9c6','#2a2d34']:bt.cg&&!bt.camo?['#8a7a5a','#5d6440','#2a2d34','#b8a98a']:['#1e2025','#1e2025','#9aa0a8','#f0f0ee','#1f3a5f','#8a7a5a','#48689a']),shc=col('cshoe',sh,STSHOE),hc=ht.k?col('hat',ht,['#1b1c20','#f0f0ee','#1f3a5f',tc,tc,'#6b432a']):null,ink=streetLum(top)>0.42?'#15171c':'#ffffff',C_=new THREE.Color(bot),kd=sh.k||'low',so=pick('csock',ai?i=>i.k==='crew'||i.k==='ankle':null),sc=!so.k||kd==='sandal'?null:o.cas?o.cas.csockC||so.c:lc;/* black or white, unless you picked something else */
   const n=Object.assign({},o,{noHelm:true,jersey:top,trim:ink,outline:ink==='#ffffff'?'#101114':'#ffffff',sleeveTrim:new THREE.Color(top).multiplyScalar(0.7).getStyle(),jfit:'loose',jslv:tp.k==='tank'?'cut':'std',pants:bot,pstripe:bt.st?(streetLum(bot)>0.6?'#1b1c20':bt.st):shc,
     legs:'bare',legC:sc||'#f4f4f4',cleat:shc,sole:sh.sole||(kd==='slide'||kd==='clog'?new THREE.Color(shc).multiplyScalar(0.9).getStyle():'#f4f4f4'),cleatM:'classic',shoeHi:false,lace:sh.lace||null,spike:null,back:null,backD:null,towel:false,towel2:false,neck:null,hvis:null,cage:false,wc:null,mouth:null,mud:false,
-    cz:{top:{k:tp.k,pr:tp.pr,arm:tp.arm||null,box:tp.box||0,col:tp.col||null,...(tp.ap?{ap:tp.ap,a1:tp.ap==='bloom'?(streetLum(top)>0.8?'#17181c':'#f7f6f2'):ink,a2:top}:{})},bot:{k:bt.k,bag:bt.bag||0,dn:bt.dn||0,cg:bt.cg||0,st:bt.st||null,...(bt.ap?{ap:bt.ap,a1:bt.ap==='bloom'?(streetLum(bot)>0.8?'#17181c':'#f7f6f2'):bt.dn?'#15171c':streetLum(bot)>0.42?'#15171c':'#ffffff',a2:bt.dn?'#f4f4f4':bot}:{}),camo:bt.camo?[bot,C_.clone().lerp(new THREE.Color('#e9dfc0'),0.32).getStyle(),C_.clone().multiplyScalar(0.42).getStyle()]:null},hat:hc?{k:ht.k,c:ht.two?'#f0f0ee':hc,b:ht.two?hc:null,tr:ht.tr||0,l:ht.two||ht.tr?hc:streetLum(hc)>0.42?'#15171c':'#ffffff'}:null,chain:cn.c?{c:cn.c,w:cn.w,p:cn.p||null,pc:cn.pc||null}:null,shoe:{k:kd,fat:sh.fat||0,acc:sh.acc||null,tread:sh.tread||null,cap:sh.cap||null},sock:sc,sk:so.k,tb:game?tc:null}});
-  if(n.cz.hat)n.head='none';if(tp.k==='hood'||tp.k==='long'){n.armSleeve=n.foreSleeve=null;n.band=null;n.elbow=null;n.tat=null}if(n.band&&n.band.bicep&&n.cz.tb)n.band=null;
+    cz:{top:{k:tp.k,pr:tp.pr,arm:tp.arm||null,box:tp.box||0,col:tp.col||null,hd:tp.hd||0,yk:tp.yk||null,gl:tp.gl||0,...(tp.ap?{ap:tp.ap,a1:tp.ap==='bloom'?(streetLum(top)>0.8?'#17181c':'#f7f6f2'):ink,a2:top}:{})},bot:{k:bt.k,bag:bt.bag||0,dn:bt.dn||0,cg:bt.cg||0,st:bt.st||null,...(bt.ap?{ap:bt.ap,a1:bt.ap==='bloom'?(streetLum(bot)>0.8?'#17181c':'#f7f6f2'):bt.dn?'#15171c':streetLum(bot)>0.42?'#15171c':'#ffffff',a2:bt.dn?'#f4f4f4':bot}:{}),camo:bt.camo?[bot,C_.clone().lerp(new THREE.Color('#e9dfc0'),0.32).getStyle(),C_.clone().multiplyScalar(0.42).getStyle()]:null},hat:hc?{k:ht.k,c:ht.two?'#f0f0ee':hc,b:ht.two?hc:null,tr:ht.tr||0,l:ht.two||ht.tr?hc:streetLum(hc)>0.42?'#15171c':'#ffffff'}:null,chain:cn.c?{c:cn.c,w:cn.w,p:cn.p||null,pc:cn.pc||null}:null,shoe:{k:kd,fat:sh.fat||0,acc:sh.acc||null,tread:sh.tread||null,cap:sh.cap||null,pan:sh.pan||null,toe:sh.toe||null,mk:sh.mk||null,chk:sh.chk||null,slip:sh.slip||0,boot:sh.boot||0},sock:sc,sk:so.k,tb:game?tc:null}});
+  if(n.cz.hat)n.head='none';if(tp.k==='hood'||tp.k==='long'||tp.k==='pjak'){n.armSleeve=n.foreSleeve=null;n.band=null;n.elbow=null;n.tat=null}if(n.band&&n.band.bicep&&n.cz.tb)n.band=null;
   if(ai){n.eyeb=null;n.elbow=null;n.tape=null;n.gloveD=null;n.glove=rr()<0.6?o.skin||SKIN[2]:n.glove;n.armSleeve=null;n.foreSleeve=null;if(n.glove===o.skin)n.tape=o.skin}
   return n}
 function jerseyDesign(o){if(o.cz)return streetTop(o);const tn=(o.tname||'').toUpperCase().slice(0,10),nm=(o.name||'').toUpperCase().slice(0,12),nb=o.num!=null&&o.num!==0?String(o.num):'',k=[o.jersey,o.trim,o.outline,tn,nm,nb].join('|');if(JDM[k])return JDM[k];
@@ -4450,7 +4466,7 @@ function aiQB(dt){
       if(G.t>=1.3&&!G.aiRun&&!G.qbRun)tz=Math.max(tz,spot.z+0.9*YD);// pocket moves never carry him over the line by accident
       if(QB.windup>0){QB.windup-=dt;sp=Math.min(sp,1.2);if(ball.state!=='held')QB.windup=0;else if(QB.windup<=0)demoRelease()}
       else if(ball.state==='held'&&G.t>(G.hotR?0.9:1.5)&&!(QB.throwT>0)&&!G.aiRun&&!G.qbRun)demoRead(G.hotR?nd-1.4:nd);
-      if(ball.state==='held'&&!(QB.windup>0)&&(G.t>2.4||G.qbRun)){if(!G.aiRun&&!DU.on&&QB.ai&&G.t>2.4&&!(G.aiChk>G.t&&G.aiChk-G.t<0.3)){G.aiChk=G.t+0.25;let lb=-9;for(let k=-2;k<=2;k++){const a=k*0.4;lb=Math.max(lb,laneScore(QB,Math.sin(a),-Math.cos(a)))}const lim=G.t>3.3?-0.05:nd<2.2?0.08:0.9;if(lb>lim)G.aiRun=true}
+      if(ball.state==='held'&&!(QB.windup>0)&&(G.t>2||G.qbRun)){if(!G.aiRun&&!DU.on&&QB.ai&&G.t>(G.rnS===G.snapT0&&!G.rnL?2.4:2)&&!(G.aiChk>G.t&&G.aiChk-G.t<0.3)){G.aiChk=G.t+0.25;let lb=-9;for(let k=-2;k<=2;k++){const a=k*0.4;lb=Math.max(lb,laneScore(QB,Math.sin(a),-Math.cos(a)))}if(G.rnS!==G.snapT0){G.rnS=G.snapT0;G.rnL=rnd()<0.28}const lim=G.t>3.3?-0.05:nd<2.2?0.08:G.rnL?0.3:0.9;/* on some plays he's looking to take off as soon as there's grass */if(lb>lim)G.aiRun=true}
         if(G.aiRun||G.qbRun){let L=0,R=0;for(const d of D){if(Math.abs(d.z-QB.z)<14*YD){if(d.x<QB.x)L++;else R++}}let side=(L>R?1:-1)*2.5*YD;if(G.qbRun){if(QB.ai&&!(G.now<QB.lnT&&G.now>QB.lnT-1)){QB.lnT=G.now+0.3;let b=-99;QB.lnA=0;for(let k=-2;k<=2;k++){const a=k*0.38,v=laneScore(QB,Math.sin(a),-Math.cos(a))+(k?0:0.12);if(v>b){b=v;QB.lnA=a}}}side=QB.ai?Math.tan(QB.lnA||0)*8*YD:0}tx=clamp(QB.x+side,(-HW+1.5)*YD,(HW-1.5)*YD);tz=QB.z-8*YD;sp=QB.ai?6.6:0}}
     }else if(QB.ai&&!QB.net&&(P.RB.isUser||P.RB.net)&&!(P.RB.down>0)&&!G.pitched&&G.t<3.6){/* a real back sets off at the snap and is past him before the ball gets there: he runs along at his side and holds it out, up to the line */
       const b=P.RB,sd=Math.sign(QB.x-b.x)||1,go=Math.hypot(b.vx||0,b.vz||0)>1.2,ld=go?0.16:0;tx=b.x+(b.vx||0)*ld+sd*0.8;tz=Math.max(b.z+(b.vz||0)*ld-0.1,zOf(G.los-0.8));sp=go?6.6:3}
@@ -4601,6 +4617,10 @@ function spotO(){
   m.RB={x:(bx+1.5)*YD,z:lz+5*YD};m.QB={x:bx*YD,z:lz+5*YD};// shotgun, back beside the QB
   return m;
 }
+/* yards left to the goal line, and how much of a goal-line stand it is: 0 out in the field, 1 inside the five */
+const goalRoom=()=>100-G.los,goalK=()=>DU.on?0:clamp((12-goalRoom())/7,0,1);
+/* a team that keeps running it gets an extra man near the ball and quicker reads: 0 to 1 */
+function runHeavy(){const T=G.poss==='away'?G.tendA:G.tend;if(!T||DU.on)return 0;const n=T.deep+T.short+T.run;return n<4?0:clamp((T.run/n-0.4)/0.35,0,1)}
 function spotD(look){
   const bx=G.xBall,lz=zOf(G.los),o=G.sO,d=(x,dy)=>({x:clamp(x,-HW+1,HW-1)*YD,z:lz-dy*YD}),yd=v=>v.x/YD,m={};
   const press=look==='C0'||look==='C1',cbd=press?1.2:look==='C2'?5:7,sh=look==='C2'?-0.9:press?0.8:0.4;
@@ -4611,13 +4631,20 @@ function spotD(look){
   // a few yards to go (or the goal line close): come up and take the short stuff away
   {const togo=Math.max(1,Math.min(G.firstY,100)-G.los),room=100-G.los,cap=k=>{const r=m[k];if(!r)return;const dy=(lz-r.z)/YD,lim=k==='FS'?Math.max(togo+6,Math.min(room,9)):k==='SS'?togo+3.5:togo+(k==='MLB'||k==='WLB'?1.5:0.8);if(dy>lim)r.z=lz-Math.max(1,lim)*YD};
    if(togo<=5||room<=12)for(const k in m)cap(k)}
+  /* they keep running it: the linebackers and the strong safety creep up */
+  {const rh=runHeavy();if(rh>0)for(const k of['MLB','WLB','SS']){const dy=(lz-m[k].z)/YD;m[k].z=lz-Math.max(k==='SS'?4.5:3.4,dy-(k==='SS'?3:2)*rh)*YD}}
+  /* the goal line: nobody lines up behind ground that isn't there. Both linebackers step into the gaps, the strong safety comes down over the tight end,
+     the corners get in the receivers' faces, and the free safety stands on the goal line */
+  {const gk=goalK(),rm=goalRoom();if(gk>0){const mv=(k,x,dy)=>{const q=d(x,dy);m[k].x=lerp(m[k].x,q.x,gk);m[k].z=lerp(m[k].z,q.z,gk)},ts=Math.sign(yd(o.TE)-bx)||1;
+    mv('MLB',bx+0.9*ts,Math.min(2.2,rm+0.6));mv('WLB',bx-2.2*ts,Math.min(2.2,rm+0.6));mv('SS',yd(o.TE)+0.7*ts,Math.min(2,rm+0.6));mv('FS',bx+0.6*ts,Math.min(5,rm+0.4));
+    mv('CB1',yd(o.X)+0.7,1.3);mv('CB2',yd(o.Z)-0.7,1.3);mv('NB',yd(o.H)-hs*0.8,1.5)}}
   m.LE=d(bx-1.95,1.15);m.RE=d(bx+1.95,1.15);if(G.mlbB?rnd()<0.8:rnd()<0.2)m.MLB=d(bx+0.5,Math.min((lz-m.MLB.z)/YD,3.6));// a blitzer walks up, and now and then he only pretends to
   return m;
 }
 function callDefense(){
   const w={C0:0.08,C1:0.2,C1R:0.1,C2:0.2,C3:0.24,C4:0.18},T=G.poss==='away'?G.tendA:G.tend,n=T.deep+T.short+T.run+1;
   w.C2+=0.3*T.deep/n;w.C4+=0.3*T.deep/n;w.C1+=0.25*T.short/n;w.C0+=0.12*T.short/n;w.C1R+=0.1*T.short/n;
-  {const togo=G.firstY-G.los;if(togo>=11){w.C4*=1.5;w.C2*=1.3;w.C0*=0.5}if(togo<=4){w.C1*=1.4;w.C0*=1.5;w.C1R*=1.3}if(G.los>=88){w.C1*=1.4;w.C0*=1.4;w.C4*=0.7}
+  {const togo=G.firstY-G.los;if(togo>=11){w.C4*=1.5;w.C2*=1.3;w.C0*=0.5}if(togo<=4){w.C1*=1.4;w.C0*=1.5;w.C1R*=1.3}if(G.los>=88){const gk=goalK();w.C1*=1.4+gk;w.C0*=1.4+gk;w.C1R*=1+gk;w.C4*=0.7-0.45*gk;w.C2*=1-0.5*gk}/* tight man and pressure on the goal line, not deep halves */{const rh=runHeavy();w.C4*=1-0.5*rh;w.C2*=1-0.4*rh;w.C1+=0.12*rh;w.C0+=0.06*rh}
    for(const k in w){const r=G.covRes[G.poss+k];if(r&&r.n)w[k]*=clamp(1.25-(r.bad+0.3)/(r.n+1)*1.4,0.35,1.3)}}
   const togo=G.firstY-G.los;if(G.down>=3&&togo>=7){w.C2+=0.15;w.C4+=0.2;w.C0*=0.4}if(togo<=2){w.C0+=0.12;w.C1+=0.15}
   if(G.poss==='home')for(const k in w)w[k]*=AWAY.def?.[k]??1;else for(const k in w)w[k]*=HOMT.def?.[k]??1;// each team's defensive identity
@@ -4636,6 +4663,8 @@ function defAssign(){
     C2:{CB1:z(-15,5,7),CB2:z(15,5,7),NB:z(bx+hs*10,9,6),MLB:z(bx+3,10,5),WLB:z(bx-3,10,5),FS:z(-10,18,13,1),SS:z(10,18,13,1)},
     C3:{CB1:z(-16,18,9,1),CB2:z(16,18,9,1),FS:z(bx,18,8,1),NB:z(bx+hs*11,7,6),SS:z(bx-hs*11,7,6),MLB:z(bx+3,10,5),WLB:z(bx-3,10,5)},
     C4:{CB1:z(-17,18,7,1),CB2:z(17,18,7,1),FS:z(-6,18,7,1),SS:z(6,18,7,1),NB:z(bx+hs*12,6,6),WLB:z(bx-hs*3,9,7),MLB:z(bx,10,6)}}[c];
+  /* zones stop at the back of the end zone: underneath men sit on the goal line, the deep ones in front of the back line */
+  {const rm=goalRoom();if(rm<22)for(const k in A){const a=A[k];if(a.type==='zone')a.ly=Math.min(a.ly,a.deep?rm+6:Math.max(1.5,rm+(rm<6?1.2:2.5)))}}
   /* pressure: the two ends rush every snap; the middle linebacker comes too when the call has him blitzing (a zero blitz sends the free safety as well).
      In zone, the weak-side backer spies the quarterback: he sits in his hook zone, and comes up to fill as soon as the QB leaves the pocket */
   A.LE={type:'rush'};A.RE={type:'rush'};
@@ -5367,7 +5396,7 @@ const XPG={
   fits(){PROF.fits=PROF.fits||[];const F=PROF.fits,rows=[{info:'Save what you have on now, then switch between looks in one tap'}];
     for(let i=0;i<5;i++){const f=F[i],n=f?Object.keys(f.equip||{}).length:0;
       rows.push({info:f?`Outfit ${i+1}  ·  ${f.n||'Saved look'}`:`Outfit ${i+1}  ·  empty`,val:f?`${n} pieces`:''});
-      rows.push({btns:[{label:'Wear',off:!f,fn:()=>{if(!f)return;for(const[k,v]of Object.entries(f.equip||{}))if(COS[k]&&COS[k].some(it=>it.id===v)&&owns(v))PROF.equip[k]=v;mpSaved();try{ballSkinTick(true)}catch(e){}uiSnd('confirm');tip(`Wearing outfit ${i+1}`)}},
+      rows.push({btns:[{label:'Wear',off:!f,fn:()=>{if(!f)return;for(const[k,v]of Object.entries(f.equip||{}))if(COS[k]&&COS[k].some(it=>it.id===v)&&owns(v))PROF.equip[k]=v;PROF.equip.glS=f.equip&&f.equip.glS?1:0;mpSaved();try{ballSkinTick(true)}catch(e){}uiSnd('confirm');tip(`Wearing outfit ${i+1}`)}},
         {label:f?'Save over':'Save current',fn:()=>{F[i]={n:`${(eqC('shoe')||{}).n||'Cleats'} · ${(eqC('glove')||{}).n||'Gloves'}`,equip:JSON.parse(JSON.stringify(PROF.equip))};profSave();uiSnd('confirm');tip(`Saved to outfit ${i+1}`)}},
         {label:'Clear',off:!f,fn:()=>{if(!f)return;F[i]=null;profSave();uiSnd('back')}}]})}
     return rows},
@@ -5780,7 +5809,7 @@ function snap(){
   if(!QB.ai&&G.setS!==G.lineAt)G.setS=G.lineAt;qbCall(rnd()<0.2?'huthut':'hut');
   const pl=PLAYS[G.pi];REC.list=recList();REC.fr=[];
   
-  defAssign();G.meA=null;if(G.poss==='away'){G.meA=ME.a;ME.a={type:'user'}}G.state='live';G.t=0;G.clockRun=true;G.runPlay=false;G.hoOut=0;G.hoTip=false;G.bitePA=false;G.p4=0;G.pitched=false;G.pit=null;G.pitN=0;G.pitM=null;G.qbRun=false;G.aiRun=null;G.aiLate=0;
+  defAssign();G.meA=null;if(G.poss==='away'){G.meA=ME.a;ME.a={type:'user'}}G.clkAt=!!G.clockRun;G.knT=0;G.clkW=QB.ai&&!QB.net?clockWant():null;G.state='live';G.t=0;G.clockRun=true;G.runPlay=false;G.hoOut=0;G.hoTip=false;G.bitePA=false;G.p4=0;G.pitched=false;G.pit=null;G.pitN=0;G.pitM=null;G.qbRun=false;G.aiRun=null;G.aiLate=0;
   for(const d of D){d.job=d.a.type;d.readT=99;d.breakT=null;d.biteT=0;d.bitN=0}
   assignJobs(pl);feelRush(pl);
   if((G.jmp?.[G.poss]||0)>=2&&!G.pat&&pl.t!=='run'&&rnd()<0.45){const c=[P.X,P.Z,P.H,P.TE].filter(q=>q&&!q.isUser&&!q.net&&q.route&&q.route.pts?.length&&['out','curl','hitch','slant','out5','comeback'].includes(G.hot?.[q.role]||pl.r?.[q.role]));
@@ -5806,7 +5835,12 @@ function assignJobs(pl){
 }
 function buildRoute(p,r){
   let side=Math.sign(p.x-G.xBall*YD)||1;if(p.role==='RB'&&(r===R.check||r===R.flat||r===R.swing))side=(G.rbSide??=1)*1;
-  return {pts:r.p.map(([dx,dy])=>({x:clamp(p.x+dx*WS*-side*YD,(-HW+1.6)*YD,(HW-1.6)*YD),z:Math.max(p.z-dy*YD,zOf(108))})),s:!!r.s};
+  /* close to the goal line there isn't room for the whole route: the cuts come sooner and it ends inside the end zone, where a pass can still be caught */
+  const py=yOf(p.z),rm=100-py,far=Math.max(...r.p.map(q=>q[1]));let P_=r.p,sit=!!r.s;
+  if(rm+6<far&&!DU.on){const top=rm+6.5;if(r===R.go){P_=[[0,Math.max(2,rm*0.6)],[-2.5,top]];sit=true}/* a fade to the back corner */else if(r===R.seam){P_=[[0.4,Math.max(2,rm*0.6)],[0.8,top-1.5]];sit=true}
+    else if(r===R.post){P_=[[0,Math.max(2.5,rm*0.7)],[6,top]];sit=true}else if(r===R.corner){P_=[[0,Math.max(2.5,rm*0.75)],[-6,top]];sit=true}
+    else{const k=top/far;P_=r.p.map(([dx,dy])=>[dx,dy>0?Math.max(Math.min(dy,2),dy*k):dy])}}
+  return {pts:P_.map(([dx,dy])=>({x:clamp(p.x+dx*WS*-side*YD,(-HW+1.6)*YD,(HW-1.6)*YD),z:Math.max(p.z-dy*YD,zOf(108))})),s:sit};
 }
 
 // ---------- movement helpers
@@ -6023,13 +6057,25 @@ function defAI(d,dt){if(d.ghost){netGhost(d);return}if(d.net&&NM.in[d.net]){netD
   if(c===QB&&qbHasBall()&&yOf(QB.z)>G.los+0.5&&d.a.type!=='man'){pursue(d,QB,dt);return}
   if(G.bitePA&&G.t<0.75&&(d.pos==='LB'||d.role==='SS')){steer(d,d.x,d.z+1.2,dt,0.6);return}
   if(G.runPlay&&G.t>1.05&&(d.pos==='LB'||d.pos==='DL')&&ball.state!=='air'){pursue(d,c&&c!==QB?c:P.RB,dt);return}
-  const a=d.a;
+  const a=d.a,gk_=goalK();
+  if(gk_>0&&qbHasBall()&&ball.state!=='air'){const qy=yOf(QB.z)-G.los,up=-(QB.vz||0);
+    /* the quarterback is coming with it: the men in front of him step up and meet him before the line, they don't wait for him to cross */
+    if(qy>-3.2&&up>1.6&&(a.type!=='man'||qy>-1.6||a.tgt?.role==='RB')&&Math.abs(QB.x-d.x)<8){d.job='rush';pursue(d,QB,dt);return}
+    if(a.type==='zone'&&!a.deep&&gk_>0.5&&G.t<0.7){steer(d,d.x+(QB.x-d.x)*0.03,Math.max(d.z,zOf(99.6)),dt,0.4);return}/* feet on the goal line until it's a pass */}
+  if(gk_>0.2&&goalFit(d,a,gk_,dt))return;
   if(ball.state==='air'&&G.throwInfo&&G.t-G.throwInfo.t>0.35&&(a.type==='rush'||d.job==='rush')){steer(d,G.land.x+(d.x-G.land.x)*0.2,G.land.z,dt);return}/* it's gone: turn and run to it instead of on at the quarterback */
   if(a.type==='rush'||d.job==='rush'){rushAI(d,dt);return}
   if(d===G.spy&&qbHasBall()&&ball.state==='held'&&G.sO?.QB){const out=Math.abs(QB.x-G.sO.QB.x)>3.5*YD||yOf(QB.z)>G.los-3||G.t>3.2;if(out&&ball.state!=='air'){d.job='rush';pursue(d,QB,dt);return}}// spy: the QB broke the pocket
   if(d.biteT>0&&ball.state!=='air'){d.biteT-=dt;steer(d,d.biteP.x,d.biteP.z,dt);return}// bit on the pump fake
   if(a.type==='man')manAI(d,a.tgt,dt);else zoneAI(d,a,dt);
 }
+/* reading a run on the goal line: the line fires off, the back steps up for the ball, and everyone who isn't out on a receiver fills between him and the goal
+   line instead of chasing the quarterback or following a tight end who is only blocking. Now and then one of them is fooled */
+function goalFit(d,a,gk,dt){const b=P.RB;if(PLAYS[G.pi].t!=='run'||!b||b.down>0||ball.state==='air'||G.qbRun)return false;const c=ball.carrier;if(ball.state==='carried'&&c!==b)return false;
+  const t=a.tgt;if(a.type==='man'&&t&&t!==b&&t.job!=='rblk'&&t.job!=='pb'||a.deep&&gk<0.9)return false;
+  if(d.gfS!==G.snapT0){d.gfS=G.snapT0;d.gfT=rnd()<0.12+0.05*(3-(S.diff|0))?1.3:0.3+rnd()*0.25+0.2*(1-gk)}if(G.t<d.gfT)return false;
+  const by=yOf(b.z),dx=Math.abs(d.x-b.x);if(ball.state==='carried'&&(dist(d,b)<3||by>G.los+0.5)){pursue(d,b,dt);return true}
+  const y=clamp(by+(d.pos==='DL'?1:1.8),G.los-1.2,99.6),tt=clamp((y-by)*YD/Math.max(3,-(b.vz||0)),0.2,1.1),lead=clamp((b.vx||0)*tt,-4.5,4.5);/* where he'll be when he gets there, not where he is now */steer(d,b.x+lead+clamp(d.x-b.x,-0.7,0.7)*(dx<2?1:0.4),zOf(y),dt);return true}
 // pursuit angle: solve for the earliest point where the defender can meet the carrier (|c + v t - d| = speed * t), so chasers cut him off instead of trailing him
 function pursue(d,c,dt){const rx=c.x-d.x,rz=c.z-d.z,vs=d.spd*0.97,A=c.vx*c.vx+c.vz*c.vz-vs*vs,B=2*(rx*c.vx+rz*c.vz),C=rx*rx+rz*rz;let t;
   if(Math.abs(A)<1e-6)t=B<0?-C/B:-1;else{const D_=B*B-4*A*C;if(D_<0)t=-1;else{const r1=(-B-Math.sqrt(D_))/(2*A),r2=(-B+Math.sqrt(D_))/(2*A);t=Math.min(r1,r2)>0?Math.min(r1,r2):Math.max(r1,r2)}}
@@ -6049,10 +6095,10 @@ function sitPlay(res,x){const H=SIT.h;if(x.next!==x.off||x.score){SIT.h={};SIT.t
     if(H[c.role]>=2&&SIT.told!==c.role){SIT.told=c.role;const n=c.isUser?'you':'#'+c.num;for(const{p,k}of funHum())if(p.team==='O'||p===QB)funLater(3.4,()=>funTo(k,'funSay',[p===c?'They’re sitting on you now · go deep':`They’re sitting on ${n} · go deep or look away`,4]))}}}
 function manAI(d,t,dt){
   if(t.job==='pb'||t.job==='fake'&&G.t>0.9){if(G.t>1.1){d.job='rush';rushAI(d,dt)}else steer(d,d.x,d.z,dt,0.4);return}
-  const delay=0.27-0.17*clamp(d.cov,0,1.1)+(G.pat?0.3:0)+(t.isUser?(skR('RTE')-72)*0.006+0.04*badge('route'):t.net&&t.pr?(prR(t,'RTE')-72)*0.006:0.13*clamp(t.elus??0.4,0,0.9)),sit=sitK(t);const L=lagPos(t,delay*(1-0.5*sit));// sharp route runners win at the break
+  const delay=0.27-0.17*clamp(d.cov,0,1.1)+(G.pat?0.3:0)+(t.isUser?(skR('RTE')-72)*0.006+0.04*badge('route'):t.net&&t.pr?(prR(t,'RTE')-72)*0.006:0.13*clamp(t.elus??0.4,0,0.9)),sit=sitK(t),gk=goalK();const L=lagPos(t,delay*(1-0.5*sit)*(1-0.35*gk));// sharp route runners win at the break
   if(t.settled||(t.job==='route'&&Math.hypot(t.vx,t.vz)<2&&G.t>1)){// he's sitting down: get between him and the ball
     const qx=QB.x-t.x,qz=QB.z-t.z,l=Math.hypot(qx,qz)||1;steer(d,t.x+qx/l*0.95,t.z+qz/l*0.95,dt);return}
-  const px=L.x+L.vx*delay*0.7,pz=L.z+L.vz*delay*0.7,inside=Math.sign(G.xBall*YD-px)*0.5,hb=habOn(d,t)?HAB.k:'',deep=hb==='soft'&&ball.state!=='air'?-4.2:hb==='press'?(G.t<1.4?-0.2:0.9):lerp(yOf(t.z)-G.los>10?-1.9+0.12*S.diff:-1+0.06*S.diff,0.35,ball.state==='air'?0:sit);
+  const px=L.x+L.vx*delay*0.7,pz=L.z+L.vz*delay*0.7,inside=Math.sign(G.xBall*YD-px)*0.5,hb=habOn(d,t)?HAB.k:'',deep=gk>0?lerp(-1,-0.3,gk)/* no deep ball to worry about: stay on his hip */:hb==='soft'&&ball.state!=='air'?-4.2:hb==='press'?(G.t<1.4?-0.2:0.9):lerp(yOf(t.z)-G.los>10?-1.9+0.12*S.diff:-1+0.06*S.diff,0.35,ball.state==='air'?0:sit);
   steer(d,clamp(px+inside,(-HW+0.8)*YD,(HW-0.8)*YD),pz+deep,dt);
 }
 /* a receiver whose man-to-man defender is a real teammate (online, or you) who has wandered off him: the zone players pick him up */
@@ -6122,6 +6168,8 @@ function protTick(){if(FLG.on||G.state!=='live'||!qbHasBall()||G.qbRun||G.runPla
   for(const d of D){if(!(d.isUser||d.net)||d.ghost||d.down>0||d.eng||O.some(o=>olCpu(o)&&o.blk===d))continue;const dx=QB.x-d.x,dz=QB.z-d.z,l=Math.hypot(dx,dz)||1;if(l>10.5||l<1.6||(d.vx*dx+d.vz*dz)/l<1.5)continue;G.prS=G.snapT0;
     const b=[P.RB,P.TE].find(p=>p&&!p.isUser&&!p.net&&!p.ghost&&!(p.down>0)&&!p.eng&&(p.job==='route'||p.job==='check'||p.job==='pb')&&dist(p,QB)<6&&dist(p,d)<8);if(b){b.job='pb';b.blk=d}return}}
 /* the quarterback trusts the block: he keeps reading while his man has you, and needs a moment to see that you've beaten him */
+/* how much of a chance he takes: behind late, or on the last down, he has to try something */
+function qbRisk(){const s=gameSit();return(s.late&&s.lead<0?0.5:0)+(G.down>=(realF()?4:3)?0.35:0)}
 const protOn=d=>G.t<3.2&&O.some(o=>o&&o.job==='pb'&&!(o.lostT>0)&&!(o.down>0)&&(o.eng?o.eng.d===d&&o.eng.t<0.7:o.blk===d&&!d.eng&&!(d.freeT>0)&&dist(o,d)<4&&dist(o,QB)<dist(d,QB)+0.6));
 function protHold(){if(G.t>3.4)return false;for(const d of D)if((d.isUser||d.net)&&!d.ghost&&!(d.down>0)&&(protOn(d)||(d.rmW||-9)>G.now-0.65))return true;return false}
 function rushTip(d){if(d.net){if((d.rmN=(d.rmN||0)+1)<4)mpSend({t:'tip',to:d.net,s:'Blocked! Swim one hand over him, or shove with both',bz:0})}else if(RMV.tips++<4)tip(xrOn?'Blocked! Swim one hand over him, or shove with both':'Blocked! Q or E to swim past · F to shove')}
@@ -6185,7 +6233,7 @@ function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbH
   const pl=PLAYS[G.pi],hum=!QB.ai||!!G.netArm;let accK=1;if(!QB.ai){const k=thpMul();vx*=k;vy*=k;vz*=k;accK=accMul(vx,vy,vz)}// MyPlayer throw power and accuracy by distance
   const cap=G.netArm?32:QB.ai?27:thpCap();let sp=Math.hypot(vx,vy,vz);if(sp>cap){const k=cap/sp;vx*=k;vy*=k;vz*=k;sp=cap}
   const toHum=QB.ai&&!QB.net&&QB.pick&&QB.pick!=='away'&&!!(QB.pick.isUser||QB.pick.net);let near=99;for(const d of D)if(!d.eng&&d.down<=0)near=Math.min(near,dist(d,QB));
-  const press=clamp(1-near/3.5,0,1),qs=Math.hypot(QB.vx,QB.vz),moving=clamp(qs/6,0,1);
+  G.spkD=vy<-0.5*sp?G.snapT0:0;/* thrown at the ground */const press=clamp(1-near/3.5,0,1),qs=Math.hypot(QB.vx,QB.vz),moving=clamp(qs/6,0,1);
   const sig=((G.netArm?0:QB.ai?(toHum?0.35:0.7):0.4)/* your own arm already misses enough; a friend's was worked out on his own headset */+press*2.6+moving*(toHum?0.6:1.1)*(QB.ai?1:torMul()))*ACC[S.diff]*accK*Math.PI/180;
   const hitK=near<1.0?clamp((1.0-near)/0.6,0.3,1):0;/* a rusher on you as you let go: the throw comes out wobbling, off line and short */
   const h=Math.hypot(vx,vz),yawA=Math.atan2(vx,vz)+gauss()*sig+gauss()*0.1*hitK,pit=Math.atan2(vy,h)+gauss()*sig*0.8+gauss()*0.05*hitK-0.05*hitK,s2=sp*(1+gauss()*(G.netArm?0:QB.ai?(toHum?0.01:0.03):0.015))*(1-0.25*hitK);
@@ -6432,6 +6480,7 @@ function landed(oob,sure){
   if(!oob&&!sure&&NET.match&&!NET.client&&G.state==='live'&&ball.state==='air'&&netPend()){G.nLand={t:performance.now()};ball.state='bounce';ball.ph=null;return}
   const ti=G.throwInfo;// the ball is dead the moment it hits: it bounces and rolls to a stop instead of freezing mid-flight, and nobody can catch it now
   if(!oob){ball.state='bounce';ball.ph=null}
+  if(!oob&&isSpike()){endPlay({type:'spike'});return}
   if(!oob&&ti&&ti.press&&ti.pocket&&!G.target&&yOf(ball.z)<G.los){endPlay({type:'grounding'});return}
   endPlay({type:'inc',oob});
 }
@@ -6503,7 +6552,7 @@ function tackleCheck(c,dt){
     /* a friend with no tracked hands (phone, computer) tags by getting there */
     if(!FLG.on&&!d.net&&cpuDive(d,c))return true;
     /* he's locked up with a blocker: against a real runner he only gets an arm out, and mostly it slides off */
-    if(d.eng&&(c.isUser||c.net)&&!sackOnly&&dist(d,c)<0.9){if(dist(d,c)>0.65)continue;d.tkCd=0.7;if(rnd()<0.75){c.slowT=Math.max(c.slowT||0,0.12);hitImp(d,c.x-d.x,c.z-d.z,0.15);continue}}
+    if(d.eng&&(c.isUser||c.net)&&!sackOnly&&dist(d,c)<0.9){if(dist(d,c)>0.65+0.12*goalK())continue;d.tkCd=0.7;if(rnd()<0.75-0.25*goalK()/* it's a pile down there: arms everywhere */){c.slowT=Math.max(c.slowT||0,0.12);hitImp(d,c.x-d.x,c.z-d.z,0.15);continue}}
     if(dist(d,c)<0.9){if(jarCheck(c,d))return true;const tr=truckTry(c,d);if(tr==='win'||tr==='bounce')continue;if(tr==='lose')return true;
       d.tkCd=0.45;const p=0.86+(d.tak-(c.elus||0.3))*0.25-(jkOn(c)?0.4:0)-((c.mvT||0)>G.now?0.18:0)+(c.isUser||c.net?0:0.05+0.12*(c.brkT||0));
       if(rnd()<clamp(p+0.04,0.65,0.97)){const T=dragOK(c,d);if(T){c.drgN=G.snapT0;dragStart(c,d,T);return true}tackled(c,d);return true}
@@ -6826,10 +6875,24 @@ function piTick(){netPiTick();if(!xrOn||G.state!=='live'||ball.state!=='air'||!G
 function trickTick(){if(G.state!=='live'||ball.state!=='carried'||G.ret)return;const pl=PLAYS[G.pi],c=ball.carrier;if(!pl.trick||G.trickDone||!c||c.isUser||c.net/* never throw it out of a friend's hands */||c!==P.X||G.catchAt==null)return;
   const since=G.t-G.catchAt;
   if(pl.trick==='dbl'&&since>0.45){// he sets his feet and goes deep to whoever is open
-    let best=null,bs=-9;for(const r of[P.Z,P.H,P.TE]){if(!r||r.down>0)continue;let cu=9;for(const d of D)if(!(d.down>0))cu=Math.min(cu,dist(d,r));const sc=cu+(yOf(r.z)-yOf(c.z))*0.05;if(sc>bs){bs=sc;best=r}}
-    if(!best)return;G.trickDone=true;(G.trickN=G.trickN||{})[G.poss]=(G.trickN[G.poss]||0)+1;const d_=dist(c,best),tf=0.3+d_/19,px=best.x+best.vx*tf,pz=best.z+best.vz*tf;
-    QB.pick=best;throwBall((px-c.x)/tf*1.04,(1.3-1.9+4.905*tf*tf)/tf*1.02,(pz-c.z)/tf*1.04,c.x,1.9,c.z);c.job='route';return}
+    let best=null,bs=-9,bt=0,bp=null;for(const r of[P.Z,P.H,P.TE]){if(!r||r.down>0||r.isUser&&!r.mesh)continue;let tf=0.8,q=r;for(let i=0;i<4;i++){q=leadPt(r,tf);tf=0.25+Math.hypot(q.x-c.x,q.z-c.z)/21}if(yOf(q.z)>108||Math.abs(q.x)>(HW-1.5)*YD)continue;
+      let cu=9;for(const d of D)if(!(d.down>0))cu=Math.min(cu,(Math.hypot(d.x-q.x,d.z-q.z)/Math.max(5,topSpd(d))+0.3-tf)*6.5/YD);const sc=Math.min(cu,3)+(yOf(r.z)-yOf(c.z))*0.03;if(cu>0&&sc>bs){bs=sc;best=r;bt=tf;bp=q}}
+    if(!best||yOf(c.z)>G.los-0.2){if(since>1.5||yOf(c.z)>G.los-0.2)G.trickDone=true;return}/* nobody loose: he tucks it and runs */
+    G.trickDone=true;(G.trickN=G.trickN||{})[G.poss]=(G.trickN[G.poss]||0)+1;const f=flyTo({x:c.x,y:1.9,z:c.z},bp.x,bp.z,bt);
+    QB.pick=best;throwBall(f.vx,f.vy,f.vz,c.x,1.9,c.z);c.job='route';return}
 }
+/* ---------- working the clock. Drop to a knee behind the line and the play is over with the clock still running; throw it straight into the ground right after
+   the snap and it stops. A quarterback in a headset does either with his own body; the computer does it when the score and the time call for it */
+const clkOK=()=>realF()&&G.mode==='match'&&!G.pat&&!DU.on&&!FLG.on&&!G.ret&&!G.fakeP&&!NM.oneVone;
+function clockWant(){if(!clkOK()||G.qtr<(G.np||2)&&G.qtr!==Math.floor((G.np||2)/2))return null;const last=G.qtr>=(G.np||2),l=G.poss==='home'?G.home-G.away:G.away-G.home;
+  if(last&&l>0&&G.down<4&&G.clock<=(4-G.down)*24)return'kneel';if((last?l<=0&&l>=-16:true)&&G.down<3&&G.clkAt&&G.clock<=16&&G.clock>2&&G.los>40)return'spike';return null}
+function clockPlay(dt){if(!clkOK()||!qbHasBall()||G.qbRun||ball.state!=='held'||yOf(QB.z)>G.los)return false;
+  if(QB.ai&&!QB.net){const w=G.clkW;if(w==='kneel'&&G.t>0.75){QB.act='kneel';endPlay({type:'kneel',c:QB,y:yOf(QB.z)});return true}
+    if(w==='spike'&&G.t>0.55){G.clkW=null;QB.pick='away';QB.aimX=QB.x;QB.aimZ=QB.z-2;const h=handPos();throwBall(0,-9,-5,h.x,h.y,h.z);G.spikeN=G.snapT0;return true}return false}
+  const low=G.t<4&&(QB.net?(netHd(QB.net)?.t.y??9)<0.95:G.slideReq||xrOn&&camera.position.y+CAL.dy<0.95&&!offCtrl()?.cur.a)&&Math.hypot(QB.vx||0,QB.vz||0)<1.6;G.knT=low?(G.knT||0)+dt:0;
+  if(G.knT>0.3||low&&G.slideReq){G.knT=0;endPlay({type:'kneel',c:QB,y:yOf(QB.z)});return true}return false}
+/* thrown into the turf at his own feet, straight after the snap */
+const isSpike=()=>clkOK()&&!!G.throwInfo&&!ball.tip&&(G.spikeN===G.snapT0||G.spkD===G.snapT0&&QB.relT<2.4&&Math.hypot(ball.x-QB.x,ball.z-QB.z)<4.6&&ball.z<QB.z+0.6);
 // ---------- live update
 function liveUpdate(dt){
   trickTick();piTick();try{pitTick(dt)}catch(e){console.error(e)}
@@ -6854,7 +6917,9 @@ function liveUpdate(dt){
   if(qbHasBall()&&!G.qbRun){const n=Math.floor(G.t*(G.t>=7?4:1));if(G.t>=1&&n>G.p4){G.p4=n;qbClockTick();if(G.t>=7&&G.t<7.2){if(QB.net)youTip(QB,'1 second · throw it or run!',0.6);else tip('1 second · throw it or run!')}}
     if(G.t>=8+(QB.ai?0:0.25*badge('quick'))){endPlay({type:'clock'});return}
     if(yOf(QB.z)>G.los+0.3){G.qbRun=true;if(!QB.ai)tip('QB keeper · no throwing now, run!');else if(QB.net)youTip(QB,'QB keeper · no throwing now, run!',0.4);cheer(0.35,1.4)}}
+  if(clockPlay(dt))return;
   // handoff
+  if(G.clkW)return;/* he's kneeling or spiking it: no handoff */
   if(pl.t==='run'&&qbHasBall()&&G.t<(P.RB.isUser||P.RB.net?3.6:1.8)&&(P.RB.job==='rbrun'||P.RB.isUser||P.RB.net)){
     const h=handPos(),hv=HOF.v,near=QB.net?netHandNear(QB.net,P.RB):xrOn&&!QB.ai&&!S.autoHand?(Math.hypot(h.x-P.RB.x,h.z-P.RB.z)<0.5&&h.y>0.72&&h.y<1.45):Math.hypot(h.x-P.RB.x,h.z-P.RB.z)<0.75;
     // a real handoff: put the ball into his stomach. Jam it in too hard and it's on the ground
@@ -6868,7 +6933,7 @@ function liveUpdate(dt){
     else if(qbVR||QB.net)give=near;
     else give=G.t>(P.RB.isUser?0.25:0.55)&&dist(QB,P.RB)<(P.RB.isUser?2.4:1.7);
     if(give){G.hoOut=0;ball.state='carried';ball.carrier=P.RB;P.RB.shHo=1.15;P.RB.cvT=1.7;P.RB.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};ballSnd('handoff',{x:P.RB.x,y:1.1,z:P.RB.z});P.RB.job='carrier';G.handT=G.t;(G.poss==='home'?G.st:G.ost).ra++;
-      for(const d of D)d.readT=G.t+(d.pos==='LB'||d.pos==='DL'?0.36:0.6)+(realBack()?0.3:0)+0.4*(1-clamp(d.cov||0.5,0,1));/* a beat to see it's a run: the backs in coverage see it last */thud(0.15,200);if(G.poss==='away'&&!NET.match&&!S.demo)setTimeout(()=>{if(G.state==='live'&&ball.state==='carried'&&ball.carrier===P.RB){tip('Run! · go get him');buzz('both',0.3,40)}},300)}}
+      for(const d of D)d.readT=G.t+((d.pos==='LB'||d.pos==='DL'?0.36:0.6)+(realBack()?0.3:0)+0.4*(1-clamp(d.cov||0.5,0,1)))*(1-0.6*goalK())*(1-0.25*runHeavy());/* on the goal line everybody is looking for it *//* a beat to see it's a run: the backs in coverage see it last */thud(0.15,200);if(G.poss==='away'&&!NET.match&&!S.demo)setTimeout(()=>{if(G.state==='live'&&ball.state==='carried'&&ball.carrier===P.RB){tip('Run! · go get him');buzz('both',0.3,40)}},300)}}
   // a real back who never took the handoff: the CPU quarterback tosses it to him (still a catch: hands and grip)
   if(pl.t==='run'&&QB.ai&&!QB.net&&(P.RB.isUser||P.RB.net)&&qbHasBall()&&!G.pitched&&G.t>=3.6&&!(P.RB.down>0)){G.pitched=true;G.hoOut=0;QB.pick=P.RB;demoRelease()}
   // you're the back and you got out ahead of the handoff: the QB pitches it to you instead (catch it like any ball)
@@ -6962,6 +7027,8 @@ function endPlay(res){
         title=!Math.round(gained)?'No gain':gained>=0?`${who===QB?'QB run':'Gain'} of ${Math.round(gained)}`:`Loss of ${Math.round(-gained)}`;
         sub=`${name(who)||(res.recover?'Falls on it':'Loose ball')}${res.type==='oob'?' · out of bounds':res.type==='slide'?' · slides':res.flag?` · flag pulled by ${name(res.d)}`:res.touch?` · tagged by ${name(res.d)}`:''}`;if(gained>=10){if(off==='home')cheer(0.35,2);else aww(0.35)}}
       break}
+    case 'kneel':{const y=clamp(Math.max(res.y,los-2),1,99);gained=y-los;newLos=y;title='Takes a knee';sub=`${name(res.c)||tname(off)} · clock keeps running`;break}
+    case 'spike':title='SPIKED IT';sub='The clock stops · loss of down';newLos=los;clockStop=true;break;
     case 'clock':title='8-SECOND CLOCK';sub='Loss of down · throw it or run in eight';newLos=los;break;
     case 'qbrun':title='Illegal forward pass';sub='Thrown from past the line · loss of down';newLos=los;break;
     case 'td':{const y=res.y;gained=100-los;title='TOUCHDOWN!';{const yd=Math.max(1,Math.round(gained));sub=`${name(res.c)} · ${yd} yard${yd===1?'':'s'}`}score='td';if(res.c)res.c.act='celebrate';
@@ -6996,7 +7063,7 @@ function endPlay(res){
   if(MN||res.type==='ret')grade='';/* a kick return has nothing to do with the last play call */
   // apply
   if(res.c&&res.c.isUser&&res.c.team==='O'&&!G.pat&&(res.type==='tackle'||res.type==='oob'||res.type==='td'||score==='td')){st.rec=(st.rec||0)+1;st.recY=(st.recY||0)+Math.round(res.type==='td'||score==='td'?100-los:gained);if(score==='td')st.recTd=(st.recTd||0)+1}
-  G.clockRun=!score&&!turn;// running clock
+  G.clockRun=!score&&!turn&&res.type!=='spike';// running clock: a spike or a timeout stops it
   {const yds=score==='td'?100-los:turn?-12:(newLos-los),good=score==='td'||newLos>=G.firstY||yds>=Math.max(4,(G.firstY-los)*0.5);
    const A=G.aim[off]||(G.aim[off]={}),m=A[G.pi]||(A[G.pi]={n:0,good:0});m.n++;if(good)m.good++;
    const ck=off+G.call,c=G.covRes[ck]||(G.covRes[ck]={n:0,bad:0});c.n++;if(score==='td'||yds>=12)c.bad++}
@@ -7145,6 +7212,7 @@ function kickGo(kind,kt){
   if(G.poss!==kt)setPoss(kt);if(kind==='ko'){G.los=G.koFrom||35;G.koFrom=null;G.xBall=0}
   G.state='kick';G.t=0;G.result=null;G.throwInfo=null;G.ret=null;G.retK=null;G.flags=[];G.pat=false;G.clockRun=false;G.kSel=null;G.kAsk=false;panel.visible=false;G.kick=null;
   for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;ENG.length=0;if(NET.match&&!NET.client)netUnfill();juiceQbBack();for(const p of[...ALL,QB])juiceFresh(p);if(FLG.on)flagsReset();
+  for(const p of[...ALL,QB])p.holdK=false;
   const len=kind==='ko'?clamp(56+gauss()*5,44,70):clamp(42+gauss()*6,26,60),land=G.los+len;G.retKind=kind;
   const onl=!!NET.match,pkp=onl&&NET.pub&&NM.pubPlaced/* pickup games never move you */,users=p=>p.isUser||p.ghost||(p.net&&pkp),dir=Math.sign(zOf(G.los+1)-zOf(G.los))||-1,bx=G.xBall*YD;
   const O_=O.filter(p=>!users(p)),D_=D.filter(p=>!users(p));
@@ -7275,7 +7343,7 @@ function advance(){if(G.tntPen){const t=G.tntPen;G.tntPen=null;tntPen(t)}if(G.sp
 function menusFresh(team){if(realF())G.ko=other(team);else if(team===G.poss)changePossession(team,FS.start);advanceTo(team)}
 function advanceTo(team){
   if(realF()&&!G.ko&&team!==G.poss&&!G._fd){G._fd=true;FH=0.55;G.state='wait';G.wait={t:0,dur:0.34,then:()=>advanceTo(team)};return}G._fd=false;
-  if(realF()&&G.ko){const kt=G.ko;G.ko=null;G.state='wait';G.next=team;G.koT=kt;const my=koMine(),cp=netCap(kt);if(cp&&!my){NM.cap=cp;setTimeout(()=>{if(koOpen())netAsk('ko','NORMAL KICKOFF','Deep kick, or try to win it back with a short one')},500)}G.onK=!my&&!cp&&aiOnside(kt);{const kl=`${tname(kt)} kick off to ${tname(other(kt))}`;if(my&&!TOUCH){flashMe('KICKOFF',`${xrOn?'Press B':'Press P'} for an onside kick`,'');if(NET.match)mpSend({t:'fl',a:['KICKOFF',kl,'']});/* only the one who kicks is told how */}else flash('KICKOFF',kl,'')}G.wait={t:0,dur:my?3:cp?3.6:2.2,ko:1,then:()=>kickStart('ko',kt)};updateHud();return}
+  if(realF()&&G.ko){const kt=G.ko;G.ko=null;G.state='wait';G.next=team;G.koT=kt;const my=koMine(),cp=netCap(kt);if(cp&&!my){NM.cap=cp;setTimeout(()=>{if(koOpen())netAsk('ko','NORMAL KICKOFF','Deep kick, or try to win it back with a short one')},500)}G.onK=!my&&!cp&&aiOnside(kt);{const kl=`${tname(kt)} kick off to ${tname(other(kt))}`;if(my&&!TOUCH&&!NM.taking){flashMe('KICKOFF',`${xrOn?'Press B':'Press P'} for an onside kick`,'');if(NET.match)mpSend({t:'fl',a:['KICKOFF',kl,'']});/* only the one who kicks is told how */}else if(!NM.taking)flash('KICKOFF',kl,'')}G.wait={t:0,dur:my?3:cp?3.6:2.2,ko:1,then:()=>kickStart('ko',kt)};updateHud();return}
   if(team!==G.poss){
     if(S.demo&&team==='away'){oppDrive();return}
     changePossession(team,G.startY||25);
@@ -7368,7 +7436,7 @@ function qbSet(p){const r=QB.ai&&ball.state==='held'&&!G.aiRun&&!G.qbRun?qbEye()
 function faceTarget(p,s){
   if(p.selfYaw!=null)return p.selfYaw;
   if(p.saBy&&p.saBy.saT>0.15&&p.saBy.saD===p&&G.state==='live')return yawTo(p,p.saBy.x,p.saBy.z);/* held off at arm's length, he's turned to the man he's after */
-  if(p.holdK&&G.state==='kick')return Math.PI/2;
+  if(holdOn(p))return Math.PI/2;
   const live=G.state==='live';
   if(p.coach)return s>0.8?Math.atan2(-p.vx,-p.vz):yawTo(p,QB.x,QB.z);
   if(!p.team)return s>1.6?Math.atan2(-p.vx,-p.vz):yawTo(p,ball.x||QB.x,ball.z||QB.z);
@@ -7691,7 +7759,9 @@ const SHKT=[0.2,0.36,0.5,0.66,0.82,1],SHKK={hipRx:[-0.25,-0.8,0.3,1.5,1.45,0.7],
 function shkKey(q,a){if(!a.k){const k=[];for(let i=0;i<SHKT.length;i++)k.push(SHKT[i],a[i]);Object.defineProperty(a,'k',{value:k})}return anmKey(a.k,q);const n=SHKT.length;if(q<=SHKT[0])return a[0];for(let i=1;i<n;i++)if(q<SHKT[i])return lerp(a[i-1],a[i],ease((q-SHKT[i-1])/(SHKT[i]-SHKT[i-1])));return a[n-1]}
 /* lined up for a kick: the line gets down, the cover men lean on their front foot, the men waiting for it stay loose with their knees bent */
 function shkPose(T,o,w){for(const k in o)T[k]=lerp(T[k]||0,o[k],w)}
-function shkKickSet(p,u,T,s){const Q=G.kickR;if(!Q||Q.pend||p.kickT>0||p.holdK||!p.team||p.gu)return;const pre=Q.ph==='pre'&&Q.t<0.05,b=Math.sin(G.now*2+(u.pO||0)),w=clamp(1-(s-0.2)/0.7,0,1);if(!(w>0))return;
+/* the holder is on his knee until the kick is away, then he gets up with everyone else (he used to stay down through the whole kickoff after it) */
+const holdOn=p=>!!p.holdK&&!!G.kickR&&(G.kickR.kind==='fg'||G.kickR.kind==='xp')&&(G.state==='kick'||G.state==='wait'&&!!G.kick&&G.kick.t<0.7);
+function shkKickSet(p,u,T,s){const Q=G.kickR;if(!Q||Q.pend||p.kickT>0||holdOn(p)||!p.team||p.gu)return;const pre=Q.ph==='pre'&&Q.t<0.05,b=Math.sin(G.now*2+(u.pO||0)),w=clamp(1-(s-0.2)/0.7,0,1);if(!(w>0))return;
   if(p===Q.C||p===P.C&&Q.kind==='punt'){if(Q.t<0.45){const f=Q.t<0?0:ease(clamp(Q.t/0.22,0,1));shkPose(T,SHKS.snap,w);T.shR=lerp(T.shR,lerp(1.15,-0.35,f),w);T.shL=lerp(T.shL,lerp(1.15,-0.35,f),w);T.headX=lerp(-0.75,0.1,f)}return}
   if(p===Q.K){if(Q.t<0){shkPose(T,SHKS.kick,w);T.shL+=0.04*b;T.shR-=0.04*b}return}
   if((Q.kind==='fg'||Q.kind==='xp')&&Math.abs(p.z-zOf(G.los))<2.5){if(pre)shkPose(T,SHKS.line,w);return}
@@ -7925,7 +7995,7 @@ function animPose(p,dt){
   // securing a catch: hands come down from the ball and tuck it into the chest
   if(p.catchT>0){p.catchT-=dt*(p.live||p.isUser?1:0.62);const q=ease(clamp(p.catchT/0.45,0,1)),hi=p.cHi===2?2.4:p.cHi===1?2.2:1.5;T.shL=lerp(0.55,hi,q);T.elL=lerp(1.85,0.35,q);T.shR=lerp(0.35,hi,q);T.elR=lerp(2.05,0.35,q);T.shLz=0.28*(1-q*0.5);T.shRz=-0.28*(1-q*0.5);airSecure(p,T,q)}
   // toe-tap on the sideline: legs straight, dragging the feet, leaning back to the field
-  if(p.holdK&&(G.state==='kick'||G.state==='wait')){Object.assign(T,{hipLx:1.5,kneeL:-1.55,hipRx:-0.25,kneeR:-2.3,lean:-0.8,shL:1.25,shR:1.15,elL:0.35,elR:0.35,shLz:0.1,shRz:-0.1,twist:0,roll:0,ry:-0.42})}
+  if(holdOn(p)){Object.assign(T,{hipLx:1.5,kneeL:-1.55,hipRx:-0.25,kneeR:-2.3,lean:-0.8,shL:1.25,shR:1.15,elL:0.35,elR:0.35,shLz:0.1,shRz:-0.1,twist:0,roll:0,ry:-0.42})}
   if(p.kickT>0){p.kickT-=dt;const q=clamp(1-p.kickT/0.7,0,1);for(const k in SHKK)T[k]=shkKey(q,SHKK[k]);fast=true}
   if(p.toeT>0){p.toeT-=dt;Object.assign(T,{kneeL:-0.04,kneeR:-0.12,hipLx:-0.3,hipRx:0.2,lean:0.14,roll:-Math.sign(p.x)*0.22})}
   // helping a teammate up / high-fiving the scorer
@@ -8078,7 +8148,7 @@ function animPose(p,dt){
   // apply with smoothing
   const k=Math.min(1,dt*(fast?32:16));
   /* on his feet the legs are bent to where the feet are planted (anmLegs, below); in the air, on the ground, kicking or celebrating they follow the pose */
-  const plant=!!u.footL&&!dn&&!p.gu&&!((p.jy||0)>0.03)&&!(T.hop>0)&&!(u.hop>0.01)&&!p.anOff&&!(p.knA>0.02)&&!(p.kickT>0)&&!(p.toeT>0)&&!(p.holdK&&(G.state==='kick'||G.state==='wait'))&&!(p.act==='celebrate'&&(G.state==='wait'||G.state==='final'));
+  const plant=!!u.footL&&!dn&&!p.gu&&!((p.jy||0)>0.03)&&!(T.hop>0)&&!(u.hop>0.01)&&!p.anOff&&!(p.knA>0.02)&&!(p.kickT>0)&&!(p.toeT>0)&&!holdOn(p)&&!(p.act==='celebrate'&&(G.state==='wait'||G.state==='final'));
   const V_=u.jv||(u.jv=new Float32Array(20));if(plant)V_.fill(0,12);
   if(!plant&&!p.live&&!p.isUser){if(u.st)u.st.on=0;const w=dn?26:p.kickT>0?32:p.gu?20:24;sprJ(u.hipL.rotation,'x',T.hipLx,V_,12,w,dt);sprJ(u.hipR.rotation,'x',T.hipRx,V_,13,w,dt);sprJ(u.hipL.rotation,'z',T.hipLz||0,V_,14,w,dt);sprJ(u.hipR.rotation,'z',T.hipRz||0,V_,15,w,dt);sprJ(u.kneeL.rotation,'x',T.kneeL,V_,16,w,dt);sprJ(u.kneeR.rotation,'x',T.kneeR,V_,17,w,dt)}
   else if(!plant){if(u.st)u.st.on=0;u.hipL.rotation.x=lerp(u.hipL.rotation.x,T.hipLx,k);u.hipR.rotation.x=lerp(u.hipR.rotation.x,T.hipRx,k);
@@ -9059,7 +9129,7 @@ function playWeight(i,look){const p=PLAYS[i],togo=G.firstY-G.los,mem=G.aim[G.pos
   for(const c of p.beats||[])w*=1+1.4*hist.filter(h=>h===c).length/Math.max(4,hist.length);// what they keep calling
   if(look&&p.beats?.includes(look))w*=1.9;
   if(togo>=11&&DEEPP.includes(p.n))w*=1.7;if(togo<=5&&QUICKP.includes(p.n))w*=1.7;
-  if(G.los>=88&&REDP.includes(p.n))w*=1.8;if(G.los>=88&&p.n==='Four Verticals')w*=0.5;
+  if(G.los>=88&&REDP.includes(p.n))w*=1.8;if(G.los>=88&&p.n==='Four Verticals')w*=0.5;if(G.los>=93&&(p.trick||['RB Screen','WR Screen','Levels','Double Post','Draw'].includes(p.n)))w*=0.2;/* no room for those down there */
   {const st=gameSit();if(st.late&&st.lead<-7&&DEEPP.includes(p.n))w*=1.8;if(st.late&&st.lead<0&&QUICKP.includes(p.n))w*=1.3}// behind late: chunk plays and quick strikes
   if(G.poss==='away'){if(DEEPP.includes(p.n))w*=AWAY.deep??1;if(QUICKP.includes(p.n))w*=AWAY.quick??1}else{if(DEEPP.includes(p.n))w*=HOMT.deep??1;if(QUICKP.includes(p.n))w*=HOMT.quick??1}// each team's offensive identity
   if(G.lastPlays.slice(-2).includes(i))w*=0.45;// don't be predictable
@@ -9116,8 +9186,8 @@ function demoRead(nd){
      the QB won't lock on to you every single snap, and raising your hand still calls for it */
   /* online, every real receiver gets that same look, whether or not the play lists his spot: friends used to be read only with a hand in the air.
      Of two who are open, the one who has waited longer for a ball gets it */
-  let meC=null;for(const me of hums){const w=win(me),hr=me.isUser?G.handReq:(G.hrN?.[me.net]||0),req=hr>0.15,sh=w.y-G.los,op=openFor(me,t),sc=w.sc+0.5+(sh<6?0.5:sh<12?0.3:0),dr=dry(me);
-    const bk=me.role==='RB';/* a back's routes are short ones: the flat is where he's meant to get it */if(w.y>G.los-(bk?3.5:1)&&(!bk||t>2.15||nd<3||dr>=3&&t>1.7)&&sc>(req?-1.1:Math.max(-1.3,0.5-(t-1.3)*2.2)-(nd<3?0.4:0)-Math.min(0.9,dr*0.3))){if(!G.pat&&!pl.scr&&!req&&!bk&&sh<4&&t<2.5&&nd>=3)continue;/* standing at the line isn't open: he waits for you to get downfield */const rank=w.sc+op+dr*0.6+(req?0.6:0);if(!meC||rank>meC.rank)meC={r:me,raw:w.sc+(NET.match?0.7:bk?-0.5:0.8)+op*(bk?0.4:1),req,rank,dr}}// you get the same contested balls as your teammates, a little sooner
+  let meC=null;for(const me of hums){const w=win(me),risk=qbRisk(),hr=me.isUser?G.handReq:(G.hrN?.[me.net]||0),req=hr>0.15,sh=w.y-G.los,op=openFor(me,t),sc=w.sc+0.5+(sh<6?0.5:sh<12?0.3:0),dr=dry(me);
+    const bk=me.role==='RB';/* a back's routes are short ones: the flat is where he's meant to get it */if(w.y>G.los-(bk?3.5:1)&&(!bk||t>2.15||nd<3||dr>=3&&t>1.7)&&sc>(req?-1-risk:Math.max(-0.7-risk,0.5-(t-1.3)*1.7)-(nd<3?0.25:0)-Math.min(0.4,dr*0.15))){if(!G.pat&&!pl.scr&&!req&&!bk&&sh<4&&t<2.5&&nd>=3)continue;/* standing at the line isn't open: he waits for you to get downfield */const rank=w.sc+op+dr*0.6+(req?0.6:0);if(!meC||rank>meC.rank)meC={r:me,raw:w.sc+(NET.match?0.7:bk?-0.5:0.8)+op*(bk?0.4:1),req,rank,dr}}// you get the same contested balls as your teammates, a little sooner
     else if(req&&hr>0.7&&!G.reqTip){G.reqTip=true;youTip(me,'Covered · get open')}}
   /* a real read: every receiver who has made his break is live (the back is the outlet, later or under pressure). Each window is worth its
      cushion plus the yards it gains, the first reads get a nudge, and a little per-play randomness stops the same throw every snap.
@@ -9127,7 +9197,7 @@ function demoRead(nd){
     if(gain<4&&!G.pat&&!pl.scr&&nd>=3&&t<2.6)v-=0.5;// dump-offs only when the downfield reads are gone
     if(gain<1&&!G.pat&&!pl.scr&&pl.trick!=='dbl')v-=t<2.6&&nd>=3?1.1:0.35;// a throw behind the line only when nothing else is there
     return v};
-  let oth=null;{const thr=G.pat?0.4:Math.max(-2.1,0.4-(t-1.2)*2.4)-(nd<3?0.4:0);let bv=-9;
+  let oth=null;{const thr=G.pat?0.4:Math.max(-0.75-qbRisk(),0.4-(t-1.2)*1.4)-(nd<3?0.25:0);let bv=-9;
     for(let i=0;i<prog.length;i++){const r=prog[i];if(r.isUser||NET.match&&r.net)continue;const ready=r.job==='check'?(t>2.1||nd<3):((r.wi|0)>=1||t>1.75||(r.route?.pts?.length|0)<2);if(!ready)continue;
       const w=win(r);if(w.y<=G.los-1&&!(nd<2.2))continue;if(w.sc<=thr)continue;const v=val(r,i,w);if(v<0&&!G.pat&&!pl.scr&&nd>=3&&t<2.6)continue;/* a poor option early: keep reading */if(v>bv){bv=v;oth={r,sc:w.sc}}}}
   if(meC&&(meC.req||!oth||meC.raw+(!NET.match&&(G.youStreak|0)>=(meC.r.role==='RB'?1:2)?-0.7:0.3+Math.min(1.5,meC.dr*(meC.r.role==='RB'?0.25:0.45)))>=oth.sc))pick=meC.r;else if(oth)pick=oth.r;// on the try, the end zone is so small that any decent look is the throw
@@ -9135,10 +9205,10 @@ function demoRead(nd){
   if(pick&&!(pick.isUser||pick.net)&&!G.pat&&!pl.scr&&!pl.trick&&t<2.35&&nd>=3.2)for(const me of hums)if(dry(me)>=2&&me.role!=='RB'&&(me.job==='route'||me.job==='check'||me.net)&&win(me).sc>-1.6){pick=null;break}
   // the clock is running out: take the best window, or throw it away rather than eat a loss of down
   if(!pick&&(t>2.95||nd<1.5)){let b=-9,bv=-9;const all=NET.match?[...prog,...hums.filter(r=>!prog.includes(r))]:prog;for(let i=0;i<all.length;i++){const r=all[i],w=win(r),v=val(r,i,w)+(r.isUser?0.3:0)+(NET.match&&(r.isUser||r.net)?0.4+Math.min(1,dry(r)*0.3):0);if(v>bv){bv=v;b=w.sc;pick=r}}
-    if(b<-0.9&&QB.ai&&!G.aiRun&&!G.qbRun&&t>2.9){let lb=-9;for(let k=-2;k<=2;k++){const a=k*0.4;lb=Math.max(lb,laneScore(QB,Math.sin(a),-Math.cos(a)))}if(lb>-0.1){G.aiRun=true;return}}// nobody open but there's grass: take off
-    if(b<-1.6&&(t>3.3||nd<1.5)){QB.pick='away';QB.aimX=QB.x+(QB.x>0?14:-14);QB.aimZ=QB.z-8;qbWind(null,0.3);return}
-    if(b<-1.6)pick=null}
-  if(!pick){QB.readR=prog[Math.min(prog.length-1,Math.max(0,reach-1))]||null;return}
+    const rk_=qbRisk();if(b<-0.8-rk_&&QB.ai&&!G.pat&&!G.aiRun&&!G.qbRun&&t>2.4){let lb=-9;for(let k=-2;k<=2;k++){const a=k*0.4;lb=Math.max(lb,laneScore(QB,Math.sin(a),-Math.cos(a)))}if(lb>(t>3?-0.1:0.45)){G.aiRun=true;return}}// nobody open but there's grass: take off
+    if(b<-0.95-rk_&&!G.pat&&(t>3.7||nd<1.9)){QB.pick='away';QB.aimX=QB.x+(QB.x>0?14:-14);QB.aimZ=Math.min(QB.z-8,zOf(G.los+4));qbWind(null,0.3);return}
+    if(b<(G.pat?-1.6:-0.95-rk_))pick=null}
+  QB.winF=win;if(!pick){QB.readR=prog[Math.min(prog.length-1,Math.max(0,reach-1))]||null;return}
   QB.pick=pick;QB.readR=pick;QB.aimX=pick.x;QB.aimZ=pick.z;qbWind(pick,nd<2.3?0.3:0.36);G.youStreak=pick.isUser?(G.youStreak|0)+1:0;G.youDry=pick.isUser?0:(G.youDry|0)+1;for(const r of hums){G.dryH=G.dryH||{};G.dryH[dryK(r)]=r===pick?0:(G.dryH[dryK(r)]|0)+1}/* passes since the last one to you: the longer it's been, the harder he looks your way */
 }
 /* leave your man some room and look somewhere else, and the quarterback thinks he's open */
@@ -9159,10 +9229,14 @@ function humanAhead(r,T){let vx=r.vx||0,vz=r.vz||0;const h=r.hist,at=d=>{const o
 function flyTo(h,px,pz,tf){const dx=px-h.x,dz=pz-h.z,d=Math.hypot(dx,dz)||0.01;let vh=d/tf,vy=(1.35-h.y+4.905*tf*tf)/tf,t=tf;for(let n=0;n<5;n++){let x=0,y=h.y,a=vh,b=vy;t=0;while(t<5){const k=0.0046*Math.hypot(a,b)/100;a-=a*k;b-=0.0981+b*k;x+=a/100;y+=b/100;t+=0.01;if(b<0&&y<=1.35||t>=tf&&y<=1.35)break}vh*=clamp(d/Math.max(0.5,x),0.8,1.3);vy+=(tf-t)*4.9}return{vx:dx/d*vh,vy,vz:dz/d*vh,t}}
 function leadPt(r,T){if(!r.isUser&&!r.net){const q=aimAhead(r,T),v=Math.hypot(r.vx||0,r.vz||0);if(v<2)return q;const dx=q.x-r.x,dz=q.z-r.z,l=Math.hypot(dx,dz)||1,c=(dx*r.vx+dz*r.vz)/(l*v);return c>0.93?q:aimAhead(r,Math.max(0.2,T-0.3*clamp((0.93-c)*1.4,0,1)))}/* a cut costs him a step or two */return humanAhead(r,T)}
 function qbLet(){QB.throwT=QB.thD=0.8;QB.th0=0;if(QB.thS===5&&QB.ai&&QB.mesh){QB.th0=clamp(-QB.mesh.userData.root.rotation.x,0.05,0.7);QB.down=1.25;QB.act='dive';QB.fallDir=1;QB.fallAng=null;QB.fallT=0;QB.fallK=1;QB.throwT=0}}
+/* one last look as his arm comes back: a defender has jumped it, so he pulls the ball down and looks again (once a play) */
+function pullDown(r){if(!QB.winF||QB.net||G.pat||QB.dblS===G.snapT0||G.t>3.6||G.pitched||PLAYS[G.pi].scr||PLAYS[G.pi].trick||PLAYS[G.pi].t==='run'||DU.on||QB.thS===4||QB.thG>0)return false;for(const d of D)if(!(d.down>0)&&!d.eng&&dist(d,QB)<2.4)return false;
+  if(QB.winF(r).sc>-1.25-qbRisk())return false;QB.dblS=G.snapT0;QB.windup=0;QB.pick=null;return true}
 function demoRelease(){
   const pick=QB.pick;
   if(pick==='away'){const h=handPos().clone(),s=QB.x>0?1:-1;qbLet();throwBall(s*14,6,-8,h.x,h.y,h.z);return}
   if(!pick)return;
+  if(pullDown(pick))return;
   if(pick.isUser||pick.net){demoHuman(pick);return}
   const h=handPos().clone();let tf=0.6,px=pick.x,pz=pick.z;
   for(let i=0;i<4;i++){const q_=leadPt(pick,tf);px=q_.x;pz=q_.z;tf=0.25+Math.hypot(px-h.x,pz-h.z)/21}
@@ -9832,7 +9906,7 @@ function netCarryIn(C){const me=mpMe(),ids=NET.lbc.myRoomActorsArray().map(a=>a.
 function netMatchStart0(){if(!mpMaster()||NET.kind==='practice')return;const C0=NM.carry&&Date.now()-NM.carry.at<30000?NM.carry:null;if(C0)try{netCarryIn(C0)}catch(e){console.warn('carry',e)}if(MATCH.teams[mpMe()]==='spec')MATCH.teams[mpMe()]='red';NET.spec=false;NM.autoSpec=false;NM.fin=false;try{mpMasterRed()}catch(e){}uiSnd('confirm');{const ks=Object.keys(OPPS),a=ks[(Math.random()*ks.length)|0];let b=a;while(b===a)b=ks[(Math.random()*ks.length)|0];MATCH.tn=C0&&Array.isArray(C0.tn)?C0.tn:[a,b]}/* Red plays as one real team, Blue as another */MATCH.flag=FLAGON;NM.sub=NM.fillU=null;NM.gen=(NM.gen||0)+1;if(C0){MATCH.tm=C0.tm|0;MATCH.pr=C0.pr|0}else if(NET.pub){const r=rnd();MATCH.tm=r<0.45?0:r<0.7?1:2;const w=rnd();MATCH.pr=w<0.6?0:w<0.8?1:2}/* public games: a different sky every time */NET.match=true;NET.client=false;NM.in={};NM.pubPlaced=false;
   if(MATCH.du&&!NET.pub)duelTeams();
   {const ids0=NET.lbc.myRoomActorsArray().map(a=>a.actorNr),red=ids0.filter(n=>(MATCH.teams[n]||'red')==='red').length,blue=ids0.filter(n=>MATCH.teams[n]==='blue').length;NM.oneVone=!NET.pub&&!MATCH.ai&&red===1&&blue===1}
-  startGame();G.toB=3;
+  NM.taking=!!C0;try{startGame()}finally{NM.taking=false}/* taking over a match already under way: no opening kickoff */if(C0){G.ko=null;G.koT=null;G.kickR=null;G.kick=null}G.toB=3;
   {const C=NM.carry;NM.carry=null;if(C&&Date.now()-C.at<30000){try{Object.assign(G,{home:C.home|0,away:C.away|0,qtr:C.qtr||1,clock:C.clock??G.clock,down:C.down||1,los:C.los??G.los,firstY:C.firstY??G.firstY});
     if(C.toR!=null)G.timeouts=C.toR;if(C.toB!=null)G.toB=C.toB;if(C.poss&&C.poss!==G.poss)setPoss(C.poss);G.wait=null;
     if(C.sw){changePossession(other(G.poss),25)}/* he left between a score or a kick and the next drive: the other team's ball */setupPlay();flash('PLAY ON',`${S.home} ${G.home} · ${AWAY.name} ${G.away}`,'')}catch(e){console.warn('carry',e)}}}
@@ -12534,7 +12608,7 @@ const PKEY='gvr_profile';
 const COS={
   visor:[{id:'v_none',n:'No shades',c:null,price:0},{id:'v_team',n:'Team tint',c:null,price:0},{id:'v_purple',n:'Purple haze',c:'#a99dff',price:0},{id:'v_ice',n:'Ice blue',c:'#8fe3ff',price:400},{id:'v_crimson',n:'Crimson',c:'#ff6b81',price:500},
     {id:'v_emerald',n:'Emerald',c:'#6bffb0',price:500},{id:'v_smoke',n:'Smoke',c:'#5b6270',lvl:5},{id:'v_gold',n:'Gold mirror',c:'#ffd36b',price:900},{id:'v_champ',n:'Champion',c:'#fff2b0',lvl:20}],
-  glove:[{id:'g_white',n:'White',c:'#f0f0f0',price:0},{id:'g_black',n:'Blackout',c:'#1d1f24',price:300},{id:'g_team',n:'Team colour',c:null,price:350},{id:'g_red',n:'Fire red',c:'#e0303a',price:450},
+  glove:[{id:'g_white',n:'White',c:'#f0f0f0',price:0},{id:'g_bare',n:'Bare hands',c:null,bare:1,price:0},{id:'g_black',n:'Blackout',c:'#1d1f24',price:300},{id:'g_team',n:'Team colour',c:null,price:350},{id:'g_red',n:'Fire red',c:'#e0303a',price:450},
     {id:'g_volt',n:'Volt',c:'#c8ff2e',price:600},{id:'g_gold',n:'Gold',c:'#e3b341',lvl:10},
     {id:'g_skel',n:'Skeleton',c:'#141414',acc:'#f2f2f2',pat:'skel',price:0},{id:'g_skel_t',n:'Team skeleton',c:null,team:1,acc:'#f2f2f2',pat:'skel',price:0},{id:'g_two',n:'Team / white palm',c:null,team:1,acc:'#f4f4f4',pat:'two',price:0},
     {id:'g_tip',n:'Fire tips',c:'#141414',acc:'#e0453a',pat:'tip',price:0},{id:'g_ice',n:'Ice tips',c:'#f4f4f4',acc:'#4fc3ff',pat:'tip',price:0},{id:'g_knuck',n:'Knuckle stripe',c:'#141414',acc:'team',pat:'stripe',price:0},
@@ -12587,7 +12661,7 @@ COS.cmodel=[{id:'cm_classic',n:'Classic',m:'classic',price:0},{id:'cm_mid',n:'Bl
 // jersey fit and sleeves: how you wear the shirt
 /* street wear (Backyard, Beach, Street Cage, Rooftop, Plaza) */
 /* cc: comes in any colour you like (SHOPCOL); c is the colour it shows until you pick one */
-COS.ctop=[{id:'ct_tee',n:'Number tee',k:'tee',pr:'num',c:'#f4f4f4',price:0},{id:'ct_plain',n:'Plain tee',k:'tee',pr:'plain',c:'#f4f4f4',price:0},{id:'ct_boxy',n:'Boxy heavyweight tee',k:'tee',box:1,pr:'plain',c:'#f4f4f4',price:250},{id:'ct_wash',n:'Washed boxy tee',k:'tee',box:1,pr:'wash',c:'#4a4d55',price:400},{id:'ct_star',n:'Star graphic tee',k:'tee',box:1,pr:'star',c:'#1b1c20',price:550},{id:'ct_jers',n:'Baggy mesh jersey',k:'tee',box:1,pr:'jers',c:'#1f6b4f',price:700},{id:'ct_rugby',n:'Rugby shirt',k:'long',pr:'rugby',col:'#f4f4f4',c:'#1f3a5f',price:600},{id:'ct_phood',n:'Plain hoodie',k:'hood',pr:'plain',c:'#1b1c20',price:350},{id:'ct_zip',n:'Zip-up hoodie',k:'hood',pr:'zip',c:'#6b7078',price:750},{id:'ct_puff',n:'Puffer vest',k:'puff',pr:'puff',arm:'#f4f4f4',c:'#2b2f38',price:1000},{id:'ct_vars',n:'Varsity jacket',k:'long',pr:'vars',arm:'#efe6d2',c:'#6b1f33',price:1200},
+COS.ctop=[{id:'ct_tee',n:'Number tee',k:'tee',pr:'num',c:'#f4f4f4',price:0},{id:'ct_plain',n:'Plain tee',k:'tee',pr:'plain',c:'#f4f4f4',price:0},{id:'ct_boxy',n:'Boxy heavyweight tee',k:'tee',box:1,pr:'plain',c:'#f4f4f4',price:250},{id:'ct_wash',n:'Washed boxy tee',k:'tee',box:1,pr:'wash',c:'#4a4d55',price:400},{id:'ct_star',n:'Star graphic tee',k:'tee',box:1,pr:'star',c:'#1b1c20',price:550},{id:'ct_jers',n:'Baggy mesh jersey',k:'tee',box:1,pr:'jers',c:'#1f6b4f',price:700},{id:'ct_rugby',n:'Rugby shirt',k:'long',pr:'rugby',col:'#f4f4f4',c:'#1f3a5f',price:600},{id:'ct_phood',n:'Plain hoodie',k:'hood',pr:'plain',c:'#1b1c20',price:350},{id:'ct_zip',n:'Zip-up hoodie',k:'hood',pr:'zip',c:'#6b7078',price:750},{id:'ct_puff',n:'Puffer vest',k:'puff',pr:'puff',arm:'#f4f4f4',c:'#2b2f38',price:1000},{id:'ct_pj',n:'Puffer jacket',k:'pjak',pr:'puff',c:'#17181c',price:1300},{id:'ct_pjg',n:'Glossy puffer',k:'pjak',pr:'puff',gl:1,c:'#d0312d',price:1500},{id:'ct_pjy',n:'Two-tone puffer',k:'pjak',pr:'puff',yk:'#17181c',arm:'#17181c',loud:1,c:'#f2c230',price:1500},{id:'ct_pjh',n:'Hooded puffer',k:'pjak',pr:'puff',hd:1,c:'#cfc4ae',price:1700},{id:'ct_vars',n:'Varsity jacket',k:'long',pr:'vars',arm:'#efe6d2',c:'#6b1f33',price:1200},
   {id:'ct_tank',n:'Tank top',k:'tank',pr:'num',c:'#23262d',price:0},{id:'ct_clean',n:'Clean tee',k:'tee',pr:'logo',c:'#2f7d5b',price:150},{id:'ct_stripe',n:'Striped tee',k:'tee',pr:'stripe',c:'#1f3a5f',price:300},{id:'ct_long',n:'Long sleeve',k:'long',pr:'word',c:'#efe6d2',price:350},
   {id:'ct_split',n:'Two-tone tee',k:'tee',pr:'split',c:'#e8792b',price:450},{id:'ct_hood',n:'Team hoodie',k:'hood',pr:'word',c:'#9aa0a8',price:500},{id:'ct_tie',n:'Swirl tee',k:'tee',pr:'tie',loud:1,c:'#7a45d8',price:650},{id:'ct_bolt',n:'Bolt hoodie',k:'hood',pr:'bolt',c:'#f2c230',price:900},{id:'ct_flame',n:'Flame hoodie',k:'hood',pr:'flame',loud:1,c:'#1b1c20',price:1300},{id:'ct_drip',n:'Gold drip hoodie',k:'hood',pr:'drip',loud:1,c:'#1b1c20',price:1900,lvl:8},
   {id:'ct_bhood',n:'Puff bloom hoodie',k:'hood',pr:'bloom',ap:'bloom',loud:1,c:'#17181c',price:1250},{id:'ct_btee',n:'Puff bloom tee',k:'tee',box:1,pr:'bloom',ap:'bloom',loud:1,c:'#17181c',price:800},{id:'ct_ghood',n:'Gothic cross hoodie',k:'hood',pr:'goth',ap:'cross',c:'#17181c',price:1250},{id:'ct_gtee',n:'Gothic cross tee',k:'tee',box:1,pr:'goth',c:'#17181c',price:700},{id:'ct_glong',n:'Gothic long sleeve',k:'long',pr:'goth',ap:'cross',c:'#f4f4f4',price:850},{id:'ct_gzip',n:'Cross patch zip-up',k:'hood',pr:'czip',ap:'cross',loud:1,c:'#3a3d45',price:1500},
@@ -12597,7 +12671,11 @@ COS.cbot=[{id:'cb_short',n:'Shorts',k:'short',c:'#1e2025',price:0},{id:'cb_jort'
   {id:'cb_bloom',n:'Puff bloom shorts',k:'short',bag:1,ap:'bloom',c:'#17181c',price:700},{id:'cb_bswt',n:'Puff bloom sweats',k:'jog',bag:1,ap:'bloom',c:'#17181c',price:950},{id:'cb_bjean',n:'Puff bloom jeans',k:'jog',bag:1,dn:1,ap:'bloom',c:'#48689a',price:1200},{id:'cb_gjean',n:'Cross patch jeans',k:'jog',bag:1,dn:1,ap:'cross',c:'#5b7ba6',price:1300},{id:'cb_gswt',n:'Gothic cross sweats',k:'jog',bag:1,ap:'cross',c:'#17181c',price:950},{id:'cb_gshort',n:'Gothic cross shorts',k:'short',bag:1,ap:'cross',c:'#17181c',price:650},{id:'cb_gjort',n:'Cross patch jorts',k:'short',bag:1,dn:1,ap:'cross',c:'#3d5478',price:800},
   {id:'cb_star',n:'Star patch jeans',k:'jog',bag:1,dn:1,ap:'star',c:'#2a2d34',price:1000},{id:'cb_paint',n:'Paint splatter jeans',k:'jog',bag:1,dn:1,ap:'paint',c:'#8fa9c6',price:1100}];
 COS.cshoe=[{id:'cs_low',n:'Lows',k:'low',c:'#f4f4f4',sole:'#f4f4f4',price:0},{id:'cs_slide',n:'Slides',k:'slide',c:'#1e2025',price:200},{id:'cs_sandal',n:'Strap sandals',k:'sandal',c:'#7a4a2b',sole:'#4a3426',price:300},{id:'cs_clog',n:'Foam clogs',k:'clog',c:'#58b95c',price:400},{id:'cs_gum',n:'Gum-sole lows',k:'low',c:'#efe6d2',sole:'#b0793f',tread:'#8a5a2c',price:400},{id:'cs_skate',n:'Puffy skate shoes',k:'low',fat:1,c:'#1e2025',sole:'#f4f4f4',lace:'#f4f4f4',price:550},{id:'cs_hi',n:'Canvas highs',k:'high',c:'#1e2025',sole:'#f4f4f4',cap:'#f4f4f4',price:500},
-  {id:'cs_run',n:'Chunky runners',k:'run',c:'#c9d1da',sole:'#f4f4f4',acc:'#2b2f38',price:650},{id:'cs_glow',n:'Lime-sole runners',k:'run',c:'#2b2f38',sole:'#c9f24a',acc:'#c9f24a',tread:'#2b2f38',price:900},{id:'cs_gold',n:'Gold highs',k:'high',c:'#e3b341',sole:'#f4f4f4',cap:'#e3b341',price:1600,lvl:10,fix:1}];
+  {id:'cs_run',n:'Chunky runners',k:'run',c:'#c9d1da',sole:'#f4f4f4',acc:'#2b2f38',price:650},{id:'cs_glow',n:'Lime-sole runners',k:'run',c:'#2b2f38',sole:'#c9f24a',acc:'#c9f24a',tread:'#2b2f38',price:900},
+  {id:'cs_court',n:'Court classics',k:'low',c:'#f4f4f4',pan:'#1f6b4f',sole:'#f4f4f4',acc:'#1f6b4f',price:600},{id:'cs_block',n:'Colour-block lows',k:'low',c:'#f4f4f4',pan:'#8fb8e0',acc:'#17181c',mk:'#17181c',sole:'#f4f4f4',price:900},{id:'cs_panda',n:'Two-tone lows',k:'low',c:'#f4f4f4',pan:'#17181c',acc:'#17181c',mk:'#17181c',sole:'#f4f4f4',price:800},
+  {id:'cs_bball',n:'Retro hoop highs',k:'high',c:'#f4f4f4',pan:'#d0312d',cap:'#d0312d',acc:'#17181c',mk:'#17181c',sole:'#f4f4f4',tread:'#d0312d',price:1200},{id:'cs_royal',n:'Royal hoop highs',k:'high',c:'#17181c',pan:'#2a55d8',cap:'#17181c',acc:'#2a55d8',mk:'#f4f4f4',sole:'#f4f4f4',tread:'#2a55d8',price:1200},
+  {id:'cs_suede',n:'Suede trainers',k:'low',c:'#1f3a5f',toe:'#cfd3d8',acc:'#f2c230',mk:'#f2c230',sole:'#b0793f',tread:'#8a5a2c',price:700},{id:'cs_grey',n:'Grey day runners',k:'run',c:'#b9bdc4',pan:'#8d929b',mk:'#f4f4f4',acc:'#5b6270',sole:'#f1ead9',price:850},{id:'cs_heat',n:'Heatwave runners',k:'run',c:'#ff7a3c',pan:'#e0457b',mk:'#ffe066',acc:'#ffe066',sole:'#f4f4f4',tread:'#e0457b',price:950},
+  {id:'cs_boot',n:'Work boots',k:'high',fat:1,boot:1,c:'#c98a3f',cap:'#c98a3f',acc:'#4a3426',sole:'#d9b98a',tread:'#3a2a1c',lace:'#7a4a2b',price:1100},{id:'cs_check',n:'Checker slip-ons',k:'low',slip:1,chk:'#17181c',c:'#f4f4f4',sole:'#f4f4f4',price:650},{id:'cs_gold',n:'Gold highs',k:'high',c:'#e3b341',sole:'#f4f4f4',cap:'#e3b341',price:1600,lvl:10,fix:1}];
 COS.csock=[{id:'ck_crew',n:'Crew socks',k:'crew',c:'#f4f4f4',price:0},{id:'ck_ankle',n:'Ankle socks',k:'ankle',c:'#f4f4f4',price:0},{id:'ck_long',n:'Long socks',k:'long',c:'#1b1c20',price:150},{id:'ck_none',n:'No socks',price:0,fix:1}];
 COS.hat=[{id:'ha_none',n:'No hat',price:0,fix:1},{id:'ha_cap',n:'Cap',k:'cap',c:'#1f3a5f',price:150},{id:'ha_back',n:'Backwards cap',k:'back',c:'#1b1c20',price:200},{id:'ha_cap2',n:'White cap, colour brim',k:'cap',c:'#d0312d',two:1,price:250},{id:'ha_truck',n:'Trucker hat',k:'cap',tr:1,c:'#1f6b4f',price:250},{id:'ha_bean',n:'Beanie',k:'beanie',c:'#24262b',price:300},{id:'ha_bucket',n:'Bucket hat',k:'bucket',c:'#f0f0ee',price:450}];
 COS.chain=[{id:'cn_none',n:'No chain',price:0},{id:'cn_silver',n:'Silver chain',c:'#ccd3dc',price:300},{id:'cn_gold',n:'Gold chain',c:'#e3b341',price:500},{id:'cn_tennis',n:'Ice chain',c:'#e4f1ff',w:0.0062,price:800},{id:'cn_ball',n:'Gold football pendant',c:'#e3b341',p:'ball',pc:'#8a4a22',price:900},{id:'cn_ice',n:'Ice pendant',c:'#dfe9f5',w:0.005,p:'gem',pc:'#7fdcff',price:1500,lvl:6},{id:'cn_thick',n:'Thick gold',c:'#f0bf3f',w:0.0078,p:'coin',price:2000,lvl:12}];
@@ -12704,8 +12782,8 @@ const cosById=id=>{for(const k in COS){const it=COS[k].find(i=>i.id===id);if(it)
 let COSPV=false;// building a MyPlayer preview: always show what you've equipped
 const eqC=k=>(S.cosOff&&!COSPV)?COS[k][0]:(COS[k].find(i=>i.id===PROF.equip[k])||COS[k][0]);
 // what the game reads: your kit, your arm, your accuracy, your speed
-/* quarterbacks throw bare-handed: no gloves on yours, your friends' or the computer's (the shop still shows them) */
-function bareQB(){return !PROF.player||PROF.player.pos==='QB'}
+/* a quarterback throws bare-handed until he puts gloves on: 'Bare hands' is a choice in the glove shelf like any other. The computer's quarterbacks go without */
+function bareQB(){return (!PROF.player||PROF.player.pos==='QB')&&!PROF.equip.glS||!!eqC('glove').bare}
 function profGloveD(shop){if(!shop&&bareQB())return null;const g=eqC('glove');return g.pat&&g.pat!=='solid'?{c:g.team?S.homeColor:g.c||S.homeColor,acc:g.acc==='team'?S.homeColor:g.acc,acc2:g.acc2,pat:g.pat}:null}
 function profGlove(){if(bareQB())return PROF.look&&PROF.look.skin||SKIN[2];const g=eqC('glove');return g.c||S.homeColor||'#1f4fb3'}
 function applyProf(o,force){o.cas={};for(const k of CASK)o.cas[k]=eqC(k).id;for(const k of CASC){const c=PROF.equip[k+'C'];if(HEXC.test(c))o.cas[k+'C']=c}const v=eqC('visor'),g=eqC('glove'),s=eqC('shoe');if(force||!PROF.player||PROF.player.pos==='QB'){o.num=PROF.num;o.name=PROF.name;const L=PROF.look;o.skin=L.skin;o.hstyle=L.hstyle;o.hair=L.hair;o.beard=!!L.beard;const a=eqC('sleeve'),tp=eqC('tape'),ac=a.team?S.homeColor:a.c,tc=tp.team?S.homeColor:tp.c;o.armSleeve=a.id!=='a_none'&&a.full?ac:null;o.foreSleeve=a.id!=='a_none'?ac:null;o.tape=tc||null}
@@ -12716,7 +12794,7 @@ function applyProf(o,force){o.cas={};for(const k of CASK)o.cas[k]=eqC(k).id;for(
     const pc=eqC('hcap');o.hcap=pc.id==='pc_none'?null:{c:tc(pc)};const hd=eqC('hdec');o.hdec=hd.id==='hd_none'?null:{c:hd.c,kind:hd.kind};const eb=eqC('eyeb');o.eyeb=eb.kind||null;o.eyebC=tc(eb);const nr=eqC('neck');o.neck=nr.id==='nr_none'?null:tc(nr);
     o.jfit=eqC('jfit').kind;o.jslv=eqC('jslv').kind;const sh=eqC('shoe');o.shoeHi=!!sh.high;{const cm=COS.cmodel?eqC('cmodel').m:'classic';o.cleatM=cm==='classic'&&sh.high?'high':cm}o.lace=sh.lace?ac(sh.lace):null;o.spike=sh.spike||null;if(sh.sole==='team')o.sole=S.homeColor;const tw=eqC('towel');o.towelP=tw.pat?{pat:tw.pat,acc:ac(tw.acc),acc2:tw.acc2}:null}
   {const tc=it=>it.team?S.homeColor:it.c,b=eqC('back'),t=eqC('towel');o.back=b.id==='bp_none'?null:tc(b);o.backD=b.id==='bp_none'?null:{c:tc(b),acc:b.acc==='team'?S.homeColor:b.acc||'#000',pat:b.pat||'solid',metal:!!b.metal};o.towel=t.id!=='tw_none';o.towelC=t.id==='tw_none'?null:tc(t);o.towel2=!!t.two}
-  if(v.id!=='v_none')o.visorC=v.c||new THREE.Color(S.homeColor).lerp(new THREE.Color('#a99dff'),0.5).getStyle();o.glove=(g.team?S.homeColor:g.c)||S.homeColor;o.gloveD=profGloveD(true);if(o.qb||force&&!o.noLod&&bareQB()){o.glove=o.skin;o.gloveD=null}o.cleat=s.c;if(s.sole&&s.sole!=='team')o.sole=s.sole;if(PROF.player&&BODY[PROF.player.body]?.bulk)o.bulk=BODY[PROF.player.body].bulk;if(PROF.player)o.shp=FRBODY[PROF.player.body]||'norm';return o}
+  if(v.id!=='v_none')o.visorC=v.c||new THREE.Color(S.homeColor).lerp(new THREE.Color('#a99dff'),0.5).getStyle();o.glove=(g.team?S.homeColor:g.c)||S.homeColor;o.gloveD=profGloveD(true);if(g.bare||!o.noLod&&bareQB()){o.glove=o.skin;o.gloveD=null}o.cleat=s.c;if(s.sole&&s.sole!=='team')o.sole=s.sole;if(PROF.player&&BODY[PROF.player.body]?.bulk)o.bulk=BODY[PROF.player.body].bulk;if(PROF.player)o.shp=FRBODY[PROF.player.body]||'norm';return o}
 function hbToast(t){const d=document.createElement('div');d.className='hb-toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2700)}
 // coins are back: earned from matches and Plaza mini games, spent in the Plaza shops
 const COINS=true;
@@ -12759,13 +12837,13 @@ function shopList(){const L=shopS.cat==='feat'?shopFeat():shopItems(shopS.cat).m
   return f==='all'?L:L.filter(([k,it])=>{const s=shopSt(k,it);return f==='new'?s.nw:f==='own'?s.own:f==='can'?s.own||s.st==='buy':true})}
 const shopFilts=()=>FREE_SHOP?[['all','All'],['new','New']]:[['all','All'],['can','Can get now'],['new','New'],['own','Owned']];
 function shopCur(k){return k==='trail'?PROF.trail||'tr_classic':k==='nfont'?PROF.nfont||'nf_classic':k==='kit'?(shopKits.find(o=>o.c===S.homeColor)||{}).id:(COS[k].find(i=>i.id===PROF.equip[k])||COS[k][0]).id}
-function shopSt(k,it){const own=k==='kit'||owns(it.id),on=shopCur(k)===it.id,lock=!own&&(!!it.ev||!!it.lvl&&myLvl()<it.lvl),short=own||lock?0:Math.max(0,(it.price||0)-(PROF.coins||0)),nw=k!=='kit'&&!(PROF.shopSeen||[]).includes(it.id)&&(SHOPNEW.has(it.id)||!!it.lvl&&myLvl()>=it.lvl&&it.lvl>(PROF.shopLv??99));
+function shopSt(k,it){const own=k==='kit'||owns(it.id),on=(k==='glove'&&bareQB()?'g_bare':shopCur(k))===it.id,lock=!own&&(!!it.ev||!!it.lvl&&myLvl()<it.lvl),short=own||lock?0:Math.max(0,(it.price||0)-(PROF.coins||0)),nw=k!=='kit'&&!(PROF.shopSeen||[]).includes(it.id)&&(SHOPNEW.has(it.id)||!!it.lvl&&myLvl()>=it.lvl&&it.lvl>(PROF.shopLv??99));
   return{own,on,lock,short,nw,free:FREE_SHOP&&own&&!!(it.price||it.lvl)&&!PROF.owned.includes(it.id),st:on?'on':own?'own':lock?'lock':short?'short':'buy'}}
 const shopNone=it=>/_none$/.test(it.id);
 function shopTag(k,it){const s=shopSt(k,it);return s.on?'Wearing':s.free?'Free':s.own?(it.price||it.lvl?'Owned':''):s.lock?(it.ev?EVS[it.ev]?'Weekend prize':`${it.ev.slice(2)}-day streak`:`Level ${it.lvl}`):(it.price||0).toLocaleString()}
 function shopBtn(k,it){const s=shopSt(k,it),v=k==='ball'||k==='trail'||k==='cfx'||k==='nfont'?'Use it':'Put it on';return s.on?(COS[k]&&shopNone(COS[k][0])&&!shopNone(it)?'Take it off':k==='ball'||k==='trail'||k==='cfx'||k==='nfont'?'In use':'Wearing it'):s.own?v:s.lock?(it.ev?EVS[it.ev]?`Win the ${EVS[it.ev].n} event`:`Play ${it.ev.slice(2)} days in a row`:`Reach level ${it.lvl}`):s.short?`${s.short.toLocaleString()} coins short`:`Buy for ${(it.price||0).toLocaleString()}`}
 function shopEquip(k,it){if(k==='kit'){if(G.mode==='match'&&G.state!=='menu'){tip('Change your team colour between games');uiSnd('error');return false}$('sColor').value=it.c;S.homeColor=it.c;PROF.kit=it.c;PRT.cache={};profSave();ballSkinTick(true);return true}
-  if(k==='trail')PROF.trail=it.id;else if(k==='nfont'){PROF.nfont=it.id;try{mpMyName()}catch(e){}}else{PROF.equip[k]=it.id;if(shopTint(k,it))PROF.equip[k+'C']=shopColOf(k,it)}mpSaved();if(k==='ball')ballSkinTick(true);return true}
+  if(k==='trail')PROF.trail=it.id;else if(k==='nfont'){PROF.nfont=it.id;try{mpMyName()}catch(e){}}else{PROF.equip[k]=it.id;if(k==='glove')PROF.equip.glS=1;if(shopTint(k,it))PROF.equip[k+'C']=shopColOf(k,it)}mpSaved();if(k==='ball')ballSkinTick(true);return true}
 // the one big button: buys (and puts it on), puts it on, or takes it off
 function shopAct(){const e=shopS.sel;if(!e)return;const[k,it]=e,s=shopSt(k,it);
   if(s.st==='lock'){uiSnd('error');buzz('both',0.15,40);shopSay(it.ev&&!EVS[it.ev]?`Play ${it.ev.slice(2)} days in a row to earn ${it.n}`:it.ev?`${it.n} is the prize for winning the ${EVS[it.ev].n} weekend event`:`${it.n} opens at level ${it.lvl} · you’re level ${myLvl()}`);return}
@@ -12809,7 +12887,7 @@ function shopPose(u,a=0,h=0){u.shL.rotation.set(0.1+a*2.7+h*0.35,0,-0.14-a*0.35-
 const SHOPHANDS=['glove','tape','band'];
 function shopThing(k,it){const g=new THREE.Group(),q=QUEST?0.41:0.6,eq=shopEq(k,it),C=c=>new THREE.Color(c);let f=[0,0.4,0.4,0,0];
   if(k==='glove'){const o=shopWith(eq,()=>applyProf(shopBase(),true));for(const s of[1,-1]){const h=handForArm(s,1.05,0,0,0);if(o.gloveD)h.setAttribute('color',gloveCols(o.gloveD));const cf=sculpt([[0.035,0.026,0.03,0.03,0,0],[0.028,0.031,0.036,0.036,0,0],[0,0.0325,0.038,0.038,0,0],[-0.012,0.03,0.036,0.036,0,0]],{seg:22,n:2});
-      const m=shopOwn(new THREE.Mesh(mergeParts([[h,o.gloveD?null:o.glove],[cf,C(o.glove).multiplyScalar(0.55).getStyle()]],[0,0,0],true),MANNM)),p=new THREE.Group();m.userData.own=0;m.userData.geo=1;m.rotation.z=Math.PI;p.add(m);p.position.set(s*0.072,-0.085,s>0?0.02:-0.03);p.rotation.y=s>0?1.25:1.85;p.rotation.z=-s*0.13;g.add(p)}f=[0,0.012,0.3,0,0]}
+      const m=shopOwn(new THREE.Mesh(mergeParts([[h,o.gloveD?null:o.glove],...(it.bare?[]:[[cf,C(o.glove).multiplyScalar(0.55).getStyle()]])],[0,0,0],true),MANNM)),p=new THREE.Group();m.userData.own=0;m.userData.geo=1;m.rotation.z=Math.PI;p.add(m);p.position.set(s*0.072,-0.085,s>0?0.02:-0.03);p.rotation.y=s>0?1.25:1.85;p.rotation.z=-s*0.13;g.add(p)}f=[0,0.012,0.3,0,0]}
   else if(k==='shoe'||k==='cmodel'){const o=shopWith({shoe:k==='shoe'?it.id:'s_white',cmodel:k==='cmodel'?it.id:'cm_classic'},()=>applyProf(shopBase(),true)),ml=MLO;MLO=QUEST?0.5:1;let geo;try{const lum=C(o.cleat);geo=mergeParts(cleatParts(o,lum,C(o.sole||S.homeColor),S.homeColor),[0,0,0],true)}finally{MLO=ml}
     geo.computeBoundingBox();const b=geo.boundingBox,c=b.getCenter(new THREE.Vector3());geo.translate(-c.x,-b.min.y,-c.z);for(const s of[0,1]){const m=new THREE.Mesh(geo,MANNM);m.userData.geo=1;m.position.set(s?-0.045:0.05,0,s?-0.09:0.05);m.rotation.y=s?-0.95:1.95;g.add(m)}f=[0.02,0.06,0.385,0,0.32]}
   else if(k==='hvis'||k==='mask'||k==='hdec'||k==='hcap'){const o=shopWith(eq,()=>applyProf(shopBase(),true));g.add(new THREE.Mesh(helmGeoMann(o.helm,false,o.maskC,o.cage,o.hcap),VCH));if(o.hdec&&!o.hcap){const d=helmDecal(o.hdec,false);if(d)g.add(d)}const lg=capLogo(o,helmLogo(o));if(lg)g.add(lg);if(o.hvis)g.add(new THREE.Mesh(VISG,visMat(o.hvis)));
@@ -12872,7 +12950,7 @@ function shopShoot(rt){const xr=renderer.xr.enabled,sa=renderer.shadowMap.autoUp
 function shopWarm(done){let d=false;const go=()=>{if(!d){d=true;done()}},xr=renderer.xr.enabled,cur=renderer.getRenderTarget();try{renderer.xr.enabled=false;renderer.setRenderTarget(shopS.tRT);renderer.compileAsync(shopS.sc,shopS.cam).then(go,go)}catch(e){go()}finally{renderer.setRenderTarget(cur);renderer.xr.enabled=xr}setTimeout(go,1500)}
 // ---- ready-made pictures: one sheet per category, drawn ahead of time by tools/shop-pictures.cjs. Building a player for every picture while the shop was open is what made it stutter.
 // An item that isn't on a sheet yet is still drawn live, below
-const SHOPA=/*SHOPA*/{"cshoe":["e7e7492b","cs_low cs_slide cs_sandal cs_clog cs_gum cs_skate cs_hi cs_run cs_glow cs_gold"],"csock":["e9234760","ck_crew ck_ankle ck_long ck_none"],"hat":["da1afdbb","ha_none ha_cap ha_back ha_cap2 ha_truck ha_bean ha_bucket"],"chain":["7f6522f8","cn_none cn_silver cn_gold cn_tennis cn_ball cn_ice cn_thick"],"glove":["8f58359a","g_white g_black g_team g_red g_volt g_gold g_skel g_skel_t g_two g_tip g_ice g_knuck g_camo g_fade g_royal g_ember g_neon_tip g_ice_skel g_lava g_gold_fade"],"sleeve":["0eddd8e0","a_none a_black a_white a_team a_grad a_stripe a_carbon a_full_grad a_full_str a_full a_full_w a_full_t a_red a_neon_str a_full_carb"],"tape":["83a19422","t_none t_white t_black t_team t_gold"],"band":["682c3e61","wb_none wb_w wb_b wb_t wb_wb wb_bb wb_tb wb_bic"],"elbow":["2ee76e4b","el_none el_b el_w el_t"],"wc":["d14515c8","wc_none wc_b wc_w wc_t"],"tat":["cca9824f","k_none k_band k_tribal k_stars k_script k_sleeve"],"shoe":["096b080e","s_white s_black s_cyan s_red s_hi_b s_hi_w s_hi_t s_lace_t s_spk_g s_spk_c s_volt s_gold s_sunset s_neon s_ice2 s_hi_gold"],"cmodel":["a9635909","cm_classic cm_mid cm_speed cm_high cm_line cm_knit"],"legs":["447cf1f1","l_tights l_bare l_sleeve_w l_sleeve_b l_sleeve_t l_socks_w l_tights_w"],"hvis":["dc07c61e","hv_none hv_clear hv_smoke hv_irid hv_gold hv_ice hv_red hv_sun"],"mask":["589c6516","fm_auto fm_black fm_white fm_chrome fm_gold fm_team fm_cage_b fm_cage_w fm_cage_t"],"hdec":["fe165498","hd_none hd_w hd_b hd_g hd_ww hd_stars hd_gstars hd_both"],"visor":["87c0950d","v_none v_team v_purple v_ice v_crimson v_emerald v_smoke v_gold v_champ v_neon v_sunset"],"head":["ee0bc07d","h_none h_band_w h_band_b h_band_t h_halo_b h_halo_w h_halo_t h_scrum_b h_scrum_r h_scrum_t h_scrum_g"],"eyeb":["096b2728","eb_none eb_classic eb_sticker eb_num eb_team"],"mouth":["9de139b7","m_none m_white m_black m_team m_clear m_gold"],"neck":["d5d377ee","nr_none nr_b nr_w nr_t"],"kit":["7051466f","kit_1f4fbf kit_0b6b3a kit_6a1fa8 kit_c2410c kit_111827 kit_9f1239"],"jfit":["b93023ec","jf_loose jf_tuck jf_crop"],"jslv":["2d721992","js_std js_roll js_cut"],"back":["fdd196d2","bp_none bp_black bp_white bp_team bp_bolt bp_bolt_b bp_carbon bp_hex bp_split bp_fade bp_chrome bp_gold bp_ice bp_neon"],"towel":["46861683","tw_none tw_white tw_black tw_team tw_red tw_str tw_edge tw_check tw_fade tw_camo tw_two tw_two_t tw_sun tw_gold_e tw_neon"],"ball":["67edc5cb","b_classic b_mid b_team b_vint b_snow b_tips b_two b_camo b_carbon b_frost b_glow b_galaxy b_chrome b_lava ev_snow ev_big ev_fast ev_hand st_3 st_7"],"trail":["ef776725","tr_classic tr_team tr_fire tr_ice tr_neon tr_plasma tr_comet tr_chain tr_magma tr_gold tr_rainbow"],"cfx":["8e034807","fx_conf fx_smoke fx_spark fx_ring fx_frost fx_flame fx_bolt"],"hcap":["a133f447","pc_none pc_team pc_black pc_white pc_gold pc_pink"],"ctop":["41b99461","ct_tee ct_plain ct_boxy ct_wash ct_star ct_jers ct_rugby ct_phood ct_zip ct_puff ct_vars ct_tank ct_clean ct_stripe ct_long ct_split ct_hood ct_tie ct_bolt ct_flame ct_drip ct_bhood ct_btee ct_ghood ct_gtee ct_glong ct_gzip ct_web ct_skull ct_haz ct_stack ct_paint ct_mini"],"cbot":["d2f0cf11","cb_short cb_jort cb_cargo cb_mesh cb_jean cb_cpant cb_camoc cb_stripe cb_camo cb_jog cb_track cb_bloom cb_bswt cb_bjean cb_gjean cb_gswt cb_gshort cb_gjort cb_star cb_paint"]}/*END*/,SHOPAC=6,SHOPAP=192;
+const SHOPA=/*SHOPA*/{"csock":["e9234760","ck_crew ck_ankle ck_long ck_none"],"hat":["da1afdbb","ha_none ha_cap ha_back ha_cap2 ha_truck ha_bean ha_bucket"],"chain":["7f6522f8","cn_none cn_silver cn_gold cn_tennis cn_ball cn_ice cn_thick"],"sleeve":["0eddd8e0","a_none a_black a_white a_team a_grad a_stripe a_carbon a_full_grad a_full_str a_full a_full_w a_full_t a_red a_neon_str a_full_carb"],"tape":["83a19422","t_none t_white t_black t_team t_gold"],"band":["682c3e61","wb_none wb_w wb_b wb_t wb_wb wb_bb wb_tb wb_bic"],"elbow":["2ee76e4b","el_none el_b el_w el_t"],"wc":["d14515c8","wc_none wc_b wc_w wc_t"],"tat":["cca9824f","k_none k_band k_tribal k_stars k_script k_sleeve"],"shoe":["096b080e","s_white s_black s_cyan s_red s_hi_b s_hi_w s_hi_t s_lace_t s_spk_g s_spk_c s_volt s_gold s_sunset s_neon s_ice2 s_hi_gold"],"cmodel":["a9635909","cm_classic cm_mid cm_speed cm_high cm_line cm_knit"],"legs":["447cf1f1","l_tights l_bare l_sleeve_w l_sleeve_b l_sleeve_t l_socks_w l_tights_w"],"hvis":["dc07c61e","hv_none hv_clear hv_smoke hv_irid hv_gold hv_ice hv_red hv_sun"],"mask":["589c6516","fm_auto fm_black fm_white fm_chrome fm_gold fm_team fm_cage_b fm_cage_w fm_cage_t"],"hdec":["fe165498","hd_none hd_w hd_b hd_g hd_ww hd_stars hd_gstars hd_both"],"visor":["87c0950d","v_none v_team v_purple v_ice v_crimson v_emerald v_smoke v_gold v_champ v_neon v_sunset"],"head":["ee0bc07d","h_none h_band_w h_band_b h_band_t h_halo_b h_halo_w h_halo_t h_scrum_b h_scrum_r h_scrum_t h_scrum_g"],"eyeb":["096b2728","eb_none eb_classic eb_sticker eb_num eb_team"],"mouth":["9de139b7","m_none m_white m_black m_team m_clear m_gold"],"neck":["d5d377ee","nr_none nr_b nr_w nr_t"],"kit":["7051466f","kit_1f4fbf kit_0b6b3a kit_6a1fa8 kit_c2410c kit_111827 kit_9f1239"],"jfit":["b93023ec","jf_loose jf_tuck jf_crop"],"jslv":["2d721992","js_std js_roll js_cut"],"back":["fdd196d2","bp_none bp_black bp_white bp_team bp_bolt bp_bolt_b bp_carbon bp_hex bp_split bp_fade bp_chrome bp_gold bp_ice bp_neon"],"towel":["46861683","tw_none tw_white tw_black tw_team tw_red tw_str tw_edge tw_check tw_fade tw_camo tw_two tw_two_t tw_sun tw_gold_e tw_neon"],"ball":["67edc5cb","b_classic b_mid b_team b_vint b_snow b_tips b_two b_camo b_carbon b_frost b_glow b_galaxy b_chrome b_lava ev_snow ev_big ev_fast ev_hand st_3 st_7"],"trail":["ef776725","tr_classic tr_team tr_fire tr_ice tr_neon tr_plasma tr_comet tr_chain tr_magma tr_gold tr_rainbow"],"cfx":["8e034807","fx_conf fx_smoke fx_spark fx_ring fx_frost fx_flame fx_bolt"],"hcap":["a133f447","pc_none pc_team pc_black pc_white pc_gold pc_pink"],"cbot":["d2f0cf11","cb_short cb_jort cb_cargo cb_mesh cb_jean cb_cpant cb_camoc cb_stripe cb_camo cb_jog cb_track cb_bloom cb_bswt cb_bjean cb_gjean cb_gswt cb_gshort cb_gjort cb_star cb_paint"],"ctop":["6dfe4df4","ct_tee ct_plain ct_boxy ct_wash ct_star ct_jers ct_rugby ct_phood ct_zip ct_puff ct_pj ct_pjg ct_pjy ct_pjh ct_vars ct_tank ct_clean ct_stripe ct_long ct_split ct_hood ct_tie ct_bolt ct_flame ct_drip ct_bhood ct_btee ct_ghood ct_gtee ct_glong ct_gzip ct_web ct_skull ct_haz ct_stack ct_paint ct_mini"],"glove":["c3ed7697","g_white g_bare g_black g_team g_red g_volt g_gold g_skel g_skel_t g_two g_tip g_ice g_knuck g_camo g_fade g_royal g_ember g_neon_tip g_ice_skel g_lava g_gold_fade"],"cshoe":["8306c0d9","cs_low cs_slide cs_sandal cs_clog cs_gum cs_skate cs_hi cs_run cs_glow cs_court cs_block cs_panda cs_bball cs_royal cs_suede cs_grey cs_heat cs_boot cs_check cs_gold"]}/*END*/,SHOPAC=6,SHOPAP=192;
 function shopSheet(k,it){const A=SHOPA[k];if(!A)return;const i=(A.L||(A.L=A[1].split(' '))).indexOf(it.id);if(i<0)return;const key='a|'+shopKey(k,it);let c=shopS.map.get(key);if(c){shopS.map.delete(key);shopS.map.set(key,c);return c}
   if(A.im){c=document.createElement('canvas');c.width=c.height=SHOPAP;c.getContext('2d').drawImage(A.im,i%SHOPAC*SHOPAP,(i/SHOPAC|0)*SHOPAP,SHOPAP,SHOPAP,0,0,SHOPAP,SHOPAP);return shopKeep(key,c)}
   if(!A.rq){A.rq=1;fetch(`assets/shop-${k}.${A[0]}.webp`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b)).then(im=>{A.im=im}).catch(()=>{delete SHOPA[k]}).then(()=>{if(xrOn){shopVmSoon();return}for(const e of document.querySelectorAll('canvas[data-sp^="'+k+':"]:not(.in)'))if(e.clientWidth)shopAsk(e)})}
@@ -13461,7 +13539,7 @@ function mpPreview(on){
     if(c.width!==Math.round(w*MPV.r.getPixelRatio())||c.height!==Math.round(h*MPV.r.getPixelRatio())){MPV.r.setSize(w,h,false);MPV.cam.aspect=w/h;MPV.cam.updateProjectionMatrix()}
     if(MPV.drag==null)MPV.a+=MPV.spin*dt;if(MPV.m)MPV.m.rotation.y=MPV.a;MPV.r.render(MPV.sc,MPV.cam);requestAnimationFrame(loop)};
   requestAnimationFrame(loop)}
-function equip(k,id){if(!owns(id)){hbToast('Get it at the shops in the Plaza');return}PROF.equip[k]=id;profSave();uiSnd('confirm');renderMP()}
+function equip(k,id){if(!owns(id)){hbToast('Get it at the shops in the Plaza');return}PROF.equip[k]=id;if(k==='glove')PROF.equip.glS=1;profSave();uiSnd('confirm');renderMP()}
 // tasks
 function tkResetTick(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.floor((m-n)/1000),f=x=>String(x).padStart(2,'0');$('tkReset').textContent=`${f(Math.floor(s/3600))}:${f(Math.floor(s/60)%60)}:${f(s%60)}`;if(PROF.daily&&PROF.daily.date!==today())renderTasks()}
 function renderTasks(){const d=daily();tkResetTick();
