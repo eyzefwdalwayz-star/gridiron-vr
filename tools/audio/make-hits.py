@@ -1,4 +1,5 @@
 # Builds the hit sounds in assets/audio. Usage: python3 make-hits.py <folder with the ui-catchS files> <output folder>
+# Tackles, trucks and grunts come from a recording instead: see cut-recording.py
 # Everything is shaped noise and the game's own leather slap. No tuned rings anywhere: a short ringing tone reads as wood
 import numpy as np,subprocess,sys
 SR=44100;A=sys.argv[1];O=sys.argv[2];rg=np.random.default_rng(11)
@@ -47,5 +48,5 @@ def helm():
     b=Z(.3);crack(b,0,1);add(b,nz(900,2600,.009),.0008,.7);add(b,nz(260,900,.014),0,.5);crack(b,rg.uniform(.014,.024),.45);crunch(b,.004,.06,18,.4,900,7000);return fin(b,.8,2.4,150)
 def even(L,pk):  # every take of a sound equally loud
     w=int(.05*SR);r=[np.sqrt(np.convolve(y**2,np.ones(w)/w).max()) for y in L];m=min(q/abs(y).max() for q,y in zip(r,L))*pk;return [np.tanh(y*m/q*1.0) for y,q in zip(L,r)]
-for k,f,n,pk in(('tap',tap,3,.8),('hit',hit,4,.95),('truck',truck,3,1.05),('land',land,3,.95),('bump',bump,3,.85),('helm',helm,3,.8)):
+for k,f,n,pk in(('tap',tap,3,.8),('land',land,3,.95),('bump',bump,3,.85),('helm',helm,3,.8)):
     for i,y in enumerate(even([f(i) if k in('land','bump') else f() for i in range(n)],pk),1):subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','pcm_s16le','-ar','32000',f'{O}/hit-{k}{i}.wav'],input=y.astype(np.float32).tobytes())

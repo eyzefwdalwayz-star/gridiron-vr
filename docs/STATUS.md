@@ -2,6 +2,10 @@
 
 Last updated: 22 December 2026
 
+## g446: recorded tackles and grunts
+- `hit`, `truck` and `grunt` sounds are cut from a recording the owner has permission to use (keep that permission on file). `tools/audio/cut-recording.py` does the cutting and tuning; the talking in it was left out.
+- `gruntSnd` runs inside `padSnd`, so everyone online hears it. Tackles grunt often, trucks nearly always, blocks never. At most one every 0.7 seconds.
+
 ## Live
 
 Build **g445** on GitHub Pages (`main`).
