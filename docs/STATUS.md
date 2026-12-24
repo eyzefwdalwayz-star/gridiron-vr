@@ -2,6 +2,9 @@
 
 Last updated: 24 December 2026
 
+## g484
+- **Friends fall when a blaster hits them** (`chHitMe`, `peerDrop`, `peerDown`): the one who was hit decides and tells everybody with message `kd`, so it works the same for host and friends. His body is a loose body on every other headset for `KD_T` seconds and gets up where he really stands. His own camera never moves; he can't walk or shoot while down, and can't be knocked down again for two seconds after. Nobody falls out of a seat.
+
 ## g483
 - **Vehicle sounds** (`gtSnd`, `ENGS`, `tools/bake-engines.py`): each car has its own engine recorded at three speeds and blended by revs, an automatic gearbox, starter, horn, door, tyres, wind and crash. Every headset plays every car itself. Horn and crash go to friends as message `cs`.
 - **Blaster sounds** come from the same tool (`chBoom`, `chMet`).
