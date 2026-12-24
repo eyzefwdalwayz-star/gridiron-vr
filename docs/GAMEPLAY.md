@@ -19,9 +19,9 @@
 
 ## Rules
 
-Four downs, kickoffs, punts and returns, field goals, extra points and two-point tries, penalties, play clock and an 8-second pocket clock. The player always returns kicks for their team and gets a 4th-down choice as quarterback: go, punt, fake punt or field goal. Before your team's kickoff, B (P on a keyboard) switches to an onside kick. With the ball, jump (A) over a defender who dives at your legs. Rushing the quarterback on defense, a back steps up to block you: swim one hand up and over him, or shove him back with both hands. A runner can pitch the ball to a teammate beside or behind him: swing it at him and let go of grip (X on a keyboard). A pitch that hits the ground is a live ball.
+Four downs, kickoffs, punts and returns, field goals, extra points and two-point tries, penalties, play clock and an 8-second pocket clock. The player always returns kicks for their team and gets a 4th-down choice as quarterback: go, punt, fake punt or field goal. Before your team's kickoff, B (P on a keyboard) switches to an onside kick. With the ball, jump (A) over a defender who dives at your legs. Rushing the quarterback on defense, a back steps up to block you: swim one hand up and over him, or shove him back with both hands. A runner can pitch the ball to a teammate beside or behind him: swing it at him and let go of grip (X on a keyboard). A pitch that hits the ground is a live ball. A net behind each goalpost catches kicks.
 
-## Controls (right-handed; mirrored for left-handed)
+## Controls (right-handed; mirrored for left-handed, except Menu and New ball)
 
 | Action | Control |
 | --- | --- |
@@ -31,7 +31,8 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 | Tag or tackle | reach the runner |
 | Move | left stick, or pump the arms to run |
 | Jump | lower button on the off hand, or a real jump |
-| Menu | upper button on the off hand |
+| Menu | Y, always the left controller |
+| New ball (practice) | B, always the right controller |
 
 ## Moves
 
@@ -53,6 +54,16 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 - Give your man room and look away: the quarterback is more likely to throw there. Then break on it.
 - Swing at the ball to knock it down, squeeze to pick it off.
 
+## Between plays
+- Drive the utility cart, fire the shirt cannon into the crowd, sign for the kids at the wall, high five or tackle either team's mascot (every team has its own), tap helmets, drink or pour the water.
+- In the locker room: speaker, lockers, laundry bin shots, markers on the whiteboard, the sign over the door.
+
 ## Progress and shop
 
 Coins and match XP come from games, daily and weekly tasks. The player builds a position, archetype and body in MyPlayer. Shop prices are on (`FREE_SHOP=false`); old saves keep what they wear and have at least 1,500 coins. Against the computer, the opponent who keeps beating you becomes your rival for that team (`PROF.foes`). Rivals (`PROF.riv`) keep a record against each person played and show it before kickoff.
+
+## Halftime, last plays and mischief
+- At halftime you go to the locker room. The coach's mood follows the score, and he has something to say about how you played.
+- Clap (or press H) as quarterback to try a hard count.
+- Push an opponent with your hands during an argument. Two is fine, three is a flag.
+- A close game that comes down to the last play ends with fans on the field.

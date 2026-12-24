@@ -1,11 +1,63 @@
 # Status
 
-Last updated: 23 December 2026
+Last updated: 24 December 2026
+
+## g476: big moments in the game's own style, ball and menu buttons
+
+- **Cards** (`bigDraw`, kit `ckPlate`, `ckText`, `ckTeam`, `ckRays`, `ckWatch`): touchdown, return touchdowns, conversions, kicks, halftime, two-minute warning, first down, flags and the final score. `bigFor` says which message gets which card. The flat screen shows the same card (`flatCard`). They pop in.
+- **Stadium screen**: same style. Full-screen moments are in `boardMoment` (`boardFx` kinds, any words, or `*number*name*what`); lettering is painted once (`boardWord`). Halftime and the two-minute warning now show there too.
+- **Buttons**: Y is always the menu and B is always the ball, whichever hand you throw with. They used to swap with the throwing hand, which was stored in two places that could disagree; `menusHand` is now the only place that sets it.
+- **B never turns or moves your view** in practice, the locker room or the Plaza (`ballBtn`). A new ball also works while your last pass is in the air, after your receiver caught it, and in the locker room.
+
+## g475: rounded props and ball nets
+
+- **Ball nets** behind both goalposts on every map with goalposts (`kickNets`, `KN`). Kicks and thrown balls are caught and the net gives where they hit (`netBulge`, `kickNetTick`). `netCovers` says whether a ball is inside the net; one that is too wide or too high flies past. The net stands 7 m behind the posts, 4.3 m on the small fields (`KN.off()`).
+- **Sideline gear rebuilt** in `propParts`: benches with team names (`benchNames`), fan heaters, medical tent and table, camera, bottle carriers, equipment cases. Chain crew sticks and the down marker, goalposts with a curved neck and padded post, practice sled, ball bin and cones.
+- **Food trucks** on Parade Street and the sideline cones on the small fields.
+- Helpers for new props: `softBox` (box with round edges), `tube` (pipe between two points), `lathe` (round shape from a profile). They use fewer sides on a headset.
+- Sideline gear is four meshes, not one, so gear out of view is not drawn. Headset cost is about 8% more triangles than g474, same number of draws.
+
+## g474: drink tables, cups, pylons, yard markers
+- `sqTube(rings, ...)` makes rounded-square shapes with one picture wrapped round them. The pylons, the tablecloth and the yard markers use it.
+- **Drink table** (`jcTableMesh`): folding legs under a team cloth with the name and logo. Same size and height as before, so cups, balls and breaking it work the same.
+- **Cups** (`jcCupParts`): wavy print in the team colour and a rolled rim. The inside shape did not change, so the water fits. **Jug**: `jcJugParts`.
+- **Pylons** (`pylonsBuild`): rounded foam with team logo and name, one draw instead of two. They glow a little so they stay orange in the shade.
+- **Yard markers** (`yardMark`, `yardMarkNums`): numbers and an arrow to the nearer goal line, on the pro sidelines.
+
+## g473: halftime in the locker room, last-play drama, hard count, hands in the argument, friends' room
+- **Halftime** (`HT`, `htGo`, `htBuild`, `htTick`, `htBack`): the stadium is set aside (`HT.sv`), not rebuilt. The locker room goes up in its place with 7 or 8 real teammates sitting, kneeling and standing (`p.htP`, `htPose`) and a coach whose talk, voice, face and gestures come from the score (`htTier`: fury, mad, close, good, hype; words in `HTL`) and from your own first half (`htYou`). About 30 s; A or the field doors end it early offline. Online the room maker keeps time (message `half`, once a second, with the seed for the words), each side goes to its own room, and headsets give up after 6 s without word. Skipped in duels, 3-on-3, flags and the demo.
+- Anything that leaves the game mid-talk goes through `buildWorld`, which calls `htDrop`.
+- **Last play** (`FUN.lp`): under 9 s in a one-score game. Crowd up, faster and louder heartbeat, LAST PLAY on the board. If somebody wins it, fans always storm the field.
+- **Hard count** (`HC`, `hcTry`, `hcDo`): the quarterback claps, shouts (only if the microphone is already on in a room) or presses H. First try draws a jump about 39, 28, 18, 13 times in 100 by difficulty, less each time, and overdoing it can make your own lineman false start. Message `hc`. CPU quarterbacks try it on you when you play defense.
+- **Motion**: the CPU offense now sends a receiver across before about one snap in four (`motionTick`). Yours is still point, hold the trigger, squeeze grip.
+- **Hands in an argument** (`spatHand`, `spatMine`, message `sv`): push an opponent with your hands while one is going on. Third push, or one really hard one, is 15 yards on you; it cancels out with a flag on them.
+- **Mascots** (`MSX`, `mscStart`, `mscMis`, `mscRun`): now and then one runs round to the other sideline for a shoving match, they race after halftime, and one whose team is down 10 sulks. Host decides, sent as an `sx` event.
+- **Friends' room** (`frRoomOK`, `roomNet`, `frLock`, `roomBall`): a private game room waits in the locker room. Each friend's shirt and name hang on a locker next to yours, the ball bounces off walls and lockers, and the board or the field doors start the match (room maker only). Private practice rooms and public games still use a field.
+
+## g470: things to play with, and the utility cart
+All of it sits in one block of `js/game.js` (`XT`, `xtTick`, called from `detailTick`). `xtRoom` fills the locker room, `xtField` a full-size field; `xtReset` clears both when a new place is built.
+- **Toys** (`tyAdd`, `tyTick`): balls, tape, towels, markers, the wiper, the duck, the shirt cannon. Grip to pick up, let go to throw. In the locker room they bounce off `ROOM.box` (fifth number = height).
+- **Locker room**: speaker on the bench (hit it: four made-up tunes, then off), laundry bin that counts shots (1, 2 or 3 by distance, best in `PROF.binBest`), seven lockers that open (`ROOM.swd`, one hides the golden ball), markers that draw on the board, and a sign over the field door (slap it: 25 s of fresh legs at the start of the next game, `XT.luck`).
+- **Utility cart** (`GT`): on every full field except Rooftop and Cage, and on the practice field. Squeeze the wheel to get in, trigger or stick to go, left trigger to brake and reverse, turn with your hands or the stick, A to get out, tap the hub for the horn. It stays off the field while a play is on, and `setupPlay` puts you back on your feet. Offline it knocks players over. Online the driver sends `t:'gt'` ten times a second. The bed carries balls, helmets, cones and the shirt cannon.
+- **Stadiums with a crowd**: both teams' mascots, one on each sideline, in full plush suits, each with its own outfit in team colours. Five dances, high fives, can be tackled, goes wild when his team scores (`MSCS` holds the two, `MSC` is the one being worked on); four kids at the wall who hold up something to sign and throw it in the air when you do (`kidsTick`, `kidPose`); a blimp (`BLP`) with a painted hull, fins, a cabin, spinning fans and a curved score screen on each side, on open-air fields.
+- **The mascot and the kids are sculpted models** in `assets/models`, one file each (only the two mascots in the game are loaded), made by `node tools/bake-figures.mjs <path to meshoptimizer> [names]`. Change the shapes there, run it, and raise the `?v=` number in `figLoad`. One skinned mesh each with 11 bones, about 23k triangles close up and 3k from 10 m away. `figAim` points an arm or a leg, `figReach` puts a hand on a point. Colours are chosen when the figure is made (`mscCols`, the list in `kidsBuild`). The spare mascot head sits in a locker.
+- **Which mascot**: `mscKind(name)` goes by the team name. Titans titan, Vipers snake, Bulldogs bulldog, Mariners sea captain, Storm cloud, Kings lion, Wolves wolf, Sharks shark, Hawks hawk. A team name the player typed is matched on words (`MSCK`), and anything else gets the bull. All ten share the bare body and the moves. Heads are in `X`, clothes in `FIT` (pilot, gladiator armour, biker, gym kit, captain's coat, hero suit, royal robe, football uniform, surf shorts, overalls). Arms and sleeves are separate pieces that turn with the arm (`arm:1`), the body's clothes ignore the arms (`noarm:1`), so nothing stretches at the armpit.
+- The water jug can be picked up and poured (`jugPour`). Over a teammate it soaks him, over your own head it runs down your view (`XT.wet`). After an offline win a table and a teammate are put next to you, and the result menu waits up to 16 s (`dunkStart`).
+- Tap a teammate's helmet between plays and his stamina is full again (`patTick`, offline).
+- Eight new secrets in `JCS`.
+- Cost at worst about 17 more draws when the cart, mascot, kids and blimp are all in view.
+
+## g469: drink tables and the mirror
+- New paper cups (real water inside), jug, table and spare ball (`jcCartsBuild`, `jcCupParts`). What you hold is a mesh on the controller itself (`jcHold`), with its own glove grip (`GLV.CUP`, `s.jc`).
+- Water is a level, `o.lv` 0 to 1. Tilt decides how much a cup can hold (`jcPour`): tip it and it runs out over the low side, flip it and it empties. A knocked-over jug gushes for 2.6 s. Puddles (`jcPool`) spread on the table or grass and dry up.
+- Lift a cup to your mouth to drink. A whole cup gives 35% stamina back over 1.3 s, then `STAM.bf` runs for 30 s: you tire half as fast, recover twice as fast and never slow down. The stamina bar is blue meanwhile.
+- Tables are solid (`jcTab`, `jcRest`): cups and the ball can be put down or dropped on them and stay. Things on the table make room for each other.
+- The locker room mirror now shows your real VR body with your helmet on it (`roomMirror`, `roomHead`). It used to be empty because `selfTick` only ran in matches. With the VR body turned off it shows the stand-in body.
 
 ## g468: the locker room is home
 - In a headset you now start in a high school locker room (`buildRoom`, `ROOM`, step object `ROOMH`, flag `TUT.room`) instead of on the practice field. The menu does not open by itself.
 - The whiteboard starts a game and shows stadium and difficulty (`roomBoard`, `ROOMB`, `roomAct`). Point and pull the trigger. "More" opens the full menu.
-- Your own stall opens the gear page. The mirror beside it shows your player (`lkMirror`, `selfWho`).
+- Your own stall opens the gear page. The mirror beside it shows your player (`lkMirror`, `roomMirror`).
 - Doors: walk up to one or point at it. "To the field" starts a game, "Plaza" goes to the Football Plaza. The practice field is a menu card, "Home field" (`startField`).
 - Nobody else is in the room. Walls, benches and lockers stop you (`ROOM.box`, `roomWalk`). Sound: tube hum, a far crowd and drumline through the field doors (`roomSound`).
 - Colours, name and logo come from the player's own team. Cost: about 30 to 40 draws and 100 to 125k triangles, doubled at most while the mirror is in view.
