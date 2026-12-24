@@ -2,6 +2,12 @@
 
 Last updated: 24 December 2026
 
+## g485
+- **Passengers** (`RDE`, `rdTick`, `rdSeats`): squeeze inside a friend's car or the gear cart to take the nearest free seat; A gets out. Message `rd` (`o` whose car, 0 = the shared cart, `s` seat, -1 out), repeated every 1.2 s so late joiners see it.
+- **Running friends over** (`ranTick`, `selfDrop`): the one who is hit decides on his own headset and sends `kd` with `k` -1 and the car's speed.
+- **A still jumps with a blaster in hand** (`chBtnA`): the blaster only takes the press when it is empty or needs racking.
+- **Blood on blaster hits** (`gxBlood`, `bldSpot`): red mist, drops and spots on the ground that dry up after 25 s. Players and friends, seen by everyone. Not for the football launcher.
+
 ## g484
 - **Friends fall when a blaster hits them** (`chHitMe`, `peerDrop`, `peerDown`): the one who was hit decides and tells everybody with message `kd`, so it works the same for host and friends. His body is a loose body on every other headset for `KD_T` seconds and gets up where he really stands. His own camera never moves; he can't walk or shoot while down, and can't be knocked down again for two seconds after. Nobody falls out of a seat.
 
