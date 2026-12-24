@@ -2,6 +2,16 @@
 
 Last updated: 24 December 2026
 
+## g480
+- **Rule: nothing is for the room maker only.** Every new feature has to work for a friend through his own headset, and is tested there with moving controllers (not by setting the hand's position in code).
+- Punches and shoves rebuilt, one path for everybody (`handPeak`, `handLand`, `handAim`, `spatHand`, `punHit`):
+  - The hand's own path is read unsmoothed; the best speed of the swing counts, and a touch gets up to 85 ms to finish the swing.
+  - A friend's headset names the man he hit (`sv.i`); the room maker's takes that man, wherever he is by then.
+  - The man hit is really moved (`knT` in `accel`), let go of his block and staggers or falls as a rag doll, in every moment of the game. Open-hand shoves work during plays without a flag; a hard one on the ball carrier is a tackle.
+  - Power 0 to 100 (`hitPower`): hand speed, length of the swing, both hands, run-up, weight, head or back. Shown to whoever threw it. 50 for a punch or 42 for a shove knocks down; smaller ones add up (`dmg`).
+  - Blocking (`guardOf`): hands up in front of the face, one hand stops 45%, two 80%. The computer covers up in fights.
+- Private rooms: everybody can change the match, start it and end it (`rq` message). Teams: the room maker still plays for Red. Removing somebody: the room maker directly, others by vote.
+
 ## g479
 - Fair for friends in a room: checked everything a player can do online for things only the room maker could do.
   - Stiff arm: a friend whose stiff arm is fought off can keep the arm out and hold the man off for about a second (`netStiffTick`, `p.saN`), as the room maker could.
