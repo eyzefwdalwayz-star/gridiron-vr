@@ -2,6 +2,10 @@
 
 Last updated: 23 December 2026
 
+## g468: fights with weight behind them
+- A shoving match (`SPAT`, `spatTick`) is now a run-up, a two-hand shove that lands (`spatShove`, `spatLand`) and sends a man back about two metres, a shove back, and then either a wrestle by the jersey or a man put on his back (a simulated fall). Up to three teammates a side pile in (`spatCrew`, `spatMob`), two officials get between them, and friends haul the two apart.
+- Poses: `grab`, `reel`, `bump` in `looksGest`. An argument that stays an argument now has a chest bump. Half of arguments turn into a shoving match (was a third), still at most two a game, with the same penalty and stopped clock.
+
 ## g467: the snowball at midfield
 - Moving scenery (`VEN.fx`) runs once when a map is built (`worldTail`). At performance level 4 it never runs, and the lodge's chimney smoke stayed stacked at the centre of the field.
 - Falling snow and rain follow the eye each time they are drawn (`precipMesh`), so they no longer hang over midfield in the walk-out, replays and the tutorial.

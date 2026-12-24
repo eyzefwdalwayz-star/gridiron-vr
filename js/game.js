@@ -7324,7 +7324,7 @@ function separate(){
   const L=SEPL;L.length=0;for(const p of ALL)L.push(p);
   for(let i=0;i<L.length;i++){const a=L[i];if(a.down>0){if(a.isUser||a.jy>0.1||(a.fallT||0)<0.25)continue;for(let j=0;j<L.length;j++){const b=L[j];if(b===a||b.isUser||b.down>0&&j<i||b.jy>0.1||a.wrap&&a.wrap.c===b||b.wrap&&b.wrap.c===a)continue;const r=b.down>0?(a.hug===b||b.hug===a?0.42:0.62):0.55,dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<r&&d>0.001){const q=Math.min(r-d,0.02)*0.5;a.x-=dx/d*q;a.z-=dz/d*q;b.x+=dx/d*q;b.z+=dz/d*q}}continue}
     for(let j=i+1;j<L.length;j++){const b=L[j];if(b.down>0)continue;if(G.state==='live'&&a.eng&&a.eng===b.eng)continue;/* the whistle ends a block: nobody stands inside anybody */
-      const dx=b.x-a.x,dz=b.z-a.z;if(dx>0.7||dx<-0.7||dz>0.7||dz<-0.7)continue;const d=Math.hypot(dx,dz);if(d<0.7&&d>0.001){const ma=a.isUser?1e9:massOf(a),mb=b.isUser?1e9:massOf(b),ux=dx/d,uz=dz/d,ov=0.7-d,wa=mb/(ma+mb),wb=ma/(ma+mb);
+      const dx=b.x-a.x,dz=b.z-a.z;if(dx>0.7||dx<-0.7||dz>0.7||dz<-0.7)continue;const d=Math.hypot(dx,dz);if(d>0.44&&G.state==='wait'&&!a.isUser&&!b.isUser&&(a.spB>0||b.spB>0))continue;/* a shove or a stumble squeezes past people */if(d<0.7&&d>0.001){const ma=a.isUser?1e9:massOf(a),mb=b.isUser?1e9:massOf(b),ux=dx/d,uz=dz/d,ov=0.7-d,wa=mb/(ma+mb),wb=ma/(ma+mb);
         a.x-=ux*ov*wa;a.z-=uz*ov*wa;b.x+=ux*ov*wb;b.z+=uz*ov*wb;
         const vn=(b.vx-a.vx)*ux+(b.vz-a.vz)*uz;
         if(vn<-1.2&&!(a.eng||b.eng)&&a!==ball.carrier&&b!==ball.carrier){const j=-(1.15)*vn/(1/ma+1/mb);if(!a.isUser){a.vx-=j/ma*ux;a.vz-=j/ma*uz}if(!b.isUser){b.vx+=j/mb*ux;b.vz+=j/mb*uz}
@@ -7796,7 +7796,7 @@ function faceTarget(p,s){
     const q=yawTo(p,QB.x,QB.z);if(s<2)return q;if(s<7.4&&Math.abs(angD(Math.atan2(-p.vx,-p.vz),q))>1.5)return q}
   if(live&&p.settled&&ball.state!=='carried'&&ball.state!=='air'&&s<2)return yawTo(p,QB.x,QB.z);
   if(live&&ball.state==='air'&&s<2.5)return yawTo(p,ball.x,ball.z);
-  if(p.spat&&G.state==='wait'&&dist(p,p.spat)<2.6)return yawTo(p,p.spat.x,p.spat.z);
+  if(p.spat&&G.state==='wait'&&dist(p,p.spat)<(p.spB>0?6:3.4))return yawTo(p,p.spat.x,p.spat.z);
   if(s>0.9)return Math.atan2(-p.vx,-p.vz);
   if(G.state==='wait'&&s<0.5)return p.ges&&p.ges.k==='fd'?0:p.wt&&p.wt.h&&!p.ges?yawTo(p,p.wt.hx,p.wt.hz):null;
   return null;
@@ -8128,6 +8128,9 @@ function looksGest(p,T,dt){const g=p.ges;if(g.w>0){g.w-=dt;return}g.a=(g.a||0)+d
   switch(g.k){case'jaw':{/* in his face, a finger jabbing on every word */const j=Math.max(0,Math.sin(t*8.5)),b=Math.sin(t*4.2);S_({shR:1.12+0.3*j,elR:1.55-0.75*j,shRz:0.04,shL:0.05,elL:0.75,shLz:-0.42,lean:-0.1-0.06*j,twist:0.14+0.14*j});T.headX=(0.05+0.09*b)*w;break}
     case'arms':{/* arms out wide, chest out: come on then */const m=Math.sin(t*3.6)*0.1;S_({shL:0.3+m,shR:0.3+m,elL:0.75,elR:0.75,shLz:-0.85-m,shRz:0.85+m,lean:0.1,twist:0.1*Math.sin(t*2.7)});T.headX=0.14*w;break}
     case'shove':{/* loads, then both hands into his chest */const e=t<0.09?0:ease(clamp((t-0.09)/0.13,0,1))*(1-ease(clamp((t-0.38)/0.3,0,1)));S_({shL:lerp(0.95,1.5,e),shR:lerp(0.95,1.5,e),elL:lerp(1.7,0.12,e),elR:lerp(1.7,0.12,e),shLz:0.06,shRz:-0.06,lean:-0.12-0.26*e,twist:0});break}
+    case'grab':{/* two fists full of jersey: yanks him in, drives him back */const y=Math.sin(t*7.5+(p.num||0)),z=Math.sin(t*3.1+(p.num||0)*2);S_({shL:1.42+0.12*y,shR:1.42-0.12*y,elL:0.75+0.35*y,elR:0.75-0.35*y,shLz:0.1,shRz:-0.1,lean:-0.3-0.08*z,twist:0.3*y});T.headX=(0.12+0.1*z)*w;break}
+    case'reel':{/* knocked off balance: chest back, arms thrown up and out, then he catches himself */const e=Math.exp(-t*3.2),f=Math.sin(t*13)*0.35*e;S_({shL:0.35+1.25*e+f,shR:0.35+1.25*e-f,elL:0.5+0.3*e,elR:0.5+0.3*e,shLz:-0.25-0.75*e,shRz:0.25+0.75*e,lean:0.5*e-0.1,twist:0.3*e*((p.num||0)&1?1:-1)});T.headX=0.35*e*w;break}
+    case'bump':{/* chest first, arms held back */const e=Math.sin(Math.PI*clamp(t/0.5,0,1));S_({shL:0.1-0.75*e,shR:0.1-0.75*e,elL:0.5,elR:0.5,shLz:-0.35,shRz:0.35,lean:-0.12+0.3*e,twist:0});T.headX=0.2*e*w;break}
     case'hold':S_({shL:1.3,shR:1.25,elL:0.7,elR:0.75,shLz:0.12,shRz:-0.12,lean:0.1,twist:0});break;
     case'fd':{const q=t<0.45?ease(t/0.45):1,c=t<0.45?0:ease(clamp((t-0.45)/0.16,0,1));S_({shR:lerp(0.3,2.7,q)-1.12*c,elR:lerp(0.6,0.9,q)-0.86*c,shRz:0.08,shL:0.15,elL:0.5,twist:0.25*c,lean:-0.06-0.12*c});break}// first down: arm up, then chops it downfield
     case'nogood':{const m=0.5+0.5*Math.sin(t*9);S_({shL:1.35,shR:1.35,elL:0.12,elR:0.12,shLz:0.55-1.35*m,shRz:-0.55+1.35*m,lean:-0.05});break}// waves it off
@@ -8150,6 +8153,7 @@ function looksWalk(p,dt){if(p.spat)return;const w=p.wt;if(p.gesUp&&!(p.down>0)&&
   if(p.ges&&(p.ges.k==='fd'||p.ges.k==='nogood'||p.ges.k==='arms4'))return;const dx=w.x-p.x,dz=w.z-p.z,d=Math.hypot(dx,dz),v=d<0.25?0:Math.min(w.v+(d>9?1.5:0),d*1.5),k=Math.min(1,dt*5);p.vx+=((d>0.01?dx/d*v:0)-p.vx)*k;p.vz+=((d>0.01?dz/d*v:0)-p.vz)*k}
 /* the officials move with the play: the deep one backs up ahead of it, the one behind follows it in, the line judge runs the sideline level with the ball */
 function looksRef(r,tz,dt){let tx=r===REFS[2]?(HW+0.4)*YD:r.x,f=0.5;/* just off the line, clear of the chain crew */if(G.state==='live'&&ball.z!=null&&(ball.state==='carried'||ball.state==='air')){const bz=ballMesh.position.z,bx=ballMesh.position.x;f=0.95;if(r===REFS[2])tz=bz;else if(r===REFS[0]){tz=bz+9;tx=clamp(bx+(bx>0?-3:3),-HW*YD,HW*YD)}else{tz=Math.max(bz-9,zOf(108));tx=bx+(bx>0?-8:8)}}
+  if(SPAT.a&&SPAT.sh&&SPAT.t>2.2&&r!==REFS[2]&&G.state==='wait'){/* two officials get in there */const A=SPAT.a,B=SPAT.b,X=(A.x+B.x)/2,Z=(A.z+B.z)/2,l=dist(A,B)||1,c=r===REFS[0]?2.6:-2.6;tx=X-(B.z-A.z)/l*c;tz=Z+(B.x-A.x)/l*c;f=0.9}
   else if(G.state==='wait'&&G.lkW&&r===REFS[0]&&!G.refSig){tz=zOf(G.los)+3}steer(r,tx,tz,dt,f)}
 /* getting up. Off his stomach or side: hands under the shoulders, knees in, one foot planted, up. Off his back: sits up on his hands, rolls over his feet, up.
    He is on a hand, a knee or a foot the whole way, and slower after the whistle than in the middle of a play */
@@ -10770,27 +10774,46 @@ function qbCadence(left){if(G.setS===G.lineAt||left>1.9)return;if(G.setC!==G.lin
 /* two men who have had enough of each other. After the whistle, now and then, a blocker and a defender (or a receiver and his corner) stay
    chest to chest and tell each other about it. Once in a while it turns into shoving, until teammates get in between and the officials blow it dead */
 const SPAT={a:null,b:null,t:0,sh:false,n:0,cd:3,said:0,hl:null,hn:0},SPATL=['What did you say?','Say it again!','Get out of my face!','Back up!','Keep talking!','Watch your hands!','That was late!','You’re all talk!','Don’t touch me!','I’m not going anywhere!','You heard me!','Whatever, man.'];
-function spatOff(){for(const p of[SPAT.a,SPAT.b,...(SPAT.hl||[])])if(p){p.spat=null;p.ges=null}SPAT.a=SPAT.b=SPAT.hl=null}
+function spatOff(){for(const p of[SPAT.a,SPAT.b,...(SPAT.hl||[]),...(SPAT.m||[]).map(m=>m.p)])if(p){p.spat=null;p.ges=null;p.spB=0}SPAT.a=SPAT.b=SPAT.hl=SPAT.m=SPAT.q=null}
 function spatMaybe(res){if(G.mode!=='match'||S.demo||DU.on||FLG.on||NET.match&&NET.client||!G.wait)return;if(SPAT.g!==G.st){SPAT.g=G.st;SPAT.sN=0;SPAT.cd=3}if(--SPAT.cd>0||!['tackle','sack','inc'].includes(res.type))return;if(rnd()>(res.big||res.type==='sack'?0.55:0.34))return;
   const ok=p=>p&&!p.isUser&&!p.net&&!p.ghost&&!(p.down>0)&&!p.gu&&p!==QB&&p.act!=='celebrate'&&!p.help&&p.mesh&&p.mesh.visible;let bs=null,bd=3.6;for(const a of O)if(ok(a))for(const b of D)if(ok(b)){const d=dist(a,b);if(d<bd){bd=d;bs=[a,b]}}
-  if(!bs||Math.abs(bs[0].x)>(HW-1)*YD)return;if(rnd()<0.5)bs.reverse();[SPAT.a,SPAT.b]=bs;SPAT.t=0;SPAT.n=0;SPAT.said=0;SPAT.hl=null;SPAT.sh=(SPAT.sN||0)<2&&G.clock>0&&!G.pat&&!G.tntPen&&rnd()<0.35;if(SPAT.sh)SPAT.sN=(SPAT.sN||0)+1;SPAT.cd=SPAT.sh?8:4;SPAT.a.spat=SPAT.b;SPAT.b.spat=SPAT.a;SPAT.end=SPAT.sh?8.4:3.9;G.wait.dur=Math.max(G.wait.dur,SPAT.end+0.5)}
+  if(!bs||Math.abs(bs[0].x)>(HW-1)*YD)return;if(rnd()<0.5)bs.reverse();[SPAT.a,SPAT.b]=bs;SPAT.t=0;SPAT.n=0;SPAT.said=0;SPAT.hl=SPAT.m=SPAT.q=null;SPAT.ko=rnd()<0.5;SPAT.sh=(SPAT.sN||0)<2&&G.clock>0&&!G.pat&&!G.tntPen&&rnd()<0.5;if(SPAT.sh)SPAT.sN=(SPAT.sN||0)+1;SPAT.cd=SPAT.sh?8:4;SPAT.a.spat=SPAT.b;SPAT.b.spat=SPAT.a;SPAT.end=SPAT.sh?8.9:4.2;G.wait.dur=Math.max(G.wait.dur,SPAT.end+0.5)}
 function spatSay(p){const i=netList().findIndex(q=>q.mesh&&q.mesh===p.mesh);if(i<0)return;let k=(rnd()*SPATL.length)|0;if(k===SPAT.l)k=(k+1)%SPATL.length;SPAT.l=k;FUN.said=G.now;SXO.funTalk(i,SPATL[k],p.num);sxOut('funTalk',[i,SPATL[k],p.num])}
-function spatShove(p,q){const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;p.ges={k:'shove',t:0.7,w:0};q.spB=0.55;q.vx+=dx/l*3.6;q.vz+=dz/l*3.6;p.spB=0.25;p.vx+=dx/l*2;p.vz+=dz/l*2;setTimeout(()=>{hitImp(q,dx,dz,0.55);padSnd({x:q.x,y:1.2,z:q.z},0.75)},90)}
+/* a shove: he steps in, it lands a moment later, and the other man goes back as far as the weight behind it says. ko puts him on his back */
+const spatIn=p=>!(p.down>0)&&!p.gu;
+function spatShove(p,q,m=1,ko){if(!spatIn(p)||!spatIn(q))return;const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;p.ges={k:'shove',t:0.62,w:0,a:0.06};p.spB=0.34;const v=clamp(2.6+(l-0.8)*4,2.6,6.5);p.vx=dx/l*v;p.vz=dz/l*v;(SPAT.q=SPAT.q||[]).push({t:0.15,p,q,m,ko})}
+function spatLand(h){const{p,q}=h;if(!spatIn(p)||!spatIn(q))return;const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;if(l>1.5)return;const v=5.6*h.m*clamp(Math.sqrt(massOf(p)/massOf(q)),0.75,1.3),ux=dx/l,uz=dz/l,at={x:q.x-ux*0.2,y:1.25,z:q.z-uz*0.2};
+  q.vx=ux*v;q.vz=uz*v;p.vx*=0.35;p.vz*=0.35;padSnd({x:q.x,y:1.2,z:q.z},0.7+0.4*h.m);hitImp(q,ux,uz,0.6);PFX.hit(at.x,at.y,at.z,0.25+0.3*h.m);if(h.m>0.8)PFX.turf(q.x,q.z,5,0.45);
+  if(h.ko){q.down=1.5;q.act='fall';q.fallDir=-1;q.fallAng=Math.atan2(ux,uz);q.fallK=1.5;q.fallT=0;q.hug=null;q.ges=null;q.spB=0;ooh();helmetSnd({x:q.x,y:1.4,z:q.z},0.7)}else{q.ges={k:'reel',t:0.85,w:0,a:0.05};q.spB=0.5+0.22*h.m}}
+/* the pile: up to three from each side come running, each finds somebody to square up with */
+function spatCrew(a,b){const fr=(p,n)=>(O.includes(p)?O:D).filter(q=>q!==a&&q!==b&&!q.isUser&&!q.net&&!q.ghost&&!(q.down>0)&&!q.gu&&!q.help&&q.act!=='celebrate'&&q.mesh&&dist(q,p)<24).sort((x,y)=>dist(x,p)-dist(y,p)).slice(0,n),A=fr(a,3),B=fr(b,3);
+  SPAT.hl=[A[0],B[0]].filter(Boolean);SPAT.m=[];for(let i=0;i<3;i++){const x=A[i],y=B[i];if(x)SPAT.m.push({p:x,f:y||b,s:-1,i,c:0.2+rnd()*0.5});if(y)SPAT.m.push({p:y,f:x||a,s:1,i,c:0.5+rnd()*0.6})}for(const m of SPAT.m){m.p.spat=m.f;m.p.wt=null}}
+function spatMob(dt,dx,dz,mx,mz,apart){const k=1-Math.exp(-dt*7),px=-dz,pz=dx;for(const m of SPAT.m||[]){const p=m.p;if(p.down>0||p.gu)continue;m.c-=dt;if(p.spB>0){p.spB-=dt;continue}const main=m.s<0?SPAT.a:SPAT.b,sd=m.i===1?1:m.i===2?-1:0;let gx,gz,vm=6.8;
+    if(m.i===0&&(apart||!spatIn(m.f))){/* gets hold of his own man from behind and hauls him off */p.spat=main;gx=main.x+dx*m.s*0.66+px*0.2;gz=main.z+dz*m.s*0.66+pz*0.2;if(Math.hypot(gx-p.x,gz-p.z)<0.5&&p.ges?.k!=='hold')p.ges={k:'hold',t:3,w:0}}
+    else if(apart){gx=mx+dx*m.s*(2.5+m.i*0.3)+px*sd*1.7;gz=mz+dz*m.s*(2.5+m.i*0.3)+pz*sd*1.7;vm=2.4;if(!p.ges&&rnd()<0.6)p.ges={k:rnd()<0.6?'arms':'jaw',t:1.2+rnd(),w:rnd()*0.3}}
+    else{const f=m.f,sp=m.i===0?1.25:sd*1.45,cx=mx+px*sp,cz=mz+pz*sp,near=dist(p,f)<1.25;gx=cx+dx*m.s*0.36;gz=cz+dz*m.s*0.36;if(near&&m.c<=0&&spatIn(f)&&!(f.spB>0)){m.c=0.75+rnd()*0.8;const r=rnd();if(r<0.62)spatShove(p,f,0.62+rnd()*0.35);else{p.ges={k:'grab',t:0.95,w:0};f.ges={k:'grab',t:0.95,w:0}}}else if(near&&!p.ges)p.ges={k:rnd()<0.55?'grab':'jaw',t:0.6+rnd()*0.4,w:0}}
+    const ex=gx-p.x,ez=gz-p.z,d=Math.hypot(ex,ez)||1,v=Math.min(vm,d*4);p.vx+=(ex/d*v-p.vx)*k;p.vz+=(ez/d*v-p.vz)*k}}
 /* a shove stops the clock on the spot, until the next snap, and it costs 15 yards: mostly the man who started it, sometimes the one who hit back, now and then both and nobody moves */
 function spatFoul(a,b){whistle();G.clockRun=false;const r=rnd(),w=r<0.6?a:r<0.85?b:null,off=G.poss;G.spPen={who:w,t:w?(O.includes(w)?off:other(off)):null,said:false};updateHud()}
 /* backed up against the start of a short field there are no yards to take: the first down moves 10 yards away instead */
 const spatFar=t=>t===G.next&&G.next===G.poss&&G.clock>0&&G.firstY<100&&penYds(t)<5;
 function spatCall(){const f=G.spPen;if(!f||f.said)return;f.said=true;G.refSig='flag';if(G.wait)G.wait.sg=G.wait.t;const n=f.t?penYds(f.t):0;
   if(f.t)flash(`FLAG · Unsportsmanlike conduct, #${f.who.num}`,spatFar(f.t)?`First down moves back 10 yards for ${tname(f.t)}`:`${n} yards on ${tname(f.t)}`,'');else flash('FLAG · Unsportsmanlike conduct','Both teams · the penalties cancel out','')}
-function spatTick(dt){const{a,b}=SPAT;if(!a)return;const t0=SPAT.t,t=SPAT.t+=dt,at=x=>t0<x&&t>=x;if(G.state!=='wait'||a.down>0||b.down>0||t>SPAT.end){spatOff();return}
-  if(at(0.7))spatSay(a);if(at(2.1))spatSay(b);
-  if(SPAT.sh){if(at(2.9)){spatShove(a,b);ooh();spatFoul(a,b)}if(at(3.7))spatShove(b,a);if(at(3.3))dropFlag(G.spPen&&G.spPen.who||a);if(at(4.35)){spatShove(a,b);cheer(0.45,1.5)}
-    if(at(3.1)){SPAT.hl=[a,b].map(p=>(O.includes(p)?O:D).filter(q=>q!==a&&q!==b&&!q.isUser&&!q.net&&!q.ghost&&!(q.down>0)&&!q.help&&q.act!=='celebrate'&&q.mesh).sort((x,y)=>dist(x,p)-dist(y,p))[0]).filter(Boolean);SPAT.hl.forEach((q,i)=>{q.spat=i?b:a})}
-    if(at(4.7)){whistle();boardFx('BREAK IT UP!',2.4)}if(at(5.2))spatCall()}
-  const apart=SPAT.sh?t>4.9:t>3.3,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;let dx=b.x-a.x,dz=b.z-a.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const k=1-Math.exp(-dt*6);
-  for(const[p,s]of[[a,-1],[b,1]]){if(p.spB>0){p.spB-=dt;continue}const r=apart?1.9:0.57+0.06*((a.pos==='OL'||a.pos==='DL')+(b.pos==='OL'||b.pos==='DL')),gx=mx+dx*s*r-p.x,gz=mz+dz*s*r-p.z,d=Math.hypot(gx,gz)||1,v=Math.min(apart?1.5:2.8,d*3.2);p.vx+=(gx/d*v-p.vx)*k;p.vz+=(gz/d*v-p.vz)*k;
-    if(!p.ges&&l<2.2)p.ges=apart?{k:'arms',t:1.2,w:0}:{k:(SPAT.n++%3)?'jaw':'arms',t:1.1+rnd()*0.7,w:0}}
-  if(SPAT.hl)SPAT.hl.forEach(q=>{const p=q.spat,s=p===a?-1:1,ax=p.x+dx*s*(apart?0.62:0.7)-dz*0.25,az=p.z+dz*s*(apart?0.62:0.7)+dx*0.25,gx=ax-q.x,gz=az-q.z,d=Math.hypot(gx,gz)||1,v=Math.min(5.5,d*4);q.vx+=(gx/d*v-q.vx)*k;q.vz+=(gz/d*v-q.vz)*k;if(d<0.9&&!q.ges)q.ges={k:'hold',t:3,w:0}})}
+function spatTick(dt){const{a,b}=SPAT;if(!a)return;const t0=SPAT.t,t=SPAT.t+=dt,at=x=>t0<x&&t>=x,sh=SPAT.sh,ko=sh&&SPAT.ko;if(G.state!=='wait'||t>SPAT.end||!sh&&(a.down>0||b.down>0)){spatOff();return}
+  if(SPAT.q){for(const h of SPAT.q){if(dist(h.p,h.q)<0.7){/* chest to chest is close enough */h.p.vx=h.q.vx;h.p.vz=h.q.vz}if((h.t-=dt)<=0)spatLand(h)}SPAT.q=SPAT.q.filter(h=>h.t>0)}
+  if(at(0.45))spatSay(a);if(at(1.35))spatSay(b);
+  if(!sh){/* only words, and a chest in the other man's chest */if(at(2.0)&&dist(a,b)<1.4){a.ges={k:'bump',t:0.6,w:0};a.vx+=(b.x-a.x)*2.4;a.vz+=(b.z-a.z)*2.4;(SPAT.q=SPAT.q||[]).push({t:0.14,p:a,q:b,m:0.42})}}
+  else{if(at(1.7))spatShove(a,b,1);if(at(1.86)){ooh();spatFoul(a,b)}if(at(1.95))spatCrew(a,b);if(at(2.15))dropFlag(G.spPen&&G.spPen.who||a);
+    /* he comes straight back at him */if(at(2.85))spatShove(b,a,ko?1.25:1.1,ko);if(at(3.05))cheer(0.5,1.8);
+    if(ko){if(at(3.5)){b.ges={k:'arms',t:0.9,w:0};spatSay(b)}}else{if(at(3.6)){a.ges={k:'grab',t:1.5,w:0};b.ges={k:'grab',t:1.5,w:0};spatSay(a)}if(at(5.0))spatShove(a,b,0.9)}
+    if(at(4.5)&&SPAT.m&&SPAT.m[1])spatSay(SPAT.m[1].p);
+    if(at(5.5)){whistle();boardFx('BREAK IT UP!',2.4)}if(at(6.1))spatCall()}
+  const apart=sh?t>5.4:t>3.4,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;let dx=b.x-a.x,dz=b.z-a.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const k=1-Math.exp(-dt*(sh?8:6)),lock=a.ges&&b.ges&&a.ges.k==='grab'&&b.ges.k==='grab';
+  for(const[p,s,o]of[[a,-1,b],[b,1,a]]){if(p.down>0||p.gu)continue;if(p.spB>0){p.spB-=dt;continue}const hot=sh&&t>2.3&&!apart;let r=apart?(sh?2.3:1.9):0.5+0.06*((a.pos==='OL'||a.pos==='DL')+(b.pos==='OL'||b.pos==='DL')),cx=mx,cz=mz;if(!spatIn(o)&&!apart){/* stands over him */cx=o.x;cz=o.z;r=1.25}
+    let gx=cx+dx*s*r-p.x,gz=cz+dz*s*r-p.z;if(lock){/* locked up: the two of them turn and drive each other about */const w=Math.sin(t*2.6)*0.5;gx+=-dz*s*0.5+dx*w;gz+=dx*s*0.5+dz*w}
+    const d=Math.hypot(gx,gz)||1,v=Math.min(apart?(sh?2.2:1.5):hot?6:3.6,d*(hot?6:4));p.vx+=(gx/d*v-p.vx)*k;p.vz+=(gz/d*v-p.vz)*k;
+    if(!p.ges&&l<2.6)p.ges=apart?{k:rnd()<0.6?'arms':'jaw',t:1.2,w:0}:{k:(SPAT.n++%3)?'jaw':'arms',t:0.9+rnd()*0.6,w:0}}
+  if(sh)spatMob(dt,dx,dz,mx,mz,apart)}
 SXO.low=i=>lowShow(i);
 SXO.gear=(i,k,vx,vy,vz)=>gearFly(netList()[i|0],k|0,clamp(+vx||0,-6,6),clamp(+vy||0,0,6),clamp(+vz||0,-6,6));
 SXO.funTalk=(i,s,num)=>{const p=netList()[i|0];if(!p||!p.mesh||!p.mesh.visible)return;voxTalk(String(s).slice(0,60),num,{x:p.mesh.position.x,y:1.75,z:p.mesh.position.z});const B=funBub(String(s).slice(0,44),num);B.m=p.mesh;B.t=2.9;if(B.s.parent!==scene)scene.add(B.s);B.s.visible=true;B.s.material.opacity=0};
