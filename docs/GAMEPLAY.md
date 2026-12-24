@@ -57,7 +57,9 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 ## Between plays
 - On the practice and home fields, drive the utility cart: grab the wheel to get in, hold the rim and turn it to steer, trigger to go. It isn't in matches.
 - Every vehicle is solid. Jump next to one to get on the hood or roof, and it carries you when it moves.
-- There is a hidden garage with cars and blasters. Hold a blaster with both hands to steady it. To reload, press A to drop the magazine (or pull it out), take a fresh one off your hip, push it in, and pull the slide if it ran dry. Shells go in one at a time.
+- There is a hidden garage with cars and blasters. Hold a blaster with both hands to steady it. To reload, pull the magazine out (or press A when it is empty), take a fresh one off your hip, push it in, and pull the slide if it ran dry. Shells go in one at a time.
+- Invite friends from the board in your locker room. It opens the room, sends the invite and shows a code they can type in. If somebody invites you, the same button says JOIN.
+- Friends can ride in your car. Getting run over knocks you down.
 - In a private room anybody can take everyone to the practice field: menu, "Practice field", or walk out of the field door.
 - Officials run in and stop a fight after a few seconds.
 - The locker room door marked TO THE FIELD opens solo practice on the high school field.
