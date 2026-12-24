@@ -54,7 +54,7 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 - Swing at the ball to knock it down, squeeze to pick it off.
 
 ## Between plays
-- Drive the utility cart, fire the shirt cannon into the crowd, sign for the kids at the wall, high five or tackle the mascot, tap helmets, drink or pour the water.
+- Drive the utility cart, fire the shirt cannon into the crowd, sign for the kids at the wall, high five or tackle the bull mascot, tap helmets, drink or pour the water.
 - In the locker room: speaker, lockers, laundry bin shots, markers on the whiteboard, the sign over the door.
 
 ## Progress and shop
