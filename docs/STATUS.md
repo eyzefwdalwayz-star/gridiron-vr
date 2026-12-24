@@ -2,11 +2,18 @@
 
 Last updated: 24 December 2026
 
+## g483
+- **Vehicle sounds** (`gtSnd`, `ENGS`, `tools/bake-engines.py`): each car has its own engine recorded at three speeds and blended by revs, an automatic gearbox, starter, horn, door, tyres, wind and crash. Every headset plays every car itself. Horn and crash go to friends as message `cs`.
+- **Blaster sounds** come from the same tool (`chBoom`, `chMet`).
+- **Fire, smoke, sparks and dirt** (`GX`, `gxAdd`, `chFlash`, `gxHit`): one instanced mesh, one draw. Shots spark on metal and throw dirt on grass.
+- **Hands on blasters** (`GUNH`, `ghPut`): each glove is placed and turned onto the grip, the trigger finger moves, and the front hand steers the gun. The arm follows because `vrbArm` reads the glove's own place and turn.
+- **Loading by hand** (`chReload`): magazines, shells and footballs sit on both hips. `t.mo` = magazine out, `t.rk` = needs racking. Friends see it through message `bg` (`o` = empty, `k` 4 to 7 = a magazine in the hand).
+
 ## g482
 - The garage (`chMake`, `CHC`, `CHG`): four cars and four blasters behind a hidden keypad. Only the scrambled form of the code is in the source; never write the code itself in this repository. Practice, home field and private rooms only (`chOK`), never in a match or a public room.
   - Cars are one smooth skin (`chSec`, `chBody`) with pieces laid on it (`chPatch`, `chLine`), so nothing is a plain box. The cabin is a separate mesh, drawn within 14 m.
   - Every car and the gear cart is solid, can be stood on (`chTop`, `chGround`) and carries you along. `chLegs` seats the driver's legs, for you and for friends.
-  - Blasters (`chGunParts`) have a magazine, a slide, bolt or pump that cycles, brass, kick and a two-handed hold (`chGrip`). They reload at the hip or when empty. They only knock people over.
+  - Blasters (`chGunParts`) have a magazine, a slide, bolt or pump that cycles, brass, kick and a two-handed hold (`chGrip`). They only knock people over.
   - `assets/garage.jpg` is the panel's picture sheet: cars on top, blasters below, 320 by 200 each. Render it again after changing a model.
 - A private room can go to the practice field together and back (`frField`, message `fld`). Anybody in the room can do it, and the field door does it too.
 - Punches are softer (`hitPower`): a single punch needs real speed to put a man down.
