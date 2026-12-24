@@ -4,7 +4,8 @@ Last updated: 23 December 2026
 
 ## g464: full-length street maps
 
-- The rooftop, street cage, backyard and beach are now 100 yards with two end zones, goalposts at both ends, and the full rules: kickoffs, punts, field goals, safeties (`FSIZE.street`). They stay narrower than the stadiums (`hw` 22, flag `FS.st`). There is no short field any more.
+- **The Backyard is gone** (map, sounds, picture). A saved choice of it falls back to the main stadium.
+- The rooftop, street cage and beach are now 100 yards with two end zones, goalposts at both ends, and the full rules: kickoffs, punts, field goals, safeties (`FSIZE.street`). They stay narrower than the stadiums (`hw` 22, flag `FS.st`). There is no short field any more.
 - These maps turn round with the ball like the stadiums do, so they must stay symmetric about the middle (`vWall`), and anything animated has to work in the map's own coordinates.
 - Street 3-on-3 starts its drives at midfield. A sack can cost yards.
 - Matchmaking version is 10: headsets on an older version can't join a room with a different field.
@@ -99,7 +100,7 @@ Last updated: 23 December 2026
 - Sunset: whiter sun, so lines and white uniforms stay close to white. Night: brighter middle, darker edges, bigger glow on the lights.
 - The soft spot under a player fades in only where the real shadow runs out (`blobRender`).
 - Hands: palm and back smoothed (`HANDG`).
-- Every map has its own recorded background loop (`AMBV`, `assets/audio/amb-*`, built by `tools/audio/make-ambience.py`). Maps with no people have no crowd noise or reactions at all (`CRW.vs` 0): practice facility, rooftop, cage, backyard, beach and the empty practice field.
+- Every map has its own recorded background loop (`AMBV`, `assets/audio/amb-*`, built by `tools/audio/make-ambience.py`). Maps with no people have no crowd noise or reactions at all (`CRW.vs` 0): practice facility, rooftop, cage, beach and the empty practice field.
 - Cost in a software renderer: whole-field view 3 to 4% more, a view filled with stands up to 16% more. Not measured on a real headset.
 
 ## g453: better picture, and one uniform for everybody
@@ -307,7 +308,7 @@ How other real players look when they run online (owner: "it looked like a Narut
 - When a player runs with the stick and just lets their hands rest, the arms pump with the stride. Reaching, lifting, gripping or swinging a hand makes it their real hand again.
 - Running one way while looking another (back for the ball) keeps the hips and shoulders on the run; only the head looks back.
 
-Street wear at the Backyard, Beach, Street Cage, Rooftop and Plaza (the stadiums stay in full uniform):
+Street wear at the Beach, Street Cage, Rooftop and Plaza (the stadiums stay in full uniform):
 
 - Shop group "Street wear": tops, shorts and joggers, shoes (sneakers, slides, strap sandals, foam clogs), socks, hats, chains. Tops, bottoms, shoes, socks and most hats come in any of 16 colours, picked with the colour buttons before or after buying (`SHOPCOL`, saved as `PROF.equip.<category>C`, sent to other players with the rest of `equip`).
 - Sides are told apart by a team-colour band on both arms, and by the computer's players wearing dark tops on one side and light tops on the other. Clothes themselves are not locked to team colours (owner's decision).

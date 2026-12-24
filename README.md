@@ -13,7 +13,7 @@ Open the link in the Meta Quest Browser and press **VR Mode**. It also runs in a
 - **Player builds:** pick a position, archetype and body type, then level up your ratings, including stamina.
 - **Real football rules:** four downs, penalties, two-point tries, a play clock and an 8-second pocket clock.
 - **Smart opponents:** quarterbacks read coverage, defenses rush, spy and adjust to your tendencies.
-- **Stadiums:** pro stadium, dome, college, Friday night lights, practice facility, rooftop, street cage, backyard and beach, with weather and night games.
+- **Stadiums:** pro stadium, dome, college, Friday night lights, practice facility, rooftop, street cage and beach, with weather and night games.
 - **Customization:** gear, names, celebrations and ball trails such as Fire and Magma.
 
 ## Controls (VR)

@@ -37,7 +37,7 @@ def save(name,x,lufs=-26):
 R=lambda n,a,b:load(f'{SRC}/{n}.mp3',a,b)
 H=lambda n:load([f'{HITS}/{f}' for f in os.listdir(HITS) if f.startswith('hit-'+n+'.')][0])
 fade=lambda x:x*np.minimum(1,np.minimum(np.arange(len(x)),np.arange(len(x))[::-1])/(SR*.15))[:,None]
-dog=fade(R('animals/dog-barking',0,5));owl=fade(R('animals/owl',0,6));siren=fade(R('urban/ambulance-siren',2,14));pecker=fade(R('animals/woodpecker',0,5))
+dog=fade(R('animals/dog-barking',0,5));siren=fade(R('urban/ambulance-siren',2,14))
 # stadiums: only what is behind the crowd
 save('pro',loop(bed('urban/highway',-30,5,40,900)+bed('nature/wind',-34,4,60,3000)))
 crowd=load([f'{HITS}/{f}' for f in os.listdir(HITS) if f.startswith('crowd-bed.')][0]);k=int(XF*SR);w=np.sin(np.linspace(0,np.pi/2,k))[:,None]
@@ -49,6 +49,4 @@ save('hs',loop(bed('animals/crickets',-29,5,1500,12000)+bed('nature/wind',-36,10
 save('indoor',loop(noise(-33,60,500)+bed('things/ceiling-fan',-31,0,150,5000))+at([(far(H('land1'),2.4,.93,1500),4,-15,-.7),(far(H('tap2'),2.4,.93,2200),9.5,-19,.5),(far(H('land3'),2.4,.93,1500),17,-16,.8),(far(H('tap1'),2.4,.93,2200),23.2,-19,-.4),(far(H('land2'),2.4,.93,1300),28,-17,.1)]))
 save('roof',loop(bed('nature/wind',-28,22,60,2600)+bed('urban/traffic',-31,3,60,1600))+at([(far(siren,2.2,.8,1300),12,-25,.7)]))
 save('cage',loop(bed('urban/busy-street',-27,20,60,7000)+bed('urban/traffic',-31,3,60,4000))+at([(far(dog,1.2,.75,2600),19,-24,-.8)]))
-save('backyard',loop(bed('animals/birds',-28,20,700,11000)+bed('nature/wind-in-trees',-33,5,150,5000))+at([(far(dog,.9,.7,2400),7,-23,.8),(far(pecker,.9,.6,4000),21,-25,-.7)]))
-save('backyard-night',loop(bed('places/night-village',-28,10,100,10000)+bed('animals/crickets',-33,30,1500,11000))+at([(far(owl,1.4,.6,3000),11,-22,-.6),(far(dog,1.4,.85,1700),25,-28,.7)]))
 save('beach',loop(bed('nature/waves',-24,10,50,12000)+bed('animals/seagulls',-33,3,600,8000)+bed('nature/wind',-36,20,60,2500)))
