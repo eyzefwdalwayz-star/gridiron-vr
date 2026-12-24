@@ -2,6 +2,17 @@
 
 Last updated: 23 December 2026
 
+## g465: five new maps, 5-on-5, map touch-ups
+
+- **Big maps (9-on-9)**: Snow Mountain, Aircraft Carrier, Desert Canyon. **5-on-5 maps**: Prison Yard, Parade Street. All are full length with two end zones. Each has its own ambience (`AUD.amb`, `AMBV.G`) and menu picture (`assets/map-*.webp`). Only the parade has a crowd (`NOCROWD`).
+- **5-on-5** (`ST3.five`, `ST5R`, `FIVEV`, `FSIZE.five`). Quarterback, two receivers, a back and a center against a rusher, a linebacker, two corners and a safety. Normal clock, touchdowns are 7, no kicks. It starts by itself whenever one of the two maps is picked, solo or online; street 3-on-3 on the same map still plays 3-on-3.
+- **Canyon ground** is one height function, `canyonH(x,z)`: flat inside the rope, a dry river with a stream and a bridge on the left, stepped benches and a shelf with a mine on the right, hills past both ends. Anything placed outside the rope must stand on `canyonH`.
+- **Carrier tower** (`carrierTower`): ring-shaped tiers with slanted glass, a lattice mast, a turning radar and a rounded funnel. The hull outline is `CVDK`.
+- **Midfield marks** (`midMark`): yard lines and hash marks now stop at the edge of the logo instead of running over it.
+- Beach yard lines are easier to see. Long team names no longer run into the score on the big screen. The light bounced off the ground matches the ground.
+- Load measured from a player's eyes with the usual far-player swap, worst direction: 100 to 246 draw calls and under 390k triangles on every map. The new maps are no heavier than the stadiums.
+- Matchmaking version is 11: everyone has to reload to play together.
+
 ## g464: full-length street maps
 
 - **The Backyard is gone** (map, sounds, picture). A saved choice of it falls back to the main stadium.

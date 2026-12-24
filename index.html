@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g464';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g465';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -13,7 +13,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Courier+Prime:wght@700&family=Noto+Serif:ital,wght@1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=g464">
+<link rel="stylesheet" href="css/game.css?v=g465">
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -230,7 +230,7 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
     <label>Half length<select id="sQ"><option value="4" selected>4 min</option><option value="8">8 min</option><option value="12">12 min</option><option value="20">20 min (official)</option></select></label>
     <label>Mode<select id="sMode"><option value="quick">Quick match</option><option value="tour">9v9 Tournament</option></select></label>
     <label>Difficulty<select id="sDiff"><option value="0">Rookie</option><option value="1" selected>Pro</option><option value="2">All-Pro</option><option value="3">Legend</option></select></label>
-    <label>Venue<select id="sVenue"><option value="pro">Trucked Stadium (pro)</option><option value="dome">Trucked Dome (indoor)</option><option value="college">University Stadium (college)</option><option value="hs">Friday Night Lights (high school)</option><option value="indoor">Practice Facility (indoor, no crowd)</option><option value="roof">Rooftop Field</option><option value="cage">Street Cage</option><option value="beach">Beach</option></select></label>
+    <label>Venue<select id="sVenue"><option value="pro">Trucked Stadium (pro)</option><option value="dome">Trucked Dome (indoor)</option><option value="college">University Stadium (college)</option><option value="hs">Friday Night Lights (high school)</option><option value="indoor">Practice Facility (indoor, no crowd)</option><option value="roof">Rooftop Field</option><option value="cage">Street Cage</option><option value="beach">Beach</option><option value="mountain">Snow Mountain</option><option value="carrier">Aircraft Carrier</option><option value="canyon">Desert Canyon</option><option value="prison">Prison Yard (5-on-5)</option><option value="parade">Parade Street (5-on-5)</option></select></label>
     <label>Time of day<select id="sWx"><option value="day">Day</option><option value="dusk">Sunset (golden hour)</option><option value="night">Night game</option></select></label>
     <label>Weather<select id="sPrec"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option></select></label>
     <div class="ms-h"><b>02</b>Controls &amp; feel</div>
@@ -351,9 +351,9 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
 
 
 <script type="text/plain" id="helmData" data-src="assets/helmData.56ecc9a5.txt"></script>
-<script src="js/career.js?v=g464"></script>
-<script src="js/career-ui.js?v=g464"></script>
+<script src="js/career.js?v=g465"></script>
+<script src="js/career-ui.js?v=g465"></script>
 <script src="js/photon.c837c3bb.js"></script>
-<script type="module" src="js/game.js?v=g464"></script>
+<script type="module" src="js/game.js?v=g465"></script>
 </body>
 </html>
