@@ -4224,10 +4224,13 @@ function precipMesh(snow){const n=snow?(QUEST?2200:5200):(QUEST?1300:3600),g=new
         a*=vA;if(a<0.01)discard;gl_FragColor=vec4(col,a);
         #include <colorspace_fragment>
       }`});
-  const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=3;pts.userData.snow=snow;pts.userData.n=n;{let lv=0;try{lv=PERF.lvl}catch(e){}if(lv>=2)g.setDrawRange(0,Math.round(n*(lv>=3?0.45:0.7)))}scene.add(pts);return pts}
-function precipTick(){if(!rain||!rain.material.uniforms)return;const U=rain.material.uniforms;U.t.value=G.now;U.cp.value.copy(headPos());
+  const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=3;pts.userData.snow=snow;pts.userData.n=n;/* the falling snow or rain is one block of drops around whoever is looking. It follows the eye at the moment it is drawn, because the walk-out, replays and the tutorial never moved it and it hung over midfield as one big ball */
+  pts.onBeforeRender=(r,s_,cam)=>{const U=m.uniforms;U.t.value=(performance.now()/1000)%7200;U.cp.value.setFromMatrixPosition(cam.matrixWorld);m.uniformsNeedUpdate=true};{let lv=0;try{lv=PERF.lvl}catch(e){}if(lv>=2)g.setDrawRange(0,Math.round(n*(lv>=3?0.45:0.7)))}scene.add(pts);return pts}
+function precipTick(){if(!rain||!rain.material.uniforms)return;const U=rain.material.uniforms;
   if(renderer.xr.isPresenting)U.sc.value=QUEST?760:820;else U.sc.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360))}
 function worldTail(hs,wet,snow){
+  /* everything that moves starts in its place: when a headset is too busy for moving scenery it would otherwise never leave the middle of the field */
+  for(const f of VEN.fx)try{f(1/60)}catch(e){console.warn('scenery',e)}
   losLine=new THREE.Mesh(new THREE.PlaneGeometry(53.333*YD,0.16),new THREE.MeshBasicMaterial({color:0x2f7cff,transparent:true,opacity:0.8,depthWrite:false}));losLine.rotation.x=-Math.PI/2;losLine.position.y=0.015;scene.add(losLine);
   fdLine=new THREE.Mesh(new THREE.PlaneGeometry(53.333*YD,0.2),new THREE.MeshBasicMaterial({color:0xffe14a,transparent:true,opacity:0.85,depthWrite:false}));fdLine.rotation.x=-Math.PI/2;fdLine.position.y=0.016;scene.add(fdLine);
   if(wet||snow)rain=precipMesh(snow);else rain=null;

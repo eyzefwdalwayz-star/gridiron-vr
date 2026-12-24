@@ -2,6 +2,10 @@
 
 Last updated: 23 December 2026
 
+## g467: the snowball at midfield
+- Moving scenery (`VEN.fx`) runs once when a map is built (`worldTail`). At performance level 4 it never runs, and the lodge's chimney smoke stayed stacked at the centre of the field.
+- Falling snow and rain follow the eye each time they are drawn (`precipMesh`), so they no longer hang over midfield in the walk-out, replays and the tutorial.
+
 ## g466: simulated tackles and three reworked maps
 - **Tackles and knockdowns are simulated.** A computer player who goes down becomes sixteen weighted points (`RAG`, `ragStart`, `ragStep`, `ragPose`, `ragEnd` in `js/game.js`) with gravity, gripping turf, joint limits and muscles that brace, then let go. Bodies hit each other, pile up, trip over standing players' legs, and a tackler holds on until both have landed. The bones only use the angles already sent online, so everybody in a room sees the room maker's fall. Diving catches and the lift of a form tackle keep their own animation; real players' own bodies are not simulated.
 - **Online falls**: a tackled real player's body falls for everyone else, slides back to where he is standing in his room (`ragHome`) and tacklers hold it (`p.ragO` is the room maker's own fall). Other headsets follow a tumbling body by its hips (`netHip`), and `lyingB` tells a body on the ground at any angle.
