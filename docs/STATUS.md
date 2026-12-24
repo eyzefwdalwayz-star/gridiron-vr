@@ -2,6 +2,14 @@
 
 Last updated: 24 December 2026
 
+## g475: rounded props and ball nets
+
+- **Ball nets** behind both goalposts on every map with goalposts (`kickNets`, `KN`). Kicks and thrown balls are caught and the net gives where they hit (`netBulge`, `kickNetTick`). `netCovers` says whether a ball is inside the net; one that is too wide or too high flies past. The net stands 7 m behind the posts, 4.3 m on the small fields (`KN.off()`).
+- **Sideline gear rebuilt** in `propParts`: benches with team names (`benchNames`), fan heaters, medical tent and table, camera, bottle carriers, equipment cases. Chain crew sticks and the down marker, goalposts with a curved neck and padded post, practice sled, ball bin and cones.
+- **Food trucks** on Parade Street and the sideline cones on the small fields.
+- Helpers for new props: `softBox` (box with round edges), `tube` (pipe between two points), `lathe` (round shape from a profile). They use fewer sides on a headset.
+- Sideline gear is four meshes, not one, so gear out of view is not drawn. Headset cost is about 8% more triangles than g474, same number of draws.
+
 ## g474: drink tables, cups, pylons, yard markers
 - `sqTube(rings, ...)` makes rounded-square shapes with one picture wrapped round them. The pylons, the tablecloth and the yard markers use it.
 - **Drink table** (`jcTableMesh`): folding legs under a team cloth with the name and logo. Same size and height as before, so cups, balls and breaking it work the same.

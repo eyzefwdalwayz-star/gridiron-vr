@@ -58,6 +58,7 @@ The profile is saved by `profSave()`. Never drop or rename saved fields; convert
 ## Rules that prevent known failures
 
 - `root.rotation.x` is only driven while a player is down, getting up or staggering. Every other frame must ease it back to 0, or a cut-short get-up leaves him running while tipped over.
+- Use `latheG` or `lathe`, never `THREE.LatheGeometry`: it leaves zero-length normals on the last ring, which can turn pixels black.
 - Body shape: `frameGeo()` thickens each part of a body from `FRAMES` when the model is made. It is not applied to the player's own headset body.
 - A duplicate top-level name stops the whole game loading, and `node --check` on the `.js` file does not catch it. Copy to `.mjs` and check that.
 - A `const` used by code that runs early must be declared early in the file.
