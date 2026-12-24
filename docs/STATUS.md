@@ -2,6 +2,14 @@
 
 Last updated: 24 December 2026
 
+## g479
+- Fair for friends in a room: checked everything a player can do online for things only the room maker could do.
+  - Stiff arm: a friend whose stiff arm is fought off can keep the arm out and hold the man off for about a second (`netStiffTick`, `p.saN`), as the room maker could.
+  - Punching the ball out: the `swing` move carries where the hand was next to the ball on the friend's own headset (`b`), so delay no longer makes it miss.
+  - A quarterback friend who flicks the ball sideways or back on the run with nobody there keeps it; it used to end the play.
+  - Keyboard pitch (X) works for friends too.
+- Room maker only, on purpose: match settings, starting the match, removing people in a private room (anyone can start a vote).
+
 ## g478: injuries, substitutes and a live sideline
 
 - **Injuries** (`INJ`, `injMaybe`, `injTick`): after a tackle or sack a computer player may stay down, more likely on a big hit, two a game at most. Never you, a real player or a quarterback. The clock stops, the crowd goes quiet, players near by take a knee. Three endings: helped off under two trainers' arms, carried off on the stretcher, or driven off on the injury cart with a thumbs up. Offline, A (Space) skips it.

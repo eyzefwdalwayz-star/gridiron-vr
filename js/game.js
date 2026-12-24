@@ -6737,7 +6737,7 @@ function menusOpen(){return!$('hub').classList.contains('hide')||!$('menu').clas
 addEventListener('keydown',e=>{if(G.state==='menu'||e.target.closest?.('input,textarea,select')||(isPractice()&&menusOpen()))return;keys[e.code]=true;
   if(e.code==='Space'){e.preventDefault();actionA()}
   if(e.code==='ArrowUp')changePlay(-1);if(e.code==='ArrowDown')changePlay(1);
-  if(e.code==='KeyP'&&netAnswer('b')){}else if(e.code==='KeyP'&&G.kAsk&&G.state==='presnap')fourthCycle();else if(e.code==='KeyP'&&koCan())koCycle();if(e.code==='KeyT')timeout();if(e.code==='KeyX'&&!xrOn&&!NET.client&&!e.repeat&&G.state==='live')pitchTry(meCarrier(),0,0);if(e.code==='KeyG'){TNT.key=true;if(!e.repeat){MV.trkT=G.now;if(NET.match&&NET.client)mpSend({t:'mv',k:'truck'})}}if(e.code==='KeyR'&&G.mode==='tut'&&TUT.step===TSTEPS.length-1)startTutorial();if(e.code==='KeyC')G.slideReq=true;
+  if(e.code==='KeyP'&&netAnswer('b')){}else if(e.code==='KeyP'&&G.kAsk&&G.state==='presnap')fourthCycle();else if(e.code==='KeyP'&&koCan())koCycle();if(e.code==='KeyT')timeout();if(e.code==='KeyX'&&!xrOn&&!e.repeat){if(!NET.client){if(G.state==='live')pitchTry(meCarrier(),0,0)}else if(NM.iCarry)mpSend({t:'mv',k:'pitch',v:[0,0]})}if(e.code==='KeyG'){TNT.key=true;if(!e.repeat){MV.trkT=G.now;if(NET.match&&NET.client)mpSend({t:'mv',k:'truck'})}}if(e.code==='KeyR'&&G.mode==='tut'&&TUT.step===TSTEPS.length-1)startTutorial();if(e.code==='KeyC')G.slideReq=true;
   if((e.code==='KeyQ'||e.code==='KeyE'||e.code==='KeyF')&&!e.repeat&&feelDeskMove(e.code))return;if(e.code==='KeyF'){const d=gazeDir();pumpFake(d.x,d.z)}if(e.code==='KeyR'&&G.mode!=='tut')hotKey();if(e.code==='KeyH'&&!e.repeat&&!xrOn&&G.mode==='match'&&G.state==='presnap')hcTry();});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('wheel',e=>{if(G.state==='presnap'&&!xrOn)changePlay(e.deltaY>0?1:-1)},{passive:true});
@@ -7233,7 +7233,7 @@ function flagTick(dt){for(const f of flagMeshes){const a=f.userData.fl;if(!a)con
   f.position.set(lerp(a.x0,a.x1,k),lerp(1.9,0.03,k)+Math.sin(k*Math.PI)*2.2,lerp(a.z0,a.z1,k));f.rotation.x+=dt*9;f.rotation.z+=dt*6;if(k>=1){f.rotation.set(0,rnd()*6,0);f.userData.fl=null}}}
 
 // ---------- throwing
-function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbHasBall()){if(pitchTry(QB,vx,vz))return;if(!QB.net&&!QB.ai&&-vz<0.5*Math.hypot(vx,vz))return;/* nobody there: he keeps it */endPlay({type:'qbrun'});return}
+function throwBall(vx,vy,vz,fromX,fromY,fromZ){if(G.qbRun&&G.state==='live'&&qbHasBall()){if(pitchTry(QB,vx,vz))return;if((QB.net||!QB.ai)&&-vz<0.5*Math.hypot(vx,vz))return;/* nobody there: he keeps it, a friend the same as the room maker */endPlay({type:'qbrun'});return}
   // online match: the room maker works out whose throw this is and tells every headset which trail to draw (the thrower's own)
   if(NET.match&&mpMaster()){let tr=null;try{tr=QB.net?(gmPf(QB.net)?.tr||null):(!QB.ai?PROF.trail||null:null)}catch(e){}G.trl=tr;try{mpSend({t:'trl',id:tr||''})}catch(e){}}
   const pl=PLAYS[G.pi],hum=!QB.ai||!!G.netArm;let accK=1;if(!QB.ai){const k=thpMul();vx*=k;vy*=k;vz*=k;accK=accMul(vx,vy,vz)}// MyPlayer throw power and accuracy by distance
@@ -9453,7 +9453,7 @@ function stiffAt(c,hx,hz,hvx,hvz,hand){if(FLG.on)return false;const hs=Math.hypo
   if(!tgt)return false;const ux=hvx/hs,uz=hvz/hs;
   if(G.mode!=='tut'&&realP(tgt)){realHit(tgt,'Stiff-armed!',0.7,0.5);youTip(c,'Stiff arm!',0.9);if(c.net)mpSend({t:'hl',to:c.net,k:'Stiff arm'});cheer(0.45,1.6);return true}
   if(G.mode==='tut'||rnd()<clamp(0.72+((c.elus??0.35)-0.3)*0.5,0.5,0.92)){tgt.down=0.9;tgt.act='fall';tgt.fallDir=1;tgt.fallT=0;tgt.stun=0.9;tgt.tkCd=0.9;tgt.vx=ux*3.5;tgt.vz=uz*3.5;if(G.mode!=='tut'){padSnd({x:tgt.x,y:1.2,z:tgt.z},1);helmetSnd({x:tgt.x,y:1.5,z:tgt.z},0.8)}if(G.mode==='tut'&&TUT.mv){TUT.mv.ok=true;tgt.down=3;padSnd({x:tgt.x,y:1.2,z:tgt.z},0.9)}
-    youTip(c,'Stiff arm!',0.9);funMove(c);if(c===meCarrier())hlMark('Stiff arm');else if(c.net)mpSend({t:'hl',to:c.net,k:'Stiff arm'});cheer(0.55,2);if(c===meCarrier()){hitstop(0.06);slowmo(0.3,0.5)}}else{tgt.stun=0.25;tgt.tkCd=0.3;if(c===meCarrier()&&hand){MV.sa={tgt,s:hand,t:1.1};youTip(c,'Keep that arm out · hold him off',0.6)}else youTip(c,'He fought through the stiff arm',0.6)}
+    youTip(c,'Stiff arm!',0.9);funMove(c);if(c===meCarrier())hlMark('Stiff arm');else if(c.net)mpSend({t:'hl',to:c.net,k:'Stiff arm'});cheer(0.55,2);if(c===meCarrier()){hitstop(0.06);slowmo(0.3,0.5)}}else{tgt.stun=0.25;tgt.tkCd=0.3;if(c===meCarrier()&&hand){MV.sa={tgt,s:hand,t:1.1};youTip(c,'Keep that arm out · hold him off',0.6)}else if(c.net&&hand){c.saN={tgt,t:1.1};youTip(c,'Keep that arm out · hold him off',0.6)}else youTip(c,'He fought through the stiff arm',0.6)}
   thud(0.25,120);return true}
 function movesTick(dt){
   MV.jcd=Math.max(0,MV.jcd-dt);MV.saCd=Math.max(0,MV.saCd-dt);MV.jukeT=Math.max(0,MV.jukeT-dt);
@@ -12150,7 +12150,7 @@ function nmCache(){try{for(const a of NET.lbc.myRoomActorsArray()){const n=a.get
 function netHoldStart(dt){if(!(NM.holdT>0))return;NM.holdT-=dt;let wait=false;for(const nr in NM.asg||{})if(!NM.in[nr])wait=true;
   if(!wait||NM.holdT<=0){NM.holdT=0;return}if(!NM.holdM&&NM.holdT<10){NM.holdM=1;tip('Waiting for your friends to load in…')}
   if(G.state==='wait'&&G.wait)G.wait.t=Math.min(G.wait.t,0.2);else if(G.state==='presnap')G.pc=Math.max(G.pc,25)}
-function netHostTick(dt){try{netEngSync()}catch(e){}try{netHoldStart(dt)}catch(e){}if((NM.nmT=(NM.nmT||0)-dt)<=0){NM.nmT=3;nmCache()}
+function netHostTick(dt){try{netStiffTick(dt)}catch(e){}try{netEngSync()}catch(e){}try{netHoldStart(dt)}catch(e){}if((NM.nmT=(NM.nmT||0)-dt)<=0){NM.nmT=3;nmCache()}
   NM.dressT=(NM.dressT||0)-dt;if(NM.dressT<=0){NM.dressT=3;try{const L=netList();for(const p of L){if(!p.net||p.cpuMesh||!gmPf(p.net))continue;netDressHost(p.net);const ix=[];L.forEach((q,i)=>{if(q.net===p.net)ix.push(i)});netLookSend(0,ix)}}catch(e){}}try{netDpTick(dt)}catch(e){}try{netQbLook()}catch(e){}
   if(G.state==='presnap'){const k=G.pi+'|'+G.poss+'|'+JSON.stringify(G.hot||{})+'|'+G.los+'|'+G.down+'|'+G.xBall+'|'+QB.net+'|'+G.setN;if(NM.rtK!==k){NM.rtK=k;try{netRoutes()}catch(e){}try{netPlaySend()}catch(e){console.warn('play map',e)}}}else NM.rtK='';
   if(G.state==='live'&&NM.ps2!=='live')try{netCoverage()}catch(e){}NM.ps2=G.state;netSelfSync(dt);try{mpPoseSend(dt)}catch(e){}if(NET.pub){NM.scT=(NM.scT||0)-dt;if(NM.scT<=0){NM.scT=8;try{NET.lbc.myRoom().setCustomProperty('sc',`Q${Math.min(G.qtr||1,G.np||4)} · ${S.home} ${G.home} – ${G.away} ${AWAY.name}`)}catch(e){}}}NM.t-=dt;const L=netList();
@@ -12235,8 +12235,12 @@ function netMove(from,d){const p=QB.net===from?QB:[...O,...D].find(q=>q.net===fr
   else if(d.k==='juke'&&c===p&&!(p.jkCd>G.now)){p.jkCd=G.now+0.9;p.jkT=G.now+0.45;jukeAt(p,{x:p.x,z:p.z})}
   else if(d.k==='pitch'){if(c===p&&d.v)pitchTry(p,+d.v[0]||0,+d.v[1]||0)}
   else if(d.k==='swim'||d.k==='shove'){if(c0!==p)rushMove(p,d.k)}
-  else if(d.k==='stiff'&&c===p&&!(p.saCd>G.now)&&d.h&&d.v){if(stiffAt(p,d.h[0],d.h[2],d.v[0],d.v[1]))p.saCd=G.now+1.2}
-  else if(d.k==='swing'&&d.h&&d.v)stripTry(p,d.h[0],d.h[1],d.h[2],d.v[0],d.v[1])}
+  else if(d.k==='stiff'&&c===p&&!(p.saCd>G.now)&&d.h&&d.v){if(stiffAt(p,d.h[0],d.h[2],d.v[0],d.v[1],1))p.saCd=G.now+1.2}
+  else if(d.k==='swing'&&d.h&&d.v){let h=d.h;/* judged by where he saw the ball: on a slow connection it has already moved on over here */if(Array.isArray(d.b)&&d.b.length===3&&d.b.every(v=>Number.isFinite(v))&&c0&&Math.hypot(c0.x-p.x,c0.z-p.z)<2.2){const b=ballMesh.position;h=[b.x+d.b[0],b.y+d.b[1],b.z+d.b[2]]}stripTry(p,h[0],h[1],h[2],d.v[0],d.v[1])}}
+/* a friend's stiff arm that didn't put the man down: while his arm stays out he holds him off, the same as the room maker's */
+function netStiffTick(dt){if(G.state!=='live')return;const c=ball.state==='carried'||ball.state==='held'?ball.carrier:null;if(!c||!c.saN)return;const H=c.saN,T=H.tgt,q=c.net&&netHd(c.net);if((H.t-=dt)<=0||T.down>0||!q){c.saN=null;return}
+  const hx=q.t.x,hz=q.t.z,ok=q.h.some(h=>Math.hypot(h.x-hx,h.z-hz)>0.4&&Math.hypot(T.x-h.x,T.z-h.z)<1.5);if(!ok){c.saN=null;return}
+  const ux=T.x-c.x,uz=T.z-c.z,l=Math.hypot(ux,uz)||1;T.vx=ux/l*2.6+(c.vx||0)*0.5;T.vz=uz/l*2.6+(c.vz||0)*0.5;T.tkCd=Math.max(T.tkCd||0,0.15);T.stun=Math.max(T.stun||0,0.1)}
 // on a client: spot those same moves on your own body and send them to the room maker
 const NMV={base:null,dip:false,dipT:0,hp:null,lat:0,jcd:0,scd:0,hands:[null,null],wcd:0};
 function netClientMoves(dt){if(dt<=0)return;const h=headPos();NMV.jcd-=dt;NMV.scd-=dt;NMV.wcd-=dt;
@@ -12250,7 +12254,7 @@ function netClientMoves(dt){if(dt<=0)return;const h=headPos();NMV.jcd-=dt;NMV.sc
     const vx=(_mvH.x-o.x)/dt-rigV.x,vy=(_mvH.y-o.y)/dt,vz=(_mvH.z-o.z)/dt-rigV.z,hs=Math.hypot(vx,vz),ex=_mvH.x-h.x,ez=_mvH.z-h.z,ext=Math.hypot(ex,ez),rad=ext>0?(vx*ex+vz*ez)/ext:0;
     const H=[Math.round(_mvH.x*1000)/1000,Math.round(_mvH.y*1000)/1000,Math.round(_mvH.z*1000)/1000],V=[Math.round(vx*100)/100,Math.round(vz*100)/100];
     if(NMV.scd<=0&&!c.cur?.grip&&hs>2.2&&ext>0.4&&rad>1.8&&_mvH.y>h.y-0.62){NMV.scd=1.2;mpSend({t:'mv',k:'stiff',h:H,v:V})}
-    if(NMV.wcd<=0&&Math.hypot(vx,vy,vz)>3.6){NMV.wcd=0.25;mpSend({t:'mv',k:'swing',h:H,v:V})}})}
+    if(!run&&NMV.wcd<=0&&Math.hypot(vx,vy,vz)>3.6){const b=ballMesh.position,r=v=>Math.round(v*100)/100,B=[_mvH.x-b.x,_mvH.y-b.y,_mvH.z-b.z];if(Math.hypot(...B)<0.3){NMV.wcd=0.25;mpSend({t:'mv',k:'swing',h:H,v:V,b:B.map(r)})}}})}
 // on a client: build the same field, then just draw what the room maker sends
 // the whole start waits behind the black screen, after anything already queued there (a lobby load must not undo it)
 function netClientStart(d){NM.loading=true;NM.spotQ=NM.rtQ=null;curtain(()=>{try{netClientStart0(d)}finally{NM.loading=false}const sq=NM.spotQ,rq=NM.rtQ;NM.spotQ=NM.rtQ=null;try{if(sq&&!NET.spec)mpRecv(sq,NM.hostNr);if(rq)mpRecv(rq,NM.hostNr)}catch(e){}},1)}
