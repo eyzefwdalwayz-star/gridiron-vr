@@ -2,6 +2,11 @@
 
 Last updated: 24 December 2026
 
+## g490: living faces
+- Kids and the café lady have drawn faces (`paint` and `face` in `tools/bake-figures.mjs`) like the players: smooth outlines laid on the head, a small closed smile. The sculpted eyes and the fixed open grin are gone. Parts named `x-blink` and `x-talk` are separate meshes the game shows for a moment (`figFace`). The workers no longer stare: their eyes wander when they aren't serving.
+- **Everybody blinks and talks** (`FCE`, `faceLive`, every frame in every mode). `faceLevel` measures each incoming voice (`frAudio…` in rooms and matches, `pzAudio…` in the plaza) against how loud that person usually is; `faceMouth` opens the mouth joint (`fx.talk`) by it. Each headset measures for itself, so nothing is sent and nobody is host. Your own mouth and eyelids (`userData.own`) show in the mirror. Computer players' mouths move while their speech bubble is up and when the quarterback calls.
+- The far-away version of a player has no eyelids or talking mouth.
+
 ## g489: fly a jet, a real café and food cart, training gear on or off
 - **Jets on the carrier** (`FLY`, `fly*`, looks in `flyShape`): practice rooms and solo practice only. Two rings behind the far end zone put you in the cockpit. Right trigger launches and is the burner, left trigger slows, the centre stick (grabbed) or right thumbstick steers, throttle or left thumbstick is power, B smoke, A get out. Crashing fast into the sea, an island, the ship, a parked jet or a friend's jet explodes (`flyCrash`, `flyBoom`); slow bumps don't. You watch the blast from a fixed spot, then sit in a new jet. Message `jt`. The sea (`SEA_`) follows the jet.
 - **Food you buy, eat and throw** (`FDS`, `fd*`): squeeze an item on the café counter, the plaza cart or the practice field cart; it costs 4 to 10 coins. One bite each time it reaches your mouth, five at most. Drinks go down in gulps and pour out when tipped. Let go and it is a loose object (`fdFly`): bounces, rolls, can be caught, and splatters on anybody it hits. Messages `fd` (in a hand) and `thf` (thrown, or `g`: picked up). `fx` was already taken by match effects.
