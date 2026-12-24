@@ -69,3 +69,9 @@ Coins and match XP come from games, daily and weekly tasks. The player builds a 
 - Clap (or press H) as quarterback to try a hard count.
 - Push an opponent with your hands during an argument. Two is fine, three is a flag.
 - A close game that comes down to the last play ends with fans on the field.
+
+## Injuries and substitutes
+
+- About 2 in 100 ordinary tackles and 12 in 100 big hits leave a computer player down, two a game at most and never close together.
+- Helped off (36%), stretcher (34%) or cart (30%). The game clock stops and the next play waits until he is over the sideline.
+- The substitute has 97.5% of the speed, hands, coverage and tackling of the man he replaces and stays in until the end.

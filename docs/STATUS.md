@@ -2,6 +2,16 @@
 
 Last updated: 24 December 2026
 
+## g478: injuries, substitutes and a live sideline
+
+- **Injuries** (`INJ`, `injMaybe`, `injTick`): after a tackle or sack a computer player may stay down, more likely on a big hit, two a game at most. Never you, a real player or a quarterback. The clock stops, the crowd goes quiet, players near by take a knee. Three endings: helped off under two trainers' arms, carried off on the stretcher, or driven off on the injury cart with a thumbs up. Offline, A (Space) skips it.
+- **Substitutes** (`injSwap`): a backup with his own face, name and number runs on and keeps the spot for the rest of the game, a touch below the man he replaces.
+- **Sidelines** (`SDL`, `sdBuild`, `sdTick`, `sdPose`): each side has a coach who walks with the ball, two backups and two trainers, plus the cart with its driver. They drink, clap, shout, cheer their own touchdowns, hang their heads at the other side's, and step back when the play or you come at them. Hidden past 58 m on the headset (34 m on Low); far ones move every other frame. Big fields only: the five-a-side maps have no crew and no injuries.
+- **Your own punches and shoves** (`spatHand`, `fgtBrawl`, `fgtTick`): between the whistle and the next line-up, a closed fist swung at an opponent is a punch and an open hand is a shove. One soft shove is a warning. A punch, a hard shove or a second one is 15 yards on you, the clock stops, and both teams come running (five a side); two of them come for you and swing. Three flags a game, then your hands do nothing more. Teammates only tell you off. Arms swinging past, high fives and helping hands never count. Online the room maker judges it (`sv` now carries hand height and fist) and `felt` lets a real player feel a hit.
+- **Running people over** (`SQD`, `sqdTick`, `gtBump`, `gtKnock`): eight players work out on the practice field, four jogging laps. Hit one with the gear cart and he flies, gets up and shouts at you. A friend hit by it feels a bump; his view never moves. The cart is still not in real games.
+- **Cart wheel**: a hand holds on until you let go of the grip, even if it drifts off the rim or the headset loses the controller for a moment; a squeeze near the wheel never picks up something else. Steering is softer in the middle and calmer at speed, brakes are stronger.
+- **Online**: the room maker decides (`injGo`, `injPh`, message `injsub` with the new man's look). Every headset moves its own crew. Tested with two connected players, stretcher and cart.
+
 ## g477: fair calls online, mirror, cart steering, solo practice door
 
 - Online, slower connections get a fair shot. When two players go for the same ball, the call waits (0.6 s at most) for the slower player's hands and goes to whoever got there first on his own screen (`fairHold`, `fairTick`). Touchdowns wait the same way for a defender who may have made the tackle first (`fairGoal`).
@@ -434,7 +444,7 @@ Next: casual clothes for the street venues and the Plaza.
 
 | Work | State |
 | --- | --- |
-| Sidelines | No people stand there any more: the frozen bench players, staff, camera and chain crews and the cheerleaders are gone (they looked wrong up close). Benches, coolers, tents, pylons and the moving down markers stay |
+| Sidelines | Live people since g478 (see the top). Before that, from g421, nobody stood there: the frozen bench players, staff, camera and chain crews and the cheerleaders are gone (they looked wrong up close). Benches, coolers, tents, pylons and the moving down markers stay |
 | Smoothness | Less to draw and animate in every stadium that had them. Distant woods use lighter trees on the headset (`treeFar`) |
 
 ## In build g420
