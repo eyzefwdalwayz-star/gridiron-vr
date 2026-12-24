@@ -2,6 +2,16 @@
 
 Last updated: 23 December 2026
 
+## g468: the locker room is home
+- In a headset you now start in a high school locker room (`buildRoom`, `ROOM`, step object `ROOMH`, flag `TUT.room`) instead of on the practice field. The menu does not open by itself.
+- The whiteboard starts a game and shows stadium and difficulty (`roomBoard`, `ROOMB`, `roomAct`). Point and pull the trigger. "More" opens the full menu.
+- Your own stall opens the gear page. The mirror beside it shows your player (`lkMirror`, `selfWho`).
+- Doors: walk up to one or point at it. "To the field" starts a game, "Plaza" goes to the Football Plaza. The practice field is a menu card, "Home field" (`startField`).
+- Nobody else is in the room. Walls, benches and lockers stop you (`ROOM.box`, `roomWalk`). Sound: tube hum, a far crowd and drumline through the field doors (`roomSound`).
+- Colours, name and logo come from the player's own team. Cost: about 30 to 40 draws and 100 to 125k triangles, doubled at most while the mirror is in view.
+- On a flat screen the home menu is unchanged.
+- Not built yet: friends in the lockers, a TV, trophies you earn, the room changing after a win or loss.
+
 ## g468: fights with weight behind them
 - A shoving match (`SPAT`, `spatTick`) is now a run-up, a two-hand shove that lands (`spatShove`, `spatLand`) and sends a man back about two metres, a shove back, and then either a wrestle by the jersey or a man put on his back (a simulated fall). Up to three teammates a side pile in (`spatCrew`, `spatMob`), two officials get between them, and friends haul the two apart.
 - Poses: `grab`, `reel`, `bump` in `looksGest`. An argument that stays an argument now has a chest bump. Half of arguments turn into a shoving match (was a third), still at most two a game, with the same penalty and stopped clock.
