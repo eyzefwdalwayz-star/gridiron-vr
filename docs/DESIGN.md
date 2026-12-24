@@ -33,6 +33,10 @@ Nobody speaks real words. Player comments, arguments and the quarterback's snap 
 - Titles use Lilita One, stored in `assets/` so it shows on every device; small text uses Barlow.
 - Things you can buy are always shown as pictures.
 
+## Cards and the stadium screen (decided)
+
+Stickers: round plates, plum outline (`#26123a`) with a block edge, cream (`#fff3d6`), gold (`#ffc52e`), teal and team colours, fat round Lilita One letters, turning rays behind big words. No slanted grey bars and no narrow type.
+
 ## Animation
 
 Feet must not slide while planted. A juke is short steps, a hard plant, a fake and a push off the outside foot, in several versions. The owner likes most other animations; improve them without replacing what works. Ragdolls show for everyone except the person who was tackled.

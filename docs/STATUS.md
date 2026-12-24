@@ -2,6 +2,13 @@
 
 Last updated: 24 December 2026
 
+## g476: big moments in the game's own style, ball and menu buttons
+
+- **Cards** (`bigDraw`, kit `ckPlate`, `ckText`, `ckTeam`, `ckRays`, `ckWatch`): touchdown, return touchdowns, conversions, kicks, halftime, two-minute warning, first down, flags and the final score. `bigFor` says which message gets which card. The flat screen shows the same card (`flatCard`). They pop in.
+- **Stadium screen**: same style. Full-screen moments are in `boardMoment` (`boardFx` kinds, any words, or `*number*name*what`); lettering is painted once (`boardWord`). Halftime and the two-minute warning now show there too.
+- **Buttons**: Y is always the menu and B is always the ball, whichever hand you throw with. They used to swap with the throwing hand, which was stored in two places that could disagree; `menusHand` is now the only place that sets it.
+- **B never turns or moves your view** in practice, the locker room or the Plaza (`ballBtn`). A new ball also works while your last pass is in the air, after your receiver caught it, and in the locker room.
+
 ## g475: rounded props and ball nets
 
 - **Ball nets** behind both goalposts on every map with goalposts (`kickNets`, `KN`). Kicks and thrown balls are caught and the net gives where they hit (`netBulge`, `kickNetTick`). `netCovers` says whether a ball is inside the net; one that is too wide or too high flies past. The net stands 7 m behind the posts, 4.3 m on the small fields (`KN.off()`).

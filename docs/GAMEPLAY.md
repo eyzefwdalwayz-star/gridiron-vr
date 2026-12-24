@@ -21,7 +21,7 @@
 
 Four downs, kickoffs, punts and returns, field goals, extra points and two-point tries, penalties, play clock and an 8-second pocket clock. The player always returns kicks for their team and gets a 4th-down choice as quarterback: go, punt, fake punt or field goal. Before your team's kickoff, B (P on a keyboard) switches to an onside kick. With the ball, jump (A) over a defender who dives at your legs. Rushing the quarterback on defense, a back steps up to block you: swim one hand up and over him, or shove him back with both hands. A runner can pitch the ball to a teammate beside or behind him: swing it at him and let go of grip (X on a keyboard). A pitch that hits the ground is a live ball. A net behind each goalpost catches kicks.
 
-## Controls (right-handed; mirrored for left-handed)
+## Controls (right-handed; mirrored for left-handed, except Menu and New ball)
 
 | Action | Control |
 | --- | --- |
@@ -31,7 +31,8 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 | Tag or tackle | reach the runner |
 | Move | left stick, or pump the arms to run |
 | Jump | lower button on the off hand, or a real jump |
-| Menu | upper button on the off hand |
+| Menu | Y, always the left controller |
+| New ball (practice) | B, always the right controller |
 
 ## Moves
 
