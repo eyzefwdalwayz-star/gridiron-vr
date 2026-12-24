@@ -2,6 +2,28 @@
 
 Last updated: 24 December 2026
 
+## g482
+- The garage (`chMake`, `CHC`, `CHG`): four cars and four blasters behind a hidden keypad. Only the scrambled form of the code is in the source; never write the code itself in this repository. Practice, home field and private rooms only (`chOK`), never in a match or a public room.
+  - Cars are one smooth skin (`chSec`, `chBody`) with pieces laid on it (`chPatch`, `chLine`), so nothing is a plain box. The cabin is a separate mesh, drawn within 14 m.
+  - Every car and the gear cart is solid, can be stood on (`chTop`, `chGround`) and carries you along. `chLegs` seats the driver's legs, for you and for friends.
+  - Blasters (`chGunParts`) have a magazine, a slide, bolt or pump that cycles, brass, kick and a two-handed hold (`chGrip`). They reload at the hip or when empty. They only knock people over.
+  - `assets/garage.jpg` is the panel's picture sheet: cars on top, blasters below, 320 by 200 each. Render it again after changing a model.
+- A private room can go to the practice field together and back (`frField`, message `fld`). Anybody in the room can do it, and the field door does it too.
+- Punches are softer (`hitPower`): a single punch needs real speed to put a man down.
+- Officials break up fights (`refStop`): two run in, whistle, and hits stop counting.
+- A substitute could stay hidden for a whole play when the injury scene ended early (`injDone`). `snap` now also shows anyone left hidden.
+- Someone standing on a car is sent at that height, not only while jumping.
+
+## g481
+- Punch detection redone (`handPeak`, `handAim`), after tests that swing like a person does: jabs, hooks, overhands, uppercuts and shoves, off-target, while running and turning. g480 landed 24 of 40, hooks 1 of 8.
+  - The hand is measured inside the player's own space, so turning, running or being moved never hides a swing. All three directions count.
+  - The whole path of the hand is checked against each man, not only its furthest point.
+  - A fast swing counts without squeezing the grip.
+  - Running arms, a guard, waving, reaching and pointing must not hit: check both ways when the limits in `handAim` change.
+- A man who is getting up can be hit again and goes back down (`gu` used to swallow the hit). A real player getting up can't be knocked straight back down.
+- Officials (`refPut`, `looksRef`): one behind the quarterback and 8 yards to the side, one on each sideline. Nobody stands in the middle of the field any more. On field goals one waits beside the posts.
+- The practice field and friends in a room outside a match use the same detection and power (`pracHands`, `pun` carries power and direction, and can be blocked).
+
 ## g480
 - **Rule: nothing is for the room maker only.** Every new feature has to work for a friend through his own headset, and is tested there with moving controllers (not by setting the hand's position in code).
 - Punches and shoves rebuilt, one path for everybody (`handPeak`, `handLand`, `handAim`, `spatHand`, `punHit`):
