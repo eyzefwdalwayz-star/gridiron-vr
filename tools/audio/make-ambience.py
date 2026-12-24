@@ -37,7 +37,7 @@ def save(name,x,lufs=-26):
 R=lambda n,a,b:load(f'{SRC}/{n}.mp3',a,b)
 H=lambda n:load([f'{HITS}/{f}' for f in os.listdir(HITS) if f.startswith('hit-'+n+'.')][0])
 fade=lambda x:x*np.minimum(1,np.minimum(np.arange(len(x)),np.arange(len(x))[::-1])/(SR*.15))[:,None]
-dog=fade(R('animals/dog-barking',0,5));owl=fade(R('animals/owl',0,6));siren=fade(R('urban/ambulance-siren',2,14));pecker=fade(R('animals/woodpecker',0,5))
+dog=fade(R('animals/dog-barking',0,5));siren=fade(R('urban/ambulance-siren',2,14))
 # stadiums: only what is behind the crowd
 save('pro',loop(bed('urban/highway',-30,5,40,900)+bed('nature/wind',-34,4,60,3000)))
 crowd=load([f'{HITS}/{f}' for f in os.listdir(HITS) if f.startswith('crowd-bed.')][0]);k=int(XF*SR);w=np.sin(np.linspace(0,np.pi/2,k))[:,None]
@@ -49,6 +49,9 @@ save('hs',loop(bed('animals/crickets',-29,5,1500,12000)+bed('nature/wind',-36,10
 save('indoor',loop(noise(-33,60,500)+bed('things/ceiling-fan',-31,0,150,5000))+at([(far(H('land1'),2.4,.93,1500),4,-15,-.7),(far(H('tap2'),2.4,.93,2200),9.5,-19,.5),(far(H('land3'),2.4,.93,1500),17,-16,.8),(far(H('tap1'),2.4,.93,2200),23.2,-19,-.4),(far(H('land2'),2.4,.93,1300),28,-17,.1)]))
 save('roof',loop(bed('nature/wind',-28,22,60,2600)+bed('urban/traffic',-31,3,60,1600))+at([(far(siren,2.2,.8,1300),12,-25,.7)]))
 save('cage',loop(bed('urban/busy-street',-27,20,60,7000)+bed('urban/traffic',-31,3,60,4000))+at([(far(dog,1.2,.75,2600),19,-24,-.8)]))
-save('backyard',loop(bed('animals/birds',-28,20,700,11000)+bed('nature/wind-in-trees',-33,5,150,5000))+at([(far(dog,.9,.7,2400),7,-23,.8),(far(pecker,.9,.6,4000),21,-25,-.7)]))
-save('backyard-night',loop(bed('places/night-village',-28,10,100,10000)+bed('animals/crickets',-33,30,1500,11000))+at([(far(owl,1.4,.6,3000),11,-22,-.6),(far(dog,1.4,.85,1700),25,-28,.7)]))
 save('beach',loop(bed('nature/waves',-24,10,50,12000)+bed('animals/seagulls',-33,3,600,8000)+bed('nature/wind',-36,20,60,2500)))
+save('mountain',loop(bed('nature/howling-wind',-29,6,60,2600)+bed('nature/wind-in-trees',-35,20,200,5000))+at([(far(fade(R('animals/wolf',0,6)),3.2,.92,1500),14,-22,-.6)]))
+save('carrier',loop(bed('nature/waves',-28,30,40,3800)+bed('nature/wind',-29,12,60,3000)+noise(-35,40,140))+at([(far(fade(R('transport/airplane',4,12)),3,.85,1800),10,-19,.5),(far(fade(R('animals/seagulls',6,4)),1.6,.8,5000),25,-24,-.7)]))
+save('canyon',loop(bed('nature/wind',-27,34,50,1700)+bed('animals/crickets',-40,9,2500,9000))+at([(far(fade(R('animals/crows',1,3)),3.6,.93,2400),7,-23,.7),(far(fade(R('animals/crows',5,3)),3.6,.95,1900),21.5,-27,-.5)]))
+save('prison',loop(noise(-33,70,420)+bed('things/ceiling-fan',-34,3,100,1600)+bed('nature/wind',-35,8,60,1800))+at([(far(dog,2.2,.85,2200),4,-22,.8),(far(H('land3'),2.8,.95,1200),13,-19,-.6),(far(dog,2.4,.92,1700),19.5,-26,-.9),(far(H('tap1'),2.8,.94,2000),27,-21,.4)]))
+save('parade',loop(bed('urban/crowd',-26,6,120,6000)+bed('places/restaurant',-33,5,200,6000)+bed('urban/busy-street',-36,30,60,2500)))
