@@ -4,6 +4,7 @@ Last updated: 23 December 2026
 
 ## g466: simulated tackles and three reworked maps
 - **Tackles and knockdowns are simulated.** A computer player who goes down becomes sixteen weighted points (`RAG`, `ragStart`, `ragStep`, `ragPose`, `ragEnd` in `js/game.js`) with gravity, gripping turf, joint limits and muscles that brace, then let go. Bodies hit each other, pile up, trip over standing players' legs, and a tackler holds on until both have landed. The bones only use the angles already sent online, so everybody in a room sees the room maker's fall. Diving catches and the lift of a form tackle keep their own animation; real players' own bodies are not simulated.
+- **Online falls**: a tackled real player's body falls for everyone else, slides back to where he is standing in his room (`ragHome`) and tacklers hold it (`p.ragO` is the room maker's own fall). Other headsets follow a tumbling body by its hips (`netHip`), and `lyingB` tells a body on the ground at any angle.
 - `p.x`/`p.z` follow the feet while he is down; getting up starts from exactly how he landed. `RAG.on=false` brings back the older falls.
 - **Snow Mountain**: `mtnH` is the height of the land: a ski hill with a lift, two marked runs and skiers, a frozen lake, a lodge village and sharp peaks (`alpMat` puts snow on gentle ground and rock on steep). Groomed white field with navy lines.
 - **Aircraft Carrier**: blue field on a darker deck, islands, clouds, escort ships, signal flags, team boards (`bannerWall`), two-tone jets and a launch from the left track every 38 seconds.

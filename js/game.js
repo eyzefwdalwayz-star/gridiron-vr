@@ -3246,7 +3246,7 @@ function wallsIn(){if(!worldBuilt||G.mode==='lobby'||G.mode==='rview'||WOPT.aren
   else{const vw=vWall(G.venue)||{x:HW*YD+6.6,z0:-(60*YD+7.9),z1:60*YD+7.9},X=vw.x-0.35,z0=vw.z0+0.35,z1=vw.z1-0.35;if(Math.abs(h.x)>X)dx=Math.sign(h.x)*X-h.x;if(h.z<z0)dz=z0-h.z;else if(h.z>z1)dz=z1-h.z}// the wall in front of the stands, and the boards behind the end zones
   if(dx||dz){rig.position.x+=dx;rig.position.z+=dz}}
 function pushOut(){
-  if(NET.client&&NET.match){const hp=headPos(),R0=0.55;let mx=0,mz=0;for(const p of NM.list||[]){const g=p.mesh;if(!g||!g.visible||g===NM.meMesh||g.userData?.root?.rotation&&Math.abs(g.userData.root.rotation.x)>0.6)continue;const dx=hp.x-g.position.x,dz=hp.z-g.position.z,d=Math.hypot(dx,dz);if(d<R0&&d>0.001){mx+=dx/d*(R0-d);mz+=dz/d*(R0-d)}}
+  if(NET.client&&NET.match){const hp=headPos(),R0=0.55;let mx=0,mz=0;for(const p of NM.list||[]){const g=p.mesh;if(!g||!g.visible||g===NM.meMesh||g.userData?.root?.rotation&&(Math.abs(g.userData.root.rotation.x)>0.6||lyingB(g.userData)))continue;const dx=hp.x-g.position.x,dz=hp.z-g.position.z,d=Math.hypot(dx,dz);if(d<R0&&d>0.001){mx+=dx/d*(R0-d);mz+=dz/d*(R0-d)}}
     const L=Math.hypot(mx,mz);if(L>0.08){mx*=0.08/L;mz*=0.08/L}rig.position.x+=mx;rig.position.z+=mz;return}// at most 8 cm a frame, so a bump is a nudge, never a shove across the field
   const hp=headPos(),list=isTut()?[...TUT.actors,...(TUT.coach?[TUT.coach]:[])]:(QB.ai&&!S.demo?[...ALL,QB]:ALL),R0=0.55;let mx=0,mz=0;
   for(const p of list){if(p.down>0||p.isUser)continue;const dx=hp.x-p.x,dz=hp.z-p.z,d=Math.hypot(dx,dz);if(d<R0&&d>0.001){mx+=dx/d*(R0-d);mz+=dz/d*(R0-d)}}
@@ -7848,7 +7848,7 @@ function ragStart(p,u,R){const g=p.mesh,x=new Float32Array(48),v=new Float32Arra
     sp0:Math.hypot(x[12]-x[0],x[13]-x[1],x[14]-x[2]),sp1:Math.hypot(x[18]-x[9],x[19]-x[10],x[20]-x[11]),grip:null,G:new Float32Array(48)};
   {/* spine at rest, measured with the back straight */const b=u.body.position,dy=(sl.y+b.y)-hl.y;r.sp0=Math.hypot(sl.x-hl.x,dy,sl.z+b.z-hl.z)*sc;r.sp1=Math.hypot(0,dy,(sl.z+b.z-0.13)-(hl.z-0.12))*sc}
   /* how he was moving: the hit throws the chest, the feet still have grip under them. Taken low it is the other way round: the legs stop and the rest of him keeps going */
-  const h=p.fallAng!=null?p.fallAng:u.face+Math.PI,sp=Math.min(8.5,Math.hypot(p.vx,p.vz)),tk=RAG.L.find(q=>q.p.hug===p)?.p||ALL.find(q=>q&&q.hug===p&&q.down>0),low=!!(tk&&tk.act==='dive'&&!tk.hugHi),K=clamp(p.fallK||1,0.8,1.9),slam=p.fmD>0,
+  const h=p.fallAng!=null?p.fallAng:u.face+Math.PI,sp=Math.min(8.5,Math.hypot(p.vx,p.vz)),tk=RAG.L.find(q=>q.p.hug===(p.rp||p))?.p||ALL.find(q=>q&&q.hug===(p.rp||p)&&q.down>0),low=!!(tk&&tk.act==='dive'&&!tk.hugHi),K=clamp(p.fallK||1,0.8,1.9),slam=p.fmD>0,
     dx=Math.sin(h),dz=Math.cos(h),V=Math.max(sp,1.1),up=Math.max(p.jv||0,0)*0.75-(slam?1.7:0),sn=(rnd()-0.5)*(0.8+sp*0.42)+(R.spin||0),mx=(x[0]+x[3])/2,mz=(x[2]+x[5])/2;
   for(let i=0;i<16;i++){const j=i*3,q=clamp(x[j+1]/(1.5*sc),0,1.15),k=low?0.12+1.0*q:slam?0.9:0.42+0.62*q*(0.7+0.3*K),e=(R.w||0)*0.25*q;v[j]=dx*(V*k+e)-sn*(x[j+2]-mz)+(rnd()-0.5)*0.35;v[j+1]=up*(low&&i>11?0.4:1)+(rnd()-0.5)*0.2;v[j+2]=dz*(V*k+e)+sn*(x[j]-mx)+(rnd()-0.5)*0.35}
   ragQ(x,0,3,9,r.pq);p.jv=null;p.jy=0;r.side=rnd()<0.5?-1:1;r.as=(rnd()-0.5)*0.5;const f=_rA.set(0,0,-1).applyQuaternion(r.pq),fd=f.x*dx+f.z*dz;r.typ=fd>0.45?'F':fd<-0.45?'B':'S';R.typ=r.typ;RAG.L.push(r);return r}
@@ -7859,17 +7859,17 @@ function ragPull(x,w,a,c,gx,gy,gz,k){/* the muscle turns the limb and the limb p
 const RAGP={F:[1.5,-0.35,0.7,1.45,0.35,0.75,0.45,-0.12,-0.8,0.2,0.12,-0.6],F2:[2.1,-0.9,1.2,1.8,0.9,1.0,0.35,-0.2,-0.8,0.0,0.16,-0.25],B:[0.35,-0.75,0.5,0.3,0.75,0.55,1.05,-0.16,-1.2,0.85,0.16,-1.05],B2:[0.3,-1.1,0.45,0.15,1.0,0.4,0.5,-0.22,-0.95,0.1,0.22,-0.2],S:[1.0,-0.6,0.6,1.0,0.6,0.6,0.75,-0.1,-1.0,0.5,0.1,-0.8],S2:[1.3,-0.5,0.9,1.1,0.5,1.1,0.8,-0.1,-1.1,0.45,0.1,-0.7]};
 function ragDir(a,z,out){const c=Math.cos(z);return out.set(Math.sin(z),-Math.cos(a)*c,-Math.sin(a)*c)}
 function ragStep(L,dt){const n=clamp(Math.ceil(dt/0.0042),2,8),h=dt/n,PR=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.hypot(a.x[6]-b.x[6],a.x[8]-b.x[8])<2.3){/* only the parts that can meet this frame */const c=[],e=(a.v[6]-b.v[6])**2+(a.v[7]-b.v[7])**2+(a.v[8]-b.v[8])**2,s_=0.06+(Math.sqrt(e)+2.5)*dt;for(let q=0;q<48;q+=3)for(let t=0;t<48;t+=3){const X=a.x[q]-b.x[t],Y=a.x[q+1]-b.x[t+1],Z=a.x[q+2]-b.x[t+2],m=a.rad[q/3]+b.rad[t/3]+s_;if(X*X+Y*Y+Z*Z<m*m)c.push(q/3,t/3)}if(c.length)PR.push([a,b,c])}}
-  for(const r of L){const p=r.p;r.t+=dt;r.at=G.now;r.held=0;const d=p.hug,dr=d&&d.rag;/* he hangs on: his hands are locked behind the legs or the back until they both have landed */
+  for(const r of L){const p=r.p;r.t+=dt;r.at=G.now;r.held=0;const d=p.hug,dr=d&&(d.rag||d.ragO);/* he hangs on: his hands are locked behind the legs or the back until they both have landed */
     if(!r.grip&&!r.gd&&dr&&dr.x&&L.includes(dr)){r.grip={o:dr,low:p.act==='dive'&&!p.hugHi,t:0};r.gd=1}if(r.grip){r.grip.t+=dt;if(!L.includes(r.grip.o)||r.grip.t>1.6||r.hit&&r.ht>0.4&&r.grip.o.hit)r.grip=null}
     r.st=[];for(const q of ALL)if(q&&q!==p&&!(q.down>0)&&!q.gu&&q.mesh&&q.mesh.visible&&Math.hypot(q.x-r.x[6],q.z-r.x[8])<1.7)r.st.push(q);
     const ty=r.typ,A=RAGP[r.hit?ty+'2':ty],as=r.as,T=r.T||(r.T=A.slice()),k=Math.min(1,dt*(r.hit?5:12));for(let i=0;i<12;i++){let q=A[i];if(r.hit&&as<0){const m=[3,4,5,0,1,2,9,10,11,6,7,8][i];q=A[m]*(i%3===1?-1:1)}T[i]+=(q-T[i])*k}
-    if(ball.carrier===p){T[3]=0.85;T[4]=0.1;T[5]=1.95}if(r.grip){const lo=r.grip.low;T[0]=T[3]=lo?1.9:1.45;T[1]=0.1;T[4]=-0.1;T[2]=T[5]=0.6}}
+    if(ball.carrier===(p.rp||p)){T[3]=0.85;T[4]=0.1;T[5]=1.95}if(r.grip){const lo=r.grip.low;T[0]=T[3]=lo?1.9:1.45;T[1]=0.1;T[4]=-0.1;T[2]=T[5]=0.6}}
   for(let s=0;s<n;s++){
     for(const r of L){const{x,v,o,w,D,u}=r;o.set(x);_rO=o;_rK=0.85;const dm=Math.exp(-h*0.35);for(let i=0;i<48;i+=3){v[i]*=dm;v[i+2]*=dm;v[i+1]=v[i+1]*dm-9.81*h;x[i]+=v[i]*h;x[i+1]+=v[i+1]*h;x[i+2]+=v[i+2]*h}
       {let a=0,b=0,c=0,m=0;for(let i=0;i<16;i++){const q=1/w[i];m+=q;a+=v[i*3]*q;b+=v[i*3+1]*q;c+=v[i*3+2]*q}a/=m;b/=m;c/=m;const f=(1-Math.exp(-h*(r.hit?3+Math.min(9,r.ht*9):1.1)))*h;for(let i=0;i<48;i+=3){x[i]+=(a-v[i])*f;x[i+1]+=(b-v[i+1])*f;x[i+2]+=(c-v[i+2])*f}}/* flesh and pads soak up the flailing */
       ragQ(x,0,3,9,r.pq);ragQ(x,12,15,18,r.cq);
       /* muscles: hard while he braces, softer once he is down, never quite nothing */
-      const T=r.T,tn=r.hit?lerp(13,1.8,clamp(r.ht/0.45,0,1)):26,k=1-Math.exp(-h*tn),lk=1-Math.exp(-h*(r.hit?tn:r.t<0.22?34:20)),dv=(a,c,q,ax,az,l,kk)=>{ragDir(ax,az,_rA).applyQuaternion(q);const i=a*3;ragPull(x,w,a,c,x[i]+_rA.x*l,x[i+1]+_rA.y*l,x[i+2]+_rA.z*l,kk)},ck=ball.carrier===r.p||r.grip?1-Math.exp(-h*30):k;
+      const T=r.T,tn=r.hit?lerp(13,1.8,clamp(r.ht/0.45,0,1)):26,k=1-Math.exp(-h*tn),lk=1-Math.exp(-h*(r.hit?tn:r.t<0.22?34:20)),dv=(a,c,q,ax,az,l,kk)=>{ragDir(ax,az,_rA).applyQuaternion(q);const i=a*3;ragPull(x,w,a,c,x[i]+_rA.x*l,x[i+1]+_rA.y*l,x[i+2]+_rA.z*l,kk)},ck=ball.carrier===(r.p.rp||r.p)||r.grip?1-Math.exp(-h*30):k;
       dv(4,8,r.cq,T[0],T[1],D[16],r.grip?ck:k);dv(8,10,r.cq,T[0]+T[2],T[1]*0.5,D[17],r.grip?ck:k);dv(5,9,r.cq,T[3],T[4],D[18],ck);dv(9,11,r.cq,T[3]+T[5],T[4]*0.5,D[19],ck);
       dv(0,12,r.pq,T[6],T[7],D[20],lk);dv(12,14,r.pq,T[6]+T[8],T[7]*0.5,D[21],lk);dv(1,13,r.pq,T[9],T[10],D[22],lk);dv(13,15,r.pq,T[9]+T[11],T[10]*0.5,D[23],lk);
       /* a man holding on */
@@ -7895,10 +7895,16 @@ function ragStep(L,dt){const n=clamp(Math.ceil(dt/0.0042),2,8),h=dt/n,PR=[];for(
     for(const r of L){const{x,v,o}=r;let bad=false;for(let i=0;i<16;i++){const j=i*3;if(x[j+1]<r.rad[i])x[j+1]=r.rad[i];const vy0=v[j+1];for(let q=0;q<3;q++)v[j+q]=(x[j+q]-o[j+q])/h;if(r.hit&&i<8&&v[j+1]>0.7)v[j+1]=0.7;const l=Math.sqrt(v[j]*v[j]+v[j+1]*v[j+1]+v[j+2]*v[j+2]);if(!(l<60)){bad=true;break}if(l>13){const f=13/l;v[j]*=f;v[j+1]*=f;v[j+2]*=f}
           if(i<8&&!r.hit&&x[j+1]<=r.rad[i]+0.004&&vy0<-0.9){r.hit=1;r.ht=0;r.iv=-vy0}if(x[j+1]<=r.rad[i]+0.003){/* padding and turf hardly spring */if(v[j+1]>0)v[j+1]=Math.min(v[j+1],Math.max(0.05,-vy0*0.12));if(r.hit){const f=Math.exp(-h*3.2);v[j]*=f;v[j+2]*=f}}}
       if(!r.hit&&((x[7]<r.rad[2]+0.05||x[19]<r.rad[6]+0.05)?(r.lo=(r.lo||0)+h)>0.12:r.t>1.15)){r.hit=1;r.ht=0;r.iv=0.6}if(r.hit)r.ht+=h;if(bad)r.bad=true}}}
+/* on the ground at any angle, not only straight forward, back or sideways */
+function lyingB(u){const q=u.root.quaternion;return 1-2*(q.x*q.x+q.z*q.z)<0.62}
 function ragTick(r,dt){if(r.n===RAG.n){RAG.L=RAG.L.filter(q=>q.p.rag===q&&!q.bad&&G.now-q.at<0.5&&G.now>=q.at);RAG.n++;if(dt>0&&RAG.L.length)ragStep(RAG.L,Math.min(dt,0.034))}r.n=RAG.n}
+/* how his hips are turned. The points on them sit close together, so the line of the back steadies the reading and small tremors are smoothed away */
+function ragHips(r,dt){const x=r.x;ragQ(x,0,3,9,_rQ);_rX.set(x[3]-x[0],x[4]-x[1],x[5]-x[2]).normalize();_rY.set((x[12]+x[15]-x[0]-x[3])/2,(x[13]+x[16]-x[1]-x[4])/2,(x[14]+x[17]-x[2]-x[5])/2).normalize();_rZ.crossVectors(_rX,_rY).normalize();_rY.crossVectors(_rZ,_rX);_rQ.slerp(_rC.setFromRotationMatrix(_rM.makeBasis(_rX,_rY,_rZ)),0.6);if(r.hq)r.hq.slerp(_rQ,1-Math.exp(-dt*38));else r.hq=_rQ.clone();_rQ.copy(r.hq)}
+/* where a real player is standing in his own room, null for a computer player */
+function ragHome(p){if(!NET.match||NET.client)return null;const n=p===QB?QB.net:p.net;if(n)return NM.in[n]||null;if(p.rp||p===QB&&!QB.ai)return headPos();return null}
 /* turn the bones to where the points are */
 function ragLimb(b,q,x,i,j,lo,hi,z0,z1){_rA.set(x[j]-x[i],x[j+1]-x[i+1],x[j+2]-x[i+2]).normalize().applyQuaternion(_rC.copy(q).invert());let a=Math.atan2(-_rA.z,-_rA.y);const z=clamp(Math.asin(clamp(_rA.x,-1,1)),z0,z1);const pv=b.rotation.x;if(Math.hypot(_rA.y,_rA.z)<0.12)a=pv;while(a-pv>3.1416)a-=6.2832;while(a-pv<-3.1416)a+=6.2832;if(a<lo-0.6)a+=6.2832;if(a>hi+0.6)a-=6.2832;b.rotation.set(clamp(a,lo,hi),0,z);return q.multiply(b.quaternion)}
-function ragPose(p,u,dt){const r=p.rag,x=r.x,g=p.mesh,R=p.rg;ragTick(r,dt);if(r.bad)return false;ragQ(x,0,3,9,_rQ);ragQ(x,12,15,18,_rP);
+function ragPose(p,u,dt){const r=p.rag,x=r.x,g=p.mesh,R=p.rg;ragTick(r,dt);if(r.bad)return false;{const t=ragHome(p);if(t){/* a real player never left his spot: his body slides back to it while he is down, so it doesn't hop there when he gets up */const X=t.x-(x[0]+x[3])/2,Z=t.z-(x[2]+x[5])/2,l=Math.hypot(X,Z);if(l>0.02&&l<6){const q=Math.min(l*(1-Math.exp(-dt*(r.hit?3.5:1))),dt*(r.hit?1.6:0.6))/l;for(let i=0;i<48;i+=3){x[i]+=X*q;x[i+2]+=Z*q}}}}ragHips(r,dt);ragQ(x,12,15,18,_rP);
   g.rotation.y=u.face;_rC.setFromEuler(_rE.set(0,u.face,0));u.root.quaternion.copy(_rC.invert()).multiply(_rQ);const hl=u.hipL.position,hr=u.hipR.position,k=g.scale.x||1;
   _rA.set((hl.x+hr.x)/2*u.root.scale.x*k,(hl.y+hr.y)/2*u.root.scale.y*k,(hl.z+hr.z)/2*u.root.scale.z*k).applyQuaternion(_rQ);const X=(x[0]+x[3])/2-_rA.x,Y=(x[1]+x[4])/2-_rA.y,Z=(x[2]+x[5])/2-_rA.z;g.position.set(X,0,Z);u.root.position.y=Y/k;
   if(!p.net&&!p.isUser){p.x=X;p.z=Z;p.vx=(r.v[0]+r.v[3])/2;p.vz=(r.v[2]+r.v[5])/2;const m=HW*YD+(FS.st?0.6:4);if(Math.abs(X)>m){const d=X-Math.sign(X)*m;for(let i=0;i<48;i+=3){x[i]-=d;r.v[i]*=0.3}}}
@@ -7912,7 +7918,7 @@ function ragPose(p,u,dt){const r=p.rag,x=r.x,g=p.mesh,R=p.rg;ragTick(r,dt);if(r.
   {let sm=u.lod?(u.lod.lv===2?u.lod.lo:u.lod.lv===1&&u.lod.mid?u.lod.mid:u.lod.hi):null;let need=0;if(sm){g.updateMatrixWorld(true);let mn=9;for(const i of gsProbes(sm.geometry).all){sm.getVertexPosition(i,_gsV);_gsV.applyMatrix4(sm.matrixWorld);if(_gsV.y<mn)mn=_gsV.y}if(mn<8)need=mn<0?-mn:x[7]<0.32&&mn>0.012&&!r.st.length&&RAG.L.length<2?-(mn-0.012):0}r.lf=(r.lf||0)+(need-(r.lf||0))*Math.min(1,dt*(need>(r.lf||0)?40:8));u.root.position.y+=r.lf/k}
   u.gsOk=0;looksFeet(u);return true}
 /* time to get up: he faces along his body, flat on his front or his back, and climbs up from exactly how he is lying */
-function ragEnd(p,u){const r=p.rag;p.rag=null;if(r.bad)return;const g=p.mesh;ragQ(r.x,0,3,9,_rQ);_rA.set(0,1,0).applyQuaternion(_rQ);let hx=_rA.x,hz=_rA.z;const up=_rA.y;_rA.set(0,0,-1).applyQuaternion(_rQ);const back=_rA.y>0;if(up<0.75){const s=back?-1:1;u.face=Math.atan2(-hx*s,-hz*s)}g.rotation.y=u.face;_rC.setFromEuler(_rE.set(0,u.face,0));u.root.quaternion.copy(_rC.invert()).multiply(_rQ);if(p.rg)p.rg.side=u.root.rotation.z<0?-1:1}
+function ragEnd(p,u){const r=p.rag;p.rag=null;if(r.bad)return;const g=p.mesh;if(r.hq)_rQ.copy(r.hq);else ragQ(r.x,0,3,9,_rQ);_rA.set(0,1,0).applyQuaternion(_rQ);let hx=_rA.x,hz=_rA.z;const up=_rA.y;_rA.set(0,0,-1).applyQuaternion(_rQ);const back=_rA.y>0;if(up<0.75){const s=back?-1:1;u.face=Math.atan2(-hx*s,-hz*s)}g.rotation.y=u.face;_rC.setFromEuler(_rE.set(0,u.face,0));u.root.quaternion.copy(_rC.invert()).multiply(_rQ);if(p.rg)p.rg.side=u.root.rotation.z<0?-1:1}
 // after the pose is applied: keep hands, elbows, knees and feet on top of the turf by nudging the joint that lifts them
 const _rgV=new THREE.Vector3();
 function rgGround(p){const u=p.mesh.userData,R=p.rg;if(!R)return;p.mesh.updateMatrixWorld(true);
@@ -8493,7 +8499,7 @@ function animPose(p,dt){
       for(const k of RG_J){const b=RG_B[k],cur=b?u[b[0]].rotation[b[1]]:0;R.lim[k]=[cur,0]}}
     /* from here he is a simulated body: tackled, knocked down or run over at once; a diving or driving tackler from the moment it lands */
     if(p.rag&&p.fallT<=dt*1.01&&p.rag.t>0.05){p.rag=null}
-    if(RAG.on&&!p.rag&&!p.noRag&&!p.isUser&&!p.live&&p.mesh&&!(p.fmT>0)&&!p.drg&&(p.act==='dcatch'?false:p.act==='dive'?p.hug&&p.hug.rag&&(p.fallT>0.1||p.hug.rag.t>0.02):true))try{p.rag=ragStart(p,u,R)}catch(e){p.noRag=1;console.error(e)}
+    if(RAG.on&&!p.rag&&!p.noRag&&!p.isUser&&!p.live&&p.mesh&&!(p.fmT>0)&&!p.drg&&(p.act==='dcatch'?false:p.act==='dive'?p.hug&&(p.hug.rag||p.hug.ragO)&&(p.fallT>0.1||(p.hug.rag||p.hug.ragO).t>0.02):true))try{p.rag=ragStart(p,u,R)}catch(e){p.noRag=1;console.error(e)}
     if(p.rag){let ok=false;try{ok=ragPose(p,u,dt)}catch(e){console.error(e)}if(ok){R.hitT+=R.hit?dt:0;p.rgPend=false;return}p.rag=null;p.noRag=1}
     const TH=p.hug&&p.hug.down>0?1.3:1.5,sub=Math.max(1,Math.ceil(dt/0.008)),h=dt/sub;let alpha=0;
     const FM=p.fmT>0&&!R.hit;if(FM){p.fmT-=dt;const e=1-p.fmT/p.fmD;R.th=lerp(R.th,p.fmS?0.62-0.3*anmS((e-0.4)/0.5):0.1+0.22*e,Math.min(1,dt*9));R.w=p.fmS?1.6:1.9;R.spin=0;if(!p.fmS){p.jy=0.13*anmS((e-0.35)/0.5);if(p.fmT<=0){p.jv=0.25;p.jy=Math.max(p.jy,0.02)}}if(p.fmT<=0)p.fmT=0}
@@ -10454,9 +10460,9 @@ function netSubOn(){if(USR||G.poss!=='home')return;const p=['X','Z','H','TE','RB
 function netSubOff(){const s=NM.sub;if(!s)return;NM.sub=null;const p=s.p;p.isUser=false;if(USR===p)USR=null;if(s.g&&!p.net){p.ghost=true;(NM.ghosts=NM.ghosts||[]).push(p)}if(p.mesh)p.mesh.visible=!p.ghost;const i=netList().indexOf(p);if(i>=0)netLookSend(0,[i])}
 /* the room maker has no body on his own headset, so nobody was ever sent his fall: he looked like he shrugged off every tackle and ran on. While he is down, a
    body only the others see takes the fall for him */
-function netFallTick(dt){let F=NM.fallP;const p=ALL.find(q=>q&&(q.isUser||q===ME)&&!q.mesh&&!q.ghost&&q.down>0);if(!p){NM.fallP=null;return}
+function netFallTick(dt){let F=NM.fallP;const p=ALL.find(q=>q&&(q.isUser||q===ME)&&!q.mesh&&!q.ghost&&q.down>0);if(!p){if(NM.fallP)NM.fallP.p.ragO=null;NM.fallP=null;return}
   if(!NM.fallM)NM.fallM=makeModel(netHostLook(true));if(!F||F.p!==p||F.ang!==p.fallAng){const q=Object.create(p),m=NM.fallM,cd=camDir();m.userData.face=Math.atan2(-cd.x,-cd.z);m.userData._hp=0;Object.assign(q,{mesh:m,isUser:false,net:0,rg:null,gu:null,an:null,wrap:null,hug:null,ges:null,fallT:0,jy:0});F=NM.fallP={p,q,ang:p.fallAng}}
-  animModel(F.q,dt)}
+  F.q.rp=p;animModel(F.q,dt);p.ragO=F.q.rag||null}
 function netSelfSync(dt){try{netFallTick(dt)}catch(e){NM.fallP=null}if(G.mode!=='match')return;const h=headPos(),cd=camDir(),yaw=Math.atan2(-cd.x,-cd.z),k=1/Math.max(dt,1e-3),jy=J.air?Math.max(0,J.y||0):0;
   for(const p of ALL){if(!(p.isUser||p===ME)||!p.mesh||p.ghost)continue;if(p.down>0){p.vx*=0.8;p.vz*=0.8;p.jy=0;p.mesh.visible=false;continue}let vx=(h.x-(p.x??h.x))*k,vz=(h.z-(p.z??h.z))*k;const sp=Math.hypot(vx,vz);if(sp>10){vx=vz=0}
     p.vx=lerp(p.vx||0,vx,0.5);p.vz=lerp(p.vz||0,vz,0.5);p.x=h.x;p.z=h.z;p.jy=jy;p.mesh.userData.face=yaw;p.mesh.visible=false}// hidden for you (you are inside it), shown to everyone else
@@ -11158,6 +11164,9 @@ function netBallEnd(dt){if(!NET.client||!NET.match||!NM.last||dt<=0){NBE.on=fals
    becomes the room maker and carries it on (the one after that 10 seconds later, in case they're away too) */
 function juiceHostWait(){try{const L=NET.lbc.myRoomActorsArray().map(a=>a.actorNr).filter(n=>n!==NM.hostNr&&MATCH.teams[n]!=='spec').sort((a,b)=>a-b),i=L.indexOf(mpMe());return 17+10*(i<0?L.length:i)}catch(e){return 1e9}}
 function netHostGone(){try{const c=NET.lbc;return c.myRoomMasterActorNr()!==NM.hostNr||!c.myRoomActorsArray().some(a=>a.actorNr===NM.hostNr)}catch(e){return false}}
+const _nhA=new THREE.Vector3(),_nhB=new THREE.Vector3(),_nhC=new THREE.Vector3(),_nhY=new THREE.Vector3(0,1,0),_nhE=new THREE.Euler();
+/* where a sent body's hips are */
+function netHip(u,g,a,i,o){const k=g.scale.x||1;o.copy(u.hipL.position).add(u.hipR.position).multiplyScalar(0.5).multiply(u.root.scale).applyEuler(_nhE.set(a[i+4],a[i+5],a[i+6])).applyAxisAngle(_nhY,a[i+2]).multiplyScalar(k);o.x+=a[i];o.y+=a[i+7]*k;o.z+=a[i+1];return o}
 function netClientTick(dt){try{mpPoseSend(dt)}catch(e){}try{netDpTick(dt)}catch(e){}
   if(NM.fAt&&G.now-NM.fAt>3&&!netHostGone()){if(!NM.waitT){NM.waitT=true;NM.waitAt=G.now;tip('Waiting for the room maker…')}NM.fAt=G.now-3;if(G.now-NM.waitAt>juiceHostWait()){try{NET.lbc.myRoom().setMasterClient(mpMe())}catch(e){}NM.waitAt=G.now}}else if(NM.fAt&&G.now-NM.fAt<1)NM.waitT=false;
   if(NM.fin)NM.fAt=0;if(!NET.pub&&NM.fAt&&G.now-NM.fAt>6){NM.fAt=0;NM.carry=netCarry();tip('The room maker left · the match carries on with a new room maker');netMatchOver();setTimeout(()=>{if(mpMaster()&&!NET.match&&mpN()>=2)netMatchStart()},2500);return}if(NET.pub&&NM.fAt&&G.now-NM.fAt>6){NM.fAt=0;NM.carry=netCarry();tip('The host left · picking up where you were');netMatchOver();setTimeout(()=>{if(mpMaster()&&NET.pub&&!NET.match)netMatchStart()},2500);return}G.now+=dt;if(sky)sky.position.copy(headPos());adTick?.(dt);try{netClientAmb(dt)}catch(e){}try{netLookTick()}catch(e){}
@@ -11178,7 +11187,8 @@ function netClientTick(dt){try{mpPoseSend(dt)}catch(e){}try{netDpTick(dt)}catch(
   const meSet=new Set();{const pn=F.n||[],me_=mpMe();for(let q=0;q+1<pn.length;q+=2)if(pn[q+1]===me_&&L[pn[q]]?.mesh)meSet.add(L[pn[q]].mesh);if(g_[10]===me_){const qm=L[L.length-REFS.length-(G.poss==='home'?2:1)]?.mesh;if(qm)meSet.add(qm)}}
   const meI=[...meSet].find(m=>m.visible)||[...meSet][0]||null;NM.meMesh=meI;
   for(const p of L){const g=p.mesh;if(!g){i+=28;continue}const uu=g.userData;let gx=A[i],gz=A[i+1],pcut=false;
-    if(nb){const h=F2.ht-P0.ht,dx=A[i]-B[i],dz=A[i+1]-B[i+1],mv=Math.hypot(dx,dz),lim=Math.max(0.9,h*0.014);
+    const tum=!!(nb&&uu.root&&A[i+3]>0.5&&B[i+3]>0.5&&(Math.abs(A[i+4])>0.6||Math.abs(A[i+6])>0.6||Math.abs(B[i+4])>0.6||Math.abs(B[i+6])>0.6)&&(netHip(uu,g,A,i,_nhA),netHip(uu,g,B,i,_nhB),Math.hypot(_nhA.x-_nhB.x,_nhA.z-_nhB.z)<Math.max(0.9,(F2.ht-P0.ht)*0.014)));
+    if(tum){p.nox=p.noz=p.nvx=p.nvz=0;p.dpx=A[i];p.dpz=A[i+1]}else if(nb){const h=F2.ht-P0.ht,dx=A[i]-B[i],dz=A[i+1]-B[i+1],mv=Math.hypot(dx,dz),lim=Math.max(0.9,h*0.014);
       if(mv>lim){pcut=true;if(u_<1){gx=B[i];gz=B[i+1]}}/* moved to a new spot between plays: be there, don't slide */
       else if(ex_){if(h>0&&h<260){gx+=dx/h*exT;gz+=dz/h*exT}}
       else{const a0=Pm&&Math.hypot(B[i]-Pm.a[i],B[i+1]-Pm.a[i+1])<Math.max(0.9,(P0.ht-Pm.ht)*0.014)?Pm:null,a1=Pn&&Math.hypot(Pn.a[i]-A[i],Pn.a[i+1]-A[i+1])<Math.max(0.9,(Pn.ht-F2.ht)*0.014)?Pn:null,sx=dx/Math.max(1,h),sz=dz/Math.max(1,h);
@@ -11188,10 +11198,10 @@ function netClientTick(dt){try{mpPoseSend(dt)}catch(e){}try{netDpTick(dt)}catch(
         const dk=Math.exp(-dt*7);p.nox=(p.nox||0)*dk;p.noz=(p.noz||0)*dk;gx+=p.nox;gz+=p.noz;p.nvx=clamp((gx-p.dpx)/dt,-11,11);p.nvz=clamp((gz-p.dpz)/dt,-11,11)}else p.nox=p.noz=p.nvx=p.nvz=0;p.dpx=gx;p.dpz=gz}
     else{gx=lp(i);gz=lp(i+1)}
     g.position.set(gx,0,gz);g.rotation.y=B[i+2]+angD(A[i+2],B[i+2])*(pcut&&u_<1?0:uc);g.visible=(pcut&&u_<1?B:A)[i+3]>0.5&&!meSet.has(g);p.netDown=A[i+3]>1.5;
-    if(uu.root&&!(uu._hp&&performance.now()-uu._hp<250&&A[i+3]<1.5)){if(B&&(Math.abs(A[i+4]-B[i+4])>0.35||Math.abs(A[i+5]-B[i+5])>0.35||Math.abs(A[i+6]-B[i+6])>0.35))uu.root.quaternion.setFromEuler(_rE.set(B[i+4],B[i+5],B[i+6])).slerp(_rQ.setFromEuler(_rE.set(A[i+4],A[i+5],A[i+6])),clamp(uc,0,1));/* a tumbling body turns the short way */else uu.root.rotation.set(lr(i+4),lr(i+5),lr(i+6));uu.root.position.y=lr(i+7);uu.body.rotation.x=lr(i+8);uu.body.rotation.y=lr(i+9);uu.head.rotation.x=lr(i+10);uu.head.rotation.y=lr(i+11);let j=i+12;for(const k of JN){uu[k].rotation.x=lr(j++);uu[k].rotation.z=lr(j++)}}/* joints never run ahead of the last update, so a falling body can't tip through the turf */
+    if(uu.root&&!(uu._hp&&performance.now()-uu._hp<250&&A[i+3]<1.5)){if(tum){/* turned as it lies in the world: getting up swaps which way he faces, and nobody should see that */_rQ.setFromEuler(_rE.set(A[i+4],A[i+5],A[i+6])).premultiply(_rP.setFromAxisAngle(_nhY,A[i+2]));_rC.setFromEuler(_rE.set(B[i+4],B[i+5],B[i+6])).premultiply(_rP.setFromAxisAngle(_nhY,B[i+2])).slerp(_rQ,uc);uu.root.quaternion.setFromAxisAngle(_nhY,-g.rotation.y).multiply(_rC)}else uu.root.rotation.set(lr(i+4),lr(i+5),lr(i+6));uu.root.position.y=lr(i+7);if(tum){_nhC.copy(uu.hipL.position).add(uu.hipR.position).multiplyScalar(0.5).multiply(uu.root.scale).applyQuaternion(uu.root.quaternion).applyAxisAngle(_nhY,g.rotation.y).multiplyScalar(g.scale.x||1);g.position.x=lerp(_nhB.x,_nhA.x,uc)-_nhC.x;g.position.z=lerp(_nhB.z,_nhA.z,uc)-_nhC.z;uu.root.position.y=(lerp(_nhB.y,_nhA.y,uc)-_nhC.y)/(g.scale.y||1)}uu.body.rotation.x=lr(i+8);uu.body.rotation.y=lr(i+9);uu.head.rotation.x=lr(i+10);uu.head.rotation.y=lr(i+11);let j=i+12;for(const k of JN){uu[k].rotation.x=lr(j++);uu[k].rotation.z=lr(j++)}}/* joints never run ahead of the last update, so a falling body can't tip through the turf */
     if(g.visible&&uu.root&&!(uu._hp&&performance.now()-uu._hp<250)&&B[i+3]>0.5&&A[i+3]<1.5&&Math.hypot(g.position.x-rig.position.x,g.position.z-rig.position.z)<32)anmBlend(g,B,i,A,i,uc,1);/* planted feet stay planted between updates */
     if(dt>0){const nx=g.position.x,nz=g.position.z;if(p.cpx!=null){const kk=Math.min(1,dt*10);p.vx=lerp(p.vx||0,pcut?0:clamp((nx-p.cpx)/dt,-12,12),kk);p.vz=lerp(p.vz||0,pcut?0:clamp((nz-p.cpz)/dt,-12,12),kk)}p.cpx=p.x=nx;p.cpz=p.z=nz;
-      p.cDown=!!uu.root&&(Math.abs(uu.root.rotation.x)>0.9||Math.abs(uu.root.rotation.z)>0.9)}i+=28}
+      p.cDown=!!uu.root&&lyingB(uu)}i+=28}
   if(nb){NM.exL=ex_?F2:null;let o=NM.pred?netPredTick(dt):null;NM.bk=o?1:2;const wait=NM.pred&&NM.pred.ld==null;if(!o)o=netBallAt(NM.rc,NBO);NM.bcut=o.cut;NM.rg=(o.f||F).g;ballMesh.position.set(o.x,o.y,o.z);
     _bQ.set(B[i+3],B[i+4],B[i+5],B[i+6]);_nq2.set(A[i+3],A[i+4],A[i+5],A[i+6]);ballMesh.quaternion.slerpQuaternions(_bQ,_nq2,uc);ballMesh.visible=!!NM.pred||(uc<0.5?B:A)[i+7]>0.5;
     if(o.st===1){const vx=wait?NM.pred.vx:NM.rg[19],vy=wait?NM.pred.vy:NM.rg[20],vz=wait?NM.pred.vz:NM.rg[21],sp=Math.hypot(vx,vy,vz);_cv.set(0,0,1).applyQuaternion(_nq2);if(sp>3&&(NM.pred||(_cv.x*vx+_cv.y*vy+_cv.z*vz)/sp>0.55))netSpiral(vx,vy,vz,wait?NM.pred.q:NM.rg[18],dt)}}
