@@ -1314,7 +1314,7 @@ function streetTop(o){const Z=o.cz.top,nb=o.num?String(o.num):'',nm=(o.name||'')
   return JDM[k]=plyShade(new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:0.16,roughness:0.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))}
 const HOODC=Z=>Z.k==='hood';
 /* where people play in their own clothes: the street venues and the Plaza. Everywhere else is full uniform */
-const FIVEV=v=>VSIZE[v]==='five',STREETV=v=>v==='roof'||v==='beach'||v==='cage'||FIVEV(v),streetOn=()=>G.mode==='tut'?!!TUT.plaza:STREETV(S.venue)&&!WOPT.arena;
+const FIVEV=v=>VSIZE[v]==='five',STREETV=v=>v==='roof'||v==='beach'||v==='cage'||FIVEV(v),streetOn=()=>G.mode==='tut'?!!(TUT.plaza||TUT.room):STREETV(S.venue)&&!WOPT.arena;
 function streetLum(c){const q=new THREE.Color(c);return q.r*0.3+q.g*0.59+q.b*0.11}
 /* turns a uniform into street wear. A real player wears what they picked in the shop, in the colours they picked (o.cas); everybody else gets an outfit worked
    out from his number and looks. Sides are told apart two ways: a team-colour band on both arms, and the computer's players in dark tops on one side and light tops on the other. Socks are black or white */
@@ -1959,14 +1959,15 @@ function signTick(dt){const Q=XT.sign;if(!Q)return;Q.cd-=dt;Q.v+=(-Q.a*42-Q.v*2.
 function penTick(){for(const t of XT.toys){if(t.k!=='pen'&&t.k!=='wipe')continue;if(!t.H||!ROOM.board){t.lp=null;continue}t.m.updateWorldMatrix(true,false);_xa.set(0,t.k==='pen'?0:-0.02,t.k==='pen'?-0.07:0);t.m.localToWorld(_xa);ROOM.board.worldToLocal(_xa);const on=_xa.z<(t.k==='pen'?0.02:0.05)&&_xa.z>-0.16&&Math.abs(_xa.x)<0.92&&Math.abs(_xa.y)<0.59;if(!on){t.lp=null;continue}
     const X=(_xa.x/1.84+0.5)*900,Y=(0.5-_xa.y/1.178)*576,x=XT.cx,l=t.lp||[X,Y];if(t.lp&&Math.hypot(X-l[0],Y-l[1])<1.5)continue;x.globalCompositeOperation=t.k==='pen'?'source-over':'destination-out';x.strokeStyle=t.c||'#000';x.lineWidth=t.k==='pen'?7:66;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(X+0.01,Y);x.stroke();x.globalCompositeOperation='source-over';const mv=Math.hypot(X-l[0],Y-l[1]);t.lp=[X,Y];XT.dt.needsUpdate=true;buzz(t.H.s,0.06,10);if(mv>2&&G.now-(t.sq||-9)>0.07){t.sq=G.now;nzHit({x:t.x,y:t.y,z:t.z},Math.min(0.05,0.012+mv*0.001),t.k==='pen'?3800:1500,2.5,0.06)}}}
 
-// ---- the utility cart: squeeze the wheel to get in, trigger or stick to go, turn the wheel by hand or with the stick
+// ---- the utility cart: squeeze the wheel to get in, trigger to go, hold the rim and turn it to steer (the stick steers too with your hands off it)
+const GTR=0.19,GTW=3.4,_gtA=new THREE.Vector3(),_gtB=new THREE.Vector3();/* rim radius; how far the wheel turns for each radian at the tires */
 function gtBuild(){const C=xtTC(),DK='#212429',GY='#4a5058',WH='#f3f1ea',g=GT.g=new THREE.Group();
   const sd=new THREE.Shape();[[-1.52,0.46],[-1.55,0.62],[-1.46,0.76],[-0.78,0.98],[-0.62,0.99],[-0.58,0.44],[0.04,0.44],[0.06,0.64],[0.62,0.66],[0.62,0.4],[-1.2,0.36]].forEach((p,i)=>i?sd.lineTo(...p):sd.moveTo(...p));const hull=new THREE.ExtrudeGeometry(sd,{depth:1.08,bevelEnabled:true,bevelSize:0.04,bevelThickness:0.05,bevelSegments:2}).rotateY(-Math.PI/2).translate(0.54,0,0);
   const tube=(a,b,r=0.026,c=DK)=>{const A=new THREE.Vector3(...a),Bb=new THREE.Vector3(...b),d=Bb.clone().sub(A),l=d.length(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return[CYL,c,new THREE.Matrix4().compose(A.add(Bb).multiplyScalar(0.5),q,new THREE.Vector3(r,l,r))]},arch=(x,z)=>[new THREE.TorusGeometry(0.37,0.045,6,14,Math.PI),DK,M4(x,0.34,z,1,1,3.2,0,Math.PI/2)];
   const p=[[hull,C],[BOX,DK,M4(0,0.4,0.6,0.9,0.12,2.2)],...[-1,1].flatMap(s=>[arch(s*0.6,-1.02),arch(s*0.6,1.12),[SPH,'#fffbe0',M4(s*0.4,0.66,-1.57,0.1,0.075,0.05)],[CYL,DK,M4(s*0.4,0.66,-1.545,0.115,0.03,0.09,Math.PI/2)],[BOX,'#d92b20',M4(s*0.52,0.86,1.835,0.1,0.07,0.02)],
       tube([s*0.55,0.97,-0.7],[s*0.52,1.9,-0.32]),tube([s*0.55,0.66,0.62],[s*0.52,1.9,0.56]),tube([s*0.52,1.9,-0.32],[s*0.52,1.9,0.56]),tube([s*0.57,0.5,-0.5],[s*0.57,0.74,0.0],0.02,GY),[BOX,C,M4(s*0.64,0.89,1.23,0.045,0.34,1.2)],[BOX,WH,M4(s*0.665,0.9,1.23,0.006,0.07,1.16)],[BOX,DK,M4(s*0.29,0.74,0.27,0.5,0.13,0.5)],[BOX,DK,M4(s*0.29,1.03,0.55,0.48,0.5,0.1,0.14)],[BOX,C,M4(s*0.29,1.1,0.49,0.3,0.16,0.02,0.14)],[BOX,WH,M4(s*0.2,0.9,-1.05,0.1,0.012,0.86,0.29)]]),
     [BOX,C,M4(0,1.94,0.12,1.2,0.05,1.12)],[BOX,WH,M4(0,1.968,0.12,0.34,0.008,1.12)],[BOX,DK,M4(0,0.97,-0.6,1.08,0.2,0.15,0.25)],[BOX,'#0c1218',M4(-0.02,0.99,-0.525,0.22,0.1,0.012,-0.35)],...[-2,-1,0,1,2].map(i=>[BOX,DK,M4(i*0.075,0.6,-1.585,0.04,0.12,0.02)]),tube([-0.5,0.46,-1.68],[0.5,0.46,-1.68],0.035,GY),tube([-0.3,0.46,-1.68],[-0.3,0.42,-1.4],0.03,GY),tube([0.3,0.46,-1.68],[0.3,0.42,-1.4],0.03,GY),
-    [BOX,GY,M4(0,0.725,1.23,1.27,0.05,1.2)],[BOX,C,M4(0,0.89,0.65,1.28,0.34,0.04)],[BOX,C,M4(0,0.89,1.81,1.28,0.34,0.04)],[BOX,WH,M4(0,0.9,1.832,0.7,0.09,0.006)],tube([-0.3,0.9,-0.6],[-0.3,1.06,-0.46],0.022,GY),
+    [BOX,GY,M4(0,0.725,1.23,1.27,0.05,1.2)],[BOX,C,M4(0,0.89,0.65,1.28,0.34,0.04)],[BOX,C,M4(0,0.89,1.81,1.28,0.34,0.04)],[BOX,WH,M4(0,0.9,1.832,0.7,0.09,0.006)],tube([-0.3,0.9,-0.6],[-0.3,1.02,-0.24],0.022,GY),
     // the load: tackling dummy, cones, bag, pads, bottle crate
     [CYL,C,M4(-0.38,1.28,1.6,0.15,1.0,0.15)],[CYL,WH,M4(-0.38,1.38,1.6,0.154,0.16,0.154)],[SPH,C,M4(-0.38,1.78,1.6,0.15,0.09,0.15)],...[0,1,2,3].map(i=>[new THREE.ConeGeometry(1,1,14),i%2?'#ff7a1c':'#ff6a10',M4(0.46,0.92+i*0.055,1.64,0.11,0.26,0.11)]),[BOX,'#ff6a10',M4(0.46,0.77,1.64,0.27,0.025,0.27)],
     [new THREE.CapsuleGeometry(0.15,0.5,5,12).rotateZ(Math.PI/2),'#2b2f37',M4(0.16,0.9,1.36,1,0.95,1.1)],[BOX,WH,M4(0.16,0.92,1.2,0.3,0.05,0.02)],[new THREE.TorusGeometry(0.12,0.012,5,12,Math.PI),DK,M4(0.16,1.03,1.36)],
@@ -1974,20 +1975,24 @@ function gtBuild(){const C=xtTC(),DK='#212429',GY='#4a5058',WH='#f3f1ea',g=GT.g=
   const b=new THREE.Mesh(merged(p),VC);b.castShadow=!QUEST;g.add(b);
   const tr=[[xtLathe([[0.16,-0.11],[0.27,-0.12],[0.3,-0.09],[0.3,0.09],[0.27,0.12],[0.16,0.11]],22).rotateZ(Math.PI/2),'#191b1f'],...[-1,1].map(a=>[CYL,WH,M4(a*0.085,0,0,0.165,0.03,0.165,0,0,Math.PI/2)]),...[-1,1].map(a=>[CYL,C,M4(a*0.1,0,0,0.06,0.03,0.06,0,0,Math.PI/2)]),...[...Array(14)].map((_,i)=>[BOX,'#101114',M4((i%2-0.5)*0.1,Math.sin(i/14*6.283)*0.3,Math.cos(i/14*6.283)*0.3,0.1,0.035,0.05,-i/14*6.283,0,0)]),...[0,1,2,3,4].flatMap(i=>[-1,1].map(a=>[BOX,GY,M4(a*0.103,Math.sin(i/5*6.283)*0.1,Math.cos(i/5*6.283)*0.1,0.012,0.03,0.03)]))],tg=merged(tr);
   GT.w=[[-0.62,-1.02],[0.62,-1.02],[-0.62,1.12],[0.62,1.12]].map(([x,z],i)=>{const h=new THREE.Group(),m=new THREE.Mesh(tg,VC);h.position.set(x,0.3,z);h.add(m);g.add(h);return{h,m,f:i<2}});
-  const sw=GT.sw=new THREE.Group();sw.position.set(-0.3,1.08,-0.44);sw.rotation.x=-0.62;const r=GT.rim=new THREE.Mesh(merged([[new THREE.TorusGeometry(0.165,0.016,8,26),DK],[CYL,C,M4(0,0,0,0.045,0.03,0.045,Math.PI/2)],...[0,2.1,-2.1].map(a=>[BOX,GY,M4(Math.sin(a)*-0.085,Math.cos(a)*-0.085,0,0.022,0.14,0.012,0,0,-a)]),[BOX,'#f2c230',M4(0,0.165,0,0.03,0.036,0.036)]]),VC);sw.add(r);g.add(sw);
+  const sw=GT.sw=new THREE.Group();sw.position.set(-0.3,1.05,-0.2);sw.rotation.x=-0.62;const r=GT.rim=new THREE.Mesh(merged([[new THREE.TorusGeometry(GTR,0.017,8,30),DK],[CYL,C,M4(0,0,0,0.045,0.03,0.045,Math.PI/2)],...[0,2.1,-2.1].map(a=>[BOX,GY,M4(Math.sin(a)*-0.1,Math.cos(a)*-0.1,0,0.022,0.165,0.012,0,0,-a)]),[BOX,'#f2c230',M4(0,GTR,0,0.03,0.038,0.038)]]),VC);sw.add(r);g.add(sw);
   try{const hg=helmGeoMann(C,true).clone();hg.computeBoundingBox();const c=hg.boundingBox.getCenter(new THREE.Vector3());hg.translate(-c.x,-c.y,-c.z);const L=[[-0.42,0.9,0.86,2.7],[-0.1,0.9,0.82,3.4]],im=new THREE.InstancedMesh(hg,VCH,2);L.forEach(([x,y,z,a],i)=>im.setMatrixAt(i,M4(x,y,z,1,1,1,0,a,0)));im.frustumCulled=false;g.add(im)}catch(e){console.warn('cart helmets',e)}
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.1,4.1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0,map:aoTexK('rect'),transparent:true,opacity:0.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));sh.position.y=0.015;sh.renderOrder=1;sh.userData.noSnow=true;g.add(sh);
   scene.add(g);GT.v=GT.st=0;GT.me=false;GT.rem=null;
   for(const[k,x,y,z,ry]of[['ball',-0.42,0.832,1.14,0.4],['ball',-0.2,0.832,1.12,1.2],['ball',-0.12,0.832,1.62,1.8],['gun',0.29,0.92,0.28,0]]){const t=tyAdd(k,0,0,0);t.car=t.car0=[x,y,z];t.cry=ry;tyPut(t)}}
 function gtPlace(x,z,yaw){GT.x=x;GT.z=z;GT.yaw=yaw;GT.v=0;GT.st=0;gtPut()}
-function gtPut(){const g=GT.g;if(!g)return;if(g.parent!==scene)scene.add(g);g.position.set(GT.x,0,GT.z);g.rotation.y=GT.yaw;for(const w of GT.w){w.h.rotation.y=w.f?GT.st:0;w.m.rotation.x=-(GT.rl||0)/0.3}GT.rim.rotation.z=GT.st*4.2;g.updateMatrixWorld(true)}
+function gtPut(){const g=GT.g;if(!g)return;if(g.parent!==scene)scene.add(g);g.position.set(GT.x,0,GT.z);g.rotation.y=GT.yaw;for(const w of GT.w){w.h.rotation.y=w.f?GT.st:0;w.m.rotation.x=-(GT.rl||0)/0.3}GT.rim.rotation.z=GT.st*GTW;g.updateMatrixWorld(true)}
 /* between plays the field is yours; while a play is on (or about to be) the cart keeps to the sideline */
 const gtBusy=()=>G.mode==='match'&&(NET.match&&NET.client?!!(NM.last&&NM.last.g&&(NM.last.g[8]||NM.last.g[12])):['presnap','live','kick'].includes(G.state));
 const gtSpec=()=>G.mode==='match'&&!NET.match&&G.poss==='home'&&defOn();
 const _gtR=new THREE.Vector3();
-function gtIn(){const h=headPos();GT.g.updateMatrixWorld(true);_xa.set(-0.3,0,0.24);GT.g.localToWorld(_xa);const dy=angD(GT.yaw,feelLocalYaw()+rig.rotation.y);turnRig(dy);const q=headPos();rig.position.x+=_xa.x-q.x;rig.position.z+=_xa.z-q.z;_gtR.copy(rig.position).sub(GT.g.position).applyAxisAngle(_xb.set(0,1,0),-GT.yaw);GT.ry=rig.rotation.y-GT.yaw;GT.dy=1.46-camera.position.y;GT.me=true;GT.gr=false;GT.lx=null;xtDropCar();buzz('both',0.5,80);thud(0.4,90);uiSnd('toggle');tip('Trigger to go · A to get out');jcSecret('drive','');gtNet(true)}
+function gtIn(){const h=headPos();GT.g.updateMatrixWorld(true);_xa.set(-0.3,0,0.24);GT.g.localToWorld(_xa);const dy=angD(GT.yaw,feelLocalYaw()+rig.rotation.y);turnRig(dy);const q=headPos();rig.position.x+=_xa.x-q.x;rig.position.z+=_xa.z-q.z;_gtR.copy(rig.position).sub(GT.g.position).applyAxisAngle(_xb.set(0,1,0),-GT.yaw);GT.ry=rig.rotation.y-GT.yaw;GT.dy=1.46-camera.position.y;GT.me=true;GT.gr=false;GT.lx=null;xtDropCar();buzz('both',0.5,80);thud(0.4,90);uiSnd('toggle');tip('Hold the wheel to steer · Trigger to go · A to get out');jcSecret('drive','');gtNet(true)}
 function xtDropCar(){}
-function gtOut(moved){if(!GT.me)return;GT.me=false;GT.v*=0.2;GT.hw=[null,null];if(!moved){const s=_xa.set(-1.25,0,0.1);GT.g.localToWorld(s);const vw=gtLim();if(Math.abs(s.x)>vw.x-0.4||s.z<vw.z0+0.4||s.z>vw.z1-0.4){s.set(1.25,0,0.1);GT.g.localToWorld(s)}const h=headPos();rig.position.x+=s.x-h.x;rig.position.z+=s.z-h.z}rig.position.y=(J.y||0)+(xrOn?camDy():0);lastHead.copy(headPos());thud(0.3,100);gtNet(true)}
+/* draws the glove (and the arm that follows it) on the spot of the rim it holds */
+function gtHold(H){const s=H.s,g=s&&s.gl;if(!g||!g.root)return;const a=H.wa+GT.st*GTW;GT.sw.localToWorld(_gtA.set(Math.cos(a)*GTR,Math.sin(a)*GTR,0.012));s.g.worldToLocal(_gtA);_gtB.set(-(g.ix??0)*0.028,0.06,0);_gtA.sub(_gtB).clampLength(0,0.3);
+  if(!g.r0)g.r0=g.root.position.clone();g.lk=(g.lk||new THREE.Vector3()).copy(_gtA);g.root.position.copy(g.r0).add(_gtA)}
+function gtFree(s){const g=s&&s.gl;if(g&&g.lk){g.lk=null;g.root.position.copy(g.r0)}}
+function gtOut(moved){if(!GT.me)return;GT.me=false;GT.v*=0.2;GT.hw=[null,null];for(const H of JC.h){H.wa=null;gtFree(H.s)}if(!moved){const s=_xa.set(-1.25,0,0.1);GT.g.localToWorld(s);const vw=gtLim();if(Math.abs(s.x)>vw.x-0.4||s.z<vw.z0+0.4||s.z>vw.z1-0.4){s.set(1.25,0,0.1);GT.g.localToWorld(s)}const h=headPos();rig.position.x+=s.x-h.x;rig.position.z+=s.z-h.z}rig.position.y=(J.y||0)+(xrOn?camDy():0);lastHead.copy(headPos());thud(0.3,100);gtNet(true)}
 function gtLim(){if(G.mode==='tut')return{x:34,z0:-52,z1:52};if(G.venue==='hs')return{x:HW*YD+8.6,z0:-(60*YD+5),z1:60*YD+11};return vWall(G.venue)||{x:HW*YD+6.6,z0:-(60*YD+7.9),z1:60*YD+7.9}}
 function gtNet(f){if(!NET.on||!GT.g)return;if(!f&&G.now-GT.nt<0.1)return;GT.nt=G.now;const r=v=>Math.round(v*100)/100;mpSend({t:'gt',p:[r(GT.x),r(GT.z),r(GT.yaw),r(GT.v),r(GT.st),GT.me?1:0]})}
 function gtGot(from,d){if(!GT.g||!Array.isArray(d.p)||d.p.length<6||!d.p.every(v=>typeof v==='number'&&isFinite(v)))return;const L=gtLim(),p=d.p;if(GT.me){if(from<mpMe())gtOut();else return}GT.rem={from,x:clamp(p[0],-L.x,L.x),z:clamp(p[1],L.z0,L.z1),yaw:p[2],v:clamp(p[3],-9,9),st:clamp(p[4],-0.6,0.6),on:!!p[5],t:G.now}}
@@ -2006,15 +2011,23 @@ function gtTick(dt){const g=GT.g;if(!g)return;const R_=GT.rem,busy=gtBusy(),L=gt
     for(const H of JC.h)if(H.ok&&H.pr&&!H.ty&&!H.it&&Math.hypot(H.x-_xa.x,H.y-_xa.y,H.z-_xa.z)<0.27){H.pr=false;gtIn();GT.hw=[H,null];break}
     return}
   // driving
-  const I=GT.in||{gas:0,x:0};let st=null;GT.hw=[null,null];let n=0,sum=0;for(const H of JC.h){if(!H.ok||H.ty||H.it){H.wa=null;continue}_xa.set(H.x,H.y,H.z);GT.sw.worldToLocal(_xa);const r=Math.hypot(_xa.x,_xa.y),on=H.g&&(H.wa!=null||r<0.27&&Math.abs(_xa.z)<0.14&&r>0.05);if(on&&Math.abs(_xa.z)<0.35){const a=Math.atan2(_xa.y,_xa.x);if(H.wa!=null){sum+=angD(a,H.wa);n++}H.wa=a;GT.hw[n?1:0]=H;GT.ho=true}else{H.wa=null;if(!H.g&&r<0.075&&Math.abs(_xa.z)<0.07&&G.now-(GT.hn||-9)>0.6)gtHorn()}}
-  if(n){GT.st=clamp(GT.st+sum/n/4.2*1.35,-0.56,0.56)}else if(!GT.hw[0]){const q=-I.x*0.56*(1-0.45*clamp(Math.abs(GT.v)/8,0,1));GT.st+=(q-GT.st)*Math.min(1,dt*5)}
-  if(Math.abs(I.x)>0.2&&GT.hw[0]&&!n)GT.st+=(-I.x*0.5-GT.st)*Math.min(1,dt*4);
+  /* each hand keeps hold of the spot on the rim it grabbed, and the wheel turns exactly as far as your hands do. Sticks only steer with both hands off it */
+  const I=GT.in||{gas:0,x:0},w0=GT.st*GTW;GT.hw=[null,null];let n=0,sum=0;/* your seat sets your height, so the hands are measured from there and not from standing height */rig.position.y=GT.dy;rig.updateMatrixWorld(true);for(const H of JC.h)if(H.ok&&H.s){palmPos(H.s,_xa);H.x=_xa.x;H.y=_xa.y;H.z=_xa.z}
+  for(const H of JC.h){if(!H.ok||H.ty||H.it||!H.g){if(H.wa!=null){H.wa=null;gtFree(H.s)}}
+    if(!H.ok||H.ty||H.it)continue;_xa.set(H.x,H.y,H.z);GT.sw.worldToLocal(_xa);const r=Math.hypot(_xa.x,_xa.y),a=Math.atan2(_xa.y,_xa.x);
+    if(!H.g){if(r<0.08&&Math.abs(_xa.z)<0.08&&G.now-(GT.hn||-9)>0.6)gtHorn();continue}
+    if(H.wa==null){if(Math.abs(r-GTR)>0.13||Math.abs(_xa.z)>0.16)continue;H.wa=angD(a,w0);H.wt=w0;buzz(H.s,0.35,30)}
+    else if(r>GTR+0.3||Math.abs(_xa.z)>0.38){H.wa=null;gtFree(H.s);continue}
+    if(r>0.05)H.wt+=angD(a,H.wa+H.wt);H.wt=clamp(H.wt,w0-1.2,w0+1.2);sum+=H.wt;GT.hw[n++]=H}
+  if(n){const m=0.56*GTW,w=sum/n;GT.st=clamp(w,-m,m)/GTW;if(Math.abs(w)>m&&!GT.lk){GT.lk=true;buzz('both',0.4,40)}else if(Math.abs(w)<m*0.95)GT.lk=false;
+    /* with two hands on it a slipping hand slides to where it really is instead of fighting the other */if(n===2)for(const H of GT.hw){const e=H.wt-GT.st*GTW;H.wa+=e*Math.min(1,dt*6)}for(const H of GT.hw)if(H)H.wt=GT.st*GTW}
+  else GT.st+=(-I.x*0.56-GT.st)*Math.min(1,dt*(Math.abs(I.x)>0.05?5:1+Math.abs(GT.v)*0.9));
   const top=8.2,tv=I.gas>0?I.gas*top:I.gas*3,ac=I.gas===0?1.7:Math.sign(I.gas)!==Math.sign(GT.v)&&Math.abs(GT.v)>0.3?8:3.6;GT.v+=clamp(tv-GT.v,-ac*dt,ac*dt);
   /* the play is on: off the grass */
   if(busy){const e=HW*YD+1.15;if(Math.abs(GT.x)<e&&Math.abs(GT.z)<62){fade=1;GT.x=Math.sign(GT.x||-1)*(e+0.6);GT.v=0;GT.yaw=Math.abs(angD(GT.yaw,0))<1.57?0:Math.PI;if(G.now-(GT.tt||-99)>6){GT.tt=G.now;tip('Play’s on · back to the sideline')}}GT.fe=e}else GT.fe=0;
   gtMove(dt,L);gtBump(dt);
-  const c=Math.cos(GT.yaw),s=Math.sin(GT.yaw);rig.position.x=GT.x+_gtR.x*c+_gtR.z*s;rig.position.z=GT.z-_gtR.x*s+_gtR.z*c;rig.rotation.y=GT.yaw+GT.ry;rig.position.y=GT.dy;rig.updateMatrixWorld(true);GT.lx=GT.lx||new THREE.Vector3();GT.lx.copy(rig.position);J.air=false;J.y=0;gtSnd(dt);gtNet(false)}
-function gtMove(dt,L){GT.yaw+=GT.v*Math.tan(GT.st)/2.14*dt;const ox=GT.x,oz=GT.z;GT.x-=Math.sin(GT.yaw)*GT.v*dt;GT.z-=Math.cos(GT.yaw)*GT.v*dt;GT.rl=(GT.rl||0)+GT.v*dt;
+  const c=Math.cos(GT.yaw),s=Math.sin(GT.yaw);rig.position.x=GT.x+_gtR.x*c+_gtR.z*s;rig.position.z=GT.z-_gtR.x*s+_gtR.z*c;rig.rotation.y=GT.yaw+GT.ry;rig.position.y=GT.dy;rig.updateMatrixWorld(true);for(const H of GT.hw)if(H)gtHold(H);GT.lx=GT.lx||new THREE.Vector3();GT.lx.copy(rig.position);J.air=false;J.y=0;gtSnd(dt);gtNet(false)}
+function gtMove(dt,L){GT.yaw+=GT.v*Math.tan(GT.st*(1-0.5*clamp(Math.abs(GT.v)/8,0,1)))/2.14*dt;const ox=GT.x,oz=GT.z;GT.x-=Math.sin(GT.yaw)*GT.v*dt;GT.z-=Math.cos(GT.yaw)*GT.v*dt;GT.rl=(GT.rl||0)+GT.v*dt;
   let bump=0;const ex=0.75+Math.abs(Math.sin(GT.yaw))*0.95,ez=0.75+Math.abs(Math.cos(GT.yaw))*0.95,cx=clamp(GT.x,-L.x+ex,L.x-ex),cz=clamp(GT.z,L.z0+ez,L.z1-ez);if(cx!==GT.x||cz!==GT.z){GT.x=cx;GT.z=cz;bump=1}
   if(GT.fe&&Math.abs(GT.x)<GT.fe&&Math.abs(GT.z)<62)GT.x=Math.sign(GT.x)*GT.fe;
   if(G.mode==='match'&&!STREETV(G.venue)){const bx=HW*YD+3.7-ex+0.75;if(Math.abs(GT.z)<18&&Math.abs(GT.x)>bx){if(Math.abs(oz)<18)GT.x=Math.sign(GT.x)*bx;else GT.z=oz;bump=1}}
@@ -2167,9 +2180,9 @@ function selfSoak(x,y,z,q){const h=headPos();if(y<h.y+0.03||Math.hypot(x-h.x,z-h
 // ---- helmet taps: a pat on the head between plays and he's ready for the next one
 function patTick(){if(!xrOn||G.mode!=='match'||G.state==='live'||NET.on)return;for(const H of JC.h){if(!H.ok||H.ty||H.it)continue;const s=Math.hypot(H.vx-rigV.x,H.vy,H.vz-rigV.z);if(s<0.45||s>5)continue;for(const p of G.poss==='home'?O:D){if(p.isUser||!p.mesh||!p.mesh.visible||p.down>0||Math.abs(p.x-H.x)>0.5||Math.abs(p.z-H.z)>0.5||(SLAP.cd.get('pat'+p.num)||0)>G.now)continue;p.mesh.userData.head.getWorldPosition(_xa);if(Math.hypot(H.x-_xa.x,H.y-_xa.y-0.16,H.z-_xa.z)>0.23)continue;SLAP.cd.set('pat'+p.num,G.now+2.5);const at={x:H.x,y:H.y,z:H.z};nzHit(at,0.35,1050,2.2,0.06);nzHit(at,0.22,2300,2,0.04);buzz(H.s,0.6,50);p.stam=1;if(!p.act&&G.state==='wait')p.ges={k:'arms4',t:1.8,w:0};try{funSlap(p)}catch(e){}tip('He’s fired up');break}}}
 
-function xtReset(){for(const H of JC.h){H.ty=null}for(const s of ctrls)s.jc=null;if(GT.me){GT.me=false;rig.position.y=xrOn?camDy():0}if(GT.snd){const s=GT.snd;GT.snd=null;try{s.o.forEach(q=>q.o.stop());s.g.disconnect()}catch(e){}}if(SPK.out)spkSet(0);SPK.i=0;SPK.m=null;for(const t of XT.toys)t.m.removeFromParent();XT.toys=[];XT.doors=[];XT.kids=[];XT.sign=null;XT.bin=null;XT.dunk=null;XT.wet=0;XT.built='';GT.g=null;GT.rem=null;for(const M of MSCS)M.m=M.p=M.F=null;MSC=MSCS[0];MSC.want=false;BLP.m=null;SHT.m=null}
+function xtReset(){for(const H of JC.h){H.ty=null}for(const s of ctrls)s.jc=null;if(GT.me){GT.me=false;GT.hw=[null,null];for(const H of JC.h){H.wa=null;gtFree(H.s)}rig.position.y=xrOn?camDy():0}if(GT.snd){const s=GT.snd;GT.snd=null;try{s.o.forEach(q=>q.o.stop());s.g.disconnect()}catch(e){}}if(SPK.out)spkSet(0);SPK.i=0;SPK.m=null;for(const t of XT.toys)t.m.removeFromParent();XT.toys=[];XT.doors=[];XT.kids=[];XT.sign=null;XT.bin=null;XT.dunk=null;XT.wet=0;XT.built='';GT.g=null;GT.rem=null;for(const M of MSCS)M.m=M.p=M.F=null;MSC=MSCS[0];MSC.want=false;BLP.m=null;SHT.m=null}
 /* out on a field: what stands round it */
-function xtField(){if(FS.k!=='full')return;XT.built='field';const crowd=!NOCROWD(G.venue)&&!WOPT.empty;if(WOPT.empty||G.venue!=='roof'&&G.venue!=='cage')try{gtBuild();if(WOPT.empty)gtPlace(4.6,zOf(35)-3.4,0.5);else gtPlace(-(HW*YD+3.45),22.9,0)}catch(e){console.warn('cart',e);GT.g=null}
+function xtField(){if(FS.k!=='full')return;XT.built='field';const crowd=!NOCROWD(G.venue)&&!WOPT.empty;if(WOPT.empty)try{gtBuild();gtPlace(4.6,zOf(35)-3.4,0.5)}catch(e){console.warn('cart',e);GT.g=null}/* the gear cart is for the practice and home field only, never in a real game */else GT.g=null
   if(crowd){try{mscBuild()}catch(e){console.warn('mascot',e);for(const M of MSCS)M.m=null}try{MSC.want=true;kidsBuild()}catch(e){console.warn('kids',e);XT.kids=[]}if(!INDOORV(G.venue))try{blpBuild()}catch(e){console.warn('blimp',e);BLP.m=null}}XT.built='field'}
 function xtTick(dt){if(dt<=0||!worldBuilt||S.demo)return;const T=(f,n)=>{try{f(dt)}catch(e){if(!XT['e'+n]){XT['e'+n]=1;console.error('extras '+n,e)}}};
   if(isHome()||!JC.carts.length||!JC.m.tab?.parent)jcHands(dt);
@@ -5353,7 +5366,7 @@ function vrCatchWin(rad){
   for(const s of ctrls){if(!s.src)continue;palmPos(s,_pp);const d=segDist(_pp,ax,ay,az,ball.x,ball.y,ball.z),sq=s.cur.grip||G.now-(s.gripT??-9)<0.3;
     if(d<rad){n++;hi=Math.max(hi,_pp.y);if(d<best){best=d;hand=s}if(sq)grab=true}else if(CW.t0>=0&&d<rad*1.7&&s.cur.grip)grab=true}
   if(n&&CW.t0<0){const bs=Math.hypot(ball.vx,ball.vy,ball.vz)||1;CW.give=hand?((hand.pvx||0)*ball.vx+(hand.pvy||0)*ball.vy+(hand.pvz||0)*ball.vz)/bs:0;CW.bs=bs;/* + = giving with the ball, - = jabbing at it */
-    CW.t0=G.now;CW.hands=0;CW.hi=-9;CW.grab=false;CW.hand=hand;ball.vx*=0.12;ball.vy*=0.12;ball.vz*=0.12;buzz(hand,0.3,25)}// it hits your hands
+    CW.t0=CW.tl=G.now;CW.tr=ball.relT;CW.hands=0;CW.hi=-9;CW.grab=false;CW.hand=hand;ball.vx*=0.12;ball.vy*=0.12;ball.vz*=0.12;buzz(hand,0.3,25)}// it hits your hands
   if(CW.t0<0)return null;
   CW.hands=Math.max(CW.hands,n);CW.hi=Math.max(CW.hi,hi);CW.grab=CW.grab||grab;if(hand&&!CW.hand)CW.hand=hand;
   if(CW.hand&&!CW.grab){palmPos(CW.hand,_pp);const k=1-Math.pow(0.65,clamp(G.now-(CW.lt??G.now),0.004,0.05)*72);ball.x+=(_pp.x-ball.x)*k;ball.y+=(_pp.y-ball.y)*k;ball.z+=(_pp.z-ball.z)*k}CW.lt=G.now;// cradled against your palm
@@ -5500,7 +5513,7 @@ const FHOW={};
 function feelHow(k,t){FHOW[k]=(FHOW[k]||0)+1;return FHOW[k]<=3?t:''}/* how-to lines help the first few times, after that they only sit in front of the play */
 function setupPlay(){if(GT.me)gtOut(true);if(PD.due){PD.due=false;pdShare()}if(FRSH.on)frsh_Off();
   G.fakeP=false;G.fkAI=false;G.onK=false;try{foeLine()}catch(e){console.error(e)}
-  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.beef=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.lineAt=G.now;spatOff();if(G.mode==='match'&&AC)voxStart();G.pc=25;G.t=0;G.cadT=0;G.offD=null;G.offDec=false;G.setN=(G.setN||0)+1;G.spPen=null;G.snPc=rnd();G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
+  try{if(FLG.on)flagsReset()}catch(e){}hotClear(true);G.lkW=false;for(const q of ALL){q.jy=0;q.jv=null;q.drg=null}G.opi=null;G.beef=null;G.trickDone=false;G.ret=null;G.retK=null;G.catchAt=null;G.jarBy=null;G.nH=null;G.nGo=null;G._hp=null;G.sackNow=false;EYE.c=null;EYE.t=0;EYE.long=null;G.pumpCd=0;G.lookoff=false;G.state='presnap';G.lineAt=G.now;spatOff();if(G.mode==='match'&&AC)voxStart();G.pc=25;G.t=0;G.cadT=0;G.offD=null;G.offDec=false;G.setN=(G.setN||0)+1;G.spPen=null;G.snPc=rnd();G.flags=[];G.result=null;G.throwInfo=null;G.handT=null;G.runPlay=false;G.bitePA=false;G.catchY=null;G.dpi=null;G.pbu=null;G.dropBy=null;G.target=null;G.slideReq=false;
   G.xBall=clamp(G.xBall,-HASH,HASH);ENG.length=0;G.kick=null;ball.state='pre';ball.carrier=null;ballMesh.visible=true;
   for(const f of flagMeshes)scene.remove(f);flagMeshes.length=0;
   G.rbSide=rnd()<0.5?1:-1;// which way the back's checkdown / handoff goes this play
@@ -7141,18 +7154,20 @@ function ballUpdate(dt){
       else{ball.state='carried';ball.carrier=best;best.job='carrier';best.catchT=0.3}}
     return}
   if(ball.state==='bounce'){freeBall(dt);if(G.nLand)netLandTick();return}// a dead ball still bounces like a football: off the nose, off the side, skidding on the turf
+  if(G.nH&&ball.state!=='air')G.nH=null;
+  if(ball.state==='air'&&G.nH){fairTick();return}
   if(ball.state==='air'){
     // substeps of at most 1/90 s: on a slow frame a fast ball still passes through every receiver's catch zone instead of skipping it
     const N=Math.min(4,Math.ceil(dt*90-1e-6)),sd=dt/N;
     for(let si=0;si<N-1&&ball.state==='air';si++){const s=Math.hypot(ball.vx,ball.vy,ball.vz),k=0.004*s*(1+(1-(ball.q??0.9))*1.2);ball.vx-=ball.vx*k*sd;ball.vy-=(9.81+ball.vy*k)*sd;ball.vz-=ball.vz*k*sd;
-      ball.x+=ball.vx*sd;ball.y+=ball.vy*sd;ball.z+=ball.vz*sd;catchCheck(sd);if(ball.state==='air')bodyBounce();if(ball.state==='air'&&ball.y<0.12){landed();return}}
+      ball.x+=ball.vx*sd;ball.y+=ball.vy*sd;ball.z+=ball.vz*sd;catchCheck(sd);if(G.nH)return;if(ball.state==='air')bodyBounce();if(ball.state==='air'&&ball.y<0.12){landed();return}}
     if(ball.state!=='air')return;dt=sd;
     const s=Math.hypot(ball.vx,ball.vy,ball.vz),k=0.004*s*(1+(1-(ball.q??0.9))*1.2);ball.vx-=ball.vx*k*dt;ball.vy-=(9.81+ball.vy*k)*dt;ball.vz-=ball.vz*k*dt;
     ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;ball.spin+=dt*40*(ball.q??0.9)*N;
     ballMesh.position.set(ball.x,ball.y,ball.z);_v.set(ball.x+ball.vx,ball.y+ball.vy,ball.z+ball.vz);ballMesh.lookAt(_v);
     if(ball.tip){ball.tum+=ball.av*dt;ballMesh.rotateX(ball.tum)}
     const wb=ball.tip?0:wobA(ball.q);if(wb>0.02){ballMesh.rotateX(Math.sin(ball.spin*0.35)*wb);ballMesh.rotateY(Math.cos(ball.spin*0.35)*wb)}ballMesh.rotateZ(ball.spin);
-    catchCheck(dt);
+    catchCheck(dt);if(G.nH)return;
     if(ball.state==='air')bodyBounce();
     if(ball.state==='air'&&ball.y<0.12)landed();
   }
@@ -7216,21 +7231,53 @@ function netPend(past){const now=performance.now();for(const p of[...O,...D]){if
     if(ball.state==='air'&&ball.y<2.7&&Math.hypot(p.x-ball.x,p.z-ball.z)<1.1)p.nPass={t:now,rel:ball.relT};
     const q=p.nPass;if(!q||q.rel!==ball.relT||now-q.t>=600||!(t.vt<q.t+45||p.ncw&&p.ncw.rel===ball.relT&&now-p.ncw.t0<260))continue;if(!past)return true;
     if(now-q.t<40||!Array.isArray(t.hd))continue;/* only once it is past him, and only if he is really reaching for it */for(let k=0;k<2;k++){const i=k*3;if(!(t.hd[i+1]>0))continue;_ctH.set(t.hd[i],t.hd[i+1],t.hd[i+2]);for(let j=BH.length-1;j>=0;j-=2)if(_ctH.distanceTo(BH[j])<0.7)return true}}return false}
+/* ---- fair to far-away players. A ball two people go for belongs to whoever got there first by the ball's own clock, not to whoever's hands reach the room
+   maker first. When a play is made on it and an opponent on a slower connection could have been there earlier, the call waits (it sits in the hands of the man who has
+   it) until his headset has shown him that same moment: his real delay and no longer, 0.6 s at most. G.nH = {p who has it, k 'c' catch or 'i' pick, tb the ball's time, q opponents} */
+function fairHold(p,k){if(!NET.match||NET.client||G.state!=='live'||G.nH)return false;const now=performance.now(),mine=p.net&&NM.in[p.net],tb=mine&&mine.vt!=null?mine.vt:!p.net&&CW.tr===ball.relT&&G.now-CW.tl<0.5?now-(G.now-CW.tl)*1000:now,q=[];
+  for(const o of(p.team==='O'?D:O)){if(!o||!o.net||o===QB||o.ghost||o.tried||o.down>0||o.eng||o.team==='O'&&!['WR','TE','RB'].includes(o.pos))continue;const t=NM.in[o.net];
+    if(!t||t.vt==null||now-(t.at||0)>700||t.vt>tb-15||!Array.isArray(t.hd)||Math.min(Math.hypot(o.x-ball.x,o.z-ball.z),Math.hypot(t.rx-ball.x,t.rz-ball.z))>1.8)continue;q.push(o)}
+  if(!q.length)return false;let s=null,sd=0.9;if(xrOn&&(p.isUser||p===ME))for(const c of ctrls){if(!c.src)continue;const d=c.g.getWorldPosition(_ctH).distanceTo(ball);if(d<sd){sd=d;s=c}}
+  G.nH={p,k,tb,q,t0:now,rel:ball.relT,s,x:p.x,z:p.z,bx:ball.x,by:ball.y,bz:ball.z,ox:ball.x-p.x,oy:Math.max(0.5,ball.y),oz:ball.z-p.z,spd:Math.hypot(ball.vx,ball.vy,ball.vz),dive:p.act==='dcatch'&&p.down>0};
+  ball.state='air';ball.ph=null;ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},0.6);return true}
+/* did his hands meet the ball on his own screen, before that moment? */
+function fairTouch(o,t,tb){if(t.pvt>tb)return null;const A=ballHistAt(Math.min(t.pvt,tb-1)),B=ballHistAt(Math.min(t.vt,tb));if(!A||!B)return null;let n=0,grab=false;const now=performance.now();
+  for(let k=0;k<2;k++){const i=k*3,y=t.hd[i+1];if(!(y>0))continue;if(netHandSeg(t,k,A,B)<(o.team==='O'?0.42:0.3)){n++;if(t.gp&&t.gp[k]||now-((t.gT&&t.gT[k])||-9e9)<250)grab=true}}return n?{n,grab,B}:null}
+/* closest the hand and the ball came to each other between his last two messages, both moving */
+function netHandSeg(t,k,A,B){const i=k*3,h=t.hd,o=t.phd;_ctH.set(h[i],h[i+1],h[i+2]);let x=0,y=0,z=0;if(Array.isArray(o)&&o[i+1]>0){x=h[i]-o[i];y=h[i+1]-o[i+1];z=h[i+2]-o[i+2];if(Math.hypot(x,y,z)>1.2)x=y=z=0}return segDist(_ctH,A.x+x,A.y+y,A.z+z,B.x,B.y,B.z)}
+function fairTick(){const H=G.nH,p=H.p,now=performance.now();if(H.rel!==ball.relT||G.state!=='live'){G.nH=null;return}
+  if(H.s&&H.s.src){H.s.g.getWorldPosition(_ctH);ball.x=_ctH.x;ball.y=_ctH.y;ball.z=_ctH.z}else{ball.x=p.x+H.ox;ball.y=H.oy;ball.z=p.z+H.oz}ball.vx=p.vx||0;ball.vy=0;ball.vz=p.vz||0;ballMesh.position.set(ball.x,ball.y,ball.z);
+  let wait=false;for(const o of H.q){const t=NM.in[o.net];if(!t||o.tried||o.down>0||now-(t.at||0)>700||!Array.isArray(t.hd))continue;const c=fairTouch(o,t,H.tb);
+    if(c&&(o.team==='D'||c.grab)){const r=rnd();o.tried=true;
+      if(o.team==='D'){const pick=c.grab&&r<clamp(0.7+(prR(o,'CTH')-72)*0.011+(c.n>=2?0.06:-0.08),0.25,0.95);fairGive(H,c.B);
+        if(pick){intercepted(o,true);youTip(o,'Picked off!',0.8)}else{tipBall();G.pbu=o;ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},1);youTip(o,'Knocked it away',0.5)}
+        youTip(p,`${mpName(o.net)} got a hand in first`,0.4);return}
+      if(r<clamp(0.88+(prR(o,'CTH')-72)*0.004-Math.max(0,H.spd-24)*0.01+(c.n>=2?0.05:0),0.1,0.99)){if(p===ME&&G.dst.int>0)G.dst.int--;fairGive(H,c.B);caught(o,true);o.ncG=G.t+fairLag(t);youTip(o,'You got there first!',0.6);youTip(p,`${mpName(o.net)} got there first`,0.4);return}}
+    if(!o.tried&&t.vt<H.tb+20)wait=true}
+  if(wait&&now-H.t0<600)return;
+  /* nobody beat him to it: it counts from where he was when he caught it */
+  G.nH=null;const x=p.x,z=p.z;p.x=H.x;p.z=H.z;ball.ph=null;
+  if(H.k==='c'){caught(p,true);if(p.isUser&&ball.carrier===p)tip('Contested catch!');p.x=x;p.z=z;if(H.dive&&G.state==='live'&&ball.carrier===p)endPlay({type:'tackle',y:yOf(H.z),c:p})}
+  else{intercepted(p,true);p.x=x;p.z=z;if(H.dive&&G.state==='live'&&G.ret===p)endPlay({type:'int',y:yOf(H.z),c:p})}}
+function fairGive(H,b){G.nH=null;ball.x=b.x;ball.y=b.y;ball.z=b.z;ball.state='air'}
+const fairLag=t=>t&&t.vt!=null?clamp((performance.now()-t.vt)/1000,0,0.35):0;
+/* over the goal line, but a defender on a slower connection may already have had hold of him short of it: his delay decides, then it's a touchdown */
+function fairGoal(c){if(!NET.match||NET.client||FLG.on)return false;const now=performance.now();let g=G.nGo;if(!g||g.c!==c)g=G.nGo={c,t0:now};if(now-g.t0>600)return false;
+  for(const d of D){if(!d.net||d.ghost||d.down>0||d.stun>0)continue;const t=NM.in[d.net];if(t&&t.vt!=null&&now-(t.at||0)<700&&t.vt<g.t0&&Math.hypot(t.rx-c.x,t.rz-c.z)<4)return true}return false}
 function netCatchCheck(late){if(!NET.match||NET.client||ball.state!=='air'&&!late)return false;const now=performance.now();if(!late){if(BH.length&&BH[BH.length-1].rel!==ball.relT)BH.length=0;
   BH.push({t:now,x:ball.x,y:ball.y,z:ball.z,rel:ball.relT});while(BH.length>110)BH.shift()}
   for(const p of[...O,...D]){if(!p.net||p===QB||p.ghost||p.tried||p.down>0||p.eng)continue;if(p.team==='O'&&!['WR','TE','RB'].includes(p.pos))continue;const t=NM.in[p.net];
     if(!t||!Array.isArray(t.hd)||now-(t.at||0)>1000)continue;const rw=clamp((pingOf(p.net)||80)+100,80,450),A=ballHistAt(t.vt!=null?Math.min(t.pvt,t.vt-20):now-rw-34),B_=ballHistAt(t.vt!=null?t.vt:now-rw);if(!A||!B_)continue;/* where the ball was on his own screen when he sent these hands */
-    let hands=0,grab=false,hi=-9;for(let k=0;k<2;k++){const q=k*3,y=t.hd[q+1];if(!(y>0))continue;_ctH.set(t.hd[q],y,t.hd[q+2]);
-      if(segDist(_ctH,A.x,A.y,A.z,B_.x,B_.y,B_.z)<(p.team==='O'?0.42:0.3)/* the same reach the room maker's hands have */){hands++;hi=Math.max(hi,y);if((t.gp&&t.gp[k])||now-((t.gT&&t.gT[k])||-9e9)<250)grab=true}}
+    let hands=0,grab=false,hi=-9;for(let k=0;k<2;k++){const q=k*3,y=t.hd[q+1];if(!(y>0))continue;if(netHandSeg(t,k,A,B_)<(p.team==='O'?0.42:0.3)/* the same reach the room maker's hands have */){hands++;hi=Math.max(hi,y);if((t.gp&&t.gp[k])||now-((t.gT&&t.gT[k])||-9e9)<250)grab=true}}
     if(!hands&&p.ncw&&p.ncw.rel===ball.relT&&now-p.ncw.t0<300){const H=t.hd;for(let k=0;k<2;k++){const y=H[k*3+1];if(!(y>0))continue;_ctH.set(H[k*3],y,H[k*3+2]);
         if(_ctH.distanceTo(ball)<0.75){hands=Math.max(1,p.ncw.hands);hi=Math.max(hi,y);if((t.gp&&t.gp[k])||now-((t.gT&&t.gT[k])||-9e9)<300)grab=true}}}
     if(!hands)continue;
     if(!grab){if(!p.ncw||p.ncw.rel!==ball.relT){p.ncw={rel:ball.relT,t0:now,hands};ball.vx*=0.12;ball.vy*=0.12;ball.vz*=0.12}// it hits their hands: give them a moment to squeeze
       p.ncw.hands=Math.max(p.ncw.hands,hands);if(now-p.ncw.t0<260){for(let k=0;k<2;k++){const y=t.hd[k*3+1];if(y>0){ball.x+=(t.hd[k*3]-ball.x)*0.35;ball.y+=(y-ball.y)*0.35;ball.z+=(t.hd[k*3+2]-ball.z)*0.35;break}}continue}}
     if(p.ncw&&p.ncw.rel===ball.relT)hands=Math.max(hands,p.ncw.hands);p.ncw=null;
-    p.tried=true;const sp=Math.hypot(ball.vx,ball.vy,ball.vz);let cont=99,cq=null;for(const q of(p.team==='O'?D:O)){if(!q)continue;const dq=dist(q,p);if(dq<cont){cont=dq;cq=q}}
+    p.tried=true;const sp=Math.hypot(ball.vx,ball.vy,ball.vz);let cont=99,cq=null;for(const q of(p.team==='O'?D:O)){if(!q)continue;const w=t.vt!=null?netSaw(t,q):q,dq=t.vt!=null?Math.hypot(w.x-t.rx,w.z-t.rz):dist(q,p);/* how closely he was covered when he reached for it, not how close they have come since */if(dq<cont){cont=dq;cq=q}}
     const away=cq&&cont<1.8&&((ball.x-p.x)*(cq.x-p.x)+(ball.z-p.z)*(cq.z-p.z))<-0.05,cpen=(cont<1.2?0.3:cont<2?0.1:0)*(away?0.35:1)*(hi>(t.y||1.6)+0.05||(t.jy||0)>0.1?0.5:1);
-    if(p.team==='O'){if(grab){const pc=0.9+(prR(p,'CTH')-72)*0.004-(1-(ball.q??0.9))*0.08-Math.max(0,sp-24)*0.01-cpen*0.45+(hands>=2?0.05:0);if(rnd()<clamp(pc,0.08,0.99)){caught(p);mpSend({t:'tip',to:p.net,s:hands>=2?'Two hands · secure':'Got it!',bz:0.6});return true}}
+    if(p.team==='O'){if(grab){const pc=0.9+(prR(p,'CTH')-72)*0.004-(1-(ball.q??0.9))*0.08-Math.max(0,sp-24)*0.01-cpen*0.45+(hands>=2?0.05:0);if(rnd()<clamp(pc,0.08,0.99)){p.ncG=G.t+fairLag(t);caught(p);mpSend({t:'tip',to:p.net,s:hands>=2?'Two hands · secure':'Got it!',bz:0.6});return true}}
       dropBall(p);ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},0.85);mpSend({t:'tip',to:p.net,s:grab?'Dropped it!':'Squeeze grip to catch!',bz:0.4});return true}
     else{if(grab){const pi=clamp(0.75+(prR(p,'CTH')-72)*0.011+(hands>=2?0.06:-0.08)-cpen*0.4,0.25,0.97);if(rnd()<pi){intercepted(p);mpSend({t:'tip',to:p.net,s:'Picked off!',bz:0.8});return true}}
       tipBall();G.pbu=p;ballSnd('slap',{x:ball.x,y:ball.y,z:ball.z},1);mpSend({t:'tip',to:p.net,s:'Knocked it away',bz:0.5});return true}}
@@ -7277,7 +7324,8 @@ function catchCheck(dt){
 }
 /* what he does with it once it is in his hands, and which way he turns up the field: away from the nearest man */
 function airGot(p){if(!p.mesh||p.isUser||p.net)return;p.ck=(rnd()*4)|0;const o=airNear(p),u=p.mesh.userData;p.pvS=0;if(o&&AIR.nd<4){const c=-Math.sin(u.face)*(o.z-p.z)+Math.cos(u.face)*(o.x-p.x);p.pvS=c>0?1:-1}else p.pvS=rnd()<0.5?1:-1;p.pvT=0.7}
-function caught(p){
+function caught(p,sure){
+  if(!sure&&fairHold(p,'c'))return;
   const y=yOf(p.z);
   if(sideX(p)>HW-0.15||y>110||Math.abs(ball.x/YD)>HW+0.3){landed(true);if(!QB.ai)tip('Out of bounds · incomplete');return}
   {const sp=Math.hypot(p.vx,p.vz);if(sp>2.5&&!p.isUser){const lead=((ballMesh.position.x-p.x)*p.vx+(ballMesh.position.z-p.z)*p.vz)/sp;
@@ -7291,7 +7339,8 @@ function caught(p){
   if(y>=100){endPlay({type:'td',c:p,y});return}
   if(p.oneH&&!p.isUser&&!p.net){ooh();cheer(0.5,2);if(!QB.ai)tip(`ONE-HANDED! #${p.num} ${p.name}`)}else if(!QB.ai)tip(`Caught by #${p.num} ${p.name}`);try{throwTold(p)}catch(e){console.error(e)}
 }
-function intercepted(d){
+function intercepted(d,sure){
+  if(!sure&&fairHold(d,'i'))return;
   {const y=yOf(d.z);if(sideX(d)>HW-0.15||y>110||y<-10||Math.abs(ball.x/YD)>HW+0.3){d.tried=true;landed(true);if(!QB.ai)tip('Picked off out of bounds · incomplete');return}}
   ball.state='carried';ball.carrier=d;ball.vx=ball.vy=ball.vz=0;ball.ph=null;d.catchT=0.45;d.cHi=d.cUp||0;airGot(d);d.cbl={x:ballMesh.position.x,y:ballMesh.position.y,z:ballMesh.position.z,t:performance.now()};d.tried=true;if(G.offD&&!DU.on){dropAll();endPlay({type:'offside'});return}/* offside: the pick doesn't count */// the ball is in his hands now, not flying on past him
   d.vx*=0.3;d.vz*=0.3;
@@ -7355,8 +7404,9 @@ function dragTick(c,dt){const Q=c.drg,d=Q.d;if(c.down>0||c.eng){c.drg=null;retur
   return true}
 function tackleCheck(c,dt){
   if(c.drg&&dragTick(c,dt))return true;
+  if(c.net&&c.ncG>G.t&&c.ncG<G.t+0.4)return false;/* his catch took this long to get here: he gets those steps back */
   const sackOnly=c===QB&&qbHasBall()&&!G.qbRun;// CPU defenders don't rush (the 8-second clock does that job), but you can get after the quarterback yourself
-  for(const d of D){if(d.stun>0||d.down>0||d.tkCd>0||d.ghost||d===LOW.d)continue;if(sackOnly&&!d.isUser&&!d.net&&!(d.a?.type==='rush'||d.job==='rush'))continue;if(ST3.on&&!ST3.five&&sackOnly&&G.t<G.rushAt&&!G.qbRun)continue;/* nobody gets him before the count is up */
+  for(const d of D){if(d.stun>0||d.down>0||d.tkCd>0||d.ghost||d===LOW.d||G.nGo&&G.nGo.c===c&&!d.net)continue;if(sackOnly&&!d.isUser&&!d.net&&!(d.a?.type==='rush'||d.job==='rush'))continue;if(ST3.on&&!ST3.five&&sackOnly&&G.t<G.rushAt&&!G.qbRun)continue;/* nobody gets him before the count is up */
     if(FLG.on){if(d.isUser){const h_=meFlag(c);if(h_){d.tkCd=0.45;G.dst.tk++;if(sackOnly)G.dst.sk=(G.dst.sk||0)+1;flagPull(c,d,h_==='both'?null:h_);return true}continue}
       if(d.net&&netHd(d.net)){if(netFlag(d,c)){d.tkCd=0.45;if(sackOnly)G.sackNow=true;flagPull(c,d,null);youTip(d,'Flag pulled!',0.6);return true}continue}
       if(dist(d,c)<0.85){d.tkCd=0.45;const pf=clamp(0.82+(d.tak-(c.elus||0.3))*0.22-(jkOn(c)?0.4:0)-((c.mvT||0)>G.now?0.18:0),0.5,0.96);if(rnd()<pf){flagPull(c,d);return true}d.stun=0.4;c.slowT=0.25}continue}
@@ -7371,7 +7421,7 @@ function tackleCheck(c,dt){
     if(d.net&&!FLG.on&&netHd(d.net)){const lo=netTackle(d,c);if(lo==null)continue;d.tkCd=0.45;const low=lo<1.0,high=lo>1.32;
       const adv=clamp((massOf(c)-massOf(d))/25,-1,1)*0.6+clamp((Math.hypot(c.vx,c.vz)-4.5)/3,-0.5,1)*0.4;if(jarCheck(c,d))return true;
       const pr=clamp(0.9-(c.elus||0.3)*0.12+(prR(d,'TAG')-72)*0.005+(low?0.1:0)-(high?0.1+Math.max(0,adv)*0.18:0),0.45,0.99);
-      if(rnd()<pr){if(high&&adv>0.1&&!sackOnly&&!G.ret&&c!==QB&&!c.isUser&&!c.net&&!c.ghost){dragStart(c,d,0.3);return true}if(sackOnly)G.sackNow=true;tackled(c,d);return true}
+      if(rnd()<pr){if(high&&adv>0.1&&!sackOnly&&!G.nGo&&!G.ret&&c!==QB&&!c.isUser&&!c.net&&!c.ghost){dragStart(c,d,0.3);return true}if(sackOnly)G.sackNow=true;tackled(c,d);return true}
       c.slowT=0.3;youTip(d,'He spun away from the tag!',0.4);continue}
     /* a friend with no tracked hands (phone, computer) tags by getting there */
     if(!FLG.on&&!d.net&&cpuDive(d,c))return true;
@@ -7562,6 +7612,7 @@ function tackled(c,d){
   let reachTD=false;if(!fum&&xrOn&&c===meCarrier()&&ball.state==='carried'){ballMesh.getWorldPosition(_v);const yb=yOf(_v.z);if(yb>y&&yb-y<1.7&&Math.abs(_v.x/YD)<HW){if(yb>=100&&y<100)reachTD=true;y=Math.min(yb,110)}}
   else if(!fum&&c.net&&ball.state==='carried'){const H=netHd(c.net);if(H){const g=H.h.filter(h=>h.grip);let bz=null;for(const h of(g.length?g:[])){const yh=yOf(h.z);if(bz==null||yh>bz.y)bz={y:yh,x:h.x}}
     if(bz&&bz.y>y&&bz.y-y<1.7&&Math.abs(bz.x/YD)<HW){if(bz.y>=100&&y<100)reachTD=true;y=Math.min(bz.y,110)}}}
+  if(G.nGo&&G.nGo.c===c){reachTD=false;y=Math.min(y,99.5)}/* he had him before the line */
   if(TP.big)cheer(0.55,2.2);
   if(fum){fumbleOut(c,d,svx*0.5+d.vx*0.3,svz*0.5+d.vz*0.3,'hit');return}// it comes out before he's down: the play goes on
   {const at={x:(c.x+d.x)/2,y:1.2,z:(c.z+d.z)/2};padSnd(at,cs>6.5?clamp(0.75+cs*0.1,1.4,1.6):clamp(cs/7,0.45,1.1));PFX.hit(at.x,1.25,at.z,clamp((cs-1.5)/6,0.15,1));if(cs>5)hitstop(0.035+0.03*clamp((cs-5)/4,0,1));const me_=d.isUser||c===QB&&!QB.ai||c.isUser;if(cs>6.5){helmetSnd(at);bigHit(at,me_);G.hard=c;beef(d,c,'hit',0.5);try{hardHit(c,d,cs)}catch(e){console.error(e)}}else if(cs>3.4)hitPop(at,(cs-3.4)/3.1,me_)}  ballSnd('slap',{x:c.x,y:1.1,z:c.z},0.35);
@@ -7771,12 +7822,12 @@ function liveUpdate(dt){
   if(pl.t==='run'&&(P.RB.isUser||P.RB.net)&&QB.ai&&!QB.net&&qbHasBall()&&!G.pitched&&G.t>1&&G.t<1.8){/* not at the snap: some formations line the back up this far off, and he was never offered the handoff */const d=dist(QB,P.RB);if(d>=2.6&&d<9&&(P.RB.z<zOf(G.los-1)||d>4||!(P.RB.vz<-1))){G.pitched=true;QB.pick=P.RB;demoRelease()}}
   if(pl.t==='pa'&&G.t<0.9&&qbHasBall()&&dist(QB,P.RB)<1.2)G.bitePA=true;
   // carrier checks
-  const c=carrier();if(lowTick(c,dt))return;
+  const c=carrier();if(G.nGo&&G.nGo.c!==c)G.nGo=null;if(lowTick(c,dt))return;
   if(G.ret&&c===G.ret&&ball.state==='carried'){if(retCheck(c,dt))return}
   else if(c&&(ball.state==='carried'||ball.state==='held')){
     const y=yOf(c.z);
     if(c!==QB||ball.state==='held'){
-      if(y>=100&&(c!==QB||y>G.los)){endPlay({type:'td',c,y});return}
+      if(y>=100&&(c!==QB||y>G.los)&&!fairGoal(c)){endPlay({type:'td',c,y});return}
       if(sideX(c)>HW){endPlay({type:'oob',c,y});return}
       if(c===QB&&y>G.los+0.5&&(QB.net?netHd(QB.net)?.t.y<0.95:!QB.ai&&(G.slideReq||(xrOn&&camera.position.y+CAL.dy<0.95&&!offCtrl()?.cur.a)))){endPlay({type:'slide',c,y});return}
       if(tackleCheck(c,dt))return;
@@ -10474,11 +10525,11 @@ function buildLocker(R=scene,emb=false,sty=null){
   const bc=document.createElement('canvas');bc.width=1024;bc.height=640;LKR.bctx=bc.getContext('2d');LKR.btex=new THREE.CanvasTexture(bc);LKR.btex.colorSpace=THREE.SRGBColorSpace;
   LKR.board=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.62),new THREE.MeshBasicMaterial({map:LKR.btex,toneMapped:false}));LKR.board.position.set(2.4,1.8,Dp/2-0.04);LKR.board.rotation.y=Math.PI;R.add(LKR.board);B(2.7,1.72,0.04,mat('bezel',{color:'#060607',roughness:0.3,metalness:0.4}),2.4,1.8,Dp/2-0.015);lkBoard();
   // the mirror on the right wall, past the lockers
-  const res=QUEST?384:640;LKR.rt?.dispose();LKR.rt=new THREE.WebGLRenderTarget(res,Math.round(res*1.35),{colorSpace:THREE.SRGBColorSpace});
+  lkMirRT(1.3/2);
   LKR.mcam=new THREE.PerspectiveCamera(60,1,0.05,40);LKR.mcam.layers.enable(SELF_L);
   const mm=new THREE.ShaderMaterial({uniforms:{tex:{value:LKR.rt.texture},pv:{value:new THREE.Matrix4()}},
     vertexShader:'uniform mat4 pv;varying vec4 vC;void main(){vec4 w=modelMatrix*vec4(position,1.);vC=pv*w;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:'uniform sampler2D tex;varying vec4 vC;void main(){vec2 uv=vC.xy/vC.w*0.5+0.5;vec3 c=texture2D(tex,uv).rgb*0.93+vec3(0.015,0.02,0.025);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});
+    fragmentShader:'uniform sampler2D tex;varying vec4 vC;void main(){vec2 uv=vC.xy/vC.w*0.5+0.5;vec3 c=texture2D(tex,uv).rgb*0.93+vec3(0.015,0.02,0.025);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
   LKR.mir=new THREE.Mesh(new THREE.PlaneGeometry(1.3,2.0),mm);LKR.mir.position.set(W/2-0.045,1.25,3.3);LKR.mir.rotation.y=-Math.PI/2;R.add(LKR.mir);
   const mf=new THREE.Mesh(new THREE.BoxGeometry(1.42,2.12,0.03),new THREE.MeshStandardMaterial({color:'#18191c',roughness:0.3,metalness:0.6}));mf.position.set(W/2-0.025,1.25,3.3);mf.rotation.y=-Math.PI/2;R.add(mf);LKR.mf=mf;
   // lights: pools from the fixtures (fewer in a headset), plus a soft fill
@@ -10497,13 +10548,15 @@ function lkMerge(root){root.updateMatrixWorld(true);const by=new Map(),drop=[],i
   for(const o of drop)o.parent.remove(o);for(const m of made)root.add(m)}
 
 const _lkA=new THREE.Vector3(),_lkB=new THREE.Vector3(),_lkN=new THREE.Vector3();
-function lkMirror(){const M=LKR.mir;if(!M||!M.parent)return;LKR.t++;if(QUEST&&LKR.t%2)return;
+/* the picture in the glass: sharp, smooth edges, and unclipped light so it gets the same colours as the room when it is drawn */
+function lkMirRT(k){const h=QUEST?1280:1536;LKR.rt?.dispose();LKR.rt=new THREE.WebGLRenderTarget(Math.round(h*k),h,{type:THREE.HalfFloatType,samples:4})}
+function lkMirror(){const M=LKR.mir;if(!M||!M.parent)return;LKR.t++;
   const H=headPos();M.updateMatrixWorld();_lkN.set(0,0,1).transformDirection(M.matrixWorld);M.getWorldPosition(_lkA);
-  const d=_lkB.copy(H).sub(_lkA).dot(_lkN);if(d<0.05)return;
-  const E=_lkB.copy(H).addScaledVector(_lkN,-2*d),cam=LKR.mcam;cam.position.copy(E);cam.up.set(0,1,0);cam.lookAt(_lkA.x+0*_lkN.x,_lkA.y,_lkA.z);
-  const dist=Math.abs(_lkA.clone().sub(E).dot(_lkN)),hw=0.7,hh=1.0,off=Math.hypot(_lkA.x-E.x,_lkA.z-E.z,_lkA.y-E.y);
-  cam.fov=Math.min(150,2*Math.atan((hh+Math.abs(H.y-_lkA.y)+0.5)/dist)*180/Math.PI);cam.aspect=LKR.rt.width/LKR.rt.height;
-  const need=2*Math.atan((Math.hypot(hw,hh)+Math.max(0,off-dist)+0.4)/dist)*180/Math.PI;cam.fov=Math.min(160,Math.max(cam.fov,need));cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  const d=_lkB.copy(H).sub(_lkA).dot(_lkN);if(d<0.05||QUEST&&d>2.4&&LKR.t%2)return;
+  /* seen from behind the glass, through exactly the glass: every pixel of the picture ends up in the mirror */
+  const E=_lkB.copy(H).addScaledVector(_lkN,-2*d),cam=LKR.mcam,g=M.geometry.parameters,hw=g.width/2,hh=g.height/2;cam.position.copy(E);cam.up.set(0,1,0);cam.lookAt(E.x+_lkN.x,E.y,E.z+_lkN.z);cam.updateMatrixWorld();
+  const c=_lkA.clone().applyMatrix4(cam.matrixWorldInverse.copy(cam.matrixWorld).invert()),nr=Math.max(0.04,d-0.03),q=nr/d;
+  cam.near=nr;cam.far=40;cam.projectionMatrix.makePerspective((c.x-hw)*q,(c.x+hw)*q,(c.y+hh)*q,(c.y-hh)*q,nr,40);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   M.material.uniforms.pv.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
   const xr=renderer.xr.enabled,sh=renderer.shadowMap.autoUpdate,prev=renderer.getRenderTarget();M.visible=false;if(LKR.mf)LKR.mf.visible=false;if(SELFA.mesh)SELFA.mesh.visible=true;renderer.xr.enabled=false;renderer.shadowMap.autoUpdate=false;
   renderer.setRenderTarget(LKR.rt);renderer.clear();renderer.render(scene,cam);renderer.setRenderTarget(prev);renderer.xr.enabled=xr;renderer.shadowMap.autoUpdate=sh;M.visible=true;if(LKR.mf)LKR.mf.visible=true;if(SELFA.mesh)SELFA.mesh.visible=false}
@@ -10607,6 +10660,8 @@ function crowdYell(){for(let i=0;i<4;i++)setTimeout(()=>{const p=HT.L[i*2%Math.m
    (colour comes from the points), so the whole room is a handful of draws. ROOM.hot: things you can point at. ROOM.box: what you bump into. */
 const ROOM={on:false,hot:[],box:[],x:6.5,z:5,h:3.3,bx:null,bt:null,hov:null,lab:null,key:'',dr:0,step:0,t:0,arm:false};
 const LKDIFF=['Rookie','Pro','All-Pro','Legend'];
+/* the door marked TO THE FIELD: the empty high school field, on your own. Matches start from the board */
+function roomPrac(){uiSnd('confirm');switchTo(()=>startTutorial(true))}
 function roomPlay(){if(!PROF.player){vmGo('first',true);return}$('sMode').value='quick';uiSnd('confirm');musicOff();switchTo(startGame)}
 function buildRoom(){
   sky=null;scene.fog=null;scene.background=new THREE.Color('#1d1b19');renderer.toneMappingExposure=1;if(!pmrem)pmrem=new THREE.PMREMGenerator(renderer);
@@ -10737,9 +10792,9 @@ function buildRoom(){
     BAL.push(new THREE.Matrix4().multiplyMatrices(m,at(-0.3,0.12,0.6,0.57)));for(let i=0;i<3;i++)B('soft','#efece2',0.3,0.045,0.2,0.02,0.51+i*0.046,-0.08,m,(rn()-0.5)*0.1);
     shade(eX-0.35,0.41,1.05,1.5,0.8);solid(eX-0.6,eX,-0.2,1.0);ROOM.hot.push({k:'gear',b:[eX-0.75,0,-0.2,eX,2.2,1.0],t:'Your locker',s:'Change your gear',l:[eX-0.75,1.95,0.41],fn:()=>vmGo('shop',true)})}
   // the mirror beside it
-  {const res=QUEST?384:640;LKR.rt?.dispose();LKR.rt=new THREE.WebGLRenderTarget(res,Math.round(res*1.7),{colorSpace:THREE.SRGBColorSpace});LKR.mcam=new THREE.PerspectiveCamera(60,1,0.05,40);LKR.mcam.layers.enable(SELF_L);
+  {lkMirRT(1.14/2);LKR.mcam=new THREE.PerspectiveCamera(60,1,0.05,40);LKR.mcam.layers.enable(SELF_L);
     LKR.mir=new THREE.Mesh(new THREE.PlaneGeometry(1.14,2.0),new THREE.ShaderMaterial({uniforms:{tex:{value:LKR.rt.texture},pv:{value:new THREE.Matrix4()}},vertexShader:'uniform mat4 pv;varying vec4 vC;void main(){vec4 w=modelMatrix*vec4(position,1.);vC=pv*w;gl_Position=projectionMatrix*viewMatrix*w;}',
-      fragmentShader:'uniform sampler2D tex;varying vec4 vC;void main(){vec2 uv=vC.xy/vC.w*0.5+0.5;vec3 c=texture2D(tex,uv).rgb*0.9+vec3(0.012,0.016,0.018);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}));LKR.mir.position.set(ROOM.x-0.04,1.14,1.74);LKR.mir.rotation.y=-Math.PI/2;R.add(LKR.mir);LKR.mf=null;
+      fragmentShader:'uniform sampler2D tex;varying vec4 vC;void main(){vec2 uv=vC.xy/vC.w*0.5+0.5;vec3 c=texture2D(tex,uv).rgb*0.9+vec3(0.012,0.016,0.018);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));LKR.mir.position.set(ROOM.x-0.04,1.14,1.74);LKR.mir.rotation.y=-Math.PI/2;R.add(LKR.mir);LKR.mf=null;
     for(const s of[-1,1]){B('steel','#a4a8ac',0.05,2.08,0.045,ROOM.x-0.03,1.14,1.74+s*0.59);B('steel','#a4a8ac',0.05,0.045,1.22,ROOM.x-0.03,1.14+s*1.02,1.74)}}
 
   // ---- benches: planks on steel feet, bolted down
@@ -10774,7 +10829,7 @@ function buildRoom(){
   const doors=(x,z,ry,w,two,c,glow)=>{const m=at(x,z,ry);B('flat','#2a2b2e',w+0.2,2.3,0.05,0,1.15,0,m);for(const s of two?[-1,1]:[0]){const lw=two?w/2-0.01:w,cx=s*w/4;B('paint',c,lw,2.14,0.05,cx,1.08,0.025,m);B('steel','#aeb2b6',lw*0.94,0.24,0.006,cx,0.16,0.053,m);B('steel','#c5c8cb',lw*0.8,0.05,0.045,cx,1.02,0.09,m);B('steel','#8b8f93',0.05,0.1,0.06,cx-lw*0.38,1.02,0.07,m);B('steel','#8b8f93',0.05,0.1,0.06,cx+lw*0.38,1.02,0.07,m);if(glow)GL.push([0.16,0.62,cx-(s||1)*lw*0.24,1.6,0.054,m]);else B('steel','#c5c8cb',0.03,0.03,0.01,cx,1.5,0.055,m)}shade(x+Math.sin(ry)*0.2,z+Math.cos(ry)*0.2,w+0.5,0.7,0.5)},GL=[];
   doors(4.15,-ROOM.z+0.03,0,1.9,true,PAINT,true);dec('sField',1.35,4.15,2.52,-ROOM.z+0.02);B('flat','#e9e7df',0.36,0.2,0.09,4.15,2.86,-ROOM.z+0.06);dec('exit',0.33,4.15,2.86,-ROOM.z+0.108);
   doors(4.35,ROOM.z-0.03,Math.PI,1.0,false,'#5c6166',true);dec('sPlaza',0.9,4.35,2.52,ROOM.z-0.02,Math.PI);doors(-4.6,ROOM.z-0.03,Math.PI,0.95,false,'#5c6166',false);dec('sShow',0.8,-4.6,2.52,ROOM.z-0.02,Math.PI);
-  ROOM.hot.push({k:'field',b:[3.1,0,-ROOM.z-0.1,5.2,2.3,-ROOM.z+0.2],t:'To the field',s:'Play now',l:[4.15,1.9,-ROOM.z+0.35],fn:roomPlay},{k:'plaza',b:[3.75,0,ROOM.z-0.2,4.95,2.3,ROOM.z+0.1],t:'Football Plaza',s:'Shops and mini games',l:[4.35,1.9,ROOM.z-0.35],fn:()=>switchTo(startPlaza)});
+  ROOM.hot.push({k:'field',b:[3.1,0,-ROOM.z-0.1,5.2,2.3,-ROOM.z+0.2],t:'To the field',s:'Solo practice',l:[4.15,1.9,-ROOM.z+0.35],fn:roomPrac},{k:'plaza',b:[3.75,0,ROOM.z-0.2,4.95,2.3,ROOM.z+0.1],t:'Football Plaza',s:'Shops and mini games',l:[4.35,1.9,ROOM.z-0.35],fn:()=>switchTo(startPlaza)});
   // high windows on the left: dusk, and the stadium lights already on
   const duskT=tex(512,192,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3a4f8f');g.addColorStop(0.5,'#c9748a');g.addColorStop(1,'#ffb066');x.fillStyle=g;x.fillRect(0,0,w,h);for(const a of[0.3,0.78]){stain(x,a*w,h*0.3,95,'255,250,225',0.95);stain(x,a*w,h*0.3,34,'255,255,255',1)}
       for(let i=0;i<14;i++)for(let j=0;j<5;j++){const X=i*w/14,Y=j*h/5;const q=x.createLinearGradient(X,Y,X+w/14,Y+h/5);q.addColorStop(0,'rgba(255,255,255,.3)');q.addColorStop(0.5,'rgba(255,255,255,0)');q.addColorStop(1,'rgba(20,20,40,.3)');x.fillStyle=q;x.fillRect(X,Y,w/14,h/5);x.strokeStyle='rgba(60,58,62,.95)';x.lineWidth=5;x.strokeRect(X,Y,w/14,h/5)}});
@@ -10859,25 +10914,23 @@ function roomWalk(){const h=headPos();let x=h.x,z=h.z;const r=0.24;x=clamp(x,-RO
 function roomTick(dt){if(!TUT.room||G.mode!=='tut')return;ROOM.t+=dt;const[x,z]=roomWalk(),me=LKR.me;me.vx=me.vz=0;me.x=x;me.z=z;me.num=PROF.num||12;
   roomSound(dt);if(VM.open||CALF.on||G.paused||CUR.busy){roomLabel(null);if(ROOM.lz){ROOM.lz=false}return}
   // walk up to a door and it takes you through
-  const nf=Math.abs(x-4.15)<0.95&&z<-ROOM.z+0.42,np=Math.abs(x-4.35)<0.5&&z>ROOM.z-0.42;if(!nf&&!np)ROOM.arm=true;else if(ROOM.arm){ROOM.arm=false;if(NET.on){if(nf)roomAct('play')}else(nf?roomPlay:()=>switchTo(startPlaza))();return}
+  const nf=Math.abs(x-4.15)<0.95&&z<-ROOM.z+0.42,np=Math.abs(x-4.35)<0.5&&z>ROOM.z-0.42;if(!nf&&!np)ROOM.arm=true;else if(ROOM.arm){ROOM.arm=false;if(NET.on){if(nf)roomAct('play')}elsenf?roomPrac():switchTo(startPlaza);return}
   let bi=-1,hot=null;for(const s of ctrls){if(!s.src||!s.laser)continue;s.c.getWorldPosition(_v);const o=_v.clone();_rmD.set(0,0,-1).applyQuaternion(s.c.getWorldQuaternion(_rmQ));const d=_rmD.clone(),h=roomHit(o,d),on=h&&(h.board>=0||h.hot);s.laser.visible=!!on;s.laser.scale.z=on?h.t:3;if(!on)continue;
     const id=h.hot?h.hot.k:'b'+h.board;if(s.rmId!==id){s.rmId=id;uiSnd('tick',0.5);buzz(s,0.15,12)}if(h.hot)hot=h.hot;else bi=h.board;if((s.src.hand?s.pr.pinch:s.pr.trig)&&!(NET.on&&ball.state==='held'&&s.hand===(S.lefty?'left':'right'))){buzz(s,0.4,40);if(h.hot){uiSnd('click');NET.on?setPause(true):h.hot.fn()}else roomAct(ROOMB[h.board][0]);break}}
   ROOM.lz=true;roomLabel(VM.open?null:hot);if(NET.on)frLock();const k=[bi,$('sVenue').value,$('sDiff').value,!!PROF.player,NET.on?[mpN(),NET.venue,NET.code,mpMaster(),MATCH.ai,MATCH.du,RM.on&&RM.v.size].join('-'):''].join();if(k!==ROOM.key){ROOM.key=k;roomBoard(bi)}
   }
-/* the mirror shows the body you see when you look down (it follows your real arms, crouch and steps), with your own helmet and face put on it where your head is.
-   The head comes off the stand-in body (SELFA); if your VR body is turned off, the whole stand-in is shown instead */
-const _rmH=new THREE.Vector3();
-function roomMirror(dt){const M=LKR.mir;if(!(TUT.room&&G.mode==='tut'||HT.built)||!M||!M.parent||CUR.busy){roomHead(false);return}
+/* the mirror shows the very body you see when you look down: your real arms, crouch and steps. Its face, hair and hat are always on it, only hidden from your own
+   eyes, so they are switched on for the moment the glass is drawn. With the VR body turned off a stand-in in the same clothes is shown */
+const _rmH=new THREE.Quaternion();
+function roomMirror(dt){const M=LKR.mir;if(!(TUT.room&&G.mode==='tut'||HT.built)||!M||!M.parent||CUR.busy)return;
   const h=headPos();_rmP.set(ROOM.x-h.x,0,1.74-h.z).normalize();camera.getWorldDirection(_rmD);if(_rmP.x*_rmD.x+_rmP.z*_rmD.z<0.25)return;
-  const own=!!(VRB.m&&VRB.m.visible&&VRB.m.parent),k0=SELFA.mesh;selfTick(dt);if(!SELFA.mesh)return;if(own){if(k0!==SELFA.mesh||!ROOM.hd)roomHead(true);const u=VRB.m.userData;u.head.getWorldPosition(_rmH);ROOM.hd.position.copy(_rmH);camera.getWorldQuaternion(ROOM.hd.quaternion);ROOM.hd.scale.setScalar(vrbK()*0.94);ROOM.hh.position.set(0,0,0);ROOM.hh.rotation.set(0,0,0)}else roomHead(false);
-  if(own)LKR.mcam.layers.enable(VRB_L);else LKR.mcam.layers.disable(VRB_L);
-  const hide=[VHUD.g,vtip,ROOM.lab,VM.mesh,VM.dot,panel,fadeMesh,vig,HOLO.g,...ctrls.map(s=>s.laser)].filter(o=>o&&o.visible);for(const o of hide)o.visible=false;lkMirror();for(const o of hide)o.visible=true}
-function roomHead(on){if(!on){if(ROOM.hd){ROOM.hd.removeFromParent();ROOM.hd=ROOM.hh=null;if(SELFA.mesh){SELFA.mesh.removeFromParent();SELFA.mesh=null}SELFA.key=''}return}
-  if(ROOM.hd)ROOM.hd.removeFromParent();const m=SELFA.mesh,hh=m.userData.head;m.traverse(c=>c.layers.set(30));ROOM.hd=new THREE.Group();ROOM.hh=hh;ROOM.hd.add(hh);hh.traverse(c=>c.layers.set(SELF_L));hh.visible=true;scene.add(ROOM.hd)}
+  const own=!!(VRB.m&&VRB.m.visible&&VRB.m.parent),hd=own?VRB.m.userData.head:null;if(own){hd.parent.updateWorldMatrix(true,false);hd.parent.getWorldQuaternion(_rmH).invert();hd.quaternion.copy(camera.getWorldQuaternion(_rmQ)).premultiply(_rmH);hd.visible=true;LKR.mcam.layers.enable(VRB_L);LKR.mcam.layers.disable(SELF_L)}
+  else{selfTick(dt);if(!SELFA.mesh)return;LKR.mcam.layers.disable(VRB_L);LKR.mcam.layers.enable(SELF_L)}
+  const hide=[VHUD.g,vtip,ROOM.lab,VM.mesh,VM.dot,panel,fadeMesh,vig,HOLO.g,...ctrls.map(s=>s.laser)].filter(o=>o&&o.visible);for(const o of hide)o.visible=false;try{lkMirror()}finally{for(const o of hide)o.visible=true;if(hd)hd.visible=false}}
 /* the tubes hum; through the doors, a crowd coming in and a drumline warming up */
 function roomSound(dt){if(!AC||S.crowdSndOff)return;if(!SX.rmH){SX.rmH=sxBed([['bandpass',120,9,1,1],['bandpass',240,12,0.4,1]],null);sxFade(SX.rmH,0.012);SX.rmC=sxBed([['lowpass',420,0.4,1,0.8],['bandpass',700,0.7,0.3,0.9]],{x:4.15,y:1.4,z:-ROOM.z-2});sxFade(SX.rmC,0.07)}
   ROOM.dr-=dt;if(ROOM.dr<=0){const pt='x..xx.x.x..xx.xxx.x.x.x.xxxxx...',i=ROOM.step++;if(pt[i%32]==='x')thud(i%8===0?0.13:0.06,i%8===0?62:120,{x:4.15,y:1,z:-ROOM.z-3});ROOM.dr=i%32===31&&(i>>5)%2?7+Math.random()*9:0.138}}
-function roomLeave(){roomHead(false);for(const k of['rmH','rmC'])if(SX[k])sxStop(k);ROOM.lab=null;ROOM.board=null;ROOM.bx=null;for(const s of ctrls)if(s.laser&&!VM.open)s.laser.visible=false}
+function roomLeave(){if(SELFA.mesh){SELFA.mesh.removeFromParent();SELFA.mesh=null}SELFA.key='';for(const k of['rmH','rmC'])if(SX[k])sxStop(k);ROOM.lab=null;ROOM.board=null;ROOM.bx=null;for(const s of ctrls)if(s.laser&&!VM.open)s.laser.visible=false}
 const ROOMH={cat:'Home',rb:1,title:'Locker room',vr:'',dk:'',setup(){resetOrigin();beamAt(null);if(NET.on){TUT.thrDone=true;TUT.picks=TUT.swats=0;mpSetup();setTimeout(()=>{if(TUT.room&&NET.on&&G.mode==='tut'&&!VM.open)vrTip(mpMaster()?`Room code ${NET.code} · point at the board to start, or walk out to the field`:'Hang out · the room maker starts the match')},1800);return}setTimeout(()=>{if(TUT.room&&G.mode==='tut'&&!VM.open)vrTip(`Point at the board to play · B for a ball · Y for the menu`)},1600)},done(){return false},status(){return ''}};
 // ---------- game day: every offline match starts in your locker room, built into the stands behind your own end zone.
 // Walk out through the players' tunnel at field level and onto the grass, and the game begins.
@@ -15432,7 +15485,7 @@ function vrbArm(u,side,k,ka){
   if(!st){sh.matrixAutoUpdate=el.matrixAutoUpdate=true;if(sh.userData.p0)sh.position.copy(sh.userData.p0);sh.scale.setScalar(ka);sh.quaternion.setFromEuler(new THREE.Euler(0.06,0,side*0.1));el.rotation.set(0.3,0,0);return}
   const[S_,W,D,P,E,U,F,X,Y,Z,T,C]=_vb,ix=side<0?1:-1,tk0=k*ka*0.9;let L1=0.30*k*ka,L2=0.255*k*ka;
   if(st.gl?.cut){st.gl.cut.visible=false;st.gl.sl.visible=false}// your own forearm replaces the glove's cut-off sleeve
-  st.g.localToWorld(W.set(-ix*0.028,0.132,0));T.copy(W);
+  W.set(-ix*0.028,0.132,0);if(st.gl?.lk)W.add(st.gl.lk);st.g.localToWorld(W);T.copy(W);
   /* the shoulder joint sits under your own, a little ahead of the model's, and rolls forward as you reach, before the arm has to stretch */
   const p0=sh.userData.p0||(sh.userData.p0=sh.position.clone());sh.parent.localToWorld(S_.copy(p0));
   S_.x-=Math.sin(VRB.by)*0.05*k;S_.z-=Math.cos(VRB.by)*0.05*k;D.subVectors(W,S_);{const l=D.length();if(l>1e-3)S_.addScaledVector(D,0.075*k*Math.tanh(0.05*Math.log(1+Math.exp(clamp((l-(L1+L2)*0.94)/(0.05*k),-30,30)))/0.075)/l)}/* eases in: it used to catch halfway through every arm swing */

@@ -73,3 +73,7 @@ The profile is saved by `profSave()`. Never drop or rename saved fields; convert
 ## Street wear
 
 `makeModel(o)` runs `street(o)` when `streetOn()` is true (a street venue in a match, or the Plaza). It returns a new look with `o.cz` = {top, bot, hat, chain, shoe, sock, sk, tb}. `o.cas` (set in `applyProf`) holds a real player's picks; without it the outfit is worked out from the number and looks. A look that already has `cz` is left alone, so looks sent by the room maker arrive unchanged. `mannParts0` builds the shapes (`CZ`), `streetShoe` the footwear, `streetTop` the print. The player's own headset body (`vrbBuild`) and lobby bodies (`peerModel`) rebuild when `streetOn()` changes. Below `MLO` 0.95 (players on the field) shoes use fewer slices than in the shop.
+
+## Fair calls across regions
+
+Every `in` message carries `vt`, the match time that player was looking at. A catch or pick near an opponent whose `vt` is behind sets `G.nH`; the ball stays with the catcher until that opponent's messages reach the same moment, then his hands are checked against the ball's history up to it. 600 ms is the limit. The room maker's own catch counts from when the ball first hit his hands (`CW.tl`).

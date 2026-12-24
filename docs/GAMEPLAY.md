@@ -55,7 +55,9 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 - Swing at the ball to knock it down, squeeze to pick it off.
 
 ## Between plays
-- Drive the utility cart, fire the shirt cannon into the crowd, sign for the kids at the wall, high five or tackle either team's mascot (every team has its own), tap helmets, drink or pour the water.
+- On the practice and home fields, drive the utility cart: grab the wheel to get in, hold the rim and turn it to steer, trigger to go. It isn't in matches.
+- The locker room door marked TO THE FIELD opens solo practice on the high school field.
+- Fire the shirt cannon into the crowd, sign for the kids at the wall, high five or tackle either team's mascot (every team has its own), tap helmets, drink or pour the water.
 - In the locker room: speaker, lockers, laundry bin shots, markers on the whiteboard, the sign over the door.
 
 ## Progress and shop
