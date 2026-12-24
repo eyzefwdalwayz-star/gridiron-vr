@@ -9,6 +9,7 @@ Last updated: 24 December 2026
   - A fast swing counts without squeezing the grip.
   - Running arms, a guard, waving, reaching and pointing must not hit: check both ways when the limits in `handAim` change.
 - A man who is getting up can be hit again and goes back down (`gu` used to swallow the hit). A real player getting up can't be knocked straight back down.
+- Officials (`refPut`, `looksRef`): one behind the quarterback and 8 yards to the side, one on each sideline. Nobody stands in the middle of the field any more. On field goals one waits beside the posts.
 - The practice field and friends in a room outside a match use the same detection and power (`pracHands`, `pun` carries power and direction, and can be blocked).
 
 ## g480

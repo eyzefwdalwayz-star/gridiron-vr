@@ -5702,7 +5702,7 @@ function setupPlay(){if(INJ.on)try{injEnd();if(INJ.host){INJ.upd=1;injUp()}}catc
   else if(skillOn()&&USR){const us=G.sO[USR.role];placeQB(us.x,us.z);QB.x=G.sO.QB.x;QB.z=G.sO.QB.z;QB.vx=QB.vz=0;if(QB.mesh)QB.mesh.userData.face=0;userRoute()}
   else placeQB(G.sO.QB.x,G.sO.QB.z);
   try{funPre()}catch(e){console.error(e)}
-  REFS[0].x=G.xBall*YD;REFS[0].z=zOf(G.los)+13*YD;REFS[1].x=G.xBall*YD+2;REFS[1].z=zOf(G.los)-7*YD;REFS[2].x=(HW+1.5)*YD;REFS[2].z=zOf(G.los);
+  refPut('');
   if(sun){sun.target.position.set(G.xBall*YD*0.5,0,zOf(G.los)-12);sun.position.copy(sun.target.position).add(SUNOFF);sun.target.updateMatrixWorld()}
   updateChains();
   losLine.position.z=zOf(G.los);fdLine.position.z=zOf(Math.min(100,G.firstY));fdLine.visible=G.firstY<100;
@@ -8241,7 +8241,7 @@ function kickSetFG(kind,kt){
   if(K_){K_.x=bx-1.6*YD;K_.z=zOf(G.los-9.6)}
   D_.forEach((p,i)=>{p.vx=p.vz=0;p.down=p.stun=0;p.eng=null;p.act=null;p.job='rush';if(p.mesh)p.mesh.userData.face=Math.PI;
     if(i<D_.length-1){p.x=bx+side(i)*1.15*YD;p.z=zl+dir*1.1}else{p.x=bx;p.z=zOf(G.los+9)}});
-  try{REFS[0].x=bx+4;REFS[0].z=zOf(G.los+4);REFS[1].x=bx-6;REFS[1].z=zOf(G.los-12);REFS[2].x=(HW+1.5)*YD;REFS[2].z=zl}catch(e){}
+  refPut('fg');
   try{if(uk)placeQB(bx-1.05*YD,zl-dir*0.75,0);else if(kt!=='home'){placeQB(bx+(D_.length>1?side(1)*1.15+0.5:0.6)*YD,zl+dir*1.1,Math.PI);}else placeQB(-(HW+3)*YD,zl,-Math.PI/2)}catch(e){}
   if(NET.match&&!NET.client&&!(NET.pub&&NM.pubPlaced)){let no=0,nd=0;for(const p of[...O,...D])if(p.net&&!p.ghost){const off=p.team==='O',k=off?no++:nd++,sd=k%2?-1:1,ex=(3.6+(k>>1)*1.1)*YD*1.05;mpSend({t:'spot',to:p.net,x:bx+sd*ex,z:off?zl-dir*0.9:zl+dir*1.3,f:off?0:Math.PI})}}// friends stand on the wings of the line, not wherever the last play left them
   G.kickR={kind,ph:'pre',t:-3,K:K_,H,C,dir,bx};ball.state='kick';ball.carrier=null;ballMesh.visible=true;
@@ -8302,7 +8302,7 @@ function kickGo(kind,kt){
   try{if(meR)placeQB(lx,lz,Math.PI);else if(defOn()&&kt==='home')placeQB(-(HW+3)*YD,zOf(G.los),-Math.PI/2);else if(userRecv)placeQB(fx(Math.floor(nFS/2)),fz,Math.PI);else placeQB(wx(Math.floor(nL/2)),zOf(G.los-1),0)}catch(e){}
   if(onl&&!pkp)for(const p of[...O_,...D_])if(p.net)mpSend({t:'spot',to:p.net,x:p.x,z:p.z,f:p.team==='O'?(dir<0?0:Math.PI):(dir<0?Math.PI:0)});// friends line up for the kick too
   if(rr&&(rr.isUser||rr.net))youTip(rr,land>=100?'This one is going into the end zone · touchback':'You\'re returning it! Get under the ball and catch it',0.5);
-  try{REFS[0].x=bx;REFS[0].z=zOf(Math.min(land,100)+6);REFS[1].x=bx+6;REFS[1].z=zOf(G.los-19);REFS[2].x=(HW+1.5)*YD;REFS[2].z=zOf(G.los)}catch(e){}
+  refPut('ko',land);
   if(QB.ai&&QB.mesh){QB.x=bx+3;QB.z=zOf(G.los-4);QB.vx=QB.vz=0;QB.down=0}
   const fair=!meR&&!pickR&&kind==='punt'&&land<100&&rnd()<0.25;
   G.kickR={kind,land,len,r:rr,fair,lx,lz,K:K_,ph:'pre',t:kind==='ko'?-4:-3,dir,bx,noret:land>=100||!rr||fair||(NET.match&&NET.client)};
@@ -8866,7 +8866,12 @@ function looksMob(p,T){const k=p.fkN?[2,1,2,3,2,2,3][(p.fk|0)%7]:p.fk|0,t=G.now+
 function looksWalk(p,dt){if(p.spat)return;const w=p.wt;if(p.gesUp&&!(p.down>0)&&!p.gu){p.ges={k:p.gesUp,t:1.9,w:0};p.gesUp=null}if(p.act==='celebrate'&&p.celeb===7&&!p.isUser&&!p.net&&p.mesh&&(p.celT||0)<2.4&&!(p.down>0)){const a=p.mesh.userData.face+dt*1.5,v=Math.min(3.4,(p.celT||0)*9);p.vx=-Math.sin(a)*v;p.vz=-Math.cos(a)*v;return}if(!w||!G.wait||p.isUser||p.net||p.ghost||!p.mesh||p.down>0||p.gu||p.act==='celebrate'||G.wait.t<w.d||(p.help&&p.helpT<(p.fkN?5:p.five?2.6:0.9))||(p.help&&dist(p,p.help)>1.3))return;p.help=null;
   if(p.ges&&(p.ges.k==='fd'||p.ges.k==='nogood'||p.ges.k==='arms4'))return;const dx=w.x-p.x,dz=w.z-p.z,d=Math.hypot(dx,dz),v=d<0.25?0:Math.min(w.v+(d>9?1.5:0),d*1.5),k=Math.min(1,dt*5);p.vx+=((d>0.01?dx/d*v:0)-p.vx)*k;p.vz+=((d>0.01?dz/d*v:0)-p.vz)*k}
 /* the officials move with the play: the deep one backs up ahead of it, the one behind follows it in, the line judge runs the sideline level with the ball */
-function looksRef(r,tz,dt){let tx=r===REFS[2]?(HW+0.4)*YD:r.x,f=0.5;/* just off the line, clear of the chain crew */if(G.state==='live'&&ball.z!=null&&(ball.state==='carried'||ball.state==='air')){const bz=ballMesh.position.z,bx=ballMesh.position.x;f=0.95;if(r===REFS[2])tz=bz;else if(r===REFS[0]){tz=bz+9;tx=clamp(bx+(bx>0?-3:3),-HW*YD,HW*YD)}else{tz=Math.max(bz-9,zOf(108));tx=bx+(bx>0?-8:8)}}
+/* where the officials stand: out of every throwing lane and running lane. One is behind the quarterback and well off to the side, one on each sideline.
+   For a kick at the posts one waits beside them, for a kickoff or a punt the first one waits downfield near the side */
+function refPut(k,land){if(REFS.length<3)return;const[a,b,c]=REFS,x=G.xBall*YD,sd=x>0?-1:1,e=(HW+0.4)*YD,z=zOf(G.los),put=(r,X,Z)=>{r.x=r.hx=X;r.z=r.hz=Z;r.vx=r.vz=0};
+  put(a,k==='ko'?(HW-3)*YD:clamp(x+sd*8*YD,-e,e),k==='ko'?zOf(Math.min(land,100)+2):z+13*YD);
+  if(k==='fg')put(b,6,zOf(108));else put(b,-e,z-(k?0:8*YD));put(c,e,z)}
+function looksRef(r,tz,dt){let tx=r.hx??r.x,f=0.5;/* just off the line, clear of the chain crew */if(G.state==='live'&&ball.z!=null&&(ball.state==='carried'||ball.state==='air')){const bz=ballMesh.position.z,bx=ballMesh.position.x;f=0.95;if(r===REFS[2])tz=bz;else if(r===REFS[0]){/* he trails the play, wide of it, and stays on his side */const s=(r.hx??0)>=bx?1:-1,w=bx+s*7.5;tz=bz+9;tx=Math.abs(w)>HW*YD?bx-s*7.5:w}else{tz=clamp(bz-5,zOf(108),zOf(-8));tx=-(HW+0.4)*YD}}
   if(SPAT.a&&SPAT.sh&&SPAT.t>2.2&&r!==REFS[2]&&G.state==='wait'){/* two officials get in there */const A=SPAT.a,B=SPAT.b,X=(A.x+B.x)/2,Z=(A.z+B.z)/2,l=dist(A,B)||1,c=r===REFS[0]?2.6:-2.6;tx=X-(B.z-A.z)/l*c;tz=Z+(B.x-A.x)/l*c;f=0.9}
   else if(G.state==='wait'&&G.lkW&&r===REFS[0]&&!G.refSig){tz=zOf(G.los)+3}steer(r,tx,tz,dt,f)}
 /* getting up. Off his stomach or side: hands under the shoulders, knees in, one foot planted, up. Off his back: sits up on his hands, rolls over his feet, up.
@@ -9859,7 +9864,7 @@ function tick(dt){
   selfTick(dt);lkTick(dt);
   ballToHands();
   if(S.demo&&G.state==='final'){G.finT=(G.finT||0)+dt;if(G.finT>8)restart()}
-  for(const r of REFS){const tz=r===REFS[0]?zOf(G.los)+13*YD:r===REFS[1]?zOf(G.los)-7*YD:zOf(G.los);
+  for(const r of REFS){const tz=r.hz??zOf(G.los);
     if(r.shv>0||r.down>0){const k=Math.exp(-dt*3);r.shv-=dt;if(r.down>0)r.down-=dt;r.vx*=k;r.vz*=k}else looksRef(r,tz,dt);r.x+=r.vx*dt;r.z+=r.vz*dt;
     animModel(r,dt)}
   for(const s of icons){if(!s.visible||!s.userData.p)continue;if(G.state==='wait'){s.visible=false;continue}/* the read numbers are gone once the play is over */const p=s.userData.p;s.position.set(p.x,2.45,p.z)}
