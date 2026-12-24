@@ -30,9 +30,17 @@ function weigh(def,q,p){const J=def.J,m=mir(p),k=def.z,s=p[0]<0?0:2,W=[[0,0],[1,
   if(!q.noleg&&p[1]<J[9][1]+.06*k){const a=ss(J[9][1]+.05*k,J[9][1]-.09*k,p[1]),e=ss(J[10][1]+.06*k,J[10][1]-.06*k,p[1]);W.push([7+s,a*(1-e)],[8+s,a*e]);body-=a}
   W[0][1]*=Math.max(0,body);W[1][1]*=Math.max(0,body);W.sort((a,b)=>b[1]-a[1]);const n=W[0][1]+W[1][1]||1;return[W[0][0],W[1][0],W[0][1]/n]}
 /* bones: 0 hips 1 chest 2 head 3/4 left arm 5/6 right arm (right is +x here) 7/8 left leg 9/10 right leg */
+/* shapes drawn on a face: an outline (points x, y) laid over the front of a solid f, lift above it. Edges stay perfectly smooth */
+const paint=(f,L,lift)=>{const P=[],T=[],on=(x,y)=>{let z=-.32;for(let i=0;i<90;i++){const e=f([x,y,z]);if(e<.0002)break;z+=e*.8}const h=.004,g=[f([x+h,y,z])-f([x-h,y,z]),f([x,y+h,z])-f([x,y-h,z]),f([x,y,z+h])-f([x,y,z-h])],l=len(...g)||1,n=g.map(v=>v/l);return[x+n[0]*lift,y+n[1]*lift,z+n[2]*lift,...n]};
+  for(const o of L){const n=o.length,b=P.length;let cx=0,cy=0;for(const q of o){cx+=q[0]/n;cy+=q[1]/n}P.push(on(cx,cy));const K=[.4,.72,1];for(const k of K)for(const q of o)P.push(on(cx+(q[0]-cx)*k,cy+(q[1]-cy)*k));let ar=0;for(let i=0;i<n;i++){const j=(i+1)%n;ar+=o[i][0]*o[j][1]-o[j][0]*o[i][1]}const t=(a,b_,c)=>T.push(ar>0?[a,c,b_]:[a,b_,c]);
+    for(let i=0;i<n;i++){const j=(i+1)%n;t(b,b+1+i,b+1+j);for(let r=0;r<K.length-1;r++){const A=b+1+r*n,B=A+n;t(A+i,B+i,B+j);t(A+i,B+j,A+j)}}}
+  return{P,T}};
+/* a stroke along a curve, w(t) wide, as an outline */
+const stroke=(c,w,n=16)=>{const a=[],b=[];for(let i=0;i<=n;i++){const t=i/n,p=c(t),q=c(Math.min(1,t+.01)),r=c(Math.max(0,t-.01)),d=[q[0]-r[0],q[1]-r[1]],l=Math.hypot(...d)||1,k=w(t)/2;a.push([p[0]-d[1]/l*k,p[1]+d[0]/l*k]);b.push([p[0]+d[1]/l*k,p[1]-d[0]/l*k])}return[...a,...b.reverse()]};
+const qz=(a,b,c)=>t=>[0,1].map(i=>(1-t)**2*a[i]+2*t*(1-t)*b[i]+t*t*c[i]),flipX=o=>o.map(q=>[-q[0],q[1]]);
 function figure(def){const out={P:[],I:[],F:[],parts:[],J:def.J};
-  for(const q of def.parts){const{P,T:T0}=mesh(q.f,q.b,q.h),hid=q.hide?P.map(p=>q.hide(p)):null,used=new Int32Array(P.length).fill(-1),i0=out.I.length,TS=T0.filter(t=>!(hid&&hid[t[0]]&&hid[t[1]]&&hid[t[2]])),T=thin(P,TS,(q.e||1)*def.e),f0=out.F.length;
-    for(const[TT,dst]of[[T,out.I],[thin(P,T,def.e*7),out.F]])for(const t of TT){for(const v of t){if(used[v]<0){used[v]=out.P.length;const p=P[v];let w;if(q.bone!=null){let bn=q.bone;if(q.side&&p[0]<0)bn-=2;w=[bn,bn,1]}else w=weigh(def,q,p);
+  for(const q of def.parts){const{P,T:T0}=q.draw?paint(q.f,q.draw,q.lift):mesh(q.f,q.b,q.h),hid=q.hide?P.map(p=>q.hide(p)):null,used=new Int32Array(P.length).fill(-1),i0=out.I.length,TS=T0.filter(t=>!(hid&&hid[t[0]]&&hid[t[1]]&&hid[t[2]])),T=q.draw?TS:thin(P,TS,(q.e||1)*def.e),f0=out.F.length;
+    for(const[TT,dst]of[[T,out.I],[q.draw?T:thin(P,T,def.e*7),out.F]])for(const t of TT){for(const v of t){if(used[v]<0){used[v]=out.P.length;const p=P[v];let w;if(q.bone!=null){let bn=q.bone;if(q.side&&p[0]<0)bn-=2;w=[bn,bn,1]}else w=weigh(def,q,p);
         out.P.push([...p,q.c,...w])}dst.push(used[v])}}
     out.parts.push([q.n,i0,out.I.length-i0,f0,out.F.length-f0]);if(process.env.LIST)console.log(def.n,q.n,(out.I.length-i0)/3|0)}
   // cloth patches for numbers and names: a grid laid on the shirt, front and back
@@ -287,7 +295,19 @@ const[K,LADY]=(()=>{const J=[[0,.64,0],[0,.78,0],[0,1.065,.005],[-.128,1.0,0],[-
     p=>{const n=[p[0]*62,p[1]*62,p[2]*62],b=(Math.sin(n[0])*Math.sin(n[1])+Math.sin(n[1]*1.1+1)*Math.sin(n[2])+Math.sin(n[2]+2)*Math.sin(n[0]*1.05))*.0052;return smax(ell(p,[0,1.32,.02],[.152,.125,.155])-b,hl(p,1.318,1.25,1.195),.02)},
     p=>smax(shell(p,.009,1.31,1.245,1.2),p[1]-1.33,.005)];
   const HH=p=>head(p)<-.012;
-  const DY=.034,low=L=>L.map(q=>q.bone===2?{...q,b:q.b.map((v,i)=>i===1?v-DY:v),f:(g=>p=>g([p[0],p[1]+DY,p[2]]))(q.f),hide:q.hide&&(g=>p=>g([p[0],p[1]+DY,p[2]]))(q.hide)}:q);
+  const DY=.034,low=L=>L.map(q=>q.bone===2?{...q,b:q.b&&q.b.map((v,i)=>i===1?v-DY:v),draw:q.draw&&q.draw.map(o=>o.map(v=>[v[0],v[1]-DY])),f:(g=>p=>g([p[0],p[1]+DY,p[2]]))(q.f),hide:q.hide&&(g=>p=>g([p[0],p[1]+DY,p[2]]))(q.hide)}:q);
+  /* a friendly drawn face, the same way the players' faces are done: round eyes, a lid line, soft brows, a small smile.
+     x-blink (shut lids) and x-talk (open mouth) are switched on by the game for a moment */
+  const face=(hf,o)=>{const{ex,ey,w,h,my,mw}=o,D=(n,c,lift,L)=>({n,c,draw:L,lift,f:hf,bone:2}),two=q=>[q,flipX(q)],N=36,top=x=>ey+h*.8+(x-ex)*o.sl;
+    const ov=(cx,cy,rx,ry,cut=9)=>Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2,x=cx+rx*Math.cos(a);return[x,Math.min(cy+ry*Math.sin(a),cut<9?top(x)-cut:9)]}),ix=ex-.0022,iy=ey-.001;
+    const lid=stroke(qz([ex-w*1.0,top(ex-w)-h*.38],[ex-w*.05,top(ex)+h*.42],[ex+w*1.12,top(ex+w)-h*.42]),t=>.0052*o.ln*(.35+.65*Math.sin(Math.PI*Math.min(1,.12+t*.8)))),shut=stroke(qz([ex-w*1.0,ey-h*.18],[ex,ey-h*.78],[ex+w*1.08,ey-h*.1]),t=>.0046*o.ln*(.4+.6*Math.sin(Math.PI*(.1+t*.8))));
+    const brow=stroke(qz([ex-w*.95,ey+h*1.5],[ex+w*.1,ey+h*1.98],[ex+w*1.2,ey+h*1.42]),t=>o.bw*(1-.55*t*t)*(.55+.45*Math.min(1,t*6))),sm_=(m,t)=>stroke(qz([-m,my+o.up],[0,my-o.up*1.15],[m,my+o.up]),t),mo=(k,d,u)=>Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2,q=Math.sin(a),x=mw*k*Math.cos(a);return[x,my+.001+(q>0?u:d)*q*(q>0?1:1-.1*q*q)+x*x*7]});
+    const lip=[...Array.from({length:21},(_,i)=>{const x=-mw+i/20*2*mw,t=1-(x/mw)**2;return[x,my-o.up*.6+x*x/(mw*mw)*o.up*1.6+.0048*Math.sqrt(t)*(1-.22*Math.exp(-((x/.004)**2)))]}),...Array.from({length:19},(_,i)=>{const x=mw-(i+1)/20*2*mw,t=1-(x/mw)**2;return[x,my-o.up*.6+x*x/(mw*mw)*o.up*1.6-.0066*Math.pow(t,.7)]})];
+    return[D('eye',2,.0012,two(ov(ex,ey,w,h,0))),D('iris',3,.0019,two(ov(ix,iy,w*.72,h*.76,.0004))),D('pupil',4,.0025,two(ov(ix,iy,w*.44,h*.5,.001))),D('glint',2,.0031,[ov(ix+.0052,iy+h*.3,.0044,.0052),ov(-ix+.0052,iy+h*.3,.0044,.0052),ov(ix-.0052,iy-h*.36,.0021,.0024),ov(-ix-.0052,iy-h*.36,.0021,.0024)]),
+      D('lash',4,.0035,[...two(lid),...(o.fl?two(stroke(qz([ex+w*.92,top(ex+w)-h*.28],[ex+w*1.15,top(ex+w)-h*.2],[ex+w*1.36,top(ex+w)-h*.06]),t=>.0044*(1-.85*t),8)):[])]),D('brow',5,.0016,two(brow)),
+      ...(o.lips?[D('lips',9,.0014,[lip]),D('mline',1,.002,[sm_(mw*.94,t=>.0017*Math.pow(Math.sin(Math.PI*(.04+.92*t)),.5))])]:[D('mouth',1,.0014,[sm_(mw,t=>.0042*Math.pow(Math.sin(Math.PI*(.05+.9*t)),.6))])]),
+      D('x-blink',0,.0042,two(ov(ex+w*.06,ey+h*.06,w*(o.fl?1.46:1.3),h*1.2))),D('x-blink',4,.0049,two(shut)),
+      D('x-talk',o.lips?9:1,.0026,[mo(o.lips?.88:.72,.0165,.0052)]),D('x-talk',o.lips?1:9*0+4,.0032,[mo(o.lips?.72:.66,.0135,.0032)]),D('x-talk',2,.0038,[Array.from({length:20},(_,i)=>{const t=i/19,x=(t*2-1)*mw*.5;return i<20?[x,my+.0028+x*x*7]:0}).concat([[mw*.44,my-.0014],[0,my-.0024],[-mw*.44,my-.0014]])])]};
   /* the food stand's uniform */
   const base=p=>sm(shirt(p),shorts(p),.03),bibW=y=>.066+.062*ss(.93,.80,y),bib=p=>smax(smax(smax(base(p)-.0105,p[2]+.005,.008),Math.abs(p[0])-bibW(p[1])-.012*ss(.75,.5,p[1]),.008),smax(.47-p[1],p[1]-.985,.006),.008);
   const straps=p=>smax(smax(shirt(p)-.0095,Math.abs(Math.abs(p[0])-.056)-.0105,.004),.955-p[1],.004),tie=p=>smax(base(p)-.0095,Math.abs(p[1]-.775)-.0125,.005),knot=p=>{const m=mir(p);let d=ell(p,[0,.775,.118],[.014,.014,.012]);d=sm(d,ell(rot(m,[.035,.785,.12],2,.4),[.035,.785,.12],[.03,.017,.008]),.008);return sm(d,cap(m,[.008,.77,.12],[.03,.68,.122],.007,.009),.008)};
@@ -297,10 +317,7 @@ const[K,LADY]=(()=>{const J=[[0,.64,0],[0,.78,0],[0,1.065,.005],[-.128,1.0,0],[-
     {n:'arms',arm:1,c:0,h:.0085,b:[-.45,.65,-.1,.45,1.07,.1],f:p=>arm(p),hide:p=>ax(p)<.06},{n:'legs',c:0,h:.011,b:[-.17,.1,-.1,.17,.62,.1],f:p=>leg(p),hide:p=>shorts(p)<-.008||p[1]<.12},
     {n:'hands',c:0,h:.0055,b:[-.47,.6,-.07,.47,.73,.04],f:hand,bone:6,side:1},
     {n:'head',c:0,h:.0085,b:HB,f:head,bone:2,hide:p=>p[1]<1.02},
-    {n:'mouth',c:1,h:.0034,b:[-.06,1.13,-.16,.06,1.23,-.05],f:p=>smax(smile(p,0),Math.abs(head(p))-.0032,.0015),bone:2},{n:'teeth',c:2,h:.0034,b:[-.06,1.13,-.16,.06,1.23,-.05],f:p=>{const q=bent(p);return smax(smax(smile(p,.0035),1.1735-q[1],.0015),Math.abs(head(p))-.0056,.0015)},bone:2},
-    {n:'eye',c:2,h:.0055,b:[-.08,1.2,-.14,.08,1.3,-.06],f:p=>eye(p),bone:2},{n:'iris',c:3,h:.0042,b:[-.08,1.2,-.14,.08,1.3,-.06],f:p=>ell(mir(p),[.0405,1.251,-.1125],[.0148,.0178,.0095]),bone:2},{n:'pupil',c:4,h:.0036,b:[-.08,1.2,-.14,.08,1.3,-.06],f:p=>ell(mir(p),[.04,1.251,-.1162],[.0092,.0112,.0075]),bone:2},{n:'glint',c:2,h:.0024,b:[-.08,1.24,-.14,.08,1.275,-.1],f:p=>Math.min(ell(p,[.044,1.2575,-.1225],[.0038,.0044,.0024]),ell(p,[-.036,1.2575,-.1225],[.0038,.0044,.0024])),bone:2},
-    {n:'lash',c:4,h:.0045,b:[-.08,1.2,-.14,.08,1.3,-.06],f:p=>{const m=mir(p);return chain(m,[[.0195,1.2705,-.115,.0024],[.031,1.2805,-.1175,.0036],[.048,1.2825,-.1145,.004],[.066,1.27,-.102,.0026]])},bone:2},
-    {n:'brow',c:5,h:.0055,b:[-.09,1.27,-.14,.09,1.33,-.05],f:p=>chain(mir(p),[[.02,1.302,-.1145,.0042],[.043,1.311,-.111,.0055],[.068,1.301,-.094,.003]]),bone:2},
+    ...face(head,{ex:.0445,ey:1.2475,w:.0225,h:.0262,sl:.05,ln:1,bw:.0068,my:1.183,mw:.029,up:.0068}),
     {n:'sleeves',arm:1,c:6,h:.0085,b:[-.32,.82,-.12,.32,1.1,.12],f:p=>smax(cap(mir(p),J[5],J[6],.061,.069),ax(p)-.108,.008)},{n:'shirt',noleg:1,noarm:1,c:6,h:.0105,b:[-.3,.58,-.16,.3,1.1,.16],f:p=>shirt(p)},{n:'cuffs',arm:1,c:7,h:.0075,b:[-.32,.85,-.12,.32,1.0,.12],f:p=>smax(cap(mir(p),J[5],[.33,.741,0],.068,.0795),Math.abs(ax(p)-.095)-.011,.005)},
     {n:'neck',c:7,h:.0065,b:[-.12,1.0,-.12,.12,1.1,.12],f:p=>{const a=len(p[0]/.073,(p[2]-.008)/.068,0);return len((a-1)*.07,p[1]-1.055+Math.abs(p[0])*.1,0)-.0115},bone:1},
     {n:'shorts',c:8,h:.0105,b:[-.2,.38,-.14,.2,.72,.14],f:shorts,hide:p=>shirt(p)<-.01},{n:'socks',c:2,h:.0085,b:[-.15,.08,-.08,.15,.24,.08],f:p=>smax(leg(p,.007),p[1]-.205,.006)},
@@ -314,10 +331,9 @@ const[K,LADY]=(()=>{const J=[[0,.64,0],[0,.78,0],[0,1.065,.005],[-.128,1.0,0],[-
     const torso=p=>{let d=ell(p,[0,1.235,.004],[.134,.165,.094]);d=sm(d,ell(p,[0,1.252,-.036],[.112,.072,.072]),.06);d=sm(d,ell(p,[0,1.075,.004],[.104,.12,.08]),.08);return sm(d,ell(p,[0,.915,.012],[.146,.125,.108]),.09)};
     const arm=(p,g=0)=>{const m=mir(p);return sm(cap(m,J[5],J[6],.043+g,.036+g),cap(m,J[6],wr,.036+g,.0255+g),.02)},leg=(p,g=0)=>{const m=mir(p);return sm(cap(m,J[9],J[10],.083+g,.057+g),cap(m,J[10],an,.057+g,.044+g),.03)};
     const ax=p=>{const m=mir(p),d=[J[6][0]-J[5][0],J[6][1]-J[5][1]],l=Math.hypot(...d);return((m[0]-J[5][0])*d[0]+(m[1]-J[5][1])*d[1])/l};
-    const sk=p=>{let d=ell(p,[0,1.278,.012],[.106,.116,.12]);d=sm(d,ell(p,[0,1.196,-.032],[.07,.082,.076]),.07);return sm(d,ell(mir(p),[.05,1.212,-.058],[.038,.036,.038]),.03)};
-    const hd=p=>{let d=sk(p);d=sm(d,cap(p,[0,1.04,.02],[0,1.16,.014],.044,.045),.04);d=sm(d,ell(p,[0,1.216,-.113],[.0135,.0115,.0155]),.013);d=sm(d,cap(p,[0,1.258,-.104],[0,1.224,-.113],.007,.009),.018);const m=rot(mir(p),[.107,1.236,.015],1,-.45);return sm(d,ell(m,[.113,1.236,.015],[.011,.028,.018]),.012)};
-    const lip=p=>smax(smax(smile(p,-.0062),Math.abs(hd(p))-.0042,.003),-smile(p,.0015),.002);
-    const shl=(p,g,fr,sd,nk,k=.008)=>smax(sk(p)-g,hl(p,fr,sd,nk),k),gv=p=>.0017*Math.sin(p[0]*150+p[2]*40);
+    const sk=p=>{let d=ell(p,[0,1.276,.012],[.1,.116,.118]);d=sm(d,ell(p,[0,1.196,-.034],[.072,.086,.075]),.075);return sm(d,ell(mir(p),[.044,1.206,-.058],[.038,.037,.038]),.035)};
+    const hd=p=>{let d=sk(p);d=sm(d,cap(p,[0,1.04,.02],[0,1.16,.014],.044,.045),.04);d=sm(d,ell(p,[0,1.216,-.113],[.0135,.0115,.0155]),.013);d=sm(d,cap(p,[0,1.258,-.104],[0,1.224,-.113],.007,.009),.018);const m=rot(mir(p),[.102,1.236,.015],1,-.45);return sm(d,ell(m,[.107,1.236,.015],[.011,.028,.018]),.012)};
+const shl=(p,g,fr,sd,nk,k=.008)=>smax(sk(p)-g,hl(p,fr,sd,nk),k),gv=p=>.0017*Math.sin(p[0]*150+p[2]*40);
     const hair=p=>{let d=shl(p,.0125+gv(p),1.332,1.246,1.192);d=sm(d,cap(p,[.035,1.372,-.07],[-.075,1.325,-.083],.02,.017),.03);d=sm(d,cap(p,[.04,1.368,-.07],[.09,1.318,-.072],.018,.014),.03);d=sm(d,chain(mir(p),[[.094,1.312,-.07,.0125],[.108,1.262,-.062,.0105],[.107,1.205,-.052,.007],[.1,1.165,-.056,.003]]),.016);return sm(d,ell(p,[0,1.365,.115],[.03,.03,.03]),.03)};
     const bun=p=>{const a=Math.atan2(p[1]-1.385,p[0]),r=.0032*Math.sin(a*3+Math.hypot(p[0],p[1]-1.385)*130);return ell(p,[0,1.385,.142],[.054,.052,.044])-r};
     const shirt=(p,g=0)=>{let d=sm(torso(p),len(Math.abs(p[0])-.14,p[1]-1.338,p[2]-.004)-.046,.045)-.012-g;return smax(smax(d,.87-p[1],.01),p[1]-1.418+Math.abs(p[0])*.16,.012)};
@@ -329,10 +345,8 @@ const[K,LADY]=(()=>{const J=[[0,.64,0],[0,.78,0],[0,1.065,.005],[-.128,1.0,0],[-
     return{n:'lady',J,wr,an,z:.85,ar:.074,e:.0006,parts:[
       {n:'arms',arm:1,c:0,h:.0085,b:[-.45,.84,-.1,.45,1.42,.1],f:p=>arm(p),hide:p=>ax(p)<.12},{n:'hands',c:0,h:.0055,b:[-.49,.74,-.1,.49,.93,.07],f:hnd,bone:6,side:1},
       F_({n:'head',c:0,h:.008,b:[-.16,1.04,-.17,.16,1.42,.16],f:hd}),
-      F_({n:'mouth',c:1,h:.0034,b:[-.06,1.13,-.16,.06,1.23,-.05],f:p=>smax(smile(p,0),Math.abs(hd(p))-.0032,.0015)}),F_({n:'teeth',c:2,h:.0034,b:[-.06,1.13,-.16,.06,1.23,-.05],f:p=>{const q=bent(p);return smax(smax(smile(p,.0035),1.1735-q[1],.0015),Math.abs(hd(p))-.0056,.0015)}}),F_({n:'lips',c:9,h:.0033,b:[-.07,1.12,-.16,.07,1.24,-.05],f:lip}),
-      F_({n:'eye',c:2,h:.0055,b:[-.08,1.2,-.14,.08,1.3,-.06],f:p=>eye(p)}),F_({n:'iris',c:3,h:.0042,b:[-.08,1.2,-.14,.08,1.3,-.06],f:p=>ell(mir(p),[.0405,1.251,-.1125],[.0148,.0178,.0095])}),F_({n:'pupil',c:4,h:.0036,b:[-.08,1.2,-.14,.08,1.3,-.06],f:p=>ell(mir(p),[.04,1.251,-.1162],[.0092,.0112,.0075])}),F_({n:'glint',c:2,h:.0024,b:[-.08,1.24,-.14,.08,1.275,-.1],f:p=>Math.min(ell(p,[.044,1.2575,-.1225],[.0038,.0044,.0024]),ell(p,[-.036,1.2575,-.1225],[.0038,.0044,.0024]))}),
-      F_({n:'lash',c:4,h:.0042,b:[-.09,1.2,-.14,.09,1.31,-.05],f:p=>chain(mir(p),[[.0195,1.2705,-.115,.0024],[.031,1.2812,-.1178,.0042],[.049,1.2835,-.115,.0048],[.066,1.2735,-.1025,.004],[.077,1.2815,-.0985,.0018]])}),F_({n:'brow',c:5,h:.005,b:[-.09,1.27,-.14,.09,1.34,-.05],f:p=>chain(mir(p),[[.02,1.305,-.1135,.0034],[.045,1.316,-.109,.0042],[.07,1.304,-.09,.002]])}),
-      F_({n:'hair',c:5,h:.0075,b:HB2,f:hair,hide:p=>hd(p)<-.012}),F_({n:'bun',c:5,h:.0075,b:[-.08,1.31,.07,.08,1.46,.21],f:bun}),F_({n:'tieband',c:8,h:.005,b:[-.06,1.31,.07,.06,1.44,.15],f:p=>{const q=rot(p,[0,1.375,.108],0,.0);return Math.hypot(Math.hypot(q[0],q[1]-1.375)-.037,q[2]-.108)-.0085}}),F_({n:'earring',c:10,h:.0035,b:[-.13,1.18,-.03,.13,1.23,.04],f:p=>ell(mir(p),[.1125,1.203,.008],[.0065,.0065,.0065])}),
+      ...face(H(hd),{ex:.0415,ey:(1.2485-1.262)*sc+HY,w:.0215,h:.0225,sl:.14,ln:.95,bw:.005,fl:1,my:(1.1765-1.262)*sc+HY,mw:.026,up:.0054,lips:1}),
+      F_({n:'hair',c:5,h:.0075,b:HB2,f:hair,hide:p=>hd(p)<-.012}),F_({n:'bun',c:5,h:.0075,b:[-.08,1.31,.07,.08,1.46,.21],f:bun}),F_({n:'tieband',c:8,h:.005,b:[-.06,1.31,.07,.06,1.44,.15],f:p=>{const q=rot(p,[0,1.375,.108],0,.0);return Math.hypot(Math.hypot(q[0],q[1]-1.375)-.037,q[2]-.108)-.0085}}),F_({n:'earring',c:10,h:.0035,b:[-.13,1.18,-.03,.13,1.23,.04],f:p=>ell(mir(p),[.107,1.203,.008],[.0065,.0065,.0065])}),
       {n:'sleeves',arm:1,c:6,h:.0085,b:[-.32,1.06,-.12,.32,1.42,.12],f:p=>smax(cap(mir(p),J[5],J[6],.056,.053),ax(p)-.19,.008)},{n:'rolls',arm:1,c:6,h:.007,b:[-.32,1.06,-.12,.32,1.3,.12],f:p=>smax(cap(mir(p),J[5],J[6],.0615,.0595),Math.abs(ax(p)-.186)-.017,.008)},
       {n:'shirt',noleg:1,noarm:1,c:6,h:.0105,b:[-.24,.84,-.18,.24,1.46,.18],f:p=>shirt(p)},{n:'collar',c:6,h:.006,b:[-.12,1.35,-.13,.12,1.47,.12],f:p=>{const a=len(p[0]/.066,(p[2]-.012)/.062,0),y=1.413-Math.abs(p[0])*.05+(p[2]-.012)*.22;return len((a-1)*.064*.9,(p[1]-y)*.62,0)-.0115},bone:1},
       {n:'pants',c:7,h:.0105,b:[-.2,.08,-.16,.2,1.0,.17],f:pants,hide:p=>shirt(p)<-.01},{n:'shoes',c:11,h:.0075,b:[-.17,0,-.2,.17,.16,.11],f:sq(shoe),bone:10,side:1},{n:'soles',c:2,h:.0075,b:[-.17,0,-.2,.17,.05,.11],f:sq(sole),bone:10,side:1},
