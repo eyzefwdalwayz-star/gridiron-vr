@@ -2,6 +2,16 @@
 
 Last updated: 24 December 2026
 
+## g488: no more boxy scenery
+- Snow Mountain: a real lift station (curved roof, big wheel, cabin, sign), rounder chairs, riders and skiers, light towers with round lamps (also on the carrier)
+- Beach: lifeguard tower, beach bar with a thatched roof, panelled umbrellas, rounded people and chairs, a see-through volleyball net, proper surfboards
+- Parade Street: shop windows with goods, doors and signs (`shopTex`), striped curved awnings (`awning`, `awnAt`), columns and flower pots. The ground-floor windows of every `styleFacade` building now show shelves
+- Street Cage: rounded parked cars, awnings, benches, hydrants, bins and street lamps
+- Carrier: smooth islands, new tugs, crates and helicopter. Canyon: smooth rock, cliffs and ground
+- Practice Facility: new racks, benches, dumbbells, tyres and hurdles. Friday Night Lights: round gate columns, bulbs, snack bar awning; shirt numbers of the people in line are no longer mirrored
+- Rounded prop helper: `RP_(parts,x,y,z,ry)` with `.r` rounded box, `.t` round bar, `.g` any shape. Write lathe outlines bottom to top, or use `latheD`
+- Load (headset settings): same number of draw calls; far pines use a lighter model (`TREEGEOL`), which pays for the new detail on the mountain
+
 ## g487: new camera, new ball launcher, catchable rockets
 - **Camera rebuilt** (`CAMH`, `cam*`): grab it with either hand (`camInput`, straight after `readXR`), let go and it hangs in the air where you left it. Its own buttons (point and trigger, or a finger): zoom .5× 1× 2× 4× 8×, FLIP, quality LOW/MEDIUM/HIGH (360p, 540p, 720p; 1080p off the headset), FOCUS (locks on to you from either lens, held or floating), TIMER (3-2-1), photo, record, GALLERY (newest 24, IndexedDB `trucked-camera`). The carrying hand's trigger: tap photo, hold video. A trigger or grip the camera used never reaches the game. Your real body with its head is in the shot; menus, tips and the camera are not.
 - Video frames are flipped on the GPU and read back with a fence (`camRead`/`camPoll`), so recording never waits for the GPU. Targets keep finished colours (`camRT`).
