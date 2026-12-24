@@ -2,6 +2,27 @@
 
 Last updated: 23 December 2026
 
+## g468: the locker room is home
+- In a headset you now start in a high school locker room (`buildRoom`, `ROOM`, step object `ROOMH`, flag `TUT.room`) instead of on the practice field. The menu does not open by itself.
+- The whiteboard starts a game and shows stadium and difficulty (`roomBoard`, `ROOMB`, `roomAct`). Point and pull the trigger. "More" opens the full menu.
+- Your own stall opens the gear page. The mirror beside it shows your player (`lkMirror`, `selfWho`).
+- Doors: walk up to one or point at it. "To the field" starts a game, "Plaza" goes to the Football Plaza. The practice field is a menu card, "Home field" (`startField`).
+- Nobody else is in the room. Walls, benches and lockers stop you (`ROOM.box`, `roomWalk`). Sound: tube hum, a far crowd and drumline through the field doors (`roomSound`).
+- Colours, name and logo come from the player's own team. Cost: about 30 to 40 draws and 100 to 125k triangles, doubled at most while the mirror is in view.
+- On a flat screen the home menu is unchanged.
+- Not built yet: friends in the lockers, a TV, trophies you earn, the room changing after a win or loss.
+
+## g468: fights with weight behind them
+- A shoving match (`SPAT`, `spatTick`) is now a run-up, a two-hand shove that lands (`spatShove`, `spatLand`) and sends a man back about two metres, a shove back, and then either a wrestle by the jersey or a man put on his back (a simulated fall). Up to three teammates a side pile in (`spatCrew`, `spatMob`), two officials get between them, and friends haul the two apart.
+- Poses: `grab`, `reel`, `bump` in `looksGest`. An argument that stays an argument now has a chest bump. Half of arguments turn into a shoving match (was a third), still at most two a game, with the same penalty and stopped clock.
+- Bad blood (`beef`, `G.beef`, `SPATK`): the play remembers the worst thing one man did to another (big hit, ball jarred loose, holding, pass interference, facemask, sack, truck) and `spatMaybe` may start the argument between those two; the wronged man runs over (`spatRun`), or a teammate goes for him if he can't. Never two plays running (`SPAT.since`). Random arguments remain, but rarer than these.
+- Players swear in arguments, starred out in the bubble (`f***`); the talking noise uses an angry mood for those lines (`voxStar`). Never write the full words.
+- New flag: unnecessary roughness, 15 yards and a first down, on one in ten huge hits by a computer tackler.
+
+## g467: the snowball at midfield
+- Moving scenery (`VEN.fx`) runs once when a map is built (`worldTail`). At performance level 4 it never runs, and the lodge's chimney smoke stayed stacked at the centre of the field.
+- Falling snow and rain follow the eye each time they are drawn (`precipMesh`), so they no longer hang over midfield in the walk-out, replays and the tutorial.
+
 ## g466: simulated tackles and three reworked maps
 - **Tackles and knockdowns are simulated.** A computer player who goes down becomes sixteen weighted points (`RAG`, `ragStart`, `ragStep`, `ragPose`, `ragEnd` in `js/game.js`) with gravity, gripping turf, joint limits and muscles that brace, then let go. Bodies hit each other, pile up, trip over standing players' legs, and a tackler holds on until both have landed. The bones only use the angles already sent online, so everybody in a room sees the room maker's fall. Diving catches and the lift of a form tackle keep their own animation; real players' own bodies are not simulated.
 - **Online falls**: a tackled real player's body falls for everyone else, slides back to where he is standing in his room (`ragHome`) and tacklers hold it (`p.ragO` is the room maker's own fall). Other headsets follow a tumbling body by its hips (`netHip`), and `lyingB` tells a body on the ground at any angle.

@@ -37,7 +37,7 @@ Coordinates: metres. `yOf(z)`/`zOf(yard)` convert between field yards and world 
 
 ## Flow
 
-- `boot()` → loading screen → `startLobby()`, which in a headset goes to the home field (`startHome()`).
+- `boot()` → loading screen → `startLobby()`, which in a headset goes to the locker room (`startHome()`; the practice field is `startField()`).
 - `startGame()` starts a solo match. `buildWorld()` builds a venue. `setupPlay()` lines up a play, `snap()` starts it, `endPlay(res)` ends it, `advance()` works out the next down.
 - `tick(dt)` runs the simulation. The frame function also calls `detailTick(dt)`, which runs details, route battles and taunts. **A test that only calls `tick()` skips those.**
 - `curtain(fn)` / `switchTo(fn)` fade to the logo, run heavy work, then fade back. Use them for anything that builds a world.
