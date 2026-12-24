@@ -1,11 +1,18 @@
 # Status
 
-Last updated: 23 December 2026
+Last updated: 24 December 2026
+
+## g469: drink tables and the mirror
+- New paper cups (real water inside), jug, table and spare ball (`jcCartsBuild`, `jcCupParts`). What you hold is a mesh on the controller itself (`jcHold`), with its own glove grip (`GLV.CUP`, `s.jc`).
+- Water is a level, `o.lv` 0 to 1. Tilt decides how much a cup can hold (`jcPour`): tip it and it runs out over the low side, flip it and it empties. A knocked-over jug gushes for 2.6 s. Puddles (`jcPool`) spread on the table or grass and dry up.
+- Lift a cup to your mouth to drink. A whole cup gives 35% stamina back over 1.3 s, then `STAM.bf` runs for 30 s: you tire half as fast, recover twice as fast and never slow down. The stamina bar is blue meanwhile.
+- Tables are solid (`jcTab`, `jcRest`): cups and the ball can be put down or dropped on them and stay. Things on the table make room for each other.
+- The locker room mirror now shows your real VR body with your helmet on it (`roomMirror`, `roomHead`). It used to be empty because `selfTick` only ran in matches. With the VR body turned off it shows the stand-in body.
 
 ## g468: the locker room is home
 - In a headset you now start in a high school locker room (`buildRoom`, `ROOM`, step object `ROOMH`, flag `TUT.room`) instead of on the practice field. The menu does not open by itself.
 - The whiteboard starts a game and shows stadium and difficulty (`roomBoard`, `ROOMB`, `roomAct`). Point and pull the trigger. "More" opens the full menu.
-- Your own stall opens the gear page. The mirror beside it shows your player (`lkMirror`, `selfWho`).
+- Your own stall opens the gear page. The mirror beside it shows your player (`lkMirror`, `roomMirror`).
 - Doors: walk up to one or point at it. "To the field" starts a game, "Plaza" goes to the Football Plaza. The practice field is a menu card, "Home field" (`startField`).
 - Nobody else is in the room. Walls, benches and lockers stop you (`ROOM.box`, `roomWalk`). Sound: tube hum, a far crowd and drumline through the field doors (`roomSound`).
 - Colours, name and logo come from the player's own team. Cost: about 30 to 40 draws and 100 to 125k triangles, doubled at most while the mirror is in view.

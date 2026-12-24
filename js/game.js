@@ -1703,22 +1703,59 @@ function jcToss(){const hs=Math.hypot(ball.vx,ball.vz);if(NET.on||hs<1.5||Math.h
   for(let L=5;L<48;L+=0.5){const s=jcStand(ball.x+ux*L,ball.z+uz*L);if(s<0)continue;const l=L+2+rnd()*2.5,y=jcStand(ball.x+ux*l,ball.z+uz*l),T=clamp(l/15,0.9,2.4);ball.vx=ux*l/T;ball.vz=uz*l/T;ball.vy=((y<0?s:y)+1-ball.y+4.905*T*T)/T;return true}return false}
 // ---------- drink carts: a small table by the sideline with a jug, cups and a spare football. Everything on it is loose
 const JCN={cup:5,r:{cup:0.05,jug:0.16,ball:0.09,tab:0.05}};
-function jcCartsBuild(){const T=JC;T.I.length=0;T.carts.length=0;T.m={};T.h[0].it=T.h[1].it=null;if(FS.k!=='full'||NOCROWD(G.venue))return;
+/* the height of each thing above the table top, and the paper cup: an open cone with a rolled rim, a real inside and a band in the home colour */
+const JCH={cup:0.06,jug:0.17,ball:0.082},JCT=0.74;
+function jcCupParts(c){const l=(a,sg=16)=>new THREE.LatheGeometry(a.map(q=>new THREE.Vector2(q[0],q[1])),sg);return[[l([[0.0001,-0.058],[0.0295,-0.058],[0.031,-0.06],[0.0325,-0.056],[0.0362,-0.022]]),'#fbfaf5'],[l([[0.0362,-0.022],[0.0406,0.02]]),c],[l([[0.0406,0.02],[0.0437,0.05]]),'#fbfaf5'],[new THREE.TorusGeometry(0.0437,0.0023,6,16),'#ffffff',M4(0,0.053,0,1,1,1,Math.PI/2)],[l([[0.0428,0.053],[0.0308,-0.052],[0.0001,-0.052]]),'#e9e7df']]}
+/* where the water sits in a cup that is l full: how high, how wide */
+const jcWy=l=>-0.047+0.087*l,jcWr=l=>0.0302+(jcWy(l)+0.052)*0.114;
+/* the table something is over, if it still stands */
+function jcTab(o,m=0){for(const c of JC.carts)if(!c.hit&&Math.abs(o.x-c.x)<0.31+m&&Math.abs(o.z-c.z)<0.475+m)return c;return null}
+/* what you hold hangs on your hand itself, so it never trails behind when you run */
+function jcHold(H,o){const s=H.s;let M=H.m;if(!M||M.userData.k!==o.k){if(M)M.removeFromParent();if(o.k==='cup'){M=new THREE.Group();M.add(new THREE.Mesh(merged(jcCupParts(S.homeColor||'#c8102e')),VC));const w=new THREE.Mesh(new THREE.CircleGeometry(1,18).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#a5dcf7',roughness:0.08,metalness:0.1}));M.add(w);M.userData.w=w}else{M=new THREE.Mesh(JC.m.ball.geometry,VC)}M.userData.k=o.k;H.m=M}
+  if(M.parent!==s.g)s.g.add(M);const ix=s.hand==='left'?1:-1;if(o.k==='cup'){M.position.set(ix*GLV.CUPC[0],GLV.CUPC[1],GLV.CUPC[2]);M.rotation.set(-Math.PI/2,0,0);const w=M.userData.w;w.visible=o.lv>0.02;w.position.y=jcWy(o.lv);w.scale.setScalar(jcWr(o.lv))}else{M.position.set(ix*GLV.BALLC[0],GLV.BALLC[1],GLV.BALLC[2]);M.rotation.set(0,0,0)}
+  M.updateWorldMatrix(true,false);M.matrixWorld.decompose(_jp,o.q,_jr);o.x=_jp.x;o.y=_jp.y;o.z=_jp.z;
+  const top=JCT+JCH[o.k];if(o.y<top&&o.y>top-0.45&&jcTab(o)){o.y=top;s.g.worldToLocal(M.position.set(o.x,o.y,o.z))}/* it rests on the table instead of sinking through it */
+  s.jc=o.k;return M}
+function jcLet(H){const o=H.it;H.it=null;if(H.m)H.m.removeFromParent();if(H.s)H.s.jc=null;if(o){o.held=null;o.on=true;o.t=0;o.kt=G.now+0.5}return o}
+/* set down on a table: cups stand up (or lie on their side if you tipped them), and nothing ends up inside something else */
+function jcRest(o,c){o.vx=o.vy=o.vz=0;o.w.set(0,0,0);o.on=false;_jx.set(0,1,0).applyQuaternion(o.q);const h=JCH[o.k];if(o.k==='cup'&&_jx.y<0.55){if(o.full){jcSplash(o.x,JCT+0.05,o.z,2,0,0);jcPool(o.x,JCT+0.004,o.z,0.16)}o.full=false;o.lv=0;o.q.setFromEuler(_je.set(Math.PI/2,rnd()*6.283,0,'YXZ'));o.y=JCT+0.042}else{_jx.set(0,0,1).applyQuaternion(o.q);o.q.setFromEuler(_je.set(0,Math.atan2(_jx.x,_jx.z),0,'YXZ'));o.y=JCT+h}
+  /* everything on the table makes room: the jug stays, a ball shoulders cups aside, cups shuffle along */
+  const R_={cup:0.047,jug:0.16,ball:0.105},L=JC.I.filter(q=>q.k!=='tab'&&!q.off&&!q.held&&(q===o||!q.on)&&Math.abs(q.x-c.x)<0.4&&Math.abs(q.z-c.z)<0.55&&q.y>JCT-0.05),W_={jug:0,ball:0.12,cup:1};
+  for(let n=0;n<14;n++)for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const p=L[a],q=L[b],m=R_[p.k]+R_[q.k];let dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d>=m)continue;if(d<1e-3){dx=0.3;dz=1;d=1.04}const wp=W_[p.k]*(p===o?0.4:1),wq=W_[q.k]*(q===o?0.4:1),k=(m-d)/d/((wp+wq)||1);
+    p.x=clamp(p.x+dx*k*wp,c.x-0.27,c.x+0.27);p.z=clamp(p.z+dz*k*wp,c.z-0.43,c.z+0.43);q.x=clamp(q.x-dx*k*wq,c.x-0.27,c.x+0.27);q.z=clamp(q.z-dz*k*wq,c.z-0.43,c.z+0.43);p.mv=q.mv=true}
+  for(const q of L)if(q.mv&&q!==o){q.mv=false;jcPut(q)}o.mv=false;
+  jcPut(o)}
+function jcDrop(){for(const H of JC.h)if(H.it||H.m?.parent){const o=jcLet(H);if(o){o.on=false;o.off=true}}}
+function jcCartsBuild(){jcDrop();const T=JC;T.I.length=0;T.carts.length=0;T.m={};T.h[0].it=T.h[1].it=null;if(FS.k!=='full'||NOCROWD(G.venue))return;
   const e=HW*YD+2.75,zs=[-34,-19,19,34],n=zs.length*2,mk=(k,parts,c)=>{const im=new THREE.InstancedMesh(merged(parts),VCI,c);im.frustumCulled=false;im.userData.noSnow=true;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(im);T.m[k]=im};
-  mk('tab',[[BOX,'#e9e9e9',M4(0,0,0,0.62,0.04,0.95)],...[-1,1].flatMap(a=>[-1,1].map(b=>[BOX,'#8c939b',M4(a*0.26,-0.36,b*0.42,0.035,0.7,0.035)]))],n);
-  mk('jug',[[CYL,'#f26b1d',M4(0,0,0,0.15,0.34,0.15)],[CYL,'#f4f4f4',M4(0,0.19,0,0.158,0.05,0.158)],[BOX,'#f4f4f4',M4(0,-0.11,0.155,0.045,0.05,0.05)]],n);
-  mk('cup',[[new THREE.CylinderGeometry(0.043,0.032,0.115,9),'#2f9e44',M4()],[new THREE.CylinderGeometry(0.0435,0.042,0.022,9),'#f4f4f4',M4(0,0.03,0)],[new THREE.CylinderGeometry(0.038,0.038,0.004,9),'#bfe3f5',M4(0,0.056,0)]],n*JCN.cup);
-  mk('ball',[[new THREE.SphereGeometry(1,12,8),'#7a3d1c',M4(0,0,0,0.085,0.085,0.14)],[BOX,'#f4f4f4',M4(0,0.084,0,0.016,0.008,0.09)]],n);
-  const ix={tab:0,jug:0,cup:0,ball:0},add=(c,k,x,y,z)=>{const o={k,i:ix[k]++,c,ox:x,oy:y,oz:z,x:0,y:0,z:0,vx:0,vy:0,vz:0,q:new THREE.Quaternion(),w:new THREE.Vector3(),on:false,full:true,held:null,off:false,t:0,p:{x:0,y:0,z:0}};T.I.push(o);c.items.push(o)};
+  const TC=S.homeColor||'#c8102e',lat=(a,sg=16)=>new THREE.LatheGeometry(a.map(q=>new THREE.Vector2(q[0],q[1])),sg);
+  mk('tab',[[BOX,'#e9e9e9',M4(0,0,0,0.62,0.04,0.95)],[BOX,TC,M4(0,-0.095,0.474,0.6,0.15,0.006)],[BOX,TC,M4(0,-0.095,-0.474,0.6,0.15,0.006)],...[-1,1].map(a=>[BOX,TC,M4(a*0.309,-0.095,0,0.006,0.15,0.94)]),...[-1,1].flatMap(a=>[-1,1].map(b=>[BOX,'#8c939b',M4(a*0.26,-0.36,b*0.42,0.035,0.7,0.035)]))],n);
+  mk('jug',[[lat([[0.0001,-0.17],[0.135,-0.17],[0.147,-0.155],[0.152,0.1],[0.145,0.125]]),'#f26b1d'],[lat([[0.1535,-0.07],[0.1545,0.03]]),'#ffffff'],[lat([[0.15,0.118],[0.16,0.124],[0.16,0.155],[0.148,0.17],[0.0001,0.172]]),'#f4f4f4'],[new THREE.TorusGeometry(0.05,0.009,6,12,Math.PI),'#f4f4f4',M4(0,0.17,0)],[BOX,'#f4f4f4',M4(0,-0.115,0.162,0.034,0.034,0.045)],[BOX,TC,M4(0,-0.09,0.176,0.016,0.03,0.014)]],n);
+  mk('cup',jcCupParts(TC),n*JCN.cup);mk('wtr',[[new THREE.CircleGeometry(1,14).rotateX(-Math.PI/2),'#a5dcf7']],n*JCN.cup);
+  mk('ball',[[BLO.geo,'#84421f'],...[-1,1].map(a=>[new THREE.TorusGeometry(BALLR(0.0735)+0.0004,0.0045,4,16),'#f4f4f4',M4(0,BYC,a*0.0735,1,1,1.6)]),[BOX,'#f4f4f4',M4(0,0.0915,0,0.008,0.006,0.075)],...[-2,-1,0,1,2].map(a=>[BOX,'#f4f4f4',M4(0,0.0925,a*0.015,0.026,0.006,0.005)])],n);
+  {const g=new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2),P=g.attributes.position;for(let i=1;i<P.count;i++){const a=Math.atan2(P.getZ(i),P.getX(i)),k=1+0.13*Math.sin(a*3+1)+0.08*Math.sin(a*5);P.setX(i,P.getX(i)*k);P.setZ(i,P.getZ(i)*k)}
+   const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:'#5d7f92',roughness:0.05,metalness:0.2,transparent:true,opacity:0.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),12);m.frustumCulled=false;m.userData.noSnow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.renderOrder=1;scene.add(m);T.m.pool=m;T.pl={m,on:true,L:Array.from({length:12},()=>({x:0,y:0,z:0,r:0,m:0,t:0,a:0}))};jcPools(0.001)}
+  const ix={tab:0,jug:0,cup:0,ball:0},add=(c,k,x,y,z)=>{const o={k,i:ix[k]++,c,ox:x,oy:y,oz:z,x:0,y:0,z:0,vx:0,vy:0,vz:0,q:new THREE.Quaternion(),w:new THREE.Vector3(),on:false,full:true,lv:1,held:null,off:false,t:0,p:{x:0,y:0,z:0}};T.I.push(o);c.items.push(o)};
   for(const s of[-1,1])for(const z of zs){const c={x:s*e,z,items:[],hit:0,t:0,s};T.carts.push(c);add(c,'tab',0,0.72,0);add(c,'jug',-s*0.02,0.91,-0.3);for(let i=0;i<JCN.cup;i++)add(c,'cup',(i%2?0.12:-0.12),0.8,-0.02+(i>>1)*0.13);add(c,'ball',0,0.83,0.38);jcCartReset(c)}}
-function jcPut(o){const im=JC.m[o.k];if(!im)return;_js.setScalar(o.off?0.0001:1);_jm.compose(_jp.set(o.x,o.y,o.z),o.q,_js);im.setMatrixAt(o.i,_jm);im.instanceMatrix.needsUpdate=true}
-function jcCartReset(c){c.hit=0;for(const o of c.items){if(o.held)continue;o.x=c.x+o.ox;o.y=o.oy;o.z=c.z+o.oz;o.vx=o.vy=o.vz=0;o.w.set(0,0,0);o.q.identity();o.on=false;o.full=true;o.off=false;o.t=0;jcPut(o)}}
-function jcSplash(x,y,z,n,vx,vz){for(let i=0;i<n;i++)PFX.emit(x,y,z,vx*0.4+(rnd()-0.5)*2.4,1+rnd()*2.2,vz*0.4+(rnd()-0.5)*2.4,0.72,0.88,1,0.75,0.025+rnd()*0.03,0.5+rnd()*0.4,0)}
-function jcKick(o,vx,vy,vz){o.vx=vx+(rnd()-0.5)*1.2;o.vy=vy;o.vz=vz+(rnd()-0.5)*1.2;o.w.set((rnd()-0.5)*16,(rnd()-0.5)*8,(rnd()-0.5)*16);o.on=true;o.t=0;o.c.t=G.now;if(o.full&&(o.k==='cup'||o.k==='jug')){jcSplash(o.x,o.y+0.05,o.z,o.k==='jug'?(QUEST?16:28):4,vx,vz);if(o.k==='jug'){try{ballSnd('net',{x:o.x,y:0.6,z:o.z})}catch(e){}}o.full=false}}
+function jcPut(o){const im=JC.m[o.k];if(!im)return;const hid=o.off||o.held;_js.setScalar(hid?0.0001:1);_jm.compose(_jp.set(o.x,o.y,o.z),o.q,_js);im.setMatrixAt(o.i,_jm);im.instanceMatrix.needsUpdate=true;
+  if(o.k==='cup'&&JC.m.wtr){const w=JC.m.wtr,l=o.lv;_js.setScalar(hid||l<0.02?0.0001:jcWr(l));_jm.compose(_jp.set(0,jcWy(l),0).applyQuaternion(o.q).add(_jx2.set(o.x,o.y,o.z)),o.q,_js);w.setMatrixAt(o.i,_jm);w.instanceMatrix.needsUpdate=true}}
+const _jx2=new THREE.Vector3(),_jm2=new THREE.Vector3();
+function jcCartReset(c){c.hit=0;for(const o of c.items){if(o.held)continue;o.x=c.x+o.ox;o.y=o.oy;o.z=c.z+o.oz;o.vx=o.vy=o.vz=0;o.w.set(0,0,0);o.q.identity();o.on=false;o.full=true;o.lv=1;o.gu=0;o.dr=0;o.off=false;o.t=0;jcPut(o)}}
+/* water on the ground (or on the table): a thin shiny patch that spreads and soaks away */
+function jcPool(x,y,z,k){if(y>0.3){const c=jcTab({x,z},0.02);if(!c)y=0;else{x=clamp(x,c.x-0.19,c.x+0.19);z=clamp(z,c.z-0.36,c.z+0.36)}}const P=JC.pl;if(!P||!P.L)return;let b=null;for(const q of P.L)if(q.t>0&&Math.abs(q.y-y)<0.1&&Math.hypot(q.x-x,q.z-z)<0.16+q.r*0.5){b=q;break}if(!b){b=P.L.reduce((a,q)=>q.t<a.t?q:a);Object.assign(b,{x,y,z,r:0.02,m:0,a:rnd()*6.283})}b.m=Math.min(y>0.3?0.1:0.6,Math.hypot(b.m,k));b.t=y>0.3?14:22;P.on=true}
+function jcPools(dt){const P=JC.pl;if(!P||!P.on)return;let any=false;P.L.forEach((q,i)=>{if(q.t>0){q.t-=dt;any=true}q.r+=(q.m-q.r)*Math.min(1,dt*3.5);const f=q.t>0?Math.min(1,q.t/6):0,r=q.r*(0.4+0.6*f);_jm.compose(_jp.set(q.x,q.y+0.012+i*0.0006,q.z),_jq.setFromAxisAngle(_jx.set(0,1,0),q.a),_js.set(f>0?r:0.0001,1,f>0?r*0.82:0.0001));P.m.setMatrixAt(i,_jm)});P.m.instanceMatrix.needsUpdate=true;P.on=any}
+/* a cup only holds what its tilt lets it: tip it and the water runs out over the low side of the rim, flip it and it all goes */
+function jcPour(o,dt){if(o.k!=='cup'||!o.full)return;_jx.set(0,1,0).applyQuaternion(o.q);const a=Math.acos(clamp(_jx.y,-1,1)),cap=clamp((1.42-a)/0.85,0,1);if(o.lv<=cap)return;const q=Math.min(o.lv-cap,dt*(0.7+1.6*Math.max(0,a-0.8)));o.lv-=q;
+  _jm2.set(0,-1,0).addScaledVector(_jx,_jx.y);if(_jm2.lengthSq()<1e-4)_jm2.set(1,0,0);_jm2.normalize();const rx=o.x+_jx.x*0.054+_jm2.x*0.043,ry=o.y+_jx.y*0.054+_jm2.y*0.043,rz=o.z+_jx.z*0.054+_jm2.z*0.043;
+  const c=jcTab(o,-0.02),lt=clamp((Math.sqrt(0.04+19.6*Math.max(0.01,ry-(c&&ry>JCT?JCT:0)))-0.2)/9.8,0.06,0.7);o.pr=(o.pr||0)+q*46;while(o.pr>=1){o.pr--;PFX.emit(rx+(rnd()-0.5)*0.02,ry,rz+(rnd()-0.5)*0.02,_jm2.x*0.35+_jx.x*0.25+(o.held?rigV.x:o.vx*0.8)+(rnd()-0.5)*0.12,-0.2+(o.held?0:o.vy*0.8),_jm2.z*0.35+_jx.z*0.25+(o.held?rigV.z:o.vz*0.8)+(rnd()-0.5)*0.12,0.7,0.88,1,0.85,0.016+rnd()*0.014,lt,0)}
+  jcPool(rx+_jm2.x*0.12,c&&ry>JCT?JCT+0.004:0,rz+_jm2.z*0.12,Math.sqrt(q)*0.26);o.ps=(o.ps||0)-dt;if(o.ps<=0){o.ps=0.11;nzHit({x:rx,y:ry,z:rz},0.09,1500+rnd()*700,1.2,0.1,'bandpass')}
+  if(o.lv<=0.015){o.lv=0;o.full=false}}
+function jcSplash(x,y,z,n,vx,vz){if(n>2)jcPool(x+vx*0.12,0,z+vz*0.12,n>10?0.55:0.2);for(let i=0;i<n;i++)PFX.emit(x,y,z,vx*0.4+(rnd()-0.5)*2.4,1+rnd()*2.2,vz*0.4+(rnd()-0.5)*2.4,0.72,0.88,1,0.75,0.025+rnd()*0.03,0.5+rnd()*0.4,0)}
+function jcKick(o,vx,vy,vz){o.vx=vx+(rnd()-0.5)*1.2;o.vy=vy;o.vz=vz+(rnd()-0.5)*1.2;o.w.set((rnd()-0.5)*16,(rnd()-0.5)*8,(rnd()-0.5)*16);o.on=true;o.t=0;o.c.t=G.now;if(o.full&&(o.k==='cup'||o.k==='jug')){jcSplash(o.x,o.y+0.05,o.z,o.k==='jug'?(QUEST?26:40):9,vx,vz);if(o.k==='jug'){o.gu=2.6;try{ballSnd('net',{x:o.x,y:0.6,z:o.z})}catch(e){}}o.full=false;o.lv=0}}
 /* somebody (or a ball) goes through it: everything on it flies the way he was running */
-function jcCrash(c,vx,vz,me){c.hit=1;c.t=G.now;const s=Math.hypot(vx,vz),k=Math.min(1,7/Math.max(s,0.1));for(const o of c.items){if(o.held||o.off)continue;const b=o.k==='tab'?0.45:0.55+rnd()*0.5;jcKick(o,vx*k*b,o.k==='tab'?1.2:1.8+rnd()*2,vz*k*b)}
+function jcCrash(c,vx,vz,me){c.hit=1;c.t=G.now;const s=Math.hypot(vx,vz),k=Math.min(1,7/Math.max(s,0.1));for(const o of JC.I){if(o.held||o.off||!(o.k==='tab'?o.c===c:Math.abs(o.x-c.x)<0.42&&Math.abs(o.z-c.z)<0.6&&o.y>0.5&&o.y<1.4))continue;const b=o.k==='tab'?0.45:0.55+rnd()*0.5;jcKick(o,vx*k*b,o.k==='tab'?1.2:1.8+rnd()*2,vz*k*b)}
   const at={x:c.x,y:0.8,z:c.z};padSnd(at,1);nzHit(at,0.35,2300,1.2,0.05);nzHit(at,0.28,1500,1.5,0.09,'bandpass',0.09);nzHit(at,0.2,2900,1.5,0.06,'bandpass',0.2);if(me){buzz('both',0.7,110);cheer(0.35,1.5);jcSecret('cart','There goes the drink cart!')}else if(Math.hypot(c.x-JC.hp.x,c.z-JC.hp.z)<30)ooh()}
-function jcHands(dt){for(let i=0;i<2;i++){const H=JC.h[i],s=ctrls[i];if(!xrOn||!s||!s.src||G.paused||VRUI.open){H.ok=false;if(H.it){H.it.held=null;H.it.on=true;H.it=null}continue}
+function jcHands(dt){for(let i=0;i<2;i++){const H=JC.h[i],s=ctrls[i];if(!xrOn||!s||!s.src||G.paused||VRUI.open){H.ok=false;if(H.it)jcLet(H);continue}
     palmPos(s,_jr);if(H.ok&&dt>0){const k=0.45;H.vx=lerp(H.vx,(_jr.x-H.x)/dt,k);H.vy=lerp(H.vy,(_jr.y-H.y)/dt,k);H.vz=lerp(H.vz,(_jr.z-H.z)/dt,k);if(Math.hypot(H.vx,H.vz)>18)H.vx=H.vy=H.vz=0}H.x=_jr.x;H.y=_jr.y;H.z=_jr.z;H.ok=true;H.s=s;const g=!!s.cur?.grip;H.pr=g&&!H.g;H.g=g}}
 const jcBusy=()=>{if(G.mode==='tut')return ball.state==='held'||!!TUT.thr;const c=ball.carrier;return!!c&&(c.isUser||(c===QB&&!QB.ai))};
 function jcCarts(dt){const T=JC;if(!T.carts.length||!T.m.tab.parent)return;const h=T.hp,tn=jcTurn();if(T.m.tab.parent!==scene)for(const k in T.m)scene.add(T.m[k]);if(T.turn!==tn){T.turn=tn;for(const c of T.carts)jcCartReset(c)}jcHands(dt);
@@ -1729,19 +1766,29 @@ function jcCarts(dt){const T=JC;if(!T.carts.length||!T.m.tab.parent)return;const
       if(!c.hit&&near<0.62&&T.v>2.2&&T.lv)jcCrash(c,T.lv.x,T.lv.z,true);
       if(!c.hit&&T.ball.on&&Math.abs(ball.x-c.x)<0.42&&Math.abs(ball.z-c.z)<0.58&&ball.y<1.15&&Math.hypot(ball.vx,ball.vz)>3){jcCrash(c,ball.vx,ball.vz,G.mode==='tut'||(!QB.ai&&G.poss==='home'));ball.vx*=0.3;ball.vz*=0.3}}
     else if((near>18&&G.now-c.t>12)||G.now<c.t)jcCartReset(c);
-    if(near<2.2&&xrOn)for(const H of T.h){if(!H.ok||H.it)continue;for(const o of c.items){if(o.k==='tab'||o.held||o.off)continue;const d=Math.hypot(o.x-H.x,o.y-H.y,o.z-H.z);if(d<JCN.r[o.k]+0.13&&H.pr&&o.k!=='jug'&&!jcBusy()){H.it=o;o.held=H;o.on=true;o.t=0;H.pr=false;c.t=G.now;buzz(H.s,0.35,30);if(o.k==='ball')catchSnd({x:o.x,y:o.y,z:o.z},'B',0.5);else nzHit({x:o.x,y:o.y,z:o.z},0.12,1900,1.5,0.04);break}
-        const sp=Math.hypot(H.vx-rigV.x,H.vy,H.vz-rigV.z);if(d<JCN.r[o.k]+0.045&&sp>1.6&&!H.g&&G.now-(o.kt||-9)>0.3){o.kt=G.now;jcKick(o,(H.vx-rigV.x)*0.8,1+Math.max(0,H.vy*0.6),(H.vz-rigV.z)*0.8);buzz(H.s,0.4,30);nzHit({x:o.x,y:o.y,z:o.z},0.25,o.k==='jug'?300:1900,1.3,0.06)}}}}
+    if(near<2.2&&xrOn)for(const H of T.h){if(!H.ok||H.it)continue;let bo=null,bd=9;const sp=Math.hypot(H.vx-rigV.x,H.vy,H.vz-rigV.z);
+      for(const o of T.I){if(o.k==='tab'||o.held||o.off||Math.abs(o.x-H.x)>0.5||Math.abs(o.z-H.z)>0.5)continue;const d=Math.hypot(o.x-H.x,o.y-H.y,o.z-H.z)-JCN.r[o.k];if(o.k!=='jug'&&d<bd){bd=d;bo=o}
+        if(d<0.045&&sp>2.6&&!H.g&&G.now-(o.kt||-9)>0.3){o.kt=G.now;jcKick(o,(H.vx-rigV.x)*0.8,1+Math.max(0,H.vy*0.6),(H.vz-rigV.z)*0.8);buzz(H.s,0.4,30);nzHit({x:o.x,y:o.y,z:o.z},0.25,o.k==='jug'?300:1900,1.3,0.06)}}
+      if(bo&&bd<0.13&&H.pr&&!jcBusy()){const o=bo;H.it=o;o.held=H;o.on=true;o.t=0;o.gp=0;H.pr=false;c.t=G.now;buzz(H.s,0.35,30);if(o.k==='ball')catchSnd({x:o.x,y:o.y,z:o.z},'B',0.5);else nzHit({x:o.x,y:o.y,z:o.z},0.12,1900,1.5,0.04)}}}
+  jcPools(dt);
   for(const o of T.I){if(!o.on)continue;
-    if(o.held){const H=o.held;if(!H.ok||H.it!==o){o.held=null;continue}o.x=H.x;o.y=H.y;o.z=H.z;H.s.g.getWorldQuaternion(o.q);
-      if(o.k==='cup'){o.q.setFromEuler(_je.set(0,h.y,0));if(o.full){headFwd(_jx);const mx=h.x+_jx.x*0.1-o.x,my=h.y-0.1-o.y,mz=h.z+_jx.z*0.1-o.z;if(Math.hypot(mx,my,mz)<0.17){T.dr+=dt;o.q.setFromEuler(_je.set(-_jx.z*1.1,0,_jx.x*1.1));if(T.dr>0.35){T.dr=0;o.full=false;for(let i=0;i<3;i++)if(AC)bsTone(AC.currentTime+i*0.17,190,330,0.09,0.12,AC.destination);buzz('both',0.35,160);STAM.v=Math.min(1,STAM.v+0.35);STAM.warn=false;jcSecret('drink','Refreshed · stamina up')}}else T.dr=0}}
-      if(!H.g){H.it=null;o.held=null;const vx=H.vx-rigV.x,vz=H.vz-rigV.z,sp=Math.hypot(vx,H.vy,vz),m=o.k==='ball'?Math.min(2.6,22/Math.max(sp,1)):1.3;o.vx=vx*m;o.vy=H.vy*m+(o.k==='ball'&&sp>2?1.5:0);o.vz=vz*m;o.w.set((rnd()-0.5)*10,0,(rnd()-0.5)*10);if(o.k==='ball'&&sp>2)throwSnd({x:o.x,y:o.y,z:o.z},sp*m,0.9);if(o.k==='cup'&&o.full&&sp>1.5){o.full=false;jcSplash(o.x,o.y,o.z,6,o.vx,o.vz)}}
+    if(o.held){const H=o.held;if(!H.ok||H.it!==o){o.held=null;continue}jcHold(H,o);o.c.t=G.now;
+      if(o.k==='cup'&&o.full){_jx.set(0,1,0).applyQuaternion(o.q);/* lift it to your mouth and it goes down in gulps; hold it upside down anywhere else and it's on the grass */
+        camera.localToWorld(_jm2.set(0,-0.085,-0.05));const rx=o.x+_jx.x*0.055,ry=o.y+_jx.y*0.055,rz=o.z+_jx.z*0.055,at=Math.min(Math.hypot(rx-_jm2.x,ry-_jm2.y,rz-_jm2.z)-0.03,Math.hypot(o.x-_jm2.x,o.y-_jm2.y,o.z-_jm2.z))<0.15;o.dr=at?(o.dr||0)+dt:0;
+        if(at&&(o.dr>0.3||_jx.y<0.9)){const q=Math.min(o.lv,dt/1.3);o.lv-=q;STAM.v=Math.min(1,STAM.v+q*0.35);if((o.gp-=dt)<=0){o.gp=0.42;if(AC){const t=AC.currentTime;bsTone(t,170,320,0.09,0.13,AC.destination);bsTone(t+0.1,250,150,0.07,0.06,AC.destination)}buzz(H.s,0.3,55)}
+          if(o.lv<=0.01){o.lv=0;o.full=false;STAM.warn=false;STAM.bf=30;jcSecret('drink','Refreshed · your legs last longer for 30 seconds');buzz('both',0.4,160);uiSnd('confirm',0.5)}}
+        else if(!at)jcPour(o,dt)}
+      if(!H.g){jcLet(H);const vx=H.vx-rigV.x,vz=H.vz-rigV.z,sp=Math.hypot(vx,H.vy,vz),tb=jcTab(o);if(tb&&sp<1.2&&o.y<JCT+JCH[o.k]+0.12){jcRest(o,tb);nzHit({x:o.x,y:o.y,z:o.z},0.1,o.k==='cup'?1500:320,1.4,0.04);buzz(H.s,0.15,20);continue}
+        const m=o.k==='ball'?Math.min(2.6,22/Math.max(sp,1)):1.3,tu=Math.min(1,sp/3);if(sp<0.8){o.vx=rigV.x;o.vy=0;o.vz=rigV.z}else{o.vx=vx*m;o.vy=H.vy*m+(o.k==='ball'&&sp>2?1.5:0);o.vz=vz*m}o.w.set((rnd()-0.5)*10*tu,0,(rnd()-0.5)*10*tu);if(o.k==='ball'&&sp>2)throwSnd({x:o.x,y:o.y,z:o.z},sp*m,0.9);}
       jcPut(o);continue}
     if(o.off){o.t+=dt;if(o.t>5&&G.state!=='live'||o.t>14){o.off=false;o.on=false;o.x=o.c.x+o.ox;o.y=o.c.hit?0.1:o.oy;o.z=o.c.z+o.oz;o.q.identity();o.vx=o.vy=o.vz=0;jcPut(o)}continue}
+    if(o.full)jcPour(o,dt);if(o.gu>0){o.gu-=dt;if((o.ps=(o.ps||0)-dt)<=0){o.ps=0.09;_jx.set(0,1,0).applyQuaternion(o.q);for(let i=0;i<3;i++)PFX.emit(o.x+_jx.x*0.17,o.y+0.02+_jx.y*0.1,o.z+_jx.z*0.17,o.vx*0.7+_jx.x*1.3+(rnd()-0.5)*0.4,0.3+o.vy*0.5,o.vz*0.7+_jx.z*1.3+(rnd()-0.5)*0.4,0.72,0.88,1,0.8,0.03+rnd()*0.02,0.5,0);jcPool(o.x+_jx.x*0.4,0,o.z+_jx.z*0.4,0.2);nzHit({x:o.x,y:0.2,z:o.z},0.14,900+rnd()*500,0.9,0.12,'bandpass')}if(o.gu<=0&&!o.vx&&!o.vz)o.on=false}
     const P=o.p;P.x=o.x;P.y=o.y;P.z=o.z;o.vy-=9.81*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;const r=JCN.r[o.k],wl=o.w.length();if(wl>0.05){_jq.setFromAxisAngle(_jx.copy(o.w).divideScalar(wl),wl*dt);o.q.premultiply(_jq)}
     if(o.k==='ball'&&(o.vx||o.vz)){const k=jcWorldHit(o,P,false);if(k==='fan'){jcFan(o.x,o.y,o.z);o.off=true;o.t=0;jcPut(o);continue}for(const c of T.carts)if(!c.hit&&c!==o.c&&Math.hypot(c.x-o.x,c.z-o.z)<0.6&&o.y<1.1)jcCrash(c,o.vx,o.vz,true);
       for(const p of ALL)if(!p.isUser&&!(p.down>0)&&o.y<1.9&&G.state!=='live'&&Math.hypot(p.x-o.x,p.z-o.z)<0.35&&Math.hypot(o.vx,o.vz)>3){o.vx*=-0.3;o.vz*=-0.3;ballSnd('slap',{x:o.x,y:o.y,z:o.z},0.8);}}
-    if(o.y<r){o.y=r;const hv=-o.vy;if(hv>1.2){if(o.k==='ball')ballSnd('bounce',{x:o.x,y:0.1,z:o.z},hv,{nose:rnd()});else nzHit({x:o.x,y:0.05,z:o.z},Math.min(0.2,hv*0.04),o.k==='cup'?2100:320,1.3,0.06);o.vy=hv*(o.k==='ball'?0.5:0.3)}else o.vy=0;o.vx*=0.65;o.vz*=0.65;o.w.multiplyScalar(0.6);
-      if(hv<0.6&&Math.hypot(o.vx,o.vz)<0.25){o.on=false;o.vx=o.vz=0;const a=rnd()*6.283;if(o.k==='tab')o.q.setFromEuler(_je.set(Math.PI/2,a,0,'YXZ')),o.y=0.33;else if(o.k!=='ball')o.q.setFromEuler(_je.set(Math.PI/2,a,0,'YXZ'));else o.q.setFromEuler(_je.set(0,a,0));if(o.k==='ball'&&Math.hypot(o.x-o.c.x,o.z-o.c.z)>2.5){o.on=true;o.off=true;o.t=0;_js.setScalar(1)}}}
+    if(o.k!=='tab'&&o.vy<=0){const top=JCT+JCH[o.k],tb=P.y>=top-0.05&&o.y<top?jcTab(o):null;if(tb){const hv=-o.vy;o.y=top;if(hv>1.1){o.vy=hv*(o.k==='ball'?0.42:0.2);o.vx*=0.7;o.vz*=0.7;o.w.multiplyScalar(0.5);if(o.k==='ball')ballSnd('bounce',{x:o.x,y:o.y,z:o.z},hv,{nose:rnd()});else nzHit({x:o.x,y:o.y,z:o.z},Math.min(0.2,hv*0.05),1500,1.3,0.05)}else{o.vy=0;const f=Math.max(0,1-dt*7);o.vx*=f;o.vz*=f;if(Math.hypot(o.vx,o.vz)<0.3){jcRest(o,tb);continue}}jcPut(o);continue}}
+    if(o.y<r){if(o.k==='cup'&&o.full){o.full=false;jcSplash(o.x,0.06,o.z,5,0,0);o.lv=0}o.y=r;const hv=-o.vy;if(hv>1.2){if(o.k==='ball')ballSnd('bounce',{x:o.x,y:0.1,z:o.z},hv,{nose:rnd()});else nzHit({x:o.x,y:0.05,z:o.z},Math.min(0.2,hv*0.04),o.k==='cup'?2100:320,1.3,0.06);o.vy=hv*(o.k==='ball'?0.5:0.3)}else o.vy=0;o.vx*=0.65;o.vz*=0.65;o.w.multiplyScalar(0.6);
+      if(hv<0.6&&Math.hypot(o.vx,o.vz)<0.25){o.on=o.gu>0;o.vx=o.vz=0;const a=rnd()*6.283;if(o.k==='tab')o.q.setFromEuler(_je.set(Math.PI/2,a,0,'YXZ')),o.y=0.33;else if(o.k!=='ball')o.q.setFromEuler(_je.set(Math.PI/2,a,0,'YXZ'));else o.q.setFromEuler(_je.set(0,a,0));if(o.k==='ball'&&Math.hypot(o.x-o.c.x,o.z-o.c.z)>2.5){o.on=true;o.off=true;o.t=0;_js.setScalar(1)}}}
     jcPut(o)}}
 const _je=new THREE.Euler();
 /* talk to the crowd with your hands between plays: both arms up and they get loud, a hand cupped to your ear and they roar, a finger to your lips and the place goes quiet */
@@ -1759,7 +1806,7 @@ function jcStorm(dt){if(!rain||!rain.userData.n||G.mode!=='match'){if(JC.bolt.k>
   if(B.k>0){B.k=Math.max(0,B.k-dt*1.8);jcSky(B.k*B.k)}}
 function jcSky(k){const u=sky?.material?.uniforms?.br;if(!u)return;if(JC.bm!==sky.material){JC.bm=sky.material;JC.b0=u.value}u.value=JC.b0*(1+0.55*k)}
 function jcThunder(a,v){if(!AC||G.state==='menu')return;const t=AC.currentTime,h=headPos(),o=sfxOut({x:h.x+Math.cos(a)*30,y:25,z:h.z+Math.sin(a)*30},30,0.5);bsNoise(t,0.5,'lowpass',420,0.5,0.35*v,o,0.02);for(let i=0;i<5;i++)bsNoise(t+0.15+i*0.42+Math.random()*0.25,1.3,'lowpass',150-i*14,0.8,0.5*v*(1-i*0.15),o,0.15);buzz('both',0.12*v,220)}
-function jcTick(dt){if(!worldBuilt||isHome()||dt<=0)return;JC.hp.copy(headPos());if(JC.lp){(JC.lv||(JC.lv=new THREE.Vector3())).set((JC.hp.x-JC.lp.x)/dt,0,(JC.hp.z-JC.lp.z)/dt)}
+function jcTick(dt){if(!worldBuilt||isHome()){if(JC.h[0].m?.parent||JC.h[1].m?.parent)jcDrop();return}if(dt<=0)return;JC.hp.copy(headPos());if(JC.lp){(JC.lv||(JC.lv=new THREE.Vector3())).set((JC.hp.x-JC.lp.x)/dt,0,(JC.hp.z-JC.lp.z)/dt)}
   try{jcRun(dt)}catch(e){}try{jcBall(dt)}catch(e){}try{jcCarts(dt)}catch(e){}try{jcCrowd(dt)}catch(e){}try{jcStorm(dt)}catch(e){}}
 function detailTick(dt){try{tuftTick(dt)}catch(e){}try{styleFaceTick(dt)}catch(e){console.error(e)}try{duelTick(dt)}catch(e){console.error(e)}try{tntTick(dt)}catch(e){console.error(e)}try{looksSideTick(dt)}catch(e){}try{jcTick(dt)}catch(e){}try{tmwTick()}catch(e){}try{blindTick(dt)}catch(e){}try{looseTick()}catch(e){}try{dirtTick()}catch(e){}try{pylonTick(dt)}catch(e){}try{visorTick(dt)}catch(e){}try{ballWetTick(dt)}catch(e){}}
 // the divot mesh is made ahead of time (warmShaders) so the first divot of a game doesn't build a shader mid-play
@@ -5276,7 +5323,7 @@ const right=()=>ctrls.find(s=>s.hand==='right'),left=()=>ctrls.find(s=>s.hand===
 // fingers wrap around it, thumb toward -Z. Poses were solved against the real football shape so the fingers rest on the leather.
 const GLV={F:[[-0.027,0.034,0.026,0.020,0.0092],[-0.009,0.038,0.029,0.022,0.0096],[0.010,0.036,0.027,0.021,0.0093],[0.027,0.029,0.022,0.018,0.0083]],
   OPEN:[[0.22,0.3,0.18],[0.18,0.28,0.16],[0.2,0.3,0.18],[0.26,0.34,0.2]],FIST:[[1.25,1.5,1.0],[1.3,1.55,1.0],[1.3,1.5,1.0],[1.2,1.45,0.95]],TRIG:[0.95,1.15,0.75],
-  BALL:[[0.6, 0.1, 0.25], [0.65, 0.0, 0.3], [0.65, 0.0, 0.25], [0.65, 0.1, 0.0]],TOPEN:[0.55,0.2,0.35,0.15],TFIST:[-0.4, 0.8, 0.4, 0.0],TBALL:[0.1, 0.9, 1.6, 0.3],BALLC:[0.085,0.032,-0.005]};
+  BALL:[[0.6, 0.1, 0.25], [0.65, 0.0, 0.3], [0.65, 0.0, 0.25], [0.65, 0.1, 0.0]],TOPEN:[0.55,0.2,0.35,0.15],TFIST:[-0.4, 0.8, 0.4, 0.0],TBALL:[0.1, 0.9, 1.6, 0.3],BALLC:[0.085,0.032,-0.005],CUP:[0.45,0.35,0.2],CUPC:[0.054,0.034,-0.016],CUPT:[0.3,0.5]};
 const GLSEG=new THREE.SphereGeometry(1,10,7),GLCYL=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,16,1,true);
 function buildGlove(side){const ix=-side,root=new THREE.Group();root.position.set(-ix*0.028,0.112,0);
   const gm=gloveFx(plyShade(new THREE.MeshStandardMaterial({color:profGlove(),roughness:0.55}))),sm=new THREE.MeshStandardMaterial({color:S.homeColor||'#1f4fb3',roughness:0.78,side:THREE.DoubleSide}),
@@ -5319,11 +5366,11 @@ function gloveTick(dt){const dom=domCtrl();feelGloveSwap(dt);visorTintTick();sla
     if(G_.col!==S.homeColor){G_.col=S.homeColor;G_.sm.color.set(S.homeColor);G_.lm.color.set(S.homeColor)}
     const gp=s.src?.gamepad,hand=!!s.src?.hand,gv=hand?(s.sel?1:0):(gp?.buttons?.[1]?.value??(s.cur.grip?1:0)),tv=hand?0:(gp?.buttons?.[0]?.value??(s.cur.trig?1:0));
     const hold=s===dom&&ball.state==='held'&&(NET.match&&NET.client?NM.amQB:!QB.ai)||s===FCH.s&&performance.now()-FCH.t<200/* the hand you carry it in wraps round it too */,P_=G_.p,k=Math.min(1,dt*13);
-    P_.b+=((hold?1:0)-P_.b)*k;P_.g+=((hold?0:gv)-P_.g)*k;P_.i+=((hold?0:tv)-P_.i)*Math.min(1,dt*18);   // eased, so poses blend instead of snapping
+    const jh=s.jc||null;P_.c=(P_.c||0)+((jh==='cup'?1:0)-(P_.c||0))*k;P_.b+=((hold||jh?1:0)-P_.b)*k;P_.g+=((hold||jh?0:gv)-P_.g)*k;P_.i+=((hold||jh?0:tv)-P_.i)*Math.min(1,dt*18);   // eased, so poses blend instead of snapping
     const ix=G_.ix,b=P_.b,g=P_.g;
-    G_.f.forEach((js,fi)=>js.forEach((j,ji)=>{let a=lerp(GLV.OPEN[fi][ji],GLV.FIST[fi][ji],g);if(fi===0)a=lerp(a,Math.max(a,GLV.TRIG[ji]),P_.i*(1-g));a=lerp(a,GLV.BALL[fi][ji],b);j.rotation.z=ix*a}));
+    G_.f.forEach((js,fi)=>js.forEach((j,ji)=>{let a=lerp(GLV.OPEN[fi][ji],GLV.FIST[fi][ji],g);if(fi===0)a=lerp(a,Math.max(a,GLV.TRIG[ji]),P_.i*(1-g));a=lerp(a,lerp(GLV.BALL[fi][ji],GLV.CUP[ji],P_.c),b);j.rotation.z=ix*a}));
     const t=[0,1,2,3].map(q=>lerp(lerp(GLV.TOPEN[q],GLV.TFIST[q],g),GLV.TBALL[q],b));G_.tb.rotation.set(t[0],ix*t[1],ix*t[2]);G_.tj.rotation.z=ix*t[3];
-    if(G_.hand)handPose(G_.hand,G_.f.map(js=>js.map((j,ji)=>j.rotation.z*ix+b*[0.05,0.4,0.35][ji])),lerp(lerp(0.15,0.8,g),0.6,b),lerp(lerp(0.2,1.0,g),0.5,b))}}
+    if(G_.hand)handPose(G_.hand,G_.f.map(js=>js.map((j,ji)=>j.rotation.z*ix+b*[0.05,0.4,0.35][ji])),lerp(lerp(0.15,0.8,g),lerp(0.6,GLV.CUPT[0],P_.c),b),lerp(lerp(0.2,1.0,g),lerp(0.5,GLV.CUPT[1],P_.c),b))}}
 
 // ---------- VR menu: point at it with either controller's laser and pull the trigger (drag on sliders), or use a stick + A
 const MSS=1.35;function hiCv(cv,w,h){cv.width=Math.round(w*MSS);cv.height=Math.round(h*MSS);const x=cv.getContext('2d');x.scale(MSS,MSS);x.imageSmoothingQuality='high';return x}
@@ -8823,7 +8870,7 @@ function loopBody(t,frame){const t0=HKA.last=performance.now();if(LDV.on){ldvDra
   if(FH>0){FH-=dt;fade=Math.min(1,fade+dt*5)}else if(fade>0){fade=Math.max(0,fade-dt*2.2)}fadeMesh.material.opacity=fade;
   if(G.panelT>0){G.panelT-=dt;bigTick(dt);if(G.panelT<=0){panel.visible=false;panel.scale.setScalar(1)}}
   vtipTick(dt);vkTick();vhudTick(dt);holoTick(dt);lobbyTick(dt);
-  if(xrOn){calTick(dt);vrbTick(dt)}
+  if(xrOn){calTick(dt);vrbTick(dt)}if(TUT.room)roomMirror(dt);
   try{shTick()}catch(e){}try{sxAmbTick()}catch(e){}
   if(RV.on&&!xrOn)draw(tvCam);else if(G.replay&&!xrOn)draw(tvCam);else if(S.demo&&!xrOn&&demoCam==='tv'){updateTV(dt);draw(tvCam)}else{if(S.demo&&!xrOn)updatePOV(dt);draw(camera)}
 }
@@ -10254,11 +10301,21 @@ function roomTick(dt){if(!TUT.room||G.mode!=='tut')return;ROOM.t+=dt;const[x,z]=
   let bi=-1,hot=null;for(const s of ctrls){if(!s.src||!s.laser)continue;s.c.getWorldPosition(_v);const o=_v.clone();_rmD.set(0,0,-1).applyQuaternion(s.c.getWorldQuaternion(_rmQ));const d=_rmD.clone(),h=roomHit(o,d),on=h&&(h.board>=0||h.hot);s.laser.visible=!!on;s.laser.scale.z=on?h.t:3;if(!on)continue;
     const id=h.hot?h.hot.k:'b'+h.board;if(s.rmId!==id){s.rmId=id;uiSnd('tick',0.5);buzz(s,0.15,12)}if(h.hot)hot=h.hot;else bi=h.board;if(s.src.hand?s.pr.pinch:s.pr.trig){buzz(s,0.4,40);if(h.hot){uiSnd('click');h.hot.fn()}else roomAct(ROOMB[h.board][0]);break}}
   ROOM.lz=true;roomLabel(VM.open?null:hot);const k=[bi,$('sVenue').value,$('sDiff').value,!!PROF.player].join();if(k!==ROOM.key){ROOM.key=k;roomBoard(bi)}
-  const M=LKR.mir;if(M){_rmP.set(ROOM.x-x,0,1.74-z).normalize();camera.getWorldDirection(_rmD);if(_rmP.x*_rmD.x+_rmP.z*_rmD.z>0.25)lkMirror()}}
+  }
+/* the mirror shows the body you see when you look down (it follows your real arms, crouch and steps), with your own helmet and face put on it where your head is.
+   The head comes off the stand-in body (SELFA); if your VR body is turned off, the whole stand-in is shown instead */
+const _rmH=new THREE.Vector3();
+function roomMirror(dt){const M=LKR.mir;if(!TUT.room||G.mode!=='tut'||!M||!M.parent||CUR.busy){roomHead(false);return}
+  const h=headPos();_rmP.set(ROOM.x-h.x,0,1.74-h.z).normalize();camera.getWorldDirection(_rmD);if(_rmP.x*_rmD.x+_rmP.z*_rmD.z<0.25)return;
+  const own=!!(VRB.m&&VRB.m.visible&&VRB.m.parent),k0=SELFA.mesh;selfTick(dt);if(!SELFA.mesh)return;if(own){if(k0!==SELFA.mesh||!ROOM.hd)roomHead(true);const u=VRB.m.userData;u.head.getWorldPosition(_rmH);ROOM.hd.position.copy(_rmH);camera.getWorldQuaternion(ROOM.hd.quaternion);ROOM.hd.scale.setScalar(vrbK()*0.94);ROOM.hh.position.set(0,0,0);ROOM.hh.rotation.set(0,0,0)}else roomHead(false);
+  if(own)LKR.mcam.layers.enable(VRB_L);else LKR.mcam.layers.disable(VRB_L);
+  const hide=[VHUD.g,vtip,ROOM.lab,VM.mesh,VM.dot,panel,fadeMesh,vig,HOLO.g,...ctrls.map(s=>s.laser)].filter(o=>o&&o.visible);for(const o of hide)o.visible=false;lkMirror();for(const o of hide)o.visible=true}
+function roomHead(on){if(!on){if(ROOM.hd){ROOM.hd.removeFromParent();ROOM.hd=ROOM.hh=null;if(SELFA.mesh){SELFA.mesh.removeFromParent();SELFA.mesh=null}SELFA.key=''}return}
+  if(ROOM.hd)ROOM.hd.removeFromParent();const m=SELFA.mesh,hh=m.userData.head;m.traverse(c=>c.layers.set(30));ROOM.hd=new THREE.Group();ROOM.hh=hh;ROOM.hd.add(hh);hh.traverse(c=>c.layers.set(SELF_L));hh.visible=true;scene.add(ROOM.hd)}
 /* the tubes hum; through the doors, a crowd coming in and a drumline warming up */
 function roomSound(dt){if(!AC||S.crowdSndOff)return;if(!SX.rmH){SX.rmH=sxBed([['bandpass',120,9,1,1],['bandpass',240,12,0.4,1]],null);sxFade(SX.rmH,0.012);SX.rmC=sxBed([['lowpass',420,0.4,1,0.8],['bandpass',700,0.7,0.3,0.9]],{x:4.15,y:1.4,z:-ROOM.z-2});sxFade(SX.rmC,0.07)}
   ROOM.dr-=dt;if(ROOM.dr<=0){const pt='x..xx.x.x..xx.xxx.x.x.x.xxxxx...',i=ROOM.step++;if(pt[i%32]==='x')thud(i%8===0?0.13:0.06,i%8===0?62:120,{x:4.15,y:1,z:-ROOM.z-3});ROOM.dr=i%32===31&&(i>>5)%2?7+Math.random()*9:0.138}}
-function roomLeave(){for(const k of['rmH','rmC'])if(SX[k])sxStop(k);ROOM.lab=null;ROOM.board=null;ROOM.bx=null;for(const s of ctrls)if(s.laser&&!VM.open)s.laser.visible=false}
+function roomLeave(){roomHead(false);for(const k of['rmH','rmC'])if(SX[k])sxStop(k);ROOM.lab=null;ROOM.board=null;ROOM.bx=null;for(const s of ctrls)if(s.laser&&!VM.open)s.laser.visible=false}
 const ROOMH={cat:'Home',rb:1,title:'Locker room',vr:'',dk:'',setup(){resetOrigin();beamAt(null);setTimeout(()=>{if(TUT.room&&G.mode==='tut'&&!VM.open)vrTip(`Point at the board and pull the trigger to play · ${S.lefty?'B':'Y'} opens the menu`)},1600)},done(){return false},status(){return ''}};
 // ---------- game day: every offline match starts in your locker room, built into the stands behind your own end zone.
 // Walk out through the players' tunnel at field level and onto the grass, and the game begins.
@@ -14222,17 +14279,17 @@ function engK(){if(NET.match&&NET.client)return NM.engK??1;if(G.state!=='live')r
   if(e.d===u){const r=shedPow(u)/(blkPow(e.b)*(e.n>1?1.6:1));return clamp(0.45+r*0.25,0.45,0.8)*(qbHasBall()&&!G.qbRun&&!G.runPlay?e.b.pos==='OL'?0.38:0.55:1)}return 0.7}// you're the blocker: you move with your man
 const myTeam=()=>(NET.match&&NET.client&&NM.mine&&NM.mine.team)||MATCH.teams[mpMe()]||'red';/* stamina: sprinting (anything faster than a jog) drains it, slowing down or standing refills it, so back-to-back deep routes add up.
    Your STA rating sets how many seconds of full sprint you get (about 7 at 70, 11 at 90). Below 30% your top speed drops, down to 80% when empty */
-const STAM={v:1,sp:0,lp:null,warn:false,dt:0};
+const STAM={v:1,sp:0,lp:null,warn:false,dt:0,bf:0};// bf: seconds left of a drink: you tire half as fast, get your legs back twice as fast and never slow down
 function stamR(){return(myDef()?defR('STA'):skillOn()?skR('STA'):qbR('STA'))??72}
 const stamDur=()=>5+(stamR()-60)*0.2,stamOn=()=>G.mode==='match'&&!S.demo&&!G.replay;
-function stamMul(){return stamOn()&&STAM.v<0.3?0.8+0.2*STAM.v/0.3:1}
-function stamTick(dt){if(!(dt>0))return;if(!stamOn()){STAM.v=1;STAM.lp=null;STAM.sp=0;stamDraw(dt);return}
+function stamMul(){return stamOn()&&STAM.v<0.3&&!(STAM.bf>0)?0.8+0.2*STAM.v/0.3:1}
+function stamTick(dt){if(!(dt>0))return;if(STAM.bf>0&&!G.paused){STAM.bf-=dt;if(STAM.bf<=0&&stamOn())tip('The drink wore off')}if(!stamOn()){STAM.v=1;STAM.lp=null;STAM.sp=0;stamDraw(dt);return}
   const h=headPos();let v=0;if(STAM.lp){v=Math.hypot(h.x-STAM.lp.x,h.z-STAM.lp.z)/dt;if(v>12)v=0}/* a jump to your spot isn't running */STAM.lp=(STAM.lp||new THREE.Vector3()).copy(h);
   STAM.sp=lerp(STAM.sp,v,Math.min(1,dt*6));const s_=STAM.sp,live=G.state==='live'||(NET.client&&!NM.pres);
-  if(s_>4)STAM.v-=clamp((s_-4)/3.4,0,1.2)/stamDur()*dt;else STAM.v+=(s_<1.5?0.08:0.04)*dt;/* about 12 s standing to fill up from empty: a long run still shows on the next snap */STAM.v=clamp(STAM.v,0,1);
+  if(s_>4)STAM.v-=clamp((s_-4)/3.4,0,1.2)/stamDur()*(STAM.bf>0?0.5:1)*dt;else STAM.v+=(s_<1.5?0.08:0.04)*(STAM.bf>0?2:1)*dt;/* about 12 s standing to fill up from empty: a long run still shows on the next snap */STAM.v=clamp(STAM.v,0,1);
   if(STAM.v<0.04&&!STAM.warn){STAM.warn=true;tip('Gassed · ease off to get your legs back');buzz('both',0.4,120)}if(STAM.v>0.5)STAM.warn=false;
   stamDraw(dt)}
-function stamDraw(dt){const on=stamOn(),v=STAM.v,col=v>0.5?'#3ddc84':v>0.3?'#f2c230':'#ff4b3a';
+function stamDraw(dt){const on=stamOn(),v=STAM.v,col=STAM.bf>0&&(STAM.bf>4||Math.sin(STAM.bf*9)>0)?'#45c8ff':v>0.5?'#3ddc84':v>0.3?'#f2c230':'#ff4b3a';
   if(xrOn&&VHUD.txt?.m){if(!STAM.bar){const cv=document.createElement('canvas');cv.width=512;cv.height=24;const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
       /* a thin pill just above the floating clock and score line, drawn on top like the rest of the VR HUD */
       const m=new THREE.Mesh(new THREE.PlaneGeometry(0.36,0.009),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthTest:false,depthWrite:false}));m.renderOrder=12;m.position.set(0,0.0975/2+0.008,0.0005);VHUD.txt.m.add(m);STAM.bar={m,cv,x:cv.getContext('2d'),t,k:''}}
