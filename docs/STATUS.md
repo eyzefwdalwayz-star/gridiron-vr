@@ -8,6 +8,11 @@ Last updated: 24 December 2026
   - Punching the ball out: the `swing` move carries where the hand was next to the ball on the friend's own headset (`b`), so delay no longer makes it miss.
   - A quarterback friend who flicks the ball sideways or back on the run with nobody there keeps it; it used to end the play.
   - Keyboard pitch (X) works for friends too.
+- Punch or shove anyone at any time (`spatHand`, `pracHands`). The old limits (only after a tackle, three flags a game, very close range, never with the ball hand) are gone.
+  - Before the snap: the play is stopped, 15 yards, everybody lines up again. After the whistle: as before, with a team fight.
+  - During a play or a kick: a closed fist only, so blocking and tackling never draw a flag. A side never gains from it: the offense's play comes back 15 yards, a defender's gives the offense the down again (`G.offP`) or its gain, plus 15.
+  - Teammates and officials too; an official is always a flag. Kickoffs waiting to start, celebrations, flag football, 1 on 1 and after the final whistle: it lands, no flag.
+  - Practice field: the players there. In a room outside a match: your friends (`pun` message). Online the room maker can punch on defense as well.
 - Room maker only, on purpose: match settings, starting the match, removing people in a private room (anyone can start a vote).
 
 ## g478: injuries, substitutes and a live sideline
