@@ -2,6 +2,17 @@
 
 Last updated: 24 December 2026
 
+## g470: things to play with, and the utility cart
+All of it sits in one block of `js/game.js` (`XT`, `xtTick`, called from `detailTick`). `xtRoom` fills the locker room, `xtField` a full-size field; `xtReset` clears both when a new place is built.
+- **Toys** (`tyAdd`, `tyTick`): balls, tape, towels, markers, the wiper, the duck, the shirt cannon. Grip to pick up, let go to throw. In the locker room they bounce off `ROOM.box` (fifth number = height).
+- **Locker room**: speaker on the bench (hit it: four made-up tunes, then off), laundry bin that counts shots (1, 2 or 3 by distance, best in `PROF.binBest`), seven lockers that open (`ROOM.swd`, one hides the golden ball), markers that draw on the board, and a sign over the field door (slap it: 25 s of fresh legs at the start of the next game, `XT.luck`).
+- **Utility cart** (`GT`): on every full field except Rooftop and Cage, and on the practice field. Squeeze the wheel to get in, trigger or stick to go, left trigger to brake and reverse, turn with your hands or the stick, A to get out, tap the hub for the horn. It stays off the field while a play is on, and `setupPlay` puts you back on your feet. Offline it knocks players over. Online the driver sends `t:'gt'` ten times a second. The bed carries balls, helmets, cones and the shirt cannon.
+- **Stadiums with a crowd**: a mascot (`MSC`) that dances, high fives and can be tackled; four kids at the wall who want an autograph (`kidsTick`); a blimp with the score on open-air fields (`BLP`).
+- The water jug can be picked up and poured (`jugPour`). Over a teammate it soaks him, over your own head it runs down your view (`XT.wet`). After an offline win a table and a teammate are put next to you, and the result menu waits up to 16 s (`dunkStart`).
+- Tap a teammate's helmet between plays and his stamina is full again (`patTick`, offline).
+- Eight new secrets in `JCS`.
+- Cost at worst about 17 more draws when the cart, mascot, kids and blimp are all in view.
+
 ## g469: drink tables and the mirror
 - New paper cups (real water inside), jug, table and spare ball (`jcCartsBuild`, `jcCupParts`). What you hold is a mesh on the controller itself (`jcHold`), with its own glove grip (`GLV.CUP`, `s.jc`).
 - Water is a level, `o.lv` 0 to 1. Tilt decides how much a cup can hold (`jcPour`): tip it and it runs out over the low side, flip it and it empties. A knocked-over jug gushes for 2.6 s. Puddles (`jcPool`) spread on the table or grass and dry up.

@@ -53,6 +53,10 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 - Give your man room and look away: the quarterback is more likely to throw there. Then break on it.
 - Swing at the ball to knock it down, squeeze to pick it off.
 
+## Between plays
+- Drive the utility cart, fire the shirt cannon into the crowd, sign for the kids at the wall, high five or tackle the mascot, tap helmets, drink or pour the water.
+- In the locker room: speaker, lockers, laundry bin shots, markers on the whiteboard, the sign over the door.
+
 ## Progress and shop
 
 Coins and match XP come from games, daily and weekly tasks. The player builds a position, archetype and body in MyPlayer. Shop prices are on (`FREE_SHOP=false`); old saves keep what they wear and have at least 1,500 coins. Against the computer, the opponent who keeps beating you becomes your rival for that team (`PROF.foes`). Rivals (`PROF.riv`) keep a record against each person played and show it before kickoff.
