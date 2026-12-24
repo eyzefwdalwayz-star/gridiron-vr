@@ -2,6 +2,12 @@
 
 Last updated: 24 December 2026
 
+## g486: friends in your locker room, clothes that stop switching
+- **Invite friends from your locker room** (`LRI`, `lrInv`, `lrOpen`, page `x:inv`): the board has an INVITE FRIENDS button. Picking a friend opens your locker room as a private game room and sends the invite once it is up. Everybody in the room can invite more, and the page shows the room code. When somebody invites you, the button turns into JOIN and their name.
+- Several invites can go out at once (`INV.wm`), and a slow connection to the invite service is retried instead of failing.
+- With friends in the room, your locker, the speaker and the locker doors work now, and the field doors take everybody out to practice.
+- **Clothes switching between street wear and uniform fixed** (`lookSettings`): drawing a player card or a friend's body used to read every setting again, which put your saved stadium back in the middle of a game. Clothes follow the stadium, so they changed too (and so did weather and quarter length). Never call `readSettings` from code that only needs a look.
+
 ## g485
 - **Passengers** (`RDE`, `rdTick`, `rdSeats`): squeeze inside a friend's car or the gear cart to take the nearest free seat; A gets out. Message `rd` (`o` whose car, 0 = the shared cart, `s` seat, -1 out), repeated every 1.2 s so late joiners see it.
 - **Running friends over** (`ranTick`, `selfDrop`): the one who is hit decides on his own headset and sends `kd` with `k` -1 and the car's speed.
