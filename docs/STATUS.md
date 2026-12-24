@@ -2,6 +2,18 @@
 
 Last updated: 24 December 2026
 
+## g482
+- The garage (`chMake`, `CHC`, `CHG`): four cars and four blasters behind a hidden keypad. Only the scrambled form of the code is in the source; never write the code itself in this repository. Practice, home field and private rooms only (`chOK`), never in a match or a public room.
+  - Cars are one smooth skin (`chSec`, `chBody`) with pieces laid on it (`chPatch`, `chLine`), so nothing is a plain box. The cabin is a separate mesh, drawn within 14 m.
+  - Every car and the gear cart is solid, can be stood on (`chTop`, `chGround`) and carries you along. `chLegs` seats the driver's legs, for you and for friends.
+  - Blasters (`chGunParts`) have a magazine, a slide, bolt or pump that cycles, brass, kick and a two-handed hold (`chGrip`). They reload at the hip or when empty. They only knock people over.
+  - `assets/garage.jpg` is the panel's picture sheet: cars on top, blasters below, 320 by 200 each. Render it again after changing a model.
+- A private room can go to the practice field together and back (`frField`, message `fld`). Anybody in the room can do it, and the field door does it too.
+- Punches are softer (`hitPower`): a single punch needs real speed to put a man down.
+- Officials break up fights (`refStop`): two run in, whistle, and hits stop counting.
+- A substitute could stay hidden for a whole play when the injury scene ended early (`injDone`). `snap` now also shows anyone left hidden.
+- Someone standing on a car is sent at that height, not only while jumping.
+
 ## g481
 - Punch detection redone (`handPeak`, `handAim`), after tests that swing like a person does: jabs, hooks, overhands, uppercuts and shoves, off-target, while running and turning. g480 landed 24 of 40, hooks 1 of 8.
   - The hand is measured inside the player's own space, so turning, running or being moved never hides a swing. All three directions count.
