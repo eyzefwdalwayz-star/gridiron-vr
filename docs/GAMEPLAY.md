@@ -60,3 +60,9 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 ## Progress and shop
 
 Coins and match XP come from games, daily and weekly tasks. The player builds a position, archetype and body in MyPlayer. Shop prices are on (`FREE_SHOP=false`); old saves keep what they wear and have at least 1,500 coins. Against the computer, the opponent who keeps beating you becomes your rival for that team (`PROF.foes`). Rivals (`PROF.riv`) keep a record against each person played and show it before kickoff.
+
+## Halftime, last plays and mischief
+- At halftime you go to the locker room. The coach's mood follows the score, and he has something to say about how you played.
+- Clap (or press H) as quarterback to try a hard count.
+- Push an opponent with your hands during an argument. Two is fine, three is a flag.
+- A close game that comes down to the last play ends with fans on the field.

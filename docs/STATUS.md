@@ -2,6 +2,16 @@
 
 Last updated: 24 December 2026
 
+## g473: halftime in the locker room, last-play drama, hard count, hands in the argument, friends' room
+- **Halftime** (`HT`, `htGo`, `htBuild`, `htTick`, `htBack`): the stadium is set aside (`HT.sv`), not rebuilt. The locker room goes up in its place with 7 or 8 real teammates sitting, kneeling and standing (`p.htP`, `htPose`) and a coach whose talk, voice, face and gestures come from the score (`htTier`: fury, mad, close, good, hype; words in `HTL`) and from your own first half (`htYou`). About 30 s; A or the field doors end it early offline. Online the room maker keeps time (message `half`, once a second, with the seed for the words), each side goes to its own room, and headsets give up after 6 s without word. Skipped in duels, 3-on-3, flags and the demo.
+- Anything that leaves the game mid-talk goes through `buildWorld`, which calls `htDrop`.
+- **Last play** (`FUN.lp`): under 9 s in a one-score game. Crowd up, faster and louder heartbeat, LAST PLAY on the board. If somebody wins it, fans always storm the field.
+- **Hard count** (`HC`, `hcTry`, `hcDo`): the quarterback claps, shouts (only if the microphone is already on in a room) or presses H. First try draws a jump about 39, 28, 18, 13 times in 100 by difficulty, less each time, and overdoing it can make your own lineman false start. Message `hc`. CPU quarterbacks try it on you when you play defense.
+- **Motion**: the CPU offense now sends a receiver across before about one snap in four (`motionTick`). Yours is still point, hold the trigger, squeeze grip.
+- **Hands in an argument** (`spatHand`, `spatMine`, message `sv`): push an opponent with your hands while one is going on. Third push, or one really hard one, is 15 yards on you; it cancels out with a flag on them.
+- **Mascots** (`MSX`, `mscStart`, `mscMis`, `mscRun`): now and then one runs round to the other sideline for a shoving match, they race after halftime, and one whose team is down 10 sulks. Host decides, sent as an `sx` event.
+- **Friends' room** (`frRoomOK`, `roomNet`, `frLock`, `roomBall`): a private game room waits in the locker room. Each friend's shirt and name hang on a locker next to yours, the ball bounces off walls and lockers, and the board or the field doors start the match (room maker only). Private practice rooms and public games still use a field.
+
 ## g470: things to play with, and the utility cart
 All of it sits in one block of `js/game.js` (`XT`, `xtTick`, called from `detailTick`). `xtRoom` fills the locker room, `xtField` a full-size field; `xtReset` clears both when a new place is built.
 - **Toys** (`tyAdd`, `tyTick`): balls, tape, towels, markers, the wiper, the duck, the shirt cannon. Grip to pick up, let go to throw. In the locker room they bounce off `ROOM.box` (fifth number = height).
