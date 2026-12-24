@@ -87,3 +87,8 @@ Menu → Camera. Squeeze grip on it to carry it, let go and it stays in the air.
 
 ## Ball launcher
 On the home field, in practice rooms and in the solo drill. Point at its panel and pull the trigger, or press it. Green light means the ball is coming: squeeze to catch. It does not fire while you hold a ball. Footballs shot from the football launcher can be caught the same way; miss one and it knocks you over.
+
+## Food and jets (practice and plaza)
+- Food is bought with coins by squeezing it. Five bites at most, one per lift to the mouth. Finishing something fills stamina and slows its use for 30 seconds. It can be thrown at anybody; it never hurts, it only splatters.
+- Jets fly from the carrier in practice only, never in a match. Hitting something at more than 16 m/s explodes the jet; the pilot gets a new one after about four seconds.
+- Training gear in practice rooms can be put away or brought out by anybody in the room.

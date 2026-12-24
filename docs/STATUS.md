@@ -2,6 +2,15 @@
 
 Last updated: 24 December 2026
 
+## g489: fly a jet, a real café and food cart, training gear on or off
+- **Jets on the carrier** (`FLY`, `fly*`, looks in `flyShape`): practice rooms and solo practice only. Two rings behind the far end zone put you in the cockpit. Right trigger launches and is the burner, left trigger slows, the centre stick (grabbed) or right thumbstick steers, throttle or left thumbstick is power, B smoke, A get out. Crashing fast into the sea, an island, the ship, a parked jet or a friend's jet explodes (`flyCrash`, `flyBoom`); slow bumps don't. You watch the blast from a fixed spot, then sit in a new jet. Message `jt`. The sea (`SEA_`) follows the jet.
+- **Food you buy, eat and throw** (`FDS`, `fd*`): squeeze an item on the café counter, the plaza cart or the practice field cart; it costs 4 to 10 coins. One bite each time it reaches your mouth, five at most. Drinks go down in gulps and pour out when tipped. Let go and it is a loose object (`fdFly`): bounces, rolls, can be caught, and splatters on anybody it hits. Messages `fd` (in a hand) and `thf` (thrown, or `g`: picked up). `fx` was already taken by match effects.
+- Food models are smooth surfaces coloured point by point (`fdGr`, `fdTb`, `fdLt`, `fdMerge`), with one shader for crumb, shine and bites (`fdMt`). `FDD` sets the detail: 1 in a hand, 0.6 on a counter, 0.34 behind it. Counter food is hidden beyond 15 m.
+- **Workers** (`FD.wk`, `wk*`): two kids at every food cart, a lady in the café who follows you along the counter. Figures `kid` (parts `w-...` are the uniform) and `lady` in `tools/bake-figures.mjs`. Each headset runs its own.
+- **Training gear on or off** (`trnSet`, message `trn`): in the lobby before opening a practice room and in the room's menu, by anybody in the room.
+- New recorded gulps, bites and pouring; the café has a walk-in counter (`fdWalk`).
+- `loftGeo` turns its rows round when they run back to front; those shapes used to come out inside out.
+
 ## g488: no more boxy scenery
 - Snow Mountain: a real lift station (curved roof, big wheel, cabin, sign), rounder chairs, riders and skiers, light towers with round lamps (also on the carrier)
 - Beach: lifeguard tower, beach bar with a thatched roof, panelled umbrellas, rounded people and chairs, a see-through volleyball net, proper surfboards
