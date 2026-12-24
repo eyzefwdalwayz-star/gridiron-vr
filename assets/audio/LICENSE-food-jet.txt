@@ -1,0 +1,2 @@
+food.*.mp3 and jet.*.mp3 are cut and mixed from recordings published on OpenGameArt under CC0 1.0 (public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
