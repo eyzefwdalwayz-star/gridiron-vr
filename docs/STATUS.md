@@ -2,6 +2,15 @@
 
 Last updated: 24 December 2026
 
+## g481
+- Punch detection redone (`handPeak`, `handAim`), after tests that swing like a person does: jabs, hooks, overhands, uppercuts and shoves, off-target, while running and turning. g480 landed 24 of 40, hooks 1 of 8.
+  - The hand is measured inside the player's own space, so turning, running or being moved never hides a swing. All three directions count.
+  - The whole path of the hand is checked against each man, not only its furthest point.
+  - A fast swing counts without squeezing the grip.
+  - Running arms, a guard, waving, reaching and pointing must not hit: check both ways when the limits in `handAim` change.
+- A man who is getting up can be hit again and goes back down (`gu` used to swallow the hit). A real player getting up can't be knocked straight back down.
+- The practice field and friends in a room outside a match use the same detection and power (`pracHands`, `pun` carries power and direction, and can be blocked).
+
 ## g480
 - **Rule: nothing is for the room maker only.** Every new feature has to work for a friend through his own headset, and is tested there with moving controllers (not by setting the hand's position in code).
 - Punches and shoves rebuilt, one path for everybody (`handPeak`, `handLand`, `handAim`, `spatHand`, `punHit`):
