@@ -2,6 +2,13 @@
 
 Last updated: 24 December 2026
 
+## g474: drink tables, cups, pylons, yard markers
+- `sqTube(rings, ...)` makes rounded-square shapes with one picture wrapped round them. The pylons, the tablecloth and the yard markers use it.
+- **Drink table** (`jcTableMesh`): folding legs under a team cloth with the name and logo. Same size and height as before, so cups, balls and breaking it work the same.
+- **Cups** (`jcCupParts`): wavy print in the team colour and a rolled rim. The inside shape did not change, so the water fits. **Jug**: `jcJugParts`.
+- **Pylons** (`pylonsBuild`): rounded foam with team logo and name, one draw instead of two. They glow a little so they stay orange in the shade.
+- **Yard markers** (`yardMark`, `yardMarkNums`): numbers and an arrow to the nearer goal line, on the pro sidelines.
+
 ## g473: halftime in the locker room, last-play drama, hard count, hands in the argument, friends' room
 - **Halftime** (`HT`, `htGo`, `htBuild`, `htTick`, `htBack`): the stadium is set aside (`HT.sv`), not rebuilt. The locker room goes up in its place with 7 or 8 real teammates sitting, kneeling and standing (`p.htP`, `htPose`) and a coach whose talk, voice, face and gestures come from the score (`htTier`: fury, mad, close, good, hype; words in `HTL`) and from your own first half (`htYou`). About 30 s; A or the field doors end it early offline. Online the room maker keeps time (message `half`, once a second, with the seed for the words), each side goes to its own room, and headsets give up after 6 s without word. Skipped in duels, 3-on-3, flags and the demo.
 - Anything that leaves the game mid-talk goes through `buildWorld`, which calls `htDrop`.
