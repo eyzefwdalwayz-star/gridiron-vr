@@ -7,6 +7,7 @@ Last updated: 24 December 2026
 - Online, slower connections get a fair shot. When two players go for the same ball, the call waits (0.6 s at most) for the slower player's hands and goes to whoever got there first on his own screen (`fairHold`, `fairTick`). Touchdowns wait the same way for a defender who may have made the tackle first (`fairGoal`).
 - Mirror: sharper, drawn from the real body you wear, with your face, hair and hat (`roomMirror`). You wear your street clothes in the locker room.
 - The locker room's field door opens solo practice on the empty high school field. Matches start from the board.
+- You can walk nearly everywhere in the locker room (`roomWalk`): benches, bags and the laundry cart no longer block you, and lockers, tables and walls only stop your face from going into them.
 - The gear cart is only on the practice and home fields, never in a match.
 - Cart steering: hold the rim and turn it. The wheel moves exactly with your hands, the gloves stay on the rim, it straightens when you let go, and the stick only steers with both hands off. Hands are measured from seat height (they used to be read 26 cm too high).
 
