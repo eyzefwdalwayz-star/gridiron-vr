@@ -1796,7 +1796,7 @@ function jcKick(o,vx,vy,vz){o.vx=vx+(rnd()-0.5)*1.2;o.vy=vy;o.vz=vz+(rnd()-0.5)*
 function jcCrash(c,vx,vz,me){c.hit=1;c.t=G.now;const s=Math.hypot(vx,vz),k=Math.min(1,7/Math.max(s,0.1));for(const o of JC.I){if(o.held||o.off||!(o.k==='tab'?o.c===c:Math.abs(o.x-c.x)<0.42&&Math.abs(o.z-c.z)<0.6&&o.y>0.5&&o.y<1.4))continue;const b=o.k==='tab'?0.45:0.55+rnd()*0.5;jcKick(o,vx*k*b,o.k==='tab'?1.2:1.8+rnd()*2,vz*k*b)}
   const at={x:c.x,y:0.8,z:c.z};padSnd(at,1);nzHit(at,0.35,2300,1.2,0.05);nzHit(at,0.28,1500,1.5,0.09,'bandpass',0.09);nzHit(at,0.2,2900,1.5,0.06,'bandpass',0.2);if(me){buzz('both',0.7,110);cheer(0.35,1.5);jcSecret('cart','There goes the drink cart!')}else if(Math.hypot(c.x-JC.hp.x,c.z-JC.hp.z)<30)ooh()}
 function jcHands(dt){for(let i=0;i<2;i++){const H=JC.h[i],s=ctrls[i];if(!xrOn||!s||!s.src||G.paused||VRUI.open){H.ok=false;if(H.it)jcLet(H);continue}
-    palmPos(s,_jr);if(H.ok&&dt>0){const k=0.45;H.vx=lerp(H.vx,(_jr.x-H.x)/dt,k);H.vy=lerp(H.vy,(_jr.y-H.y)/dt,k);H.vz=lerp(H.vz,(_jr.z-H.z)/dt,k);if(Math.hypot(H.vx,H.vz)>18)H.vx=H.vy=H.vz=0}H.x=_jr.x;H.y=_jr.y;H.z=_jr.z;H.ok=true;H.s=s;const g=!!s.cur?.grip;H.pr=g&&!H.g;H.g=g}}
+    palmPos(s,_jr);if(H.ok&&dt>0){const k=0.45;H.vx=lerp(H.vx,(_jr.x-H.x)/dt,k);H.vy=lerp(H.vy,(_jr.y-H.y)/dt,k);H.vz=lerp(H.vz,(_jr.z-H.z)/dt,k);if(Math.hypot(H.vx,H.vz)>18)H.vx=H.vy=H.vz=0}H.x=_jr.x;H.y=_jr.y;H.z=_jr.z;H.ok=true;H.s=s;const g=!!s.cur?.grip;H.pr=g&&!H.g;H.g=g;if(GT.me&&H.pr&&GT.sw){/* in the driver's seat a squeeze near the wheel is always for the wheel */GT.sw.getWorldPosition(_jr);if(Math.hypot(H.x-_jr.x,H.y-_jr.y,H.z-_jr.z)<0.45)H.pr=false}}}
 const jcBusy=()=>{if(G.state==='final')return false;if(G.mode==='tut')return ball.state==='held'||!!TUT.thr;const c=ball.carrier;return!!c&&(c.isUser||(c===QB&&!QB.ai))};
 function jcCarts(dt){const T=JC;if(!T.carts.length||!T.m.tab.parent)return;const h=T.hp,tn=jcTurn();if(T.m.tab.parent!==scene)for(const k in T.m)scene.add(T.m[k]);if(T.turn!==tn){T.turn=tn;for(const c of T.carts)jcCartReset(c)}jcHands(dt);
   // on defence you wait on your own sideline: the nearest cart is always rolled up beside you
@@ -1980,7 +1980,7 @@ function gtBuild(){const C=xtTC(),DK='#212429',GY='#4a5058',WH='#f3f1ea',g=GT.g=
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.1,4.1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0,map:aoTexK('rect'),transparent:true,opacity:0.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));sh.position.y=0.015;sh.renderOrder=1;sh.userData.noSnow=true;g.add(sh);
   scene.add(g);GT.v=GT.st=0;GT.me=false;GT.rem=null;
   for(const[k,x,y,z,ry]of[['ball',-0.42,0.832,1.14,0.4],['ball',-0.2,0.832,1.12,1.2],['ball',-0.12,0.832,1.62,1.8],['gun',0.29,0.92,0.28,0]]){const t=tyAdd(k,0,0,0);t.car=t.car0=[x,y,z];t.cry=ry;tyPut(t)}}
-function gtPlace(x,z,yaw){GT.x=x;GT.z=z;GT.yaw=yaw;GT.v=0;GT.st=0;gtPut()}
+function gtPlace(x,z,yaw){GT.x=x;GT.z=z;GT.yaw=yaw;GT.v=0;GT.st=0;GT.yr=0;gtPut()}
 function gtPut(){const g=GT.g;if(!g)return;if(g.parent!==scene)scene.add(g);g.position.set(GT.x,0,GT.z);g.rotation.y=GT.yaw;for(const w of GT.w){w.h.rotation.y=w.f?GT.st:0;w.m.rotation.x=-(GT.rl||0)/0.3}GT.rim.rotation.z=GT.st*GTW;g.updateMatrixWorld(true)}
 /* between plays the field is yours; while a play is on (or about to be) the cart keeps to the sideline */
 const gtBusy=()=>G.mode==='match'&&(NET.match&&NET.client?!!(NM.last&&NM.last.g&&(NM.last.g[8]||NM.last.g[12])):['presnap','live','kick'].includes(G.state));
@@ -1989,7 +1989,7 @@ const _gtR=new THREE.Vector3();
 function gtIn(){const h=headPos();GT.g.updateMatrixWorld(true);_xa.set(-0.3,0,0.24);GT.g.localToWorld(_xa);const dy=angD(GT.yaw,feelLocalYaw()+rig.rotation.y);turnRig(dy);const q=headPos();rig.position.x+=_xa.x-q.x;rig.position.z+=_xa.z-q.z;_gtR.copy(rig.position).sub(GT.g.position).applyAxisAngle(_xb.set(0,1,0),-GT.yaw);GT.ry=rig.rotation.y-GT.yaw;GT.dy=1.46-camera.position.y;GT.me=true;GT.gr=false;GT.lx=null;xtDropCar();buzz('both',0.5,80);thud(0.4,90);uiSnd('toggle');tip('Hold the wheel to steer · Trigger to go · A to get out');jcSecret('drive','');gtNet(true)}
 function xtDropCar(){}
 /* draws the glove (and the arm that follows it) on the spot of the rim it holds */
-function gtHold(H){const s=H.s,g=s&&s.gl;if(!g||!g.root)return;const a=H.wa+GT.st*GTW;GT.sw.localToWorld(_gtA.set(Math.cos(a)*GTR,Math.sin(a)*GTR,0.012));s.g.worldToLocal(_gtA);_gtB.set(-(g.ix??0)*0.028,0.06,0);_gtA.sub(_gtB).clampLength(0,0.3);
+function gtHold(H){const s=H.s,g=s&&s.gl;if(!g||!g.root)return;const a=H.wa+GT.st*GTW;GT.sw.localToWorld(_gtA.set(Math.cos(a)*GTR,Math.sin(a)*GTR,0.012));s.g.worldToLocal(_gtA);_gtB.set(-(g.ix??0)*0.028,0.06,0);_gtA.sub(_gtB).clampLength(0,0.9);s.g.visible=true;/* the headset lost sight of the controller for a moment: the glove stays on the wheel */
   if(!g.r0)g.r0=g.root.position.clone();g.lk=(g.lk||new THREE.Vector3()).copy(_gtA);g.root.position.copy(g.r0).add(_gtA)}
 function gtFree(s){const g=s&&s.gl;if(g&&g.lk){g.lk=null;g.root.position.copy(g.r0)}}
 function gtOut(moved){if(!GT.me)return;GT.me=false;GT.v*=0.2;GT.hw=[null,null];for(const H of JC.h){H.wa=null;gtFree(H.s)}if(!moved){const s=_xa.set(-1.25,0,0.1);GT.g.localToWorld(s);const vw=gtLim();if(Math.abs(s.x)>vw.x-0.4||s.z<vw.z0+0.4||s.z>vw.z1-0.4){s.set(1.25,0,0.1);GT.g.localToWorld(s)}const h=headPos();rig.position.x+=s.x-h.x;rig.position.z+=s.z-h.z}rig.position.y=(J.y||0)+(xrOn?camDy():0);lastHead.copy(headPos());thud(0.3,100);gtNet(true)}
@@ -2013,21 +2013,22 @@ function gtTick(dt){const g=GT.g;if(!g)return;const R_=GT.rem,busy=gtBusy(),L=gt
   // driving
   /* each hand keeps hold of the spot on the rim it grabbed, and the wheel turns exactly as far as your hands do. Sticks only steer with both hands off it */
   const I=GT.in||{gas:0,x:0},w0=GT.st*GTW;GT.hw=[null,null];let n=0,sum=0;/* your seat sets your height, so the hands are measured from there and not from standing height */rig.position.y=GT.dy;rig.updateMatrixWorld(true);for(const H of JC.h)if(H.ok&&H.s){palmPos(H.s,_xa);H.x=_xa.x;H.y=_xa.y;H.z=_xa.z}
-  for(const H of JC.h){if(!H.ok||H.ty||H.it||!H.g){if(H.wa!=null){H.wa=null;gtFree(H.s)}}
+  for(const H of JC.h){const sq=H.g||H.wa!=null&&(H.s?.src?.gamepad?.buttons?.[1]?.value||0)>0.18;/* a grip that eases off a little keeps hold */if(!H.ok||H.ty||H.it||!sq){if(H.wa!=null){H.wa=null;gtFree(H.s)}}
     if(!H.ok||H.ty||H.it)continue;_xa.set(H.x,H.y,H.z);GT.sw.worldToLocal(_xa);const r=Math.hypot(_xa.x,_xa.y),a=Math.atan2(_xa.y,_xa.x);
-    if(!H.g){if(r<0.08&&Math.abs(_xa.z)<0.08&&G.now-(GT.hn||-9)>0.6)gtHorn();continue}
-    if(H.wa==null){if(Math.abs(r-GTR)>0.13||Math.abs(_xa.z)>0.16)continue;H.wa=angD(a,w0);H.wt=w0;buzz(H.s,0.35,30)}
-    else if(r>GTR+0.3||Math.abs(_xa.z)>0.38){H.wa=null;gtFree(H.s);continue}
-    if(r>0.05)H.wt+=angD(a,H.wa+H.wt);H.wt=clamp(H.wt,w0-1.2,w0+1.2);sum+=H.wt;GT.hw[n++]=H}
-  if(n){const m=0.56*GTW,w=sum/n;GT.st=clamp(w,-m,m)/GTW;if(Math.abs(w)>m&&!GT.lk){GT.lk=true;buzz('both',0.4,40)}else if(Math.abs(w)<m*0.95)GT.lk=false;
+    if(!sq){if(r<0.08&&Math.abs(_xa.z)<0.08&&G.now-(GT.hn||-9)>0.6)gtHorn();continue}
+    if(H.wa==null){if(Math.abs(r-GTR)>0.22||Math.abs(_xa.z)>0.27)continue;H.wa=angD(a,w0);H.wt=w0;buzz(H.s,0.35,30)}
+    /* it lets go when you do, or when your hand is really somewhere else */else if(r>GTR+0.6||Math.abs(_xa.z)>0.75){H.wa=null;gtFree(H.s);continue}
+    if(r>0.07)H.wt+=angD(a,H.wa+H.wt);H.wt=clamp(H.wt,w0-1.2,w0+1.2);sum+=H.wt;GT.hw[n++]=H}
+  if(n){const m=0.56*GTW,w=sum/n;GT.st=clamp(w,-m,m)/GTW;/* the tires follow a touch behind the wheel */if(Math.abs(w)>m&&!GT.lk){GT.lk=true;buzz('both',0.4,40)}else if(Math.abs(w)<m*0.95)GT.lk=false;
     /* with two hands on it a slipping hand slides to where it really is instead of fighting the other */if(n===2)for(const H of GT.hw){const e=H.wt-GT.st*GTW;H.wa+=e*Math.min(1,dt*6)}for(const H of GT.hw)if(H)H.wt=GT.st*GTW}
   else GT.st+=(-I.x*0.56-GT.st)*Math.min(1,dt*(Math.abs(I.x)>0.05?5:1+Math.abs(GT.v)*0.9));
-  const top=8.2,tv=I.gas>0?I.gas*top:I.gas*3,ac=I.gas===0?1.7:Math.sign(I.gas)!==Math.sign(GT.v)&&Math.abs(GT.v)>0.3?8:3.6;GT.v+=clamp(tv-GT.v,-ac*dt,ac*dt);
+  const top=9,tv=I.gas>0?I.gas*top:I.gas*3.2,br=I.gas!==0&&Math.sign(I.gas)!==Math.sign(GT.v)&&Math.abs(GT.v)>0.3,ac=I.gas===0?1.9:br?10:lerp(5,2.4,clamp(Math.abs(GT.v)/top,0,1));GT.v+=clamp(tv-GT.v,-ac*dt,ac*dt);
   /* the play is on: off the grass */
   if(busy){const e=HW*YD+1.15;if(Math.abs(GT.x)<e&&Math.abs(GT.z)<62){fade=1;GT.x=Math.sign(GT.x||-1)*(e+0.6);GT.v=0;GT.yaw=Math.abs(angD(GT.yaw,0))<1.57?0:Math.PI;if(G.now-(GT.tt||-99)>6){GT.tt=G.now;tip('Play’s on · back to the sideline')}}GT.fe=e}else GT.fe=0;
   gtMove(dt,L);gtBump(dt);
   const c=Math.cos(GT.yaw),s=Math.sin(GT.yaw);rig.position.x=GT.x+_gtR.x*c+_gtR.z*s;rig.position.z=GT.z-_gtR.x*s+_gtR.z*c;rig.rotation.y=GT.yaw+GT.ry;rig.position.y=GT.dy;rig.updateMatrixWorld(true);for(const H of GT.hw)if(H)gtHold(H);GT.lx=GT.lx||new THREE.Vector3();GT.lx.copy(rig.position);J.air=false;J.y=0;gtSnd(dt);gtNet(false)}
-function gtMove(dt,L){GT.yaw+=GT.v*Math.tan(GT.st*(1-0.5*clamp(Math.abs(GT.v)/8,0,1)))/2.14*dt;const ox=GT.x,oz=GT.z;GT.x-=Math.sin(GT.yaw)*GT.v*dt;GT.z-=Math.cos(GT.yaw)*GT.v*dt;GT.rl=(GT.rl||0)+GT.v*dt;
+/* soft around the middle so small shakes of your hands don't wander, tight when slow, calmer when fast, and the nose swings in and out instead of snapping */
+function gtMove(dt,L){const sv=Math.abs(GT.v),se=GT.st*(0.62+0.38*Math.min(1,Math.abs(GT.st)/0.4)),yr=GT.v*Math.tan(se*1.08*(1-0.48*clamp(sv/9,0,1)))/2.14;GT.yr=lerp(GT.yr||0,yr,1-Math.exp(-dt*(sv<2?18:10)));if(sv<0.05)GT.yr=0;GT.yaw+=GT.yr*dt;const ox=GT.x,oz=GT.z;GT.x-=Math.sin(GT.yaw)*GT.v*dt;GT.z-=Math.cos(GT.yaw)*GT.v*dt;GT.rl=(GT.rl||0)+GT.v*dt;
   let bump=0;const ex=0.75+Math.abs(Math.sin(GT.yaw))*0.95,ez=0.75+Math.abs(Math.cos(GT.yaw))*0.95,cx=clamp(GT.x,-L.x+ex,L.x-ex),cz=clamp(GT.z,L.z0+ez,L.z1-ez);if(cx!==GT.x||cz!==GT.z){GT.x=cx;GT.z=cz;bump=1}
   if(GT.fe&&Math.abs(GT.x)<GT.fe&&Math.abs(GT.z)<62)GT.x=Math.sign(GT.x)*GT.fe;
   if(G.mode==='match'&&!STREETV(G.venue)){const bx=HW*YD+3.7-ex+0.75;if(Math.abs(GT.z)<18&&Math.abs(GT.x)>bx){if(Math.abs(oz)<18)GT.x=Math.sign(GT.x)*bx;else GT.z=oz;bump=1}}
