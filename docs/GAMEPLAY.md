@@ -81,3 +81,9 @@ Coins and match XP come from games, daily and weekly tasks. The player builds a 
 - About 2 in 100 ordinary tackles and 12 in 100 big hits leave a computer player down, two a game at most and never close together.
 - Helped off (36%), stretcher (34%) or cart (30%). The game clock stops and the next play waits until he is over the sideline.
 - The substitute has 97.5% of the speed, hands, coverage and tackling of the man he replaces and stays in until the end.
+
+## Camera
+Menu → Camera. Squeeze grip on it to carry it, let go and it stays in the air. Zoom, flip, quality, focus, timer, photo, record and gallery are on its buttons. FOCUS keeps it locked on you. Photos and videos go to Downloads and stay in the gallery. If you walked away from it, the menu brings it to you.
+
+## Ball launcher
+On the home field, in practice rooms and in the solo drill. Point at its panel and pull the trigger, or press it. Green light means the ball is coming: squeeze to catch. It does not fire while you hold a ball. Footballs shot from the football launcher can be caught the same way; miss one and it knocks you over.

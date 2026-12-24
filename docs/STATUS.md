@@ -2,6 +2,13 @@
 
 Last updated: 24 December 2026
 
+## g487: new camera, new ball launcher, catchable rockets
+- **Camera rebuilt** (`CAMH`, `cam*`): grab it with either hand (`camInput`, straight after `readXR`), let go and it hangs in the air where you left it. Its own buttons (point and trigger, or a finger): zoom .5× 1× 2× 4× 8×, FLIP, quality LOW/MEDIUM/HIGH (360p, 540p, 720p; 1080p off the headset), FOCUS (locks on to you from either lens, held or floating), TIMER (3-2-1), photo, record, GALLERY (newest 24, IndexedDB `trucked-camera`). The carrying hand's trigger: tap photo, hold video. A trigger or grip the camera used never reaches the game. Your real body with its head is in the shot; menus, tips and the camera are not.
+- Video frames are flipped on the GPU and read back with a fence (`camRead`/`camPoll`), so recording never waits for the GPU. Targets keep finished colours (`camRT`).
+- **Replays**: a Free roam angle (fly with the off-hand stick) and a Camera button, so a replay can be filmed from anywhere.
+- **Ball launcher rebuilt** (`LN`, `ln*`): one machine for the solo Ball launcher drill, practice rooms and the home field (alone and with friends). Speed, arc, spread, routes, one ball, a cornerback when alone. Three lights count down. Its balls are world balls (`WB`), so everybody sees them and anybody can catch them and throw them back; it waits while you hold one. State goes out as `lnc`.
+- **Football rockets can be caught** by a squeezed free hand (`chCatch`). The headset of whoever it flies at decides: `blc` caught, `blx` went off. The shooter's copy waits up to 0.7 s for that answer.
+
 ## g486: friends in your locker room, clothes that stop switching
 - **Invite friends from your locker room** (`LRI`, `lrInv`, `lrOpen`, page `x:inv`): the board has an INVITE FRIENDS button. Picking a friend opens your locker room as a private game room and sends the invite once it is up. Everybody in the room can invite more, and the page shows the room code. When somebody invites you, the button turns into JOIN and their name.
 - Several invites can go out at once (`INV.wm`), and a slow connection to the invite service is retried instead of failing.
