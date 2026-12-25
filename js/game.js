@@ -2859,7 +2859,7 @@ function pcTarget(on){if(on&&!PCH.tg){const P=[],r=(a,b,c)=>P.push([new THREE.Ri
 function pcWind(v,pw=0){if(!AC)return;engLoad('fx');let s=PCH.snd;if(!s){if(v<=0||!ENGB.fx)return;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;f.connect(AC.destination);s=PCH.snd={f,q:engLoop('fx','wind',f)}}const t=AC.currentTime;s.q.g.gain.setTargetAtTime(clamp(v,0,1)*0.55,t,0.18);s.f.frequency.setTargetAtTime(500+pw*2600,t,0.2);if(v<=0){PCH.snd=null;setTimeout(()=>{try{s.q.q.stop();s.f.disconnect()}catch(e){}},900)}}
 /* out you go. x,y,z: your feet; v: how fast what you left was going; now: the canopy opens by itself straight away */
 function pcGo(x,y,z,v,yaw,now){rig.rotation.set(0,yaw-feelLocalYaw(),0);rig.position.set(0,0,0);rig.updateMatrixWorld(true);const h=headPos();rig.position.set(x-h.x,y+camDy(),z-h.z);rig.updateMatrixWorld(true);lastHead.copy(headPos());J.y=y;J.vy=0;J.air=true;Object.assign(PCH,{on:true,op:-1,hd:yaw,t:0,now:!!now,want:false,acc:0,nt:-9,py:y,in:null,far:false});PCH.v.set(0,0,0);if(v){PCH.v.copy(v);PCH.v.y=clamp(v.y,-6,6);const l=Math.hypot(v.x,v.z);if(l>17){PCH.v.x*=17/l;PCH.v.z*=17/l}}for(const s of ctrls)s.pg=null;skySet(true);pcTarget(true);fade=0.8;buzz('both',0.8,160);tip('A to open your parachute');pcTell(true)}
-function pcTell(f){if(!NET.on||!f&&G.now-PCH.nt<0.15)return;PCH.nt=G.now;const C=PCH.C;mpSend({t:'pc',o:PCH.on?1:0,c:PCH.op>=0?1:0,h:Math.round(PCH.hd*100)/100,l:C?C.p.map(v=>Math.round(v*20)/20):[0,0]})}
+function pcTell(f){if(!NET.on||!f&&G.now-PCH.nt<0.15)return;PCH.nt=G.now;const C=PCH.C;mpSend({t:'pch',o:PCH.on?1:0,c:PCH.op>=0?1:0,h:Math.round(PCH.hd*100)/100,l:C?C.p.map(v=>Math.round(v*20)/20):[0,0]})}
 function pcOpen(){if(PCH.op>=0)return;PCH.op=0;PCH.hd=skyYaw();PCH.C=pcMake(S.homeColor||'#ff5a2c');scene.add(PCH.C.g);const h=headPos();nzHit({x:h.x,y:h.y+4,z:h.z},0.9,320,0.6,0.55,'lowpass');nzHit({x:h.x,y:h.y+5,z:h.z},0.4,1500,0.7,0.35,'bandpass');buzz('both',1,220);tip('Grab the yellow handles and pull to steer · pull both to land soft');pcTell(true)}
 function pcEnd(){if(!PCH.on)return;PCH.on=false;for(const s of ctrls)if(s.pg){s.pg=null;s.jc=null;gtFree(s)}if(PCH.C){pcFold(PCH.C);PCH.C=null}pcTarget(false);pcWind(0);skySet(false);J.y=0;J.vy=0;J.air=false;pcTell(true)}
 function pcLand(g,h,vy){const soft=vy>-3.1,sea=g<-5,L=gtLim(),off=!sea&&!flyDk()&&(g>0.45||Math.abs(h.x)>L.x||h.z<L.z0||h.z>L.z1),d=Math.hypot(h.x,h.z),y=skyYaw(),dk=flyDk();pcEnd();
@@ -7061,14 +7061,14 @@ k*=0.94+0.06*sin(y*1400.0+t*9.0);k*=smoothstep(0.0,0.25,a*1.25-clamp(0.5-y*3.0,0
   H.lb=new THREE.Mesh(new THREE.PlaneGeometry(0.30,0.25),new THREE.MeshBasicMaterial({map:H.tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));H.lb.rotation.x=-Math.PI/2;H.lb.position.set(0,0.008,-0.045);H.lb.renderOrder=14;H.lb.frustumCulled=false;tilt.add(H.lb)}
 /* everything on it is flat ribbons and discs in one mesh, rebuilt only when the play changes. x: yards from the ball, y: yards downfield */
 function holoBuild(){const H=HOLO,k=H.S,pos=[],col=[],hv=[],idx=[],C=new THREE.Color(),def=myDef(),pl=PLAYS[G.pi]||PLAYS[0],lz=zOf(G.los),bx=G.xBall*YD,sg=def?-1:1,tut=G.mode==='tut';
-  const X=x=>clamp((x-bx)/YD*sg,-27,27)*k,Z=z=>clamp((z-lz)/YD*sg,def?-9:-25,def?17:9)*k,lz_=def?0.01:-0.045,vt=(x,y,z,c,a,u,w)=>{C.set(c);pos.push(x,y,z);col.push(C.r,C.g,C.b,a);hv.push(u,w)};
+  const X=x=>clamp((x-bx)/YD*sg,-27,27)*k,Z=z=>clamp((z-lz)/YD*sg,def?-9:-25,def?19.5:9)*k,lz_=def?0.01:-0.045,vt=(x,y,z,c,a,u,w)=>{C.set(c);pos.push(x,y,z);col.push(C.r,C.g,C.b,a);hv.push(u,w)};
   const rib=(P,w,c,a,y,run)=>{let L=0;for(let i=0;i<P.length;i++){const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)],dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz)||1,o=pos.length/3;if(i)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])/k;
       const nx=-dz/l*w,nz=dx/l*w;vt(P[i][0]+nx,y,P[i][1]+nz,c,a,run?L:-1,0);vt(P[i][0]-nx,y,P[i][1]-nz,c,a,run?L:-1,0);if(i)idx.push(o-2,o-1,o,o-1,o+1,o)}};
   const disc=(x,z,r,c,a,y,n=20)=>{const o=pos.length/3;vt(x,y,z,c,a,-1,0);for(let i=0;i<=n;i++){const t=i/n*Math.PI*2;vt(x+Math.cos(t)*r,y,z+Math.sin(t)*r,c,a,-1,0);if(i)idx.push(o,o+i,o+i+1)}},ring=(x,z,r,w,c,a,y)=>{const P=[];for(let i=0;i<=24;i++){const t=i/24*Math.PI*2;P.push([x+Math.cos(t)*r,z+Math.sin(t)*r])}rib(P,w,c,a,y)};
   const man=(x,z,c,big)=>{big*=1.3;disc(x,z,0.0045*big,c,0.28,0.0005);rib([[x-0.0009*big,z],[x+0.0009*big,z]],0.0009,c,0.9,0.001);disc(x,z,0.0036*big,'#ffffff',0.95,0.0062);disc(x,z,0.0027*big,c,1,0.0066)};
   const x=H.cv.getContext('2d');x.clearRect(0,0,768,640);const cx=v=>(v/0.30+0.5)*768,cy=z=>((z-lz_)/0.25+0.5)*640,word=(t,px,py,z,c,al='center')=>{x.font=`400 ${z}px ${STYF}`;x.textAlign=al;x.textBaseline='middle';x.lineJoin='round';const w=x.measureText(t).width;if(w>720){z=Math.floor(z*720/w);x.font=`400 ${z}px ${STYF}`}x.lineWidth=z*0.2;x.strokeStyle='rgba(8,20,54,.85)';x.strokeText(t,px,py);x.fillStyle=c;x.fillText(t,px,py)};
   // the field: a dark glass plate so it reads against bright grass, yard lines, a bright edge
-  const W=0.146,z0=def?0.095:-0.135,z1=def?-0.055:0.05,zA=Math.min(z0,z1),zB=Math.max(z0,z1),pz=(zA+zB)/2;{const o=pos.length/3;for(const[a,b]of[[-W,zA],[W,zA],[W,zB],[-W,zB]])vt(a,-0.0015,b,'#0b3a86',0.66,-1,0);idx.push(o,o+2,o+1,o,o+3,o+2)}
+  const W=0.146,z0=def?0.112:-0.135,z1=def?-0.055:0.05,zA=Math.min(z0,z1),zB=Math.max(z0,z1),pz=(zA+zB)/2;{const o=pos.length/3;for(const[a,b]of[[-W,zA],[W,zA],[W,zB],[-W,zB]])vt(a,-0.0015,b,'#0b3a86',0.66,-1,0);idx.push(o,o+2,o+1,o,o+3,o+2)}
   const CY='#5fe6ff';rib([[-W,zA],[W,zA],[W,zB],[-W,zB],[-W,zA]],0.0011,CY,0.95,0);
   if(tut){word(TUT.speed.toFixed(1),384,300,230,'#ffffff');word('m/s',384,440,70,'#5fe6ff')}
   else{for(let y=-25;y<=25;y+=5){const z=-y*k;if(y&&z>zA+0.004&&z<zB-0.004)rib([[-W,z],[W,z]],0.0004,CY,0.42,0)}rib([[-W,0],[W,0]],0.0011,'#ffffff',0.85,0.0004);
@@ -7080,10 +7080,18 @@ function holoBuild(){const H=HOLO,k=H.S,pos=[],col=[],hv=[],idx=[],C=new THREE.C
         else if(rt==='block'){const a=X(s_.x),b=Z(s_.z)-0.012;rib([[a,Z(s_.z)],[a,b]],w,c,0.9,0.0026);rib([[a-0.006,b],[a+0.006,b]],w,c,0.9,0.0026)}
         man(X(s_.x),Z(s_.z),mine?'#ffc531':'#2f8bff',mine?1.35:1);if(mine)word('YOU',cx(X(s_.x)),cy(Z(s_.z))+30,30,'#ffd76a');else if(qb&&n>=0&&n<4)word(String(n+1),cx(X(s_.x)),cy(Z(s_.z))+28,32,n?'#d8f4ff':'#7dffb0')}
       if(sO.QB)man(X(sO.QB.x),Z(sO.QB.z),qb?'#ffc531':'#2f8bff',qb?1.35:1);word(pl.n,384,40,58,'#ffffff')}
-    else{const my=cl?(NM.mine?{role:NM.mine.d}:null):ALL.find(q=>q.isUser),m=cl?(NM.hMan?{role:NM.hMan}:null):my&&FUN.man?FUN.man.get(my):null;for(const r of['C','LG','RG','RB','TE','H','X','Z'])if(sO[r])man(X(sO[r].x),Z(sO[r].z),'#ff6b6b',1);if(sO.QB)man(X(sO.QB.x),Z(sO.QB.z),'#ff6b6b',1);
+    else{const my=cl?(NM.mine?{role:NM.mine.d}:null):ALL.find(q=>q.isUser),pre=cl?NM.pres:G.state==='presnap',J=cl?G.dpk||{}:G.dpk&&!pre?G.dpk:(G.dpk=defPack()),mj=my&&J[my.role],m=mj&&mj[0]==='m'?{role:mj[1]}:null;
+      /* the ground each man looks after: deep zones blue, short ones green, yours gold. A thin line runs to a man he covers, an orange arrow to the quarterback if he is coming */
+      if(sD)for(const r in J){const a=J[r],q=sD[r];if(!a||!q)continue;const mine=my&&my.role===r,qx=X(q.x),qz=Z(q.z);
+        if(a[0]==='z'){const c=mine?'#ffc531':a[4]?'#5a8dff':'#4fe0a0',cx_=X(a[1]*YD),cz=Z(lz-a[2]*YD),rx=clamp(a[3]*0.62,3.4,7.5)*k,rz=(a[4]?3.1:2.5)*k,o=pos.length/3,E=[];vt(cx_,0.0011,cz,c,mine?0.42:0.26,-1,0);for(let i=0;i<=28;i++){const t=i/28*Math.PI*2,ex=clamp(cx_+Math.cos(t)*rx,-W,W),ez=clamp(cz+Math.sin(t)*rz,zA,zB);E.push([ex,ez]);vt(ex,0.0011,ez,c,mine?0.42:0.26,-1,0);if(i)idx.push(o,o+i,o+i+1)}rib(E,mine?0.0012:0.0007,c,0.95,0.0015);if(Math.hypot(cx_-qx,cz-qz)>0.012)rib([[qx,qz],[cx_,cz]],mine?0.0013:0.0007,c,0.8,0.002,true)}
+        else if(a[0]==='m'&&!mine&&sO[a[1]])rib([[qx,qz],[X(sO[a[1]].x),Z(sO[a[1]].z)]],0.0009,'#9fdcff',0.75,0.002,true);
+        else if(a[0]==='r'&&sO.QB){const c=mine?'#ffc531':'#ff8a3c',tx=lerp(qx,X(sO.QB.x),0.72),tz=lerp(qz,Z(sO.QB.z),0.72),dx=tx-qx,dz=tz-qz,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,o=pos.length/3,h=0.0065;rib([[qx,qz],[tx,tz]],mine?0.002:0.0015,c,0.95,0.0024,true);vt(tx+ux*h,0.0026,tz+uz*h,c,1,-1,0);vt(tx-uz*h*0.65,0.0026,tz+ux*h*0.65,c,1,-1,0);vt(tx+uz*h*0.65,0.0026,tz-ux*h*0.65,c,1,-1,0);idx.push(o,o+1,o+2)}}
+      for(const r of['C','LG','RG','RB','TE','H','X','Z'])if(sO[r])man(X(sO[r].x),Z(sO[r].z),'#ff6b6b',1);if(sO.QB)man(X(sO.QB.x),Z(sO.QB.z),'#ff6b6b',1);
       if(sD)for(const r in sD){const q=sD[r];if(!q)continue;const mine=my&&my.role===r;man(X(q.x),Z(q.z),mine?'#ffc531':'#2f8bff',mine?1.35:1);if(mine)word('YOU',cx(X(q.x)),cy(Z(q.z))+30,30,'#ffd76a')}
       if(my&&sD&&sD[my.role]&&m&&sO[m.role]){const a=sD[my.role],b=sO[m.role];rib([[X(a.x),Z(a.z)],[X(b.x),Z(b.z)]],0.0013,'#ffc531',0.9,0.0026,true);ring(X(b.x),Z(b.z),0.0095,0.0008,'#ffc531',0.95,0.003)}
-      word(COVN[G.call]||'Defense',384,40,58,'#ffffff')}}
+      const L=defList(),di=defIx(defMy()),nm=pre||!di?(pre||G.state==='live'||cl&&!di?defName():DCL[0].n):DCL[di].n;{x.font=`400 58px ${STYF}`;const w=x.measureText(nm).width;word(nm,384,42,w>520?Math.floor(58*520/w):58,di?'#ffd76a':'#ffffff')}
+      if(L.length>1)for(const[px,g]of[[62,-1],[706,1]]){const hit=H.tq&&H.tq.d===g&&performance.now()-H.tq.t<260;x.fillStyle=hit?'#ffc531':'rgba(10,28,70,.88)';x.strokeStyle=hit?'#ffffff':'#5fe6ff';x.lineWidth=5;x.beginPath();x.arc(px,46,40,0,7);x.fill();x.stroke();x.fillStyle=hit?'#14202e':'#ffffff';x.beginPath();x.moveTo(px+g*17,46);x.lineTo(px-g*11,27);x.lineTo(px-g*11,65);x.closePath();x.fill()}
+      word(mj?defJob(mj):'',384,604,38,'#ffd76a')}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('hc',new THREE.Float32BufferAttribute(col,4));g.setAttribute('hv',new THREE.Float32BufferAttribute(hv,2));g.setIndex(idx);
   if(H.m){H.m.geometry.dispose();H.m.geometry=g}else{H.m=new THREE.Mesh(g,H.mat);H.m.renderOrder=13;H.m.frustumCulled=false;H.tl.add(H.m)}
   H.tl.position.y=0.02;H.lb.position.z=lz_;H.tex.needsUpdate=true}
@@ -7096,13 +7104,18 @@ function holoTick(dt){const H=HOLO,tut=isTut()&&G.mode==='tut'&&!TUT.practice,li
   H.hold=turned?H.hold+dt:0;const was=H.on;H.on=turned&&(H.on||H.hold>0.07);
   if(H.on&&!was){H.key='';if(!H.g)holoMake();if(H.a<0.05)H.pos.set(0,-9,0);try{buzz(s.hand===domCtrl()?.hand?'dom':'off',0.25,30);uiSnd('open')}catch(e){}}
   H.a=clamp(H.a+(H.on?dt*4.5:-dt*7),0,1);if(!H.g)return;H.g.visible=H.bm.visible=H.a>0.01;if(!H.g.visible)return;if(H.bm.parent!==scene)scene.add(H.bm);if(H.g.parent!==scene)scene.add(H.g);
-  if(H.on){const key=tut?TUT.speed.toFixed(1):[G.pi,G.poss,G.los,G.xBall,G.call,G.snapN,myDef(),USR&&USR.role,QB.ai,G.rbSide,JSON.stringify(G.hot||0),G.sO&&G.sO.X&&G.sO.X.x,NM.amQB,NM.hMan].join('|');H.t-=dt;if(key!==H.key&&H.t<=0){H.key=key;H.t=0.12;holoBuild()}
+  if(H.on){const key=tut?TUT.speed.toFixed(1):[G.pi,G.poss,G.los,G.xBall,G.call,G.mlbB,defIx(defMy()),G.state==='presnap'||!!NM.pres,H.tq&&performance.now()-H.tq.t<260,G.snapN,myDef(),USR&&USR.role,QB.ai,G.rbSide,JSON.stringify(G.hot||0),G.sO&&G.sO.X&&G.sO.X.x,NM.amQB,NM.hMan].join('|');H.t-=dt;if(key!==H.key&&H.t<=0){H.key=key;H.t=0.12;holoBuild()}
     // it floats just over the wrist and squares up to you, a beat behind your hand so it doesn't shake
     H.to.set(H.h.x-H.p.x,0,H.h.z-H.p.z).normalize();_hoT.copy(H.p).addScaledVector(H.to,-0.05);_hoT.y+=0.1;H.pos.y<-5?H.pos.copy(_hoT):H.pos.lerp(_hoT,Math.min(1,dt*(6+30*H.pos.distanceTo(_hoT)*4)))}
+  if(H.on&&!tut&&myDef())holoTouch(s);
   H.g.position.copy(H.pos);H.g.rotation.y=Math.atan2(H.h.x-H.pos.x,H.h.z-H.pos.z);H.mat.uniforms.a.value=H.a;H.mat.uniforms.t.value=(performance.now()/1000)%1000;H.lb.material.opacity=clamp(H.a*2-1,0,1);const k=0.6+0.4*(1-Math.pow(1-H.a,3));H.g.scale.setScalar(1.02*k);
   // the beam it's thrown from: a soft fan of light between your wrist and the field
   H.bm.position.copy(H.p);H.to.copy(H.pos);H.to.y+=0.01;H.bm.lookAt(H.h.x,H.p.y,H.h.z);H.bm.scale.set(k,Math.max(0.02,H.to.distanceTo(H.p)),1);H.bm.material.opacity=0.34*H.a;H.bm.visible=H.g.visible}
-const _hoT=new THREE.Vector3();
+const _hoT=new THREE.Vector3(),_hoU=new THREE.Vector3();
+/* on defense the two round arrows on the wrist map are buttons: touch one with a finger of your other hand */
+function holoTouch(s){const H=HOLO,o=ctrls.find(c=>c!==s&&c.src&&c.hand);if(!o||defList().length<2)return;o.g.updateMatrixWorld(true);H.lb.updateWorldMatrix(true,false);let nd=9,ng=0;
+  for(const y of[-0.02,-0.08]){o.g.localToWorld(_hoU.set(0,y,0));for(const g of[-1,1]){H.lb.localToWorld(_hoT.set(g*0.1258,0.107,0));const d=_hoT.distanceTo(_hoU);if(d<nd){nd=d;ng=g}}}
+  if(H.tl_){if(nd>0.085)H.tl_=0}else if(nd<0.05){H.tl_=1;if(defPick(ng)){H.tq={d:ng,t:performance.now()};H.key='';H.t=0}}}
 
 // ---------- icons
 const icons=[];
@@ -7224,7 +7237,7 @@ const COVN={C0:'Cover 0 man',C1:'Cover 1 man',C1R:'Cover 1 robber',C2:'Cover 2',
 const G={};
 function newGame(){
   setFieldSize(S.venue||'pro');
-  FRSH.did=0;Object.assign(G,{seen:{},seeK:0,seeR:null,mode:'match',state:'menu',home:0,away:0,qtr:1,clock:S.qlen*60,clockRun:false,down:1,los:FS.start,firstY:markF(FS.start),xBall:0,pc:25,pi:3,pat:false,aim:{home:{},away:{}},covRes:{},covHist:[],lastPlays:[],timeouts:3,
+  FRSH.did=0;Object.assign(G,{seen:{},seeK:0,seeR:null,mode:'match',state:'menu',home:0,away:0,qtr:1,clock:S.qlen*60,clockRun:false,down:1,los:FS.start,firstY:markF(FS.start),xBall:0,pc:25,pi:3,pat:false,aim:{home:{},away:{}},covRes:{},covHist:[],dcP:{},dcW:0,lastPlays:[],timeouts:3,
     t:0,now:0,pbx:{},pbxA:null,nps:null,tend:{deep:0,short:0,run:0},st:{att:0,comp:0,yds:0,td:0,int:0,sk:0,ra:0,ry:0,gr:[]},next:'home',poss:'home',startY:FS.start,tkT:0,ost:{att:0,comp:0,yds:0,td:0,int:0,sk:0,ra:0,ry:0,gr:[]},dst:{tk:0,sk:0,int:0,pbu:0,tfl:0},tendA:{deep:0,short:0,run:0},panelT:0,wait:null,flags:[],paused:false,lastMsg:`9-on-9 · ball on the ${100-FS.start}, going in.`});
 }
 
@@ -7253,7 +7266,7 @@ function aiQB(dt){
   // AI quarterback: a real drop (3 or 5 steps, a fake first on play-action), then he never just stands in the pocket. His feet keep moving,
   // he resets his spot every half second, slides away from the nearest rusher, steps up when the edges close in, scrambles out when it collapses,
   // and after the ball is gone he follows the play. On runs he carries out a bootleg fake the other way.
-  if(G.state==='presnap'){G.handReq=0;G.reqTip=false;QB.pk=null;QB.relT=null;if(QB.net)return;const hk_=(DU.on?21:NET.match?netHikeAt():G.poss==='home'&&!defOn()?funSet():G.poss==='away'?22.1-G.snPc*2:21.8);qbCadence(G.pc-hk_);if(G.pc<hk_)snap();return}/* never the same count twice: on defense you have to watch the ball, not guess */
+  if(G.state==='presnap'){G.handReq=0;G.reqTip=false;QB.pk=null;QB.relT=null;if(QB.net)return;const hk_=(DU.on?21:NET.match?netHikeAt():G.poss==='home'&&!defOn()?funSet():G.poss==='away'?22.1-G.snPc*2:21.8)-(G.dcW||0);G.hkB=hk_+(G.dcW||0);qbCadence(G.pc-hk_);if(G.pc<hk_)snap();return}/* never the same count twice: on defense you have to watch the ball, not guess */
   if(G.state!=='live')return;
   G.handReq=(ball.state==='held'&&USR&&handUp())?(G.handReq||0)+dt:0;if(G.handReq>0.15){G.callS=G.snapT0;G.callT=G.now}// you calling for the ball
   if(NET.match&&!NET.client){G.hrN=G.hrN||{};for(const r of O){if(!r||!r.net)continue;const H=netHd(r.net),up=ball.state==='held'&&!!H&&H.h.some(h=>h.y>(H.t.y||1.6)+0.08);G.hrN[r.net]=up?(G.hrN[r.net]||0)+dt:0}}
@@ -7473,7 +7486,29 @@ function seenAdd(role){const s_=G.seen||(G.seen={}),L=s_[G.poss]||(s_[G.poss]=[]
 /* at the line: the caller hears that they are on to it, and can still change it */
 function seenTick(){if(G.state!=='presnap'||G.seeP===G.pi+'|'+G.setN)return;G.seeP=G.pi+'|'+G.setN;seenRead();if(G.seeK<0.38||G.kSel)return;const hum=G.poss==='home'&&!QB.ai&&!QB.net,nr=QB.net||NM.pick&&NM.pick.nr||0;if(!hum&&!nr)return;const m=G.seeK>0.7?'They know this play! Change it up':'They have seen this play · mix it up';
   setTimeout(()=>{if(G.state!=='presnap')return;if(hum)tip(m);else if(NET.match&&!NET.client&&nr!==mpMe())mpSend({t:'tip',to:nr,s:m})},1500)}
-function callDefense(){seenRead();if(ST3.on){G.call='C1';G.look=ST3.five&&rnd()<0.3?'C3':'C1';G.mlbB=!ST3.five||rnd()<0.16;return}
+/* the defenses you can call yourself. 0 leaves it to the computer. A pick stays on for your team until somebody changes it */
+const DCL=[{n:'Computer picks'},{c:'C1',n:'Cover 1 man'},{c:'C1R',n:'Cover 1 robber'},{c:'C2',n:'Cover 2'},{c:'C3',n:'Cover 3'},{c:'C4',n:'Cover 4'},{c:'C1',b:1,n:'Man blitz'},{c:'C3',b:1,n:'Zone blitz'},{c:'C0',b:1,n:'All-out blitz'}];
+const defList=()=>DU.on||S.demo||G.mode!=='match'||ST3.on&&!ST3.five?[0]:ST3.five?[0,1,6]:DCL.map((_,i)=>i);
+const defName=()=>{const b=!!G.mlbB;return ST3.on&&!ST3.five?'Man to man':G.call==='C0'?'All-out blitz':b&&G.call==='C1'?'Man blitz':b&&G.call==='C3'?'Zone blitz':(COVN[G.call]||'Defense').replace(' (quarters)','')+(b?' blitz':'')};
+const defTeam=()=>G.poss==='away'?'red':'blue',defMy=()=>NET.match?(myTeam()==='blue'?'blue':'red'):'red',defIx=t=>{const i=(G.dcP&&G.dcP[t])|0;return defList().includes(i)?i:0};
+function defPicked(){const i=defIx(defTeam());if(!i)return false;const c=DCL[i];G.call=c.c;G.look=c.c==='C1R'?'C1':c.c;G.mlbB=!!c.b;G.covHist.push(c.c);if(G.covHist.length>12)G.covHist.shift();return true}
+/* everyone's job on this call as plain numbers, for the wrist map (yours or a friend's). It puts the players' own jobs back as they were */
+function defPack(){const sv=[],r2=v=>Math.round(v*10)/10,o={},sp=G.spy,ra=G.rushAt;for(const r in P)if(P[r]&&P[r].team==='D')sv.push([P[r],P[r].a,r]);
+  try{defAssign();for(const[q,,r]of sv){const a=q.a;if(!a||q.ghost&&ST3.on)continue;o[r]=a.type==='man'&&a.tgt?['m',a.tgt.role]:a.type==='rush'?['r']:a.ly!=null?['z',r2(a.lx),r2(a.ly),r2(a.w),a.deep?1:0]:null}}finally{for(const[q,a]of sv)q.a=a;G.spy=sp;G.rushAt=ra}return o}
+const MANN={RB:'running back',TE:'tight end',C:'center',H:'slot receiver',X:'receiver',Z:'receiver'},defJob=a=>!a?'':a[0]==='m'?`Man on the ${MANN[a[1]]||'receiver'}`:a[0]==='r'?'Rush the quarterback':a[4]?'Deep zone · let nobody behind you':`Zone · about ${Math.round(a[2])} yards deep`;
+function defPick(dir){if(G.mode!=='match'||!myDef()||ejMe())return false;const L=defList();if(L.length<2)return false;const t=defMy(),i=L[(L.indexOf(defIx(t))+dir+L.length)%L.length];uiSnd('select');buzz('both',0.25,25);
+  if(NET.match&&NET.client){(G.dcP||(G.dcP={}))[t]=i;HOLO.key='';if(!HOLO.on)tip(`Defense: ${DCL[i].n}`);mpSend({t:'dc',i})}else defSet(i,t,NET.match?mpMe():0);return true}
+/* room maker or solo: put the call in. Before the snap the defense moves to it; between plays it waits for the next one */
+function defSet(i,t,from){if(!defList().includes(i))return;(G.dcP||(G.dcP={}))[t]=i;HOLO.key='';const now=G.state==='presnap'&&defTeam()===t;
+  if(now){G.covHist.pop();callDefense();G.mlbCov=false;G.sD=spotD(G.look);G.dpk=null;if(G.poss==='away'){defAssign();ME.a={type:'user'}}
+    /* a computer quarterback gives you a moment after a change, but not forever */
+    if(QB.ai&&!QB.net&&G.hkB)G.dcW=clamp(G.hkB-(G.pc-1.3),G.dcW||0,2.5)}
+  const pk=now?defPack():null,say=r=>`${now?'Defense':'Next play'}: ${i&&!now?DCL[i].n:defWord(i)}${pk&&pk[r]?' · '+defJob(pk[r]):''}`;
+  if(!NET.match){if(!HOLO.on)tip(say(ME.role));return}
+  for(const p of t==='red'?TEAMS.HD:TEAMS.AD){if(!p)continue;if(p.isUser){if(!HOLO.on)tip(say(p.role))}else if(p.net&&p.net!==from)mpSend({t:'tip',to:p.net,s:say(p.role)})}}
+const DEFHOW=()=>defList().length<2?'':xrOn?'Look at your wrist to see the defense. Right stick up or down changes it.':TOUCH?'The arrows change your defense.':'Up and down arrows change your defense.';
+const defWord=i=>i?DCL[i].n:G.state==='presnap'?defName():DCL[0].n;
+function callDefense(){seenRead();if(defPicked())return;if(ST3.on){G.call='C1';G.look=ST3.five&&rnd()<0.3?'C3':'C1';G.mlbB=!ST3.five||rnd()<0.16;return}
   const w={C0:0.08,C1:0.2,C1R:0.1,C2:0.2,C3:0.24,C4:0.18},T=G.poss==='away'?G.tendA:G.tend,n=T.deep+T.short+T.run+1;
   w.C2+=0.3*T.deep/n;w.C4+=0.3*T.deep/n;w.C1+=0.25*T.short/n;w.C0+=0.12*T.short/n;w.C1R+=0.1*T.short/n;
   {const togo=G.firstY-G.los;if(togo>=11){w.C4*=1.5;w.C2*=1.3;w.C0*=0.5}if(togo<=4){w.C1*=1.4;w.C0*=1.5;w.C1R*=1.3}if(G.los>=88){const gk=goalK();w.C1*=1.4+gk;w.C0*=1.4+gk;w.C1R*=1+gk;w.C4*=0.7-0.45*gk;w.C2*=1-0.5*gk}/* tight man and pressure on the goal line, not deep halves */{const rh=runHeavy();w.C4*=1-0.5*rh;w.C2*=1-0.4*rh;w.C1+=0.12*rh;w.C0+=0.06*rh}
@@ -7521,13 +7556,13 @@ function setupPlay(){if(INJ.on)try{injEnd();if(INJ.host){INJ.upd=1;injUp()}}catc
   G.rbSide=rnd()<0.5?1:-1;// which way the back's checkdown / handoff goes this play
   NM.pick=NET.match&&!NET.client&&!NET.pub&&!NM.oneVone?netQbPick():null;if(NET.match&&!NET.client)netUnfill(NM.pick&&NM.pick.nr||-1);/* back from quarterback: he has his receiver again before anyone is lined up */
   if(S.demo||G.poss==='away'||(G.poss==='home'&&(defOn()||skillOn()))||(NM.pick&&NM.pick.nr!==mpMe()))demoCall();// the CPU calls the play when it, or a friend, is at quarterback// the CPU quarterback calls a fresh play every snap when you're not the QB (the stick still changes it)
-  G.audible=null;if(!playOK(PLAYS[G.pi])&&ST3.on)G.pi=3;callDefense();aiAudible();if(DU.on)duelCall();TNT.pn++;G.sO=spotO();G.sD=spotD(G.look);G.lastPlays.push(G.pi);if(G.lastPlays.length>6)G.lastPlays.shift();
+  G.dcW=0;G.dpk=null;G.audible=null;if(!playOK(PLAYS[G.pi])&&ST3.on)G.pi=3;callDefense();aiAudible();if(DU.on)duelCall();TNT.pn++;G.sO=spotO();G.sD=spotD(G.look);G.lastPlays.push(G.pi);if(G.lastPlays.length>6)G.lastPlays.shift();
   if(G.audible&&G.poss==='away')0;
   const hur=G.hurry;G.hurry=false;for(const p of ALL){const s=(p.team==='O'?G.sO:G.sD)[p.role];if(!(hur&&p.team==='D'&&!p.isUser&&p.pos!=='DL')){p.x=s.x;p.z=s.z;p.vx=p.vz=0;looksBreak(p,s)}else{p.vx*=0.3;p.vz*=0.3;const ex=p.x-s.x,ez=p.z-s.z,el=Math.hypot(ex,ez),mx=7*YD;if(el>mx){p.x=s.x+ex/el*mx;p.z=s.z+ez/el*mx}}p.eng=null;p.stun=p.down=p.freeT=p.lostT=p.tkCd=0;p.job='set';p.hist.length=0;
     p.stam=Math.min(1,p.stam+0.12);p.brkT=0;p.saT=0;p.jkF=null;p.jkD=null;p.jkE=0;p.rlD=false;p.saBy=null;p.act=null;p.holdK=false;p.kickT=0;p.rag=null;p.noRag=0;p.fallDir=1;p.fallAng=null;p.fallK=1;p.fallT=0;p.help=null;p.five=false;p.fkN=0;p.ges=null;p.spat=null;p.spB=0;p.wt=null;p.gu=null;p.big=false;p.celUp=null;p.gesUp=null;p.mob=false;p.wrap=null;p.hug=null;p.saD=null;p.shHo=0;p.cvT=0;p.cvW=0;p.bdW=0;p.fmT=0;p.fmD=0;p.swT=0;p.soT=null;p.helpT=0;p.helped=false;p.catchT=0;p.kn=0;p.knA=0;p.dvR=null;p.air=null;p.trk=null;p.airC=0;p.oneH=false;p.pvT=0;p.ldT=0;p.toeT=0;p.celT=0;p.settled=false;p.breakT=null;if(p.mesh){p.mesh.userData.face=p.team==='O'?0:Math.PI;p.mesh.rotation.y=p.mesh.userData.face}}
   juiceFresh(QB);QB.thG=0;QB.th0=0;if(QB.ai){QB.jy=0;QB.jv=null;QB.down=0}QB.holdK=false;QB.kickT=0;QB.windup=0;QB.throwT=0;QB.readR=null;QB.eyeR=null;QB.setR=null;QB.setY=0;QB.act=null;QB.ges=null;QB.wt=null;QB.gu=null;QB.big=false;QB.rag=null;QB.noRag=0;QB.fallT=0;QB.fallAng=null;QB.fallK=1;QB.tried=false;QB.helped=false;QB.relPend=null;QB.catchT=0;QB.toeT=0;G.refSig=null;G.repWant=false;G.cel=null;if(G.replay){G.replay=null;$('rep').classList.add('hide')}
   if(G.poss==='away'){QB.x=G.sO.QB.x;QB.z=G.sO.QB.z;QB.vx=QB.vz=0;if(QB.mesh)QB.mesh.userData.face=0;
-    G.mlbCov=!NET.match&&rnd()<0.35;defAssign();const a=ME.a;ME.hint=a.type==='man'?`Man coverage on the ${a.tgt.role==='RB'?'running back':a.tgt.role==='TE'?'tight end':a.tgt.role==='C'?'center':'receiver'}`:a.type==='rush'?'BLITZ · get to the quarterback':(a.ly!=null?`Zone · drop to your area about ${a.ly} yards deep`:'Zone · drop to your area and read the QB');
+    G.mlbCov=!NET.match&&!defIx('red')&&rnd()<0.35;defAssign();const a=ME.a;ME.hint=a.type==='man'?`Man coverage on the ${a.tgt.role==='RB'?'running back':a.tgt.role==='TE'?'tight end':a.tgt.role==='C'?'center':'receiver'}`:a.type==='rush'?'BLITZ · get to the quarterback':(a.ly!=null?`Zone · drop to your area about ${a.ly} yards deep`:'Zone · drop to your area and read the QB');
     ME.a={type:'user'};ME.down=0;ME.eng=null;ME.tried=ejMe();const us=G.sD[ME.role]||G.sD.MLB;if(ejMe())ejSeat();else placeQB(us.x,us.z,Math.PI)}
   else if(defOn()){placeQB(-(HW+3)*YD,zOf(G.los),-Math.PI/2);QB.x=G.sO.QB.x;QB.z=G.sO.QB.z;QB.vx=QB.vz=0;if(QB.mesh)QB.mesh.userData.face=0}// on your own sideline, level with the ball
   else if(skillOn()&&USR){const us=G.sO[USR.role];placeQB(us.x,us.z);QB.x=G.sO.QB.x;QB.z=G.sO.QB.z;QB.vx=QB.vz=0;if(QB.mesh)QB.mesh.userData.face=0;userRoute()}
@@ -7542,7 +7577,7 @@ function setupPlay(){if(INJ.on)try{injEnd();if(INJ.host){INJ.upd=1;injUp()}}catc
   setIcons();updateHud();
   /* the headset has one message panel: let 'who has the ball', the try or a 4th-down decision be read before the play call replaces it */
   const f4=realF()&&G.down===4&&!G.pat&&!G.kAsk,pmt=f4?(G.kSel?1e5:3400):G.pat||G.now-(G.npT??-9)<0.1?2400:550;
-  if(DU.on)duelMsg();else if(ejMe())FSK.note='';else if(G.poss==='away'){const m=[`DEFENSE · ${ddStr()}`,`${COVN[G.call]} · ${ME.hint}`,FSK.note||feelHow('d',xrOn?'Two-hand touch: tag the ball carrier with both hands. Squeeze grip to pick off a pass.':TOUCH?'Tap TAG when you reach the ball carrier.':'Click when you reach the ball carrier.')];FSK.note='';G.wpN=0;
+  if(DU.on)duelMsg();else if(ejMe())FSK.note='';else if(G.poss==='away'){const m=[`DEFENSE · ${ddStr()}`,`${defName()} · ${ME.hint}`,FSK.note||feelHow('dc',DEFHOW())||feelHow('d',xrOn?'Two-hand touch: tag the ball carrier with both hands. Squeeze grip to pick off a pass.':TOUCH?'Tap TAG when you reach the ball carrier.':'Click when you reach the ball carrier.')];FSK.note='';G.wpN=0;
     if(xrOn)setTimeout(()=>{if(G.state==='presnap')showPanel(m,m[2]?4:2.8)},pmt);else flashMe(m[0],m[1],m[2])}
   else if(defOn()){const m=[`${ddStr()} · ${PLAYS[G.pi].n}`,'Your offense has the ball',NET.match?'':`${xrOn?'Press A':TOUCH?'Tap SNAP':'Press Space'} to skip to your next series on defense`];const show=(G.wpN=(G.wpN||0)+1)%4===1;
     if(!show);else if(xrOn)setTimeout(()=>{if(G.state==='presnap'&&G.poss==='home')showPanel(m,3)},pmt);else flashMe(m[0],m[1],m[2])}
@@ -7551,6 +7586,7 @@ function setupPlay(){if(INJ.on)try{injEnd();if(INJ.host){INJ.upd=1;injUp()}}catc
   else if(xrOn&&G.state==='presnap'&&!G.kAsk)setTimeout(()=>{if(G.state==='presnap'){const a=feelHow('q','Press A or the RIGHT TRIGGER to snap'),b=a?'Right stick up/down changes the play · hold the OTHER trigger, point at a receiver and flick the stick for a hot route':'';showPanel([`${ddStr()} · ${PLAYS[G.pi].n}`,a,b],a?4:2.2)}},pmt);
 }
 function changePlay(dir){
+  if(myDef()&&defPick(dir))return;
   if(NET.match&&NET.client){if(NM.pres&&!(NM.pcCd>G.now)){NM.pcCd=G.now+0.25;mpSend({t:'pc',d:dir});uiSnd('select')}return}
   if(G.state!=='presnap'||G.poss==='away')return;{let n=0;do{G.pi=(G.pi+dir+PLAYS.length)%PLAYS.length}while(!playOK(PLAYS[G.pi])&&n++<PLAYS.length)}
   hotClear(true);G.sO=spotO();G.sD=spotD(G.look);setIcons();updateHud();uiSnd('select');
@@ -11550,7 +11586,7 @@ function inputFrame(dt){
     if(ball.state!==BSW.s){BSW.s=ball.state;BSW.t=performance.now()}if(R_?.pr.b&&G.state!=='pregame')ballBtn();
     hotVR(off,dt);
     // play select
-    playCd-=dt;if(R_&&!G.hotAim&&(G.state==='presnap'||(NET.client&&NM.pres))&&Math.abs(R_.cur.y)>0.7&&playCd<=0){changePlay(R_.cur.y>0?1:-1);playCd=0.35}
+    playCd-=dt;if(R_&&!G.hotAim&&(G.state==='presnap'||(NET.client&&NM.pres)||HOLO.on&&myDef())&&Math.abs(R_.cur.y)>0.7&&playCd<=0){changePlay(R_.cur.y>0?1:-1);playCd=0.35}
     // turning
     turnCd-=dt;if(R_&&!G.hotAim){const ax=R_.cur.x;if(S.snapTurn){if(Math.abs(ax)>0.7&&turnCd<=0){turnRig(-Math.sign(ax)*(S.snapAng||30)*Math.PI/180);turnCd=0.35}else if(Math.abs(ax)<0.3)turnCd=0}
       else if(Math.abs(ax)>0.2)turnRig(-ax*dt*2.2)}
@@ -14518,10 +14554,10 @@ function netHurry(){if(G.state==='wait'&&G.wait&&G.wait.then===advance&&G.next==
 function netRouteShow(f){if(routeMesh){scene.remove(routeMesh);routeMesh.geometry.dispose();routeMesh=null}if(!Array.isArray(f)||f.length<4)return;const pts=[];for(let i=0;i+1<f.length;i+=2)pts.push({x:f[i],z:f[i+1]});
   routeLine(pts)}
 /* everything a friend's wrist map needs to draw the same play the room maker's does: where the ball is across the field, everyone's spots, the routes. The defense's call only goes to the defense */
-function netPlaySend(){const r2=v=>Math.round(v*100)/100,pk=o=>{const q={};for(const r in o||{}){const v=o[r];if(v&&isFinite(v.x+v.z))q[r]=[r2(v.x),r2(v.z)]}return q},b={t:'pl',xb:r2(G.xBall||0),o:pk(G.sO),rb:G.rbSide||1},qn=QB.net;
+function netPlaySend(){const r2=v=>Math.round(v*100)/100,pk=o=>{const q={};for(const r in o||{}){const v=o[r];if(v&&isFinite(v.x+v.z))q[r]=[r2(v.x),r2(v.z)]}return q},b={t:'pl',xb:r2(G.xBall||0),o:pk(G.sO),rb:G.rbSide||1},qn=QB.net;let dp=null;
   for(const p of O)if(p&&p.net)mpSend({...b,to:p.net,h:G.hot||{},d:pk(G.sD)});if(qn&&!O.some(p=>p&&p.net===qn))mpSend({...b,to:qn,h:G.hot||{},d:pk(G.sD),lk:G.look});
-  for(const p of D)if(p&&p.net){const m=FUN.man?FUN.man.get(p):null;mpSend({...b,to:p.net,d:pk(G.sD),c:G.call,m:m?m.role:null})}}
-function netPlayGot(d){const un=o=>{const q={};for(const r in o||{})if(Array.isArray(o[r]))q[r]={x:+o[r][0]||0,z:+o[r][1]||0};return q};G.xBall=+d.xb||0;G.sO=un(d.o);G.sD=un(d.d);G.hot=d.h&&typeof d.h==='object'?d.h:{};G.rbSide=+d.rb||1;G.call=d.c||null;if(typeof d.lk==='string')G.look=d.lk;NM.hMan=d.m||null;HOLO.key=''}
+  for(const p of D)if(p&&p.net){const m=FUN.man?FUN.man.get(p):null;mpSend({...b,to:p.net,d:pk(G.sD),c:G.call,mb:G.mlbB?1:0,cp:defIx(defTeam()),a:dp||(dp=defPack()),m:m?m.role:null})}}
+function netPlayGot(d){const un=o=>{const q={};for(const r in o||{})if(Array.isArray(o[r]))q[r]={x:+o[r][0]||0,z:+o[r][1]||0};return q};G.xBall=+d.xb||0;G.sO=un(d.o);G.sD=un(d.d);G.hot=d.h&&typeof d.h==='object'?d.h:{};G.rbSide=+d.rb||1;G.call=d.c||null;if(d.c){G.mlbB=!!d.mb;G.dpk=d.a&&typeof d.a==='object'?d.a:null;(G.dcP||(G.dcP={}))[defMy()]=d.cp|0;const w=feelHow('dc',DEFHOW());if(w)setTimeout(()=>{if(NM.pres&&myDef())tip(w)},900)}if(typeof d.lk==='string')G.look=d.lk;NM.hMan=d.m||null;HOLO.key=''}
 /* the two sides swap on every headset when the ball changes hands */
 function netSides(){const h=G.poss==='home',o=h?TEAMS.HO:TEAMS.AO;if(!o||O===o)return;O=o;D=h?TEAMS.AD:TEAMS.HD;ALL=[...O,...D];P={};for(const p of ALL)P[p.role]=p}
 function netRoutes(){const pl=PLAYS[G.pi],r2=v=>Math.round(v*100)/100;for(const p of O){if(!p||!p.net||p.ghost)continue;const sp=G.sO[p.role];if(!sp)continue;let rt=G.hot?.[p.role]||pl.r[p.role]||'flat';if(rt==='block'||rt==='fake')rt='flat';
@@ -14538,7 +14574,7 @@ function netHoldStart(dt){if(!(NM.holdT>0))return;NM.holdT-=dt;let wait=false;fo
   if(G.state==='wait'&&G.wait)G.wait.t=Math.min(G.wait.t,0.2);else if(G.state==='presnap')G.pc=Math.max(G.pc,25)}
 function netHostTick(dt){try{netStiffTick(dt)}catch(e){}try{netEngSync()}catch(e){}try{netHoldStart(dt)}catch(e){}if((NM.nmT=(NM.nmT||0)-dt)<=0){NM.nmT=3;nmCache()}
   NM.dressT=(NM.dressT||0)-dt;if(NM.dressT<=0){NM.dressT=3;try{const L=netList();for(const p of L){if(!p.net||p.cpuMesh||!gmPf(p.net))continue;netDressHost(p.net);const ix=[];L.forEach((q,i)=>{if(q.net===p.net)ix.push(i)});netLookSend(0,ix)}}catch(e){}}try{netDpTick(dt)}catch(e){}try{netQbLook()}catch(e){}
-  if(G.state==='presnap'){const k=G.pi+'|'+G.poss+'|'+JSON.stringify(G.hot||{})+'|'+G.los+'|'+G.down+'|'+G.xBall+'|'+QB.net+'|'+G.setN;if(NM.rtK!==k){NM.rtK=k;try{netRoutes()}catch(e){}try{netPlaySend()}catch(e){console.warn('play map',e)}}}else NM.rtK='';
+  if(G.state==='presnap'){const k=G.pi+'|'+G.poss+'|'+JSON.stringify(G.hot||{})+'|'+G.los+'|'+G.down+'|'+G.xBall+'|'+QB.net+'|'+G.setN+'|'+G.call+G.look+(G.mlbB?1:0);if(NM.rtK!==k){NM.rtK=k;try{netRoutes()}catch(e){}try{netPlaySend()}catch(e){console.warn('play map',e)}}}else NM.rtK='';
   if(G.state==='live'&&NM.ps2!=='live')try{netCoverage()}catch(e){}NM.ps2=G.state;netSelfSync(dt);try{mpPoseSend(dt)}catch(e){}if(NET.pub){NM.scT=(NM.scT||0)-dt;if(NM.scT<=0){NM.scT=8;try{NET.lbc.myRoom().setCustomProperty('sc',`Q${Math.min(G.qtr||1,G.np||4)} · ${S.home} ${G.home} – ${G.away} ${AWAY.name}`)}catch(e){}}}NM.t-=dt;const L=netList();
   if(G.state==='presnap'&&NM.ps!=='presnap'&&NET.pub&&!netOffHumans()){tip('Nobody on Blue yet · Red keeps the ball');changePossession('home',25);setupPlay();NM.ps='';return}// pickup: no bots, so an empty team can't have the ball
   if(G.state==='presnap'&&NM.ps!=='presnap'){NM.prK=(NM.prK||0)+1;QB.net=0;for(const p of[...TEAMS.HO,...TEAMS.AO])if(p.ghostQB){p.ghostQB=false;p.ghost=false;if(p.mesh)p.mesh.visible=true}netSubOff();
@@ -14953,7 +14989,7 @@ function mpGive(){// the room master hands a dead ball to whoever is closest to 
   mpRecv({t:'held',by:best,id:MP.tid,give:1},mpMe());mpSend({t:'held',by:best,id:MP.tid,give:1})}
 function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t)){const me_=mpMe();if(d.t==='kick'){if(d.tg===me_&&from===NET.lbc?.myRoomMasterActorNr())kickedOut(d.why)}else if(d.t==='vk'){if(!VK.tg&&d.tg)vkOpen(d.tg,from)}else if(d.t==='vkv'&&d.tg===VK.tg&&from!==VK.tg){(d.y?VK.yes:VK.no).add(from);(d.y?VK.no:VK.yes).delete(from);vkCheck();try{gmDrawR()}catch(e){}frMatch()}return}
   if(['mstart','trl','f','xl','spot','mend','cfg','tip','fl','dn','hl','eng','rt','look','qb','sx','injsub','sync','asg','qv','pbx','rmgo','ch','pl','cpl','half','wo','ej'].includes(d.t)&&NET.lbc&&from!==NET.lbc.myRoomMasterActorNr?.()&&from!==mpMe())return;
-  if(!isPractice()&&!['mstart','trl','f','xl','in','spot','mend','cfg','team','grab','hike','throw','qb','mv','tip','hf','gs','vote','qv','pbx','sreq','sacc','sdec','scan','sunf','sfol','rmv','rmgo','spec','fl','dn','hl','eng','rt','pc','to','hu','pf','hot','mot','sx','injsub','fx','look','dp','lreq','asg','tnt','tntm','ch','chs','pl','cpl','mpl','gt','half','wo','wov','ej','sv','pun','rq','hc'].includes(d.t))return;const me=mpMe();
+  if(!isPractice()&&!['mstart','trl','f','xl','in','spot','mend','cfg','team','grab','hike','throw','qb','mv','tip','hf','gs','vote','qv','pbx','sreq','sacc','sdec','scan','sunf','sfol','rmv','rmgo','spec','fl','dn','hl','eng','rt','pc','dc','pch','to','hu','pf','hot','mot','sx','injsub','fx','look','dp','lreq','asg','tnt','tntm','ch','chs','pl','cpl','mpl','gt','half','wo','wov','ej','sv','pun','rq','hc'].includes(d.t))return;const me=mpMe();
   if(d.t==='s'){const pe=mpAvatar(from);pe.rx=d.p;pe.rxAt=G.now;peerPush(pe,d.p)}
   else if(d.t==='fl'){if(NET.match&&NET.client&&Array.isArray(d.a)){G.lastMsg=String(d.a[0]||'')+(d.a[1]?' · '+d.a[1]:'');flash(d.a[0],d.a[1],d.a[2])}}
   else if(d.t==='fx'){try{netFxIn(d,from)}catch(e){}}
@@ -14961,7 +14997,7 @@ function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t))
   else if(d.t==='toy')tyGot(from,d);
   else if(d.t==='jt')flyGot(from,d);
   else if(d.t==='hr')hrGot(from,d);
-  else if(d.t==='pc')pcGot(from,d);
+  else if(d.t==='pch')pcGot(from,d);
   else if(d.t==='rkx')rkGot(from,d);
   else if(d.t==='rkj'){if(d.to===me&&FLY.on&&!FLY.gnd&&!NET.match&&!NET.pub)flyCrash(false,`${mpName(from)} shot you down`)}
   else if(d.t==='fd'){if(!NET.match)fdGot(mpAvatar(from),d)}
@@ -15017,6 +15053,7 @@ function mpRecv(d,from){if(!d||!d.t)return;if(['kick','vk','vkv'].includes(d.t))
   else if(d.t==='look'){if(!mpMaster()&&(d.to==null||d.to===me)&&Array.isArray(d.L)&&(!NET.match||!NET.client||!NM.list)){(NM.lookQ=NM.lookQ||[]).push(d);if(NM.lookQ.length>40)NM.lookQ.shift();return}
     if(NET.client&&NET.match&&(d.to==null||d.to===me)&&Array.isArray(d.L)&&NM.list){NM.lookN=(NM.lookN||0)+d.L.length;const Q=NM.lookB||(NM.lookB=[]);for(const[i,o]of d.L){if(!NM.list[i]||!o)continue;const k=Q.findIndex(q=>q[0]===i);if(k>=0)Q[k]=[i,o];else Q.push([i,o])}}}
   else if(d.t==='rt'){if(d.to===me&&NM.loading){NM.rtQ=d;return}if(d.to===me&&NET.client){netRouteShow(d.p);if(d.lb)tip(d.lb)}}
+  else if(d.t==='dc'){if(mpMaster()&&NET.match&&G.mode==='match'&&NM.asg?.[from])defSet(d.i|0,netTeamOf(from)==='blue'?'blue':'red',from)}
   else if(d.t==='pc'){if(mpMaster()&&NET.match&&G.state==='presnap'&&netTeamOf(from)===(G.poss==='home'?'red':'blue'))netChangePlay(d.d>0?1:-1)}
   else if(d.t==='to'){if(mpMaster()&&NET.match)netTimeout(netTeamOf(from),from)}
   else if(d.t==='hu'){if(mpMaster()&&NET.match&&netTeamOf(from)===(G.poss==='home'?'red':'blue'))netHurry()}
