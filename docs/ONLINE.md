@@ -35,7 +35,7 @@ Message `toy`, sent by whoever touches the thing; nobody has to be host. `n` is 
 
 ## Walkout and ejection messages
 
-- `wo` (host to all): seconds left in the walkout and who carries the flags. `wov` (friend to host): vote to skip.
+- `wo` (host to all): seconds left in the walkout and who carries the flags. `wov` (friend to host): vote to skip. `rdy` (friend to host): his field is up; `n` is the match number from `mstart`.
 - `ej` (host to all): number and name of an ejected player. His headset switches to watching. An ejected host keeps running the match with a stand-in in his spots.
 
 ## Aircraft and rockets on practice fields
