@@ -2,6 +2,10 @@
 
 Last updated: 25 December 2026
 
+## g499: alien ship beam
+
+- The ship now hangs right over its beam, and the beam reaches the glowing middle of its belly. Before, the ship was parked off to the side and the beam faded out below it. The footballs and the light on the grass line up too.
+
 ## g498: touchdown effects
 
 - **Eight big ones that take over the whole stadium** (`TDSK`, `tdsStart`, `tdsTick`, `TDX`): Meteor storm, Black hole, Thunderstorm, Neon night, Deep sea, Alien ship, Kraken, Fire dragon. Each runs 7 to 8 seconds with its own sky, sound and crowd light, and ends early if play resumes. Under a roof the sky is left out and everything is smaller.
