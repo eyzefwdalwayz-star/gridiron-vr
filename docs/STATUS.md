@@ -2,6 +2,17 @@
 
 Last updated: 25 December 2026
 
+## g498: touchdown effects
+
+- **Eight big ones that take over the whole stadium** (`TDSK`, `tdsStart`, `tdsTick`, `TDX`): Meteor storm, Black hole, Thunderstorm, Neon night, Deep sea, Alien ship, Kraken, Fire dragon. Each runs 7 to 8 seconds with its own sky, sound and crowd light, and ends early if play resumes. Under a roof the sky is left out and everything is smaller.
+- **The seven older ones are rebuilt** (`TDK`): paper that flutters, rolling smoke, spark fountains, a wave across the turf, ice crystals, fire with a real shape, forked lightning. Fireworks got the same treatment.
+- Particles move on the graphics chip (`fxq`: streaks, paper, puffs). Shaders and the dragon are made while the map loads (`fxWarm`).
+- The room maker's game waits for the effect to finish before the kickoff (`tdsHold`). **It is the scorer's own effect, seen by everybody**, host or friend.
+- No camera movement and no strobing. Lightning swells and fades.
+- Shop pictures of the effects are taken in the game itself. `tools/shop-pictures.cjs` would replace them with studio pictures; leave out `cfx` when running it.
+- No change to the online version number.
+- Checked: pro stadium at night, high school by day, beach, dome; two headsets with the friend and then the host scoring. The big ones add 7 to 33 draws while they run and leave nothing behind. Not measured on a real headset.
+
 ## g497: lighting
 
 - **Every map has its own light** (`VLOOK`, `venueLight`, `litSet`): colour of the lit side, the shade and the edge light on players, a tint for the ground, how bright the stands are, and where the sun is. Yellow floodlights in the prison yard, pink and purple on the roof, a low sun on the beach, warm lamps at the high school.
