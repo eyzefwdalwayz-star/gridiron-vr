@@ -114,3 +114,4 @@ Three new ones at midnight, the same all day: one for your position, one for any
 - Block: both palms on his chest, then walk. He goes where you push him. Keep your hands on him.
 - Tackle: both hands, or grip with both to wrap him up. One hand works if you hold on.
 - Shove: open hand, push. Punch: fist, swing. The faster it goes, the more it does.
+- What counts as a fight: a punch or a knockdown between plays, three hard shoves, punching an official, or two hard punches in one play at a man who has nothing to do with it. Working off a block, hitting the runner and untangling right after the whistle never do. Brushing a teammate or an official does nothing at all.
