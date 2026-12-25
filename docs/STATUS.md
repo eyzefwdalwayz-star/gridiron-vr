@@ -2,6 +2,13 @@
 
 Last updated: 25 December 2026
 
+## g494: pick up anything in the locker room
+- **Every loose thing can be grabbed, held, thrown and put down**: helmets, pads, cleats, jerseys, hoodies, backpacks, towels, bottles, snacks, socks, footballs and trophies (`it*` functions above `buildRoom`, kinds and sizes in `ITK`). Let go on a shelf and it stays there (`itShelf`); let go where it belongs and it goes back on its hook.
+- **How it stays cheap**: things are part of the shared meshes until a hand takes them. `itWake` hides that piece and gives it a mesh of its own, `itSleep` puts it back.
+- **New trophies** (`lkCup`, `lkStarT`, `lkRunner`, `lkArms`, `lkBallG`): cups with handles, stars in a wreath, players, footballs on a stand, on stepped bases with plates. The case has no glass. Hold one over your head for confetti.
+- **Friends see it all** (message `toy`): what you hold, where it lands, which lockers are open. A newcomer gets the room as it was left (`tySync`).
+- **The one who opened the room had a football in his hand**, which kept him from picking anything up. Hands now start empty there for everybody.
+
 ## g493: real things in the lockers
 - **Everything in the lockers is properly modelled** (`lk*` functions above `buildRoom`): cleats with laces, tongues and studs, jerseys that are round with sleeves (`lkShirt`), hoodies on hangers, backpacks, folded towels, gloves, bottles, tape, soda, cans, chip bags, bars, socks, posters. Shoulder pads (`lkPads`) are layered shells with flaps, straps and laces.
 - Each of the seven lockers that open has its own contents; your own stall and the standing open lockers are filled too. The laundry bin, benches and shelves use the same pieces, and so do the loose towel and duck.
