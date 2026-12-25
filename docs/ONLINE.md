@@ -40,5 +40,6 @@ Message `toy`, sent by whoever touches the thing; nobody has to be host. `n` is 
 
 ## Aircraft and rockets on practice fields
 
+- `hr` (about 12 a second) is somebody in the back of a helicopter: whose, which seat, and his head and hands measured inside the cabin. `s` -1 is out. `pc` is somebody falling or under a parachute: open or not, heading and how far each handle is pulled. His height is the jump height in the normal pose.
 - `jt` carries the place, turn and speed of a jet or helicopter, which one it is, and whether anybody sits in it. A parked one is sent again every 1.5 s so late joiners see it.
 - `bl` with `k:4` is a rocket. Each headset flies it itself; `rkx` says where it went off, `rkj` that it hit an aircraft. The person who was hit decides what happens to them.
