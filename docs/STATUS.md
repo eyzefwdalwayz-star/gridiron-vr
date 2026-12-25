@@ -2,6 +2,13 @@
 
 Last updated: 25 December 2026
 
+## g508: smoother, and punches after a rematch
+
+- **`G.now` never goes back.** It used to restart at 0 with every match, so anything marked "ready again at" in the last match (a hand after a punch, changing the play, the referees) stayed off until the new match had lasted as long. Compare against `G.now` freely, but never set it to 0 again.
+- **In-between and very far shapes on the headset** (`vfGeo`): the same points with a shorter list of triangles, no extra copies of the points. Only the two nearest players are drawn in full and only within about 2 m; the next ones use a middle version (face, hands and shoes keep their detail); past 18 m players use a quarter-size body. Shadows use that one too past 6 m.
+- **Sideline drinks tables** (`jcLod`) and **benches and props** (`bakedAdd`, `bakedLod`) are drawn with fewer triangles until you are near them.
+- **The shadow picture is 2048 on every headset.** The world is built before VR starts, so it could come out at 4096.
+
 ## g507: walkouts for friends
 
 - **A friend's headset threw the walkout away as it started** and again after any long loading freeze, because the "no news from the room maker" timer ran on the clock. It counts drawn frames since the last message now (`WO.q`).
