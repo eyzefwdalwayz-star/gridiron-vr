@@ -2125,6 +2125,10 @@ function gtGot(from,d){const T_=CH.st||GT;if(!T_.g||!Array.isArray(d.p)||d.p.len
 /* runs before the rest of the buttons, so the stick and trigger belong to the cart while you drive and to the cannon while you hold it */
 function xtInput(dt){if(flyInput()){GT.in=null;return}if(chInput()){GT.in=null;return}for(const s of ctrls){const H=JC.h.find(h=>h.s===s&&h.ty);if(H&&H.ty.bl!=null){if(s.pr.a&&chBtnA(H.ty,s))s.pr.a=false;if(s.pr.trig||s.src?.hand&&s.pr.pinch||CHG[H.ty.bl].auto&&(s.cur.trig||s.src?.gamepad?.buttons?.[0]?.value>0.5))chFire(H.ty,s,!s.pr.trig&&!(s.src?.hand&&s.pr.pinch));s.pr.trig=false;if(!inCar())continue}if(H&&H.ty.k==='gun'&&(s.pr.trig||s.src?.hand&&s.pr.pinch)){s.pr.trig=false;shtFire(H.ty,s)}}
   GT.in=null;if(RDE.on){for(const s of ctrls){if(!s.src)continue;if(s.pr.a){s.pr.a=false;RDE.want=true}s.cur.x=s.cur.y=0}return}if(!GT.me)return;let gas=0,x=0;for(const s of ctrls){if(!s.src)continue;const tv=JC.h.some(h=>h.s===s&&h.ty&&h.ty.bl!=null)?0:s.src.gamepad?.buttons?.[0]?.value||(s.cur.trig?1:0);if(s.hand==='right')gas+=tv;else gas-=tv;if(Math.abs(s.cur.y)>0.15&&s.hand==='left')gas-=s.cur.y;if(Math.abs(s.cur.x)>0.12)x+=s.cur.x;if(s.pr.a){s.pr.a=false;GT.want=true}s.pr.trig=false;s.pr.grip=s.pr.grip;s.cur.x=s.cur.y=0}GT.in={gas:clamp(gas,-1,1),x:clamp(x,-1,1)}}
+/* a squeeze anywhere about the driver's seat or the wheel gets you in, not just one on the rim. A bigger car keeps to the wheel: its other seats are for riding along */
+function gtReach(H,V,K){if(!H.ok||!H.pr||H.ty||H.it)return false;const x=H.x-V.x,z=H.z-V.z,c=Math.cos(V.yaw),s=Math.sin(V.yaw),X=x*c-z*s,Z=x*s+z*c;return K===CART&&Math.abs(X)<0.62&&Z>-1.05&&Z<0.62&&H.y>0.45&&H.y<1.75}
+/* you can't drive with a football in your hand: it goes down beside you */
+function gtBall(){if(G.mode!=='tut'||ball.state!=='held')return;const h=headPos();ball.x=h.x;ball.z=h.z;ball.y=0.12;ball.vx=ball.vy=ball.vz=0;ball.carrier=null;ball.state='rest';if(NET.on)mbToWorld('rest')}
 function gtTick(dt){const g=GT.g;if(!g)return;const R_=GT.rem,busy=gtBusy(),L=gtLim(),h=headPos().clone();
   if(GT.me&&GT.lx&&Math.hypot(rig.position.x-GT.lx.x,rig.position.z-GT.lx.z)>2.5+Math.abs(GT.v)*dt*2){gtOut(true)}/* a new play put you on your spot */
   if(GT.me&&(GT.want||!xrOn)){GT.want=false;gtOut();return}GT.want=false;
@@ -2133,8 +2137,10 @@ function gtTick(dt){const g=GT.g;if(!g)return;const R_=GT.rem,busy=gtBusy(),L=gt
     /* it waits near your spot on the sideline while your offense plays */
     if(gtSpec()&&busy&&Math.hypot(GT.x-h.x,GT.z-h.z)>9&&!JC.h.some(H=>H.ty&&H.ty.car0)){const s=h.z>0?-1:1;gtPlace(-(HW*YD+3.45),clamp(h.z+s*4.6,L.z0+3,L.z1-3),s>0?Math.PI:0)}
     else if(busy&&!NET.client&&Math.abs(GT.x)<HW*YD+1.3&&Math.abs(GT.z)<62)gtPlace(Math.sign(GT.x||1)*(HW*YD+3.45),clamp(GT.z,L.z0+3,L.z1-3),0);
-    gtSnd(dt);const near=Math.hypot(GT.x-h.x,GT.z-h.z)<(GT.sup?3.2:2.4)&&!(J.y>0.3);if(near&&!GT.tp&&!jcBusy()){GT.tp=true;tip('Squeeze the wheel to drive')}else if(!near&&Math.hypot(GT.x-h.x,GT.z-h.z)>6)GT.tp=false;if(!near||jcBusy())return;GT.sw.getWorldPosition(_xa);
-    for(const H of JC.h)if(H.ok&&H.pr&&!H.ty&&!H.it&&Math.hypot(H.x-_xa.x,H.y-_xa.y,H.z-_xa.z)<GT.K.rc){H.pr=false;gtIn();GT.hw=[H,null];break}
+    gtSnd(dt);const near=Math.hypot(GT.x-h.x,GT.z-h.z)<(GT.sup?3.2:2.4)&&(!(J.y>0.3)||CH.on&&CH.on.o===GT)&&!((CH.dn||0)>G.now),tut=G.mode==='tut',no=!tut&&jcBusy();if(near&&!GT.tp&&!no){GT.tp=true;tip(GT.sup?'Squeeze the wheel to drive':'Squeeze the wheel or the seat to drive')}else if(!near&&Math.hypot(GT.x-h.x,GT.z-h.z)>6)GT.tp=false;if(no)return;
+    /* another car of yours is out and you walked back to the gear cart: that one goes away and you get this one */if(CH.st&&CH.st.g&&Math.hypot(CH.st.x-h.x,CH.st.z-h.z)<2.4&&JC.h.some(H=>gtReach(H,CH.st,CART))){chCarOff();gtBall();for(const H of JC.h)H.pr=false;gtIn();return}
+    if(!near)return;GT.sw.getWorldPosition(_xa);
+    for(const H of JC.h)if(H.ok&&H.pr&&!H.ty&&!H.it&&Math.hypot(H.x-_xa.x,H.y-_xa.y,H.z-_xa.z)<GT.K.rc||gtReach(H,GT,GT.K)){H.pr=false;gtBall();gtIn();GT.hw=[H,null];break}
     return}
   // driving
   /* each hand keeps hold of the spot on the rim it grabbed, and the wheel turns exactly as far as your hands do. Sticks only steer with both hands off it */

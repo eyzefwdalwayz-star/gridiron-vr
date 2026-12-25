@@ -2,6 +2,12 @@
 
 Last updated: 25 December 2026
 
+## g511: getting in the gear cart
+
+- **A squeeze anywhere about the driver's seat or the wheel gets you in** (`gtReach`), also while you stand on the cart. It used to take a squeeze within 27 cm of the wheel's hub, from the ground.
+- **A football in your hand no longer blocks it:** it goes down beside you (`gtBall`). In practice this quietly stopped every try.
+- With another car out, walking back to the gear cart and squeezing puts that car away and gives you the cart.
+
 ## g510: only a real fight is a fight
 
 - `spatHand` ignores brushes against teammates and officials (a fist under 4 m/s, an open hand under 4.6), and hands on each other before the snap. A friend's headset uses the same limits (`spatMine`).
