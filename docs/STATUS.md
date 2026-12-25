@@ -2,6 +2,19 @@
 
 Last updated: 25 December 2026
 
+## g502: red dragon, sounds for every touchdown effect, things that fly, better cars
+
+- **Red dragon**: a new full-stadium effect with its own sky (`TDX.red`). It is a gift item: it only shows up for a profile that has it.
+- **Dragons move smoothly**: `tdsPath` measures the path evenly, `tdsTurn` turns the head and wings the short way. Before, the head could spin round in one frame.
+- **Recorded sounds for all touchdown effects** (`ENGS.fx_*`, `tdSnd`, `tdOne`). The files load one by one after the map is up. Until one is there, the old made sounds play. Sources: `assets/audio/LICENSE-effects.txt`.
+- **Flying on practice fields**: a jet and a helicopter can be called to the field (`flyCall`, `flyMoveF`). `flyMap` reads the heights of the map once, so they land on roofs and crash into stands. Friends see them parked and in the air, and can shoot them down. Never in a match. A parked aircraft can only be flown by whoever called it, and nobody can ride along yet.
+- **Rocket launcher** (`rkShot`, `rkBang`) and a steel truck (`chTruck`).
+- **Hands on the wheel** (`gtHold`), every car and the gear cart: the thumb lies over the rim and the fingers close behind it, and the hand turns the way your real wrist does. The wheel is steadied against shaky hands, clicks lightly as it turns, and the controller ticks when an open hand is close enough to grab.
+- **Cabins rebuilt** (`chInside`, `luxCab`): grained leather, wood, carbon weave or brushed steel, stitching, new doors, new steering wheel, dials you can read over the rim, and a small football on the mirror that swings as you drive.
+- **Gear cart remodelled** (`gtBuild`) to the same standard: rounded body, windshield, lights, leather seats, a real dash.
+- An effect shown off on a private practice field is now seen by friends there too.
+- Not measured on a real headset. A car you sit in is about 90,000 triangles; cabins are hidden past 14 m and the small parts of the cart past 26 m.
+
 ## g501: meteors that land on the field, a whale that glides
 
 - **Meteor storm**: each one starts as a spark far up in the sky, grows into a fireball and lands on the grass in front of the end zone (`tdsLand` picks the spot when it sets off: never on a person, on you, on the scorer or on another crater). It leaves a rock in a burnt, glowing crater (`tdsScorch`) that cools and sinks away when the scene ends. Before, they popped in at full size and came down behind the stands.

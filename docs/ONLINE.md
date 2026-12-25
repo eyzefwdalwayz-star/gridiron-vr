@@ -37,3 +37,8 @@ Message `toy`, sent by whoever touches the thing; nobody has to be host. `n` is 
 
 - `wo` (host to all): seconds left in the walkout and who carries the flags. `wov` (friend to host): vote to skip.
 - `ej` (host to all): number and name of an ejected player. His headset switches to watching. An ejected host keeps running the match with a stand-in in his spots.
+
+## Aircraft and rockets on practice fields
+
+- `jt` carries the place, turn and speed of a jet or helicopter, which one it is, and whether anybody sits in it. A parked one is sent again every 1.5 s so late joiners see it.
+- `bl` with `k:4` is a rocket. Each headset flies it itself; `rkx` says where it went off, `rkj` that it hit an aircraft. The person who was hit decides what happens to them.
