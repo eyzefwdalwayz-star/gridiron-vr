@@ -2,6 +2,14 @@
 
 Last updated: 25 December 2026
 
+## g503: real cockpits, and the gear cart is a work machine again
+
+- **Jet and helicopter cockpits rebuilt** (`flyPit`, shared parts `pitSort`, `PTK`, `pitLegs`, `pitSeat`, `pitDash`, `pitHud`, `pitCons`): stitched leather, three screens with keys, dials, switches, knobs and guarded buttons, a pilot in a flight suit with boots on the pedals. The jet has padded walls, an ejector seat and mirrors. The helicopter has door cards, two seats in the back, a wide dash and an overhead panel. `pitMat` adds a little cabin light so the shade never goes black.
+- **Stick and throttle** are shaped for a hand, and each one now has its own finger fit.
+- The engine cover no longer hangs through the helicopter's roof (`hlIn`). The practice sign hides while you fly.
+- **Gear cart** (`gtBuild_`): a lawn tractor pulling a wagon of gear. Plain paint, steel, rubber lug tires and one vinyl seat; no windshield, no wood. You sit in the middle. One friend rides on the cushion in the wagon.
+- Only the pilot's own aircraft has the full cockpit (about 80,000 triangles). Not measured on a real headset.
+
 ## g502: red dragon, sounds for every touchdown effect, things that fly, better cars
 
 - **Red dragon**: a new full-stadium effect with its own sky (`TDX.red`). It is a gift item: it only shows up for a profile that has it.
