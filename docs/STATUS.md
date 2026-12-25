@@ -2,6 +2,17 @@
 
 Last updated: 25 December 2026
 
+## g500: better player models, arms that stay joined, new cleats
+
+- **Arms no longer come loose.** Reaching, throwing or lifting an arm used to show air between sleeve and chest. Sleeves and bare arms now run on, bend in at the shoulder and end inside the chest as one skin. `yokeRings` / `yokeGeo` shape it, `yokeSkin` sets the weights, `yokeJoint` works out two helper joints per shoulder just before drawing (hooked into `skeleton.update` in `skinParts`). Same for your own body, the mirror, friends, computer players and the far-away models, in every kind of clothing. Your own forearms are part of that skin too.
+- Any new sleeve shape is written the old way inside `slv0`; `sculpt` there passes it through `yokeRings`.
+- **Bodies**: rounder shoulder pads, a neck that widens into the shoulders, biceps, forearms and calves with shape. Thigh and knee pads are pressed up under the cloth (`padUp`, `padEdge`), with creases at hip and knee. Your own body wears the same long pants everybody else sees.
+- **Helmet**: thicker round facemask bars (`maskFat`), a smooth stripe.
+- **Ball carriers** near you close their fingers round the ball (`aiGrip`, reuses `pHandSet`).
+- **Cleats remodelled** (`cleatParts`): six different cuts, each with its own height and side mark, toe cap, heel counter, eyestay, tongue, laces or strap, pull tab, plate and studs. `sheet` lays a panel on the surface given by `surf(t, angle, offset)`.
+- Shop pictures redrawn (all sheets except `cfx`).
+- Measured on a computer against g499: same step time and draws, about 1% more triangles. Not measured on a real headset.
+
 ## g499: alien ship beam
 
 - The ship now hangs right over its beam, and the beam reaches the glowing middle of its belly. Before, the ship was parked off to the side and the beam faded out below it. The footballs and the light on the grass line up too.
