@@ -2,6 +2,12 @@
 
 Last updated: 25 December 2026
 
+## g509: the game always goes on after a fight
+
+- **Thrown out before ever playing defense:** the next defensive series had no job for him (`ME.a` was empty), `setupPlay` failed and the match waited forever. Fixed.
+- **Safety net in `tick`:** if starting the next play fails, or a wait has no end time (outside the walkout, halftime, an injury or a conversion try), the match lines up again after a moment.
+- A punch during the walkout is only a punch: no flag, and it leaves the timer alone.
+
 ## g508: smoother, and punches after a rematch
 
 - **`G.now` never goes back.** It used to restart at 0 with every match, so anything marked "ready again at" in the last match (a hand after a punch, changing the play, the referees) stayed off until the new match had lasted as long. Compare against `G.now` freely, but never set it to 0 again.
