@@ -2,6 +2,16 @@
 
 Last updated: 25 December 2026
 
+## g496: walkouts, ejections, steadier players
+
+- **Team walkouts** before the kickoff of every full match, alone or with friends (`wo*` functions, `WO`). 27 seconds: tunnels in both end zones, a paper banner everybody bursts through, smoke, flame jets, spotlights on dark maps, a flag carrier, teammates to slap hands with, names on the big screen. The visitors come out first to boos, then the home team. Friends stand in their own team's tunnel. A twice skips it; online everybody has to vote (messages `wo`, `wov`).
+- **Start two fights and you're out** (`EJ`, `ejCount`, `ejNow`). The first flagged fight is a warning. After the second the computer takes your spot and you watch from the sideline until the match ends. The same for the host, friends (message `ej`) and playing alone; alone, A twice goes to the final score. Leaving and coming back does not undo it. **In the prison yard nobody is ever thrown out.**
+- **Foot jitter**: in a headset, players more than 14 m away are posed every other frame but moved every frame, so planted feet shook on 70 to 80 of 100 frames. `anmHold` keeps the feet down in between: now 2 to 6 of 100, about the same as players close by.
+- **Body jitter**: a receiver in motion was pulled back to his old spot while the motion pushed him the other way, and shook until the snap. His spot now moves with him. Blockers no longer get random nudges every frame, and no longer jump through the man they are blocking when the ball is thrown.
+- **Linemen**: in a hurry-up the defensive line could start behind the offense. It now always lines up on its own side.
+- No change to the online version number.
+- Checked: solo as quarterback, receiver and linebacker, two headsets (host and friend ejected, walkout in step, skip vote), five maps, over 200 line-ups. Not measured on a real headset.
+
 ## g495: hands that fit what they hold
 
 - Everything you can pick up is gripped properly. The hand is measured against the thing: it is set against the palm, then each finger closes joint by joint until it touches, and the thumb goes round the other side (`hgFit`, `hgKeep`). The result is kept per thing and hand, so it is worked out once.
