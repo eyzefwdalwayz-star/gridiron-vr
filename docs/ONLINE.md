@@ -16,6 +16,12 @@ Rooms run on Photon. A small server (its address is `LB_URL` in `js/game.js`) ke
 - Messages are small objects with a type `t`, sent by `mpSend()`; search for `d.t==='name'` to find where one is handled
 - The plaza has its own room (`PZ.c`) and sender (`pzSend`)
 
+## Rules for new features
+
+- Anything that reads `ctrls`, `headPos()`, `isUser`, `USR`, `ME` or `badge()` in the host's simulation needs a twin for friends that uses `NM.in[nr]`, `netHd(nr)`, `p.net`, `prR()` and `nBadge()`. Keep reach and chances the same in both.
+- `tick()` returns early on a friend's headset (`netClientTick`), so help shown to the player has to be called there too.
+- A new message type must be added to the two lists at the top of `mpRecv`, or it is dropped.
+
 ## What has gone wrong before
 
 - Players nobody could see, or nobody could tag, usually came from a flag left on a body (`ghost`, `down`, `tkCd`, `stun`) or a hand that is not tracked.
