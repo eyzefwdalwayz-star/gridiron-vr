@@ -103,3 +103,13 @@ Full matches open with both teams running out of their tunnels. Press A twice to
 ## Riding along and jumping out
 
 On practice fields and in private rooms, two friends can sit in the back of a helicopter. Anybody in the air can jump with a parachute: steer with the yellow handles or the right stick, slow down with both, and land on midfield for coins. On the carrier, landing in the sea puts you back on deck. Never in a match.
+
+## Daily challenges
+
+Three new ones at midnight, the same all day: one for your position, one for any match, one for fun away from the match. Progress counts as it happens and the coins are paid at once. All three done pays 200 more. In the menu under Daily challenges.
+
+## Hands on people
+
+- Block: both palms on his chest, then walk. He goes where you push him. Keep your hands on him.
+- Tackle: both hands, or grip with both to wrap him up. One hand works if you hold on.
+- Shove: open hand, push. Punch: fist, swing. The faster it goes, the more it does.
