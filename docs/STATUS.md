@@ -2,6 +2,11 @@
 
 Last updated: 25 December 2026
 
+## g512: player of the game, and shoving a heavy man
+
+- **Player of the game** (`PTG`, `ptg*`): after the final whistle a light comes down on a stand with the trophy, up to seven teammates gather round and the winner lifts it (celebration 11). If it is a real player he takes it with his own hand; lifting it over his head sets off the crowd and the confetti. The room maker picks him and the spot (`funPotg` now carries the list index and the place), every headset draws it. A real winner's headset sends where the stand is and which hand has the trophy: message `ptg`. The results come after it, about 10 seconds; A skips it alone. Online a finished match stays open 12.6 s instead of 6. Not in route battles.
+- **Shoving** (`shvNeed`, `shvGive`): what it takes to put a man down grows with his weight against yours, and shoves no longer add up to a knockdown. A lineman takes a step back and stays up; a receiver goes down from a hard two-handed shove at a run. The same for you, friends and the practice field. Punches are unchanged.
+
 ## g511: getting in the gear cart
 
 - **A squeeze anywhere about the driver's seat or the wheel gets you in** (`gtReach`), also while you stand on the cart. It used to take a squeeze within 27 cm of the wheel's hub, from the ground.
