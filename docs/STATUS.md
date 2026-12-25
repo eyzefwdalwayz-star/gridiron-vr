@@ -2,6 +2,15 @@
 
 Last updated: 25 December 2026
 
+## g505
+
+- **Daily challenges** (`TASKP`, `daily`, `dayHit`, `dayTo`, `dayTick`, `dayPay`): three a day, one for your position, one for any match, one for fun. Counted live and paid the moment they are done, +200 for all three. A friend's headset keeps its own count.
+- **Catching:** the second glove counts when the first one gets the ball, a longer moment to squeeze, and a plain reason for every drop (`dropWhy`).
+- **Tackling:** palms count as well as grips, wrapping with both grips almost never fails (`TKF.wr`, `d.tkW`), one gripping hand held for half a second brings him down, and a miss says why (`tkWhy`).
+- **Blocking:** `blkOn` reads the hands (0.68 m, a third of a second of memory), `blkDrive` lets you push the man where you walk. Hands off for 0.8 s and he is free.
+- **Shoving and punching:** feel follows the power (`fistFelt`), friends feel their own hit at once, a hard shove sends a man into the one behind him (`shvInto`). A push while blocking is a push, not a shove.
+- **Throwing:** soft flips from 1.6 m/s, a hint when the swing was too slow, a hiss for a clean spiral, and speed and spiral on the practice field.
+
 ## g504: friends in the helicopter, and parachutes
 
 - **Back seats** (`HRD`, `hrIn`, `hrTick`, `hrOut`): squeeze at the back door of a friend's helicopter while it stands still. You get the full cabin with live screens. A gets you out on the ground, or lets you jump once you are 14 m up. If the pilot jumps you are told; if it crashes high up you are thrown clear under a canopy.
