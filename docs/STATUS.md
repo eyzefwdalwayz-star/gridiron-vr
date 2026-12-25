@@ -2,6 +2,12 @@
 
 Last updated: 25 December 2026
 
+## g510: only a real fight is a fight
+
+- `spatHand` ignores brushes against teammates and officials (a fist under 4 m/s, an open hand under 4.6), and hands on each other before the snap. A friend's headset uses the same limits (`spatMine`).
+- **During the play:** no flag for blockers, linemen, the runner or anything within 3 m of the ball. It takes two hard punches at somebody else in one play (`FGT.wn`), or a punch at an official.
+- **Between plays:** nothing is flagged in the first moments after the whistle unless it is a very hard hit; light shoves don't count, three hard ones do. A flagged fight is still what counts towards being thrown out.
+
 ## g509: the game always goes on after a fight
 
 - **Thrown out before ever playing defense:** the next defensive series had no job for him (`ME.a` was empty), `setupPlay` failed and the match waited forever. Fixed.
