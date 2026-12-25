@@ -2,6 +2,12 @@
 
 Last updated: 25 December 2026
 
+## g507: walkouts for friends
+
+- **A friend's headset threw the walkout away as it started** and again after any long loading freeze, because the "no news from the room maker" timer ran on the clock. It counts drawn frames since the last message now (`WO.q`).
+- **The match waits for slow loaders:** a friend says when his field is up (`rdy`), and the opening waits for that, 30 seconds at most (it was 12, and an old position from the last game could end the wait early).
+- Someone who still arrives late is put in his tunnel anyway.
+
 ## g506: call your own defense
 
 - **The defense on the wrist map** (`holoBuild`, `defPack`): every zone (deep blue, short green, yours gold), who covers whom, orange arrows for the rush, the name of the call on top and your own job underneath.
