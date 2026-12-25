@@ -62,6 +62,7 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 - Friends can ride in your car. Getting run over knocks you down.
 - In a private room anybody can take everyone to the practice field: menu, "Practice field", or walk out of the field door.
 - Officials run in and stop a fight after a few seconds.
+- Start two flagged fights in one match and you are ejected: the computer plays your spot and you watch. Not on the prison map.
 - The locker room door marked TO THE FIELD opens solo practice on the high school field.
 - Fire the shirt cannon into the crowd, sign for the kids at the wall, high five or tackle either team's mascot (every team has its own), tap helmets, drink or pour the water.
 - Squeeze to pick up anything loose in the locker room, trophies included. Let go to drop it, throw it or set it on a shelf. Friends see it too.
@@ -93,3 +94,7 @@ On the home field, in practice rooms and in the solo drill. Point at its panel a
 - Food is bought with coins by squeezing it. Five bites at most, one per lift to the mouth. Finishing something fills stamina and slows its use for 30 seconds. It can be thrown at anybody; it never hurts, it only splatters.
 - Jets fly from the carrier in practice only, never in a match. Hitting something at more than 16 m/s explodes the jet; the pilot gets a new one after about four seconds.
 - Training gear in practice rooms can be put away or brought out by anybody in the room.
+
+## Walkouts
+
+Full matches open with both teams running out of their tunnels. Press A twice to skip; online everybody has to vote.

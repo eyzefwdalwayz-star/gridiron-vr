@@ -32,3 +32,8 @@ Rooms run on Photon. A small server (its address is `LB_URL` in `js/game.js`) ke
 
 ## Things in the locker room
 Message `toy`, sent by whoever touches the thing; nobody has to be host. `n` is its number, the same on every headset. `h,p,q` (or `y` for hanging things) is how it sits in a hand, `p,q,v,s` where and how fast it was let go, `g` put back in its place, `w` a trophy held high, `d,o` a locker door. The room maker sends `a` (things that were moved) and `o` (open doors) to a newcomer.
+
+## Walkout and ejection messages
+
+- `wo` (host to all): seconds left in the walkout and who carries the flags. `wov` (friend to host): vote to skip.
+- `ej` (host to all): number and name of an ejected player. His headset switches to watching. An ejected host keeps running the match with a stand-in in his spots.
