@@ -29,3 +29,6 @@ Rooms run on Photon. A small server (its address is `LB_URL` in `js/game.js`) ke
 - Players nobody could see, or nobody could tag, usually came from a flag left on a body (`ghost`, `down`, `tkCd`, `stun`) or a hand that is not tracked.
 - Anything decorative added to a match must also work, or stay quiet, for guests: they do not run the simulation.
 - Test with two linked pages and added delay (TESTING.md), as host and as guest.
+
+## Things in the locker room
+Message `toy`, sent by whoever touches the thing; nobody has to be host. `n` is its number, the same on every headset. `h,p,q` (or `y` for hanging things) is how it sits in a hand, `p,q,v,s` where and how fast it was let go, `g` put back in its place, `w` a trophy held high, `d,o` a locker door. The room maker sends `a` (things that were moved) and `o` (open doors) to a newcomer.
