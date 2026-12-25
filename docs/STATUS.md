@@ -2,6 +2,18 @@
 
 Last updated: 25 December 2026
 
+## g495: hands that fit what they hold
+
+- Everything you can pick up is gripped properly. The hand is measured against the thing: it is set against the palm, then each finger closes joint by joint until it touches, and the thumb goes round the other side (`hgFit`, `hgKeep`). The result is kept per thing and hand, so it is worked out once.
+- Helmets hang by the facemask, pads by the neck arch, cleats by the heel, backpacks and shirts by the handle or hook. Towels, bags and chips are held by the edge, bottles and trophy stems like a handle.
+- Food used to float above the fingers (donut, cookie, croissant, pretzel, pizza). It now sits between the fingers and thumb (`fdSeat`).
+- Steering wheels, the jet's stick and throttle and the handheld camera: the glove is laid on the rim, stick or edge itself (`hgLay`).
+- Guns: the front hand closes round the front handle, or wraps the wood on the PUMP.
+- Friends see the same. Their fingers close on what they hold and make a fist when they squeeze an empty hand (`pHands`), bent only when the grip changes.
+- A thing put down tilted settles on the bench or shelf instead of being pushed off.
+- No network change.
+- Checked: all 221 locker room things (grab, hold, throw, rest), both hands in pictures, two headsets both ways, food, guns, cart, jet. Not measured on a real headset.
+
 ## g494: pick up anything in the locker room
 - **Every loose thing can be grabbed, held, thrown and put down**: helmets, pads, cleats, jerseys, hoodies, backpacks, towels, bottles, snacks, socks, footballs and trophies (`it*` functions above `buildRoom`, kinds and sizes in `ITK`). Let go on a shelf and it stays there (`itShelf`); let go where it belongs and it goes back on its hook.
 - **How it stays cheap**: things are part of the shared meshes until a hand takes them. `itWake` hides that piece and gives it a mesh of its own, `itSleep` puts it back.
