@@ -99,3 +99,7 @@ On the home field, in practice rooms and in the solo drill. Point at its panel a
 ## Walkouts
 
 Full matches open with both teams running out of their tunnels. Press A twice to skip; online everybody has to vote.
+
+## Riding along and jumping out
+
+On practice fields and in private rooms, two friends can sit in the back of a helicopter. Anybody in the air can jump with a parachute: steer with the yellow handles or the right stick, slow down with both, and land on midfield for coins. On the carrier, landing in the sea puts you back on deck. Never in a match.

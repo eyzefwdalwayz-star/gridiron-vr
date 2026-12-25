@@ -2,6 +2,15 @@
 
 Last updated: 25 December 2026
 
+## g504: friends in the helicopter, and parachutes
+
+- **Back seats** (`HRD`, `hrIn`, `hrTick`, `hrOut`): squeeze at the back door of a friend's helicopter while it stands still. You get the full cabin with live screens. A gets you out on the ground, or lets you jump once you are 14 m up. If the pilot jumps you are told; if it crashes high up you are thrown clear under a canopy.
+- Message `hr` carries the rider's head and hands **inside the cabin**, so on every screen he sits still in his seat however fast it flies (`hrR`, `hrSeat`).
+- **Parachutes** (`PCH`, `pcGo`, `pcTick`, `pcLand`): pilots press A twice in the air. Free fall, A opens, and it opens by itself near the ground. Pull the yellow handles or use the right stick to turn, both handles or both triggers to slow down. Message `pc` carries the canopy.
+- **Coins**: a target is painted on midfield while you come down. 100 on the bullseye, 50, 25 or 10 further out, 10 more for a soft landing, within the usual session limit (`funPay`).
+- An aircraft left in the air flies on until it hits something (`flyGhost`), then a new one waits where you found it.
+- The blimp no longer counts as ground in the height map.
+
 ## g503: real cockpits, and the gear cart is a work machine again
 
 - **Jet and helicopter cockpits rebuilt** (`flyPit`, shared parts `pitSort`, `PTK`, `pitLegs`, `pitSeat`, `pitDash`, `pitHud`, `pitCons`): stitched leather, three screens with keys, dials, switches, knobs and guarded buttons, a pilot in a flight suit with boots on the pedals. The jet has padded walls, an ejector seat and mirrors. The helicopter has door cards, two seats in the back, a wide dash and an overhead panel. `pitMat` adds a little cabin light so the shade never goes black.
@@ -15,7 +24,7 @@ Last updated: 25 December 2026
 - **Red dragon**: a new full-stadium effect with its own sky (`TDX.red`). It is a gift item: it only shows up for a profile that has it.
 - **Dragons move smoothly**: `tdsPath` measures the path evenly, `tdsTurn` turns the head and wings the short way. Before, the head could spin round in one frame.
 - **Recorded sounds for all touchdown effects** (`ENGS.fx_*`, `tdSnd`, `tdOne`). The files load one by one after the map is up. Until one is there, the old made sounds play. Sources: `assets/audio/LICENSE-effects.txt`.
-- **Flying on practice fields**: a jet and a helicopter can be called to the field (`flyCall`, `flyMoveF`). `flyMap` reads the heights of the map once, so they land on roofs and crash into stands. Friends see them parked and in the air, and can shoot them down. Never in a match. A parked aircraft can only be flown by whoever called it, and nobody can ride along yet.
+- **Flying on practice fields**: a jet and a helicopter can be called to the field (`flyCall`, `flyMoveF`). `flyMap` reads the heights of the map once, so they land on roofs and crash into stands. Friends see them parked and in the air, and can shoot them down. Never in a match. Friends can ride in the helicopter (see g504).
 - **Rocket launcher** (`rkShot`, `rkBang`) and a steel truck (`chTruck`).
 - **Hands on the wheel** (`gtHold`), every car and the gear cart: the thumb lies over the rim and the fingers close behind it, and the hand turns the way your real wrist does. The wheel is steadied against shaky hands, clicks lightly as it turns, and the controller ticks when an open hand is close enough to grab.
 - **Cabins rebuilt** (`chInside`, `luxCab`): grained leather, wood, carbon weave or brushed steel, stitching, new doors, new steering wheel, dials you can read over the rim, and a small football on the mirror that swings as you drive.
