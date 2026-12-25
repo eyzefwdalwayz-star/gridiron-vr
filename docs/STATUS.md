@@ -2,6 +2,16 @@
 
 Last updated: 25 December 2026
 
+## g497: lighting
+
+- **Every map has its own light** (`VLOOK`, `venueLight`, `litSet`): colour of the lit side, the shade and the edge light on players, a tint for the ground, how bright the stands are, and where the sun is. Yellow floodlights in the prison yard, pink and purple on the roof, a low sun on the beach, warm lamps at the high school.
+- **Night games look like night**: stands are darker, the field has bright pools under the towers, and floodlights from both sides draw a bright edge on helmets, shoulders and arms (`uRk` in `plyShade`).
+- **Everybody has a real-looking shadow** (`lshTick`): it runs from the feet to where the light puts the head, so it crouches, leans and jumps with the player. One in daylight, four faint ones under floodlights that turn as he runs. All in one draw. The sharp real shadow still takes over close to you by day.
+- **Big moments throw light** (`litGlow`): fireworks, flames, hits and the big screen colour the players and grass near them. It swells and fades, never strobes. No real lamps are added. Friends see it too.
+- When a headset struggles the four shadows become two, then the old soft spots.
+- No network change.
+- Checked: twelve maps, rain and snow, touchdown, two headsets. Same number of draws and the same frame time as before on the test renderer. Not measured on a real headset.
+
 ## g496: walkouts, ejections, steadier players
 
 - **Team walkouts** before the kickoff of every full match, alone or with friends (`wo*` functions, `WO`). 27 seconds: tunnels in both end zones, a paper banner everybody bursts through, smoke, flame jets, spotlights on dark maps, a flag carrier, teammates to slap hands with, names on the big screen. The visitors come out first to boos, then the home team. Friends stand in their own team's tunnel. A twice skips it; online everybody has to vote (messages `wo`, `wov`).

@@ -63,7 +63,7 @@ The profile is saved by `profSave()`. Never drop or rename saved fields; convert
 - A duplicate top-level name stops the whole game loading, and `node --check` on the `.js` file does not catch it. Copy to `.mjs` and check that.
 - A `const` used by code that runs early must be declared early in the file.
 - Raise the build string in `index.html` on every release, or players keep the old files.
-- No memory allocation every frame, no new lights, no extra shadow casters: each one costs frame rate on Quest.
+- No memory allocation every frame, no new lights, no extra shadow casters: each one costs frame rate on Quest. For a flash of coloured light use `litGlow`; for the look of a map add a line to `VLOOK`.
 - Career ratings must never reach normal or online play.
 
 ## Drawing other real players (`peerPose`)
