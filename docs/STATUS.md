@@ -2,6 +2,12 @@
 
 Last updated: 25 December 2026
 
+## g501: meteors that land on the field, a whale that glides
+
+- **Meteor storm**: each one starts as a spark far up in the sky, grows into a fireball and lands on the grass in front of the end zone (`tdsLand` picks the spot when it sets off: never on a person, on you, on the scorer or on another crater). It leaves a rock in a burnt, glowing crater (`tdsScorch`) that cools and sinks away when the scene ends. Before, they popped in at full size and came down behind the stands.
+- **Deep sea**: the whale's heading comes from the slope of its own path. Before, it was worked out wrong, so it swam backwards for half the flight and flipped round in the middle. It fades in and out of the water, and the tail and fins move slower.
+- Works on every map (dome and indoor hall start under the roof) and shows for everybody in the match. The exact landing spots are each headset's own.
+
 ## g500: better player models, arms that stay joined, new cleats
 
 - **Arms no longer come loose.** Reaching, throwing or lifting an arm used to show air between sleeve and chest. Sleeves and bare arms now run on, bend in at the shoulder and end inside the chest as one skin. `yokeRings` / `yokeGeo` shape it, `yokeSkin` sets the weights, `yokeJoint` works out two helper joints per shoulder just before drawing (hooked into `skeleton.update` in `skinParts`). Same for your own body, the mirror, friends, computer players and the far-away models, in every kind of clothing. Your own forearms are part of that skin too.
