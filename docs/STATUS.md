@@ -1,6 +1,12 @@
 # Status
 
-Last updated: 24 December 2026
+Last updated: 25 December 2026
+
+## g491: fair for far-away players, steady throws, friends get everything the host has
+- **Throws at a far friend** are aimed where he will be when his own headset shows the ball arriving (`netExtra`, used by `aimAhead` and `humanAhead`). They used to come down behind him. The host shares these delays with friends (message `xl`) so a friend at quarterback leads other friends the same way.
+- **Far friends and the ball**: whether he can reach it is measured from where he will be at that moment (`netMeet`, `netReach`). The call waits up to 0.85 s (`NWAIT`).
+- **A friend's own throw keeps its speed.** On a long connection it used to slow by up to 40% in the air. Now it slows by a tenth at most, and the field is moved on (`NM.adv`) to meet it.
+- **Same tools for friends as for the host**: reach on defense 0.46 m (was 0.30), chest catches and body break-ups (`netBody`), the same catch chances (`netPc`), bobbles, one hand slowing a runner, a wrap with both arms, badges (`nBadge`), the feel of a catch or hit (`netFelt`), and for a quarterback the defense labels, the numbered receivers and moving the defense with his eyes (`netQbHelp`, `qbEyesTick`).
 
 ## g490: living faces
 - Kids and the café lady have drawn faces (`paint` and `face` in `tools/bake-figures.mjs`) like the players: smooth outlines laid on the head, a small closed smile. The sculpted eyes and the fixed open grin are gone. Parts named `x-blink` and `x-talk` are separate meshes the game shows for a moment (`figFace`). The workers no longer stare: their eyes wander when they aren't serving.
