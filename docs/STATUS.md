@@ -2,6 +2,11 @@
 
 Last updated: 25 December 2026
 
+## g492: friends get paid and play quarterback like the host
+- **Match pay is the same for everybody** (`netEarn`): coins, XP, daily tasks, recruiting points, the first-match bonus and the final card. Friends only got XP before. The host sends team and personal numbers after every play (`pbx` with `ps` and `st`) and with `mend`; they also feed the XP line during play (`xpSrc`) and carry over when the host leaves.
+- **A friend at quarterback is no longer treated as the computer's**: computer receivers don't drop his deep balls more, he gets the same time on a free blitzer and at the handoff, the pass clock ticks and thumps in his hands, and he is told about his throws and catches (`qbTip`).
+- **Hands go before the chest** (`chestIn`), for the host and friends. A ball at chest height could count as a chest catch before it reached the hands.
+
 ## g491: fair for far-away players, steady throws, friends get everything the host has
 - **Throws at a far friend** are aimed where he will be when his own headset shows the ball arriving (`netExtra`, used by `aimAhead` and `humanAhead`). They used to come down behind him. The host shares these delays with friends (message `xl`) so a friend at quarterback leads other friends the same way.
 - **Far friends and the ball**: whether he can reach it is measured from where he will be at that moment (`netMeet`, `netReach`). The call waits up to 0.85 s (`NWAIT`).

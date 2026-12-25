@@ -20,6 +20,8 @@ Rooms run on Photon. A small server (its address is `LB_URL` in `js/game.js`) ke
 
 - Anything that reads `ctrls`, `headPos()`, `isUser`, `USR`, `ME` or `badge()` in the host's simulation needs a twin for friends that uses `NM.in[nr]`, `netHd(nr)`, `p.net`, `prR()` and `nBadge()`. Keep reach and chances the same in both.
 - `tick()` returns early on a friend's headset (`netClientTick`), so help shown to the player has to be called there too.
+- `QB.ai` is true for a friend at quarterback, because the host's own hands aren't throwing. Write `QB.ai&&!QB.net` when you mean the computer's quarterback, and use `qbTip` to tell the thrower something.
+- Anything paid or saved at the end of a match must go through `menusRecord`, which `netEarn` runs for friends.
 - A new message type must be added to the two lists at the top of `mpRecv`, or it is dropped.
 
 ## What has gone wrong before
