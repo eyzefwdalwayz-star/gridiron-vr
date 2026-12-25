@@ -2,6 +2,13 @@
 
 Last updated: 25 December 2026
 
+## g506: call your own defense
+
+- **The defense on the wrist map** (`holoBuild`, `defPack`): every zone (deep blue, short green, yours gold), who covers whom, orange arrows for the rush, the name of the call on top and your own job underneath.
+- **Pick the call** (`DCL`, `defPick`, `defSet`, `defPicked`): Computer picks, Cover 1 man, Cover 1 robber, Cover 2, Cover 3, Cover 4, Man blitz, Zone blitz, All-out blitz. Right stick up or down, or touch the arrows on the map with the other hand. It also works between plays with the map open. The pick (`G.dcP`, one per team) stays on until somebody changes it. A computer quarterback waits up to 2.5 s more after a late change (`G.dcW`), and he learns what you keep calling. 5-on-5 has man and man blitz; 3-on-3 is always man to man.
+- Any friend on the defending team can call it, and teammates are told.
+- **Fixed:** a friend at quarterback could not change the play since g504, because the parachute message used the same name (`pc`). Parachutes are `pch` now.
+
 ## g505
 
 - **Daily challenges** (`TASKP`, `daily`, `dayHit`, `dayTo`, `dayTick`, `dayPay`): three a day, one for your position, one for any match, one for fun. Counted live and paid the moment they are done, +200 for all three. A friend's headset keeps its own count.

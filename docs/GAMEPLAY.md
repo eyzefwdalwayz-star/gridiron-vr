@@ -39,6 +39,7 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 - **Truck:** lower your shoulder as the short buzz comes, right before contact, and he goes flying. Too early and he stands you up.
 - **Block a kick:** rush at the snap and get a hand (or a jump) under it. The ball is live.
 - Computer runners use dead legs, crossovers, spins, fake spins, foot fire and in-and-outs, and can link them. Computer receivers track the ball over a shoulder, jump, kneel, dive and catch one-handed.
+- **Call the defense:** turn your wrist to your face to see it, then right stick up or down (or touch the arrows on the map) to change it: Cover 1, 2, 3, 4 or a blitz. It stays on until you change it.
 - Juke: a quick real sidestep. Stiff arm: shove the free hand at a defender. Truck: dip the head. Pump fake: a throwing motion without letting go.
 - Hot route: point at a receiver before the snap.
 - Taunts: wave bye on the way to the end zone, point at the man you beat, stand over a tackle. A second on the same play, or five in a game, is a 15-yard penalty.

@@ -41,6 +41,7 @@ Message `toy`, sent by whoever touches the thing; nobody has to be host. `n` is 
 ## Aircraft and rockets on practice fields
 
 - `tip` can carry `f`: `c` catch, `h` hand on the runner, `t` tackle, `b` the push of a block (0 to 100), `y` something that counts for that player's daily challenges. Older builds ignore the ones they do not know.
-- `hr` (about 12 a second) is somebody in the back of a helicopter: whose, which seat, and his head and hands measured inside the cabin. `s` -1 is out. `pc` is somebody falling or under a parachute: open or not, heading and how far each handle is pulled. His height is the jump height in the normal pose.
+- `hr` (about 12 a second) is somebody in the back of a helicopter: whose, which seat, and his head and hands measured inside the cabin. `s` -1 is out. `pch` is somebody falling or under a parachute: open or not, heading and how far each handle is pulled. His height is the jump height in the normal pose.
 - `jt` carries the place, turn and speed of a jet or helicopter, which one it is, and whether anybody sits in it. A parked one is sent again every 1.5 s so late joiners see it.
 - `bl` with `k:4` is a rocket. Each headset flies it itself; `rkx` says where it went off, `rkj` that it hit an aircraft. The person who was hit decides what happens to them.
+- `dc` is a call for the defense (`i`, an index into `DCL`) from anybody on that team. `pl` brings defenders the call, whether the linebacker blitzes (`mb`), the team's pick (`cp`) and everybody's job (`a`). The offense never gets those. A new message type also has to be added to the list of types allowed in a match (`mpRecv`).
