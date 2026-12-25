@@ -64,7 +64,7 @@ Four downs, kickoffs, punts and returns, field goals, extra points and two-point
 - Officials run in and stop a fight after a few seconds.
 - The locker room door marked TO THE FIELD opens solo practice on the high school field.
 - Fire the shirt cannon into the crowd, sign for the kids at the wall, high five or tackle either team's mascot (every team has its own), tap helmets, drink or pour the water.
-- In the locker room: speaker, lockers, laundry bin shots, markers on the whiteboard, the sign over the door.
+- In the locker room: speaker, seven lockers that open (falling footballs, the mascot's suit, a golden ball, snacks, old socks, a shower kit, a note), laundry bin shots, markers on the whiteboard, the sign over the door.
 
 ## Progress and shop
 

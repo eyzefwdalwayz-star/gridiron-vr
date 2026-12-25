@@ -2,6 +2,11 @@
 
 Last updated: 25 December 2026
 
+## g493: real things in the lockers
+- **Everything in the lockers is properly modelled** (`lk*` functions above `buildRoom`): cleats with laces, tongues and studs, jerseys that are round with sleeves (`lkShirt`), hoodies on hangers, backpacks, folded towels, gloves, bottles, tape, soda, cans, chip bags, bars, socks, posters. Shoulder pads (`lkPads`) are layered shells with flaps, straps and laces.
+- Each of the seven lockers that open has its own contents; your own stall and the standing open lockers are filled too. The laundry bin, benches and shelves use the same pieces, and so do the loose towel and duck.
+- **Cost**: the loose things of the room are one mesh (`ROOM.stuff`), printed things one more with one shared picture (`lkArt`). A locker's contents are at most two meshes and only drawn while its door is open.
+
 ## g492: friends get paid and play quarterback like the host
 - **Match pay is the same for everybody** (`netEarn`): coins, XP, daily tasks, recruiting points, the first-match bonus and the final card. Friends only got XP before. The host sends team and personal numbers after every play (`pbx` with `ps` and `st`) and with `mend`; they also feed the XP line during play (`xpSrc`) and carry over when the host leaves.
 - **A friend at quarterback is no longer treated as the computer's**: computer receivers don't drop his deep balls more, he gets the same time on a free blitzer and at the handoff, the pass clock ticks and thumps in his hands, and he is told about his throws and catches (`qbTip`).
