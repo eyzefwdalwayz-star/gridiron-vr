@@ -6887,7 +6887,7 @@ function tdsLand(W,q){const{ez,in_}=W,X=HW*YD-3,h=headPos(),V=new THREE.Vector3(
   if(best<-1&&!q.big)return false;V.y=q.r*0.28;q.to=V;q.fr.copy(V).add(_tf.s.set(fxR(26,60)*(V.x>0?1:-1)*(Math.random()<0.7?-1:1),fxR(74,96),ez*fxR(88,125)).multiplyScalar(in_?0.13:W.dm?0.36:1));q.tl.m.quaternion.setFromUnitVectors(_tf.u.set(0,1,0),_tf.p.copy(q.fr).sub(V).normalize());
   /* the burnt ground, hidden until it hits */
   q.sc=new THREE.Mesh(W.sg,tdsScorch());q.sc.position.set(V.x,0.035,V.z);q.sc.renderOrder=3;q.sc.scale.setScalar(q.r*2.5);q.sc.visible=false;W.g.add(q.sc);return true}
-function tdsEnd(){const W=TDS.s;if(!W)return;TDS.s=null;if(W.t<W.D-0.4)tdHush(W.snd);renderer.toneMappingExposure=W.e0;CRWL.value.x=W.cw.x;CRWL.value.y=W.cw.y;CRWL.value.z=W.cw.z;W.sky.geometry.dispose();W.sky.material.dispose();if(W.M){for(const q of W.M){q.tl.t=1e10;if(q.sc)q.sc.material.dispose()}W.sg.dispose();W.rg.dispose();W.rm.dispose()}if(W.k==='red'){if(W.sg)W.sg.dispose();W.lg.dispose();W.lm.dispose()}if(W.rk){W.rk.geometry.dispose();W.rk.material.dispose();W.dk.geometry.dispose();W.dk.material.dispose();W.bk.geometry.dispose();W.hl.material.map.dispose()}if(W.d)W.d.g.removeFromParent();for(const m of W.m||[])m.dispose();for(const g of W.tr||[])g.dispose();W.g.removeFromParent()}
+function tdsEnd(){const W=TDS.s;TDS.p=null;if(!W)return;TDS.s=null;if(W.t<W.D-0.4)tdHush(W.snd);renderer.toneMappingExposure=W.e0;CRWL.value.x=W.cw.x;CRWL.value.y=W.cw.y;CRWL.value.z=W.cw.z;W.sky.geometry.dispose();W.sky.material.dispose();if(W.M){for(const q of W.M){q.tl.t=1e10;if(q.sc)q.sc.material.dispose()}W.sg.dispose();W.rg.dispose();W.rm.dispose()}if(W.k==='red'){if(W.sg)W.sg.dispose();W.lg.dispose();W.lm.dispose()}if(W.rk){W.rk.geometry.dispose();W.rk.material.dispose();W.dk.geometry.dispose();W.dk.material.dispose();W.bk.geometry.dispose();W.hl.material.map.dispose()}if(W.d)W.d.g.removeFromParent();for(const m of W.m||[])m.dispose();for(const g of W.tr||[])g.dispose();W.g.removeFromParent()}
 /* everything that shakes the ground at once: a wave on the grass, light, sparks, paper and a deep boom */
 function tdsSlam(x,z,c,cols,R=30){fxWave(x,z,c,R,1.7,1.25);setTimeout(()=>worldBuilt&&TDS.s&&fxWave(x,z,'#ffffff',R*0.7,1.4,0.7),220);fxCol(x,z,2.4,30,1.3,'#ffffff',c,1);litGlow(x,3,z,c,60,1.3,1.6);fxq(0,240,{k:1.1,g:9,st:0.075},()=>{const d=fxA(1,0),s=fxR(3,15);return[x,0.3,z,d[0]*s,fxR(4,17),d[2]*s,fxR(0.9,2),0,0.13,fxP(cols)]});
   fxq(2,30,{k:1.7,g:-0.2,st:1.3,a:0.5},()=>{const d=fxA(1,0),s=fxR(5,12);return[x+d[0],0.5,z+d[2],d[0]*s,fxR(0.2,1.2),d[2]*s,fxR(1.4,2.6),0,fxR(2,3.6),'#d8cfe2']});PFX.turf(x,z,PLO()?16:28,1.8);tdB({x,y:1,z});fxRumble({x,y:1,z},1.6,0.7,90);tdT(0.8,60,{x,y:1,z});buzz('both',0.8,240);cheer(1,4)}
@@ -6929,8 +6929,20 @@ function tdsTick(dt){const W=TDS.s;if(!W)return;W.t+=dt;const t=W.t,{ez,k,f}=W,o
     if(on('ch',1.2)){cheer(0.9,4);fxRumble({x:0,y:40,z:ez*80},3,0.4,200)}}}
 const smooth01=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 /* a computer teammate scoring your throw, a friend, you: the same call for everybody. The next play waits until it is over */
-function tdsHold(){const W=TDS.s;if(W&&G.wait&&G.state==='wait'&&!(NET.match&&NET.client)&&!W.held&&W.t<1.5&&G.wait.dur<1e6){W.held=1;G.wait.dur=Math.max(G.wait.dur,Math.min(G.wait.t+W.D+0.5,14))}}
-function tdFxTick(dt){tdLoad(dt);fxqTick(dt);fxwTick(dt);fxmTick(dt);try{tdsHold();tdsTick(dt)}catch(e){console.error('td scene',e);tdsEnd()}}
+/* nobody misses it. The big ones wait up to 2.5 seconds until you look at that end of the field, on every headset by itself, with a rumble from over there to turn your head.
+   The next play waits for the whole thing (TDS.u: when it's over), whatever button is pressed or choice is made. Alone, A twice quickly skips it */
+const TDW=2.5,tdsBusy=()=>G.now<(TDS.u||0)&&TDS.us===G.st&&G.state==='wait'&&G.mode==='match';
+const tdsUntil=s=>{TDS.u=Math.max(TDS.us===G.st?TDS.u||0:0,G.now+s);TDS.us=G.st};
+function tdsSeen(at){const h=headPos(),v=_v;camera.getWorldDirection(v);const x=-h.x*0.5,z=(at.z<0?-1:1)*72-h.z,l=Math.hypot(x,z)||1,f=Math.hypot(v.x,v.z)||1;return(v.x*x+v.z*z)/(l*f)>0.62}
+function tdsAsk(k,at){if(!TDSK[k]||!worldBuilt||G.ffw)return;tdsEnd();TDS.p={k,at:{x:at.x,z:at.z},t:0,st:G.st,r:0};tdsUntil(TDW+TDSD[k]+(NET.match?1:0.4))}
+function tdsWait(dt){const P_=TDS.p;if(!P_)return;if(!worldBuilt||P_.st!==G.st||G.ffw){TDS.p=null;return}P_.t+=dt;if(P_.t>0.3&&!P_.r&&!tdsSeen(P_.at)){P_.r=1;fxRumble({x:0,y:12,z:(P_.at.z<0?-1:1)*60},2,0.9,90);buzz('both',0.4,200)}
+  if(P_.t<0.05||P_.t<TDW&&!tdsSeen(P_.at))return;TDS.p=null;tdsStart(P_.k,P_.at);if(!NET.match){TDS.u=G.now+TDSD[P_.k]+0.4;TDS.us=G.st}}
+/* the small ones go off three times over five seconds, a few steps in front of the scorer and to either side, not once under your own feet */
+function tdFxGo(k,at){if(TDSK[k]){tdsAsk(k,at);return}if(!TDK[k]||!worldBuilt||G.ffw)return;const st=G.st,X=HW*YD-1.5;tdsUntil(6.4);celFx(k,at);[[2.2,2.6],[4.4,-2.6]].forEach(([t,x])=>setTimeout(()=>{if(worldBuilt&&G.st===st&&G.state!=='menu'&&(NET.client||G.mode!=='match'||G.state==='wait'))celFx(k,{x:clamp(at.x+x,-X,X),z:at.z})},t*1000))}
+/* where the scorer's own effect goes off: three steps in front of his eyes */
+function tdFxAt(k,p){if(TDSK[k])return{x:p.x,z:p.z};camera.getWorldDirection(_v);const l=Math.hypot(_v.x,_v.z)||1,X=HW*YD-1.5;return{x:clamp(p.x+_v.x/l*3.2,-X,X),z:clamp(p.z+_v.z/l*3.2,-zMax_,zMax_)}}
+const zMax_=59.5*YD;
+function tdFxTick(dt){tdLoad(dt);fxqTick(dt);fxwTick(dt);fxmTick(dt);try{tdsWait(dt);tdsTick(dt)}catch(e){console.error('td scene',e);tdsEnd()}}
 
 /* everything an effect needs is made while the map loads, so nothing stops for a moment when somebody scores. Kept for good: throwing one away would throw its shader away too */
 let FXWM=null;
@@ -6994,11 +7006,11 @@ function styleBurst(x,y,z,col,k=1){if(G.ffw||!worldBuilt)return;litGlow(x,y+0.8,
   burst({pos:new THREE.Vector3(x,nr?0.3:y,z),n:Math.round((PLO()?34:60)*k),cols:['#ffffff',col,col,'#ffe9a8'],spd:4.6*k,life:0.8,size:0.1,grav:5,drag:0.95,add:true,day:false,up:1.4})}
 let STYRG=null;function styleRing(x,y,z,c,r0,r1,dur,op){if(!STYRG){STYRG=new THREE.PlaneGeometry(2.26,2.26);STYRG.dispose=()=>{}}const m=new THREE.Mesh(STYRG,new THREE.MeshBasicMaterial({map:styleFxTex('ring'),color:c,transparent:true,opacity:op,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));
   m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.scale.setScalar(r0);m.renderOrder=5;scene.add(m);CFXL.push({m,t:0,dur,r0,r1,op})}
-function celFx(kind,at){if(!kind||!worldBuilt||G.ffw)return;if(!PFX.pts.parent)scene.add(PFX.pts);if(TDSK[kind]){tdsStart(kind,at);return}const f=TDK[kind];if(f){if(tdOne(kind,at,0.95))TDQ.t=AC.currentTime+0.05+Math.min(3,ENGS.fx_small.seg[kind][1]);f(at.x,at.z,S.homeColor)}}
+function celFx(kind,at){if(!kind||!worldBuilt||G.ffw)return;if(!PFX.pts.parent)scene.add(PFX.pts);if(TDSK[kind]){tdsAsk(kind,at);return}const f=TDK[kind];if(f){if(tdOne(kind,at,0.95))TDQ.t=AC.currentTime+0.05+Math.min(3,ENGS.fx_small.seg[kind][1]);f(at.x,at.z,S.homeColor)}}
 function celFxTick(dt){tdFxTick(dt);for(let i=CFXL.length-1;i>=0;i--){const f=CFXL[i];f.t+=dt;const u=Math.min(1,f.t/f.dur);
   if(f.t<0)continue;if(f.flick)f.m.material.opacity=f.op*(1-u)*(1-u);else{f.m.scale.setScalar(lerp(f.r0,f.r1,1-(1-u)*(1-u)));f.m.material.opacity=f.op*(1-u)}
   if(u>=1){scene.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();CFXL.splice(i,1)}}}
-function myTdFx(c){const it=eqC('cfx');if(!it.kind||!c)return;const p=c.mesh?c.mesh.position:{x:c.x,z:c.z};setTimeout(()=>{if(G.state!=='menu')celFx(it.kind,{x:p.x,z:p.z})},350)}
+function myTdFx(c){const it=eqC('cfx');if(!it.kind||!c)return;const p=c.mesh?c.mesh.position:{x:c.x,z:c.z};tdsUntil(1.2);setTimeout(()=>{if(G.state==='menu')return;const at=tdFxAt(it.kind,xrOn&&(c.isUser||c===QB&&!QB.ai)?headPos():p);NFX.cfx(it.kind,at);if(NET.match&&!NET.client)netFxOut('cfx',{e:it.kind,p:nfxP(at)})},350)}
 // in the shop: a preview two metres in front of you
 function celPreview(){const it=eqC('cfx');if(!it.kind||!worldBuilt)return;const h=headPos();camera.getWorldDirection(_v);_v.y=0;if(_v.lengthSq()<1e-6)_v.set(0,0,-1);_v.normalize();celFx(it.kind,{x:h.x+_v.x*2.6,z:h.z+_v.z*2.6})}
 // a big collision: turf kicked up where they met, the crowd reacts, and if it involved you, a quick dark pulse at the edge of your view and a hard buzz (no camera shake)
@@ -8808,6 +8820,7 @@ function actionA(){
   if(WO.on&&G.mode==='match'){woSkip();return}
   if(ejMe()&&!NET.match&&!HT.on&&G.state!=='final'){ejSkip();return}
   if(NET.match&&NET.client&&G.mode==='match'){if(netAnswer('a'))return;if(NM.pres&&NM.amQB){mpSend({t:'hike'});return}if(!NM.pres&&!(NM.huCd>G.now)){NM.huCd=G.now+1;mpSend({t:'hu'})}return}
+  if(tdsBusy()&&!(G.tryK&&G.tryK.ask&&!G.tryK.two)){if(NET.match)return;const n=performance.now(),q=n-(TDS.sk||-9e9)<500;TDS.sk=n;if(!q)return;TDS.u=0;tdsEnd()}
   if(G.state==='pregame')return;if(G.state==='wait'&&INJ.on&&INJ.host&&!NET.match&&INJ.t>2.2&&G.wait){injEnd();INJ.pt=9;G.wait.dur=Math.min(G.wait.dur,G.wait.t+0.1);return}
   if(feelWatching()&&!(G.state==='wait'&&G.tryK&&G.tryK.ask)){feelSkip();return}
   if(G.mode==='tut'){if(TUT.room&&!(RM.on&&NET.on))return;if(TUT.practice){if(RM.on&&NET.on&&!RM.v.has(mpMe())){rmVote();return}rcvGo();return}if(TUT.adv>0&&TUT.step<TSTEPS.length-1){tutGo(TUT.step+1);return}/* the NEXT arrow */if(TUT.step===TSTEPS.length-1)tutFinish();else if(TCUR().ack&&TUT.adv<=0)TUT.ack=true;else rcvGo();return}
@@ -11932,7 +11945,7 @@ function tick(dt){
     liveUpdate(dt);
   }else if(G.state==='kick'){if(G.clockRun)G.clock=Math.max(0,G.clock-dt);kickLive(dt);
   }else if(G.state==='wait'){if(!G.wait)G.wait={t:0};if(WO.on)woTick(dt);
-    if(G.repWant&&!TDS.s&&G.wait.t>(G.cel&&!G.cel.done?4.2:2.2)){G.repWant=false;if(startReplay())return}
+    if(G.repWant&&!TDS.s&&!tdsBusy()&&G.wait.t>(G.cel&&!G.cel.done?4.2:2.2)){G.repWant=false;if(startReplay())return}
     G.wait.t+=dt;if(QB.down>0)QB.down-=dt*0.5;if(!ALL.includes(QB)&&QB.mesh&&!QB.isUser&&(QB.ai||xrOn===false)){const dk=Math.exp(-dt*(QB.down>0?4.2:2.4));QB.vx*=dk;QB.vz*=dk;if(QB.ai)looksWalk(QB,dt);QB.x+=QB.vx*dt;QB.z+=QB.vz*dt}for(const p of ALL){
       if(p.help&&p.down<=0){const t=p.help,fr=p.fkN?p.fkR:0.85,fa=(p.fk||0)*(p.fkN?6.283/p.fkN:1.57)+0.5,gx=p.five?t.x+Math.sin(fa)*fr:t.x,gz=p.five?t.z+Math.cos(fa)*fr:t.z,dd=Math.hypot(gx-p.x,gz-p.z)||0.001;/* the others gather all round him, not in a clump */if(dd>(p.five?0.35:1.0)){const sp=Math.min(p.fkN?7.4:p.five?6:3.2,dd*2.6);p.vx=(gx-p.x)/dd*sp;p.vz=(gz-p.z)/dd*sp}
         else{p.helpT+=dt;if(!p.five&&p.helpT>0.5&&t.down>0.3){t.down=0.3;t.helped=true}else if(!p.five&&p.helpT>0.5&&!(t.down>0)&&!t.gu)p.help=null}}{const dk=Math.exp(-dt*(p.help?5.5:p.down>0&&p.fallT>0.35?4.2:2.4));p.vx*=dk;p.vz*=dk}looksWalk(p,dt);if(p.wrap){const W=p.wrap,l=Math.hypot(W.ox,W.oz)||1,r=p.fmT>0?0.64:p.fallT<0.5?0.56:0.46;W.t-=dt;if(W.t<=0||!(p.down>0))p.wrap=null;else{const k=Math.min(1,dt*9);p.x+=(W.c.x+W.ox/l*r-p.x)*k;p.z+=(W.c.z+W.oz/l*r-p.z)*k;p.vx=W.c.vx;p.vz=W.c.vz}}p.x+=p.vx*dt;p.z+=p.vz*dt;for(const k of['down','stun'])if(p[k]>0)p[k]-=dt*(p.big?0.7:0.95);if(p.stagT>0)p.stagT-=dt}
@@ -11940,7 +11953,7 @@ function tick(dt){
     if(ball.state==='air'||ball.state==='loose'||ball.state==='ground'||ball.state==='bounce'){freeBall(dt);bodyBounce()}else if(ball.state==='kick')kickTick(dt);
     else if(ball.state==='carried'&&ball.carrier&&(ball.carrier.mesh||ball.carrier.isUser))placeCarried(ball.carrier);else if(ball.state==='held'&&QB.mesh&&QB.ai&&qbRuns())placeCarried(QB);else if(ball.state==='held'&&QB.mesh&&(QB.ai||!xrOn&&S.demo)){const h=hoAdj(handPos());ball.x=h.x;ball.y=h.y;ball.z=h.z;ballMesh.position.copy(h);ballMesh.quaternion.copy(handQuat())}// after the whistle the ball stays in the tackled player's arms
     if(!G.wait);/* a blocked kick is a live ball again */else if(G.wait.clockRun!==false&&G.clockRun)G.clock=Math.max(0,G.clock-dt);
-    if(G.wait&&G.wait.t>=G.wait.dur){const f=G.wait.then;G.wait=null;try{f()}catch(e){/* whatever went wrong, the match goes on */console.error('next play',e);if(G.state==='wait'&&!G.wait)G.wait={t:0,dur:1.5,then:setupPlay}}}
+    if(G.wait&&G.wait.t>=G.wait.dur&&!tdsBusy()){const f=G.wait.then;G.wait=null;try{f()}catch(e){/* whatever went wrong, the match goes on */console.error('next play',e);if(G.state==='wait'&&!G.wait)G.wait={t:0,dur:1.5,then:setupPlay}}}
     else if(G.wait&&!(G.wait.dur>=0)&&G.wait.t>15&&!WO.on&&!HT.on&&!INJ.on&&!G.tryK&&G.mode==='match'&&!S.demo){/* a wait with no end to it */console.error('stuck wait');G.wait={t:0,dur:0.5,then:setupPlay}}
   }
   /* in the headset, players far from you move every frame but are posed every other one, taking turns so the work is even */
@@ -14613,7 +14626,7 @@ function netFxHit(k,a){const now=performance.now();if(now-NFXQ.t>1000){NFXQ.t=no
 {const o=boardFx;NFX.bd=o;/* the longest is a scorer's card: number, name, what he did */boardFx=function(b,dur){netFxOut('bd',{b,dur});return o.apply(this,arguments)}}
 {const o=dropFlag;NFX.flag=o;dropFlag=function(p){netFxOut('flag',{p:nfxP(p)});return o.apply(this,arguments)}}
 {const o=teeAt;NFX.tee=o;teeAt=function(x,z){netFxOut('tee',{p:nfxP({x,z})});return o.apply(this,arguments)}}
-NFX.cfx=celFx;{const o=myTdFx;myTdFx=function(c){const it=eqC('cfx');/* a friend who scores shows his own, on every headset */if(c&&c.net&&NET.match&&!NET.client)return;if(it.kind&&c)netFxOut('cfx',{e:it.kind,p:nfxP(c)});return o.apply(this,arguments)}}
+NFX.cfx=tdFxGo;{const o=myTdFx;myTdFx=function(c){const it=eqC('cfx');/* a friend who scores shows his own, on every headset */if(c&&c.net&&NET.match&&!NET.client)return;return o.apply(this,arguments)}}
 {const o=PFX.hit;SXO.pfH=(x,y,z,k)=>o(+x||0,+y||0,+z||0,clamp(+k||0,0,1));PFX.hit=function(...a){netFxHit('pfH',a);return o.apply(this,a)}}
 {const o=PFX.turf;SXO.pfT=(x,z,n,w)=>o(+x||0,+z||0,Math.min(30,n|0),clamp(+w||1,0,2));PFX.turf=function(...a){if(a[2]>=8)netFxHit('pfT',a);return o.apply(this,a)}}
 function netFxIn(d,from){if(d.k==='cfx'&&!NET.match&&XT.built==='field'&&!NET.pub&&typeof d.e==='string'&&Array.isArray(d.p)&&!(NM.cfxT>G.now)){NM.cfxT=G.now+1;NFX.cfx(d.e.slice(0,12),{x:clamp(+d.p[0]||0,-60,60),z:clamp(+d.p[1]||0,-70,70)});return}if(!NET.match||!worldBuilt||G.mode!=='match')return;const p=Array.isArray(d.p)?{x:+d.p[0]||0,z:+d.p[1]||0}:null;
@@ -14621,7 +14634,7 @@ function netFxIn(d,from){if(d.k==='cfx'&&!NET.match&&XT.built==='field'&&!NET.pu
   if(!NET.client||from!==NET.lbc?.myRoomMasterActorNr?.())return;if(!PFX.pts.parent)scene.add(PFX.pts);const me=d.nr===mpMe();
   if(d.k==='inv'&&p){frsh_Go(p,!!d.b,d.sd|0,!!d.h);return}
   if(d.k==='hype'&&p&&typeof d.w==='string')NFX.hype(d.w.slice(0,20),{x:p.x,z:p.z,num:d.nu,name:d.nr&&!me?mpName(d.nr):String(d.nm||'').slice(0,18),isUser:me,down:1},d.tm==='home'?'home':'away',d.lv|0);
-  else if(d.k==='td'){const q=p||{x:0,z:zOf(100)};NFX.td({mesh:{position:{x:q.x,y:0,z:q.z}}});if(me){buzz('both',0.4,380);const it=eqC('cfx');if(it&&it.kind)setTimeout(()=>{if(!NET.match)return;const h=headPos(),a={x:h.x,z:h.z};NFX.cfx(it.kind,a);mpSend({t:'fx',k:'cfx',e:it.kind,p:nfxP(a)})},350)}}
+  else if(d.k==='td'){const q=p||{x:0,z:zOf(100)};NFX.td({mesh:{position:{x:q.x,y:0,z:q.z}}});if(me){buzz('both',0.4,380);const it=eqC('cfx');if(it&&it.kind)setTimeout(()=>{if(!NET.match)return;const a=tdFxAt(it.kind,headPos());NFX.cfx(it.kind,a);mpSend({t:'fx',k:'cfx',e:it.kind,p:nfxP(a)})},350)}}
   else if(d.k==='conf')NFX.conf(!!d.b);else if(d.k==='flm')NFX.flm(d.sd<0?-1:1,clamp(d.n|0||6,1,8));else if(d.k==='bd'&&typeof d.b==='string')NFX.bd(d.b.slice(0,40),clamp(+d.dur||4,1,6));
   else if(d.k==='flag'&&p)NFX.flag(p);else if(d.k==='tee'&&p)NFX.tee(p.x,p.z)}
 /* everything around the game that moves on its own (crowd, noise, scoreboard, rain, footsteps, grass off the cleats): the room maker's loop did this only for the room maker,
