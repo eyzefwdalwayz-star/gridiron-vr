@@ -9,7 +9,6 @@
 - **5-on-5:** plays by itself on Prison Yard and Parade Street. Quarterback, two receivers, a running back and a center against a rusher, a linebacker, two corners and a safety. Full field, normal clock, touchdowns are 7, no kicks. Solo or online.
 - **Street 3-on-3:** a quarterback and two receivers against two corners and a rusher who counts to about three before he can come. No linemen, no kicks, every touchdown is 7, first to 21, on a street court. Solo, or in a private room with up to three a side.
 - **Your own plays:** main menu, Draw your own plays. Grab a player on the board and draw his route; the first one you draw is the first read. At the line, flip up from your first play to find them.
-- **Route battle 1v1:** one receiver against one corner, first to 5. A catch scores for the receiver, a stop for the corner. Solo, or in a private room where others watch and take turns.
 - **Weekend event:** Saturday and Sunday, one odd rule (`EVS`): Snow Game, Giant Ball (twice the size), Turbo (everyone about 50% faster), One Hand. A solo win gives that weekend's ball.
 - **Public and private online games**, see ONLINE.md.
 - **Football Plaza:** walkable hub with shops, mini games, the Combine and other players.

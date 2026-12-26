@@ -2,9 +2,13 @@
 
 Last updated: 25 December 2026
 
+## g513: route battles removed
+
+- The one-on-one mode is gone from every menu and from the room settings; the mode choice is full match or street 3-on-3. `DU.on` is always false. Street 3-on-3 shares some of its functions, so those stay.
+
 ## g512: player of the game, and shoving a heavy man
 
-- **Player of the game** (`PTG`, `ptg*`): after the final whistle a light comes down on a stand with the trophy, up to seven teammates gather round and the winner lifts it (celebration 11). If it is a real player he takes it with his own hand; lifting it over his head sets off the crowd and the confetti. The room maker picks him and the spot (`funPotg` now carries the list index and the place), every headset draws it. A real winner's headset sends where the stand is and which hand has the trophy: message `ptg`. The results come after it, about 10 seconds; A skips it alone. Online a finished match stays open 12.6 s instead of 6. Not in route battles.
+- **Player of the game** (`PTG`, `ptg*`): after the final whistle a light comes down on a stand with the trophy, up to seven teammates gather round and the winner lifts it (celebration 11). If it is a real player he takes it with his own hand; lifting it over his head sets off the crowd and the confetti. The room maker picks him and the spot (`funPotg` now carries the list index and the place), every headset draws it. A real winner's headset sends where the stand is and which hand has the trophy: message `ptg`. The results come after it, about 10 seconds; A skips it alone. Online a finished match stays open 12.6 s instead of 6.
 - **Shoving** (`shvNeed`, `shvGive`): what it takes to put a man down grows with his weight against yours, and shoves no longer add up to a knockdown. A lineman takes a step back and stays up; a receiver goes down from a hard two-handed shove at a run. The same for you, friends and the practice field. Punches are unchanged.
 
 ## g511: getting in the gear cart

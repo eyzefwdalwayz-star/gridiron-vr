@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <script>/* always run the newest upload: ask the server for this page fresh; if its build differs from this one, reload once from a fresh address */
-(function(){var B='g512';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
+(function(){var B='g513';try{if(location.protocol.indexOf('http')!==0)return;var k='gl_upd';if(sessionStorage.getItem(k)===B)return;
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var B='(g\d+)'/.exec(t);
 if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -13,7 +13,7 @@ if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Courier+Prime:wght@700&family=Noto+Serif:ital,wght@1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=g512">
+<link rel="stylesheet" href="css/game.css?v=g513">
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -84,7 +84,7 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
         <button class="hb-card hb-anim" style="animation-delay:.30s" data-go="learn"><div class="img hb-i-learn"></div><div class="txt"><h3>Learn</h3><p>Drills, rules and moves</p></div></button>
       </div>
     </main>
-    <div class="mh-bar hb-anim" style="animation-delay:.34s"><button class="mh-me" id="mhMe" data-go="myplayer"></button><button class="mh-tasks" id="mhTasks" data-go="tasks"></button><button class="mh-x" data-go="st3" id="mhSt3">Street 3-on-3</button><button class="mh-x" data-go="plays">Draw plays</button><button class="mh-x" data-go="duel" id="mhDuel">Route battle 1v1</button><button class="mh-x" data-go="event" id="mhEvent">Weekend event</button></div>
+    <div class="mh-bar hb-anim" style="animation-delay:.34s"><button class="mh-me" id="mhMe" data-go="myplayer"></button><button class="mh-tasks" id="mhTasks" data-go="tasks"></button><button class="mh-x" data-go="st3" id="mhSt3">Street 3-on-3</button><button class="mh-x" data-go="plays">Draw plays</button><button class="mh-x" data-go="event" id="mhEvent">Weekend event</button></div>
     <span id="hbLvlFoot" class="hide"></span>
   </div>
 </div>
@@ -351,9 +351,9 @@ var I=setInterval(function(){if(window.__gvr){clearInterval(I);return}try{var s=
 
 
 <script type="text/plain" id="helmData" data-src="assets/helmData.56ecc9a5.txt"></script>
-<script src="js/career.js?v=g512"></script>
-<script src="js/career-ui.js?v=g512"></script>
+<script src="js/career.js?v=g513"></script>
+<script src="js/career-ui.js?v=g513"></script>
 <script src="js/photon.c837c3bb.js"></script>
-<script type="module" src="js/game.js?v=g512"></script>
+<script type="module" src="js/game.js?v=g513"></script>
 </body>
 </html>
