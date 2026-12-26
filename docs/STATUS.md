@@ -2,6 +2,13 @@
 
 Last updated: 25 December 2026
 
+## g516: touchdown effects are always seen in full
+
+- **They used to be cut off.** The next play could start (or a button press could start it) while an effect was still going, and the big ones started at once, even behind your back.
+- **The next play waits** until the effect is over (`tdsBusy`, `tdsUntil`), for a kickoff, an extra point, a two-point try and the end of the game. Alone, pressing A twice quickly skips it; online nobody can cut it short.
+- **Big effects wait for your eyes** (`tdsAsk`, `tdsWait`): up to 2.5 seconds until you look at that end of the field, with a rumble from there. Each headset does this by itself, and the room maker's game allows time for it.
+- **Small effects** (confetti, smoke, sparks and so on) go off three times over five seconds, a few steps in front of the scorer (`tdFxGo`, `tdFxAt`), not once under your feet.
+
 ## g515: night skies, grass up close, calmer crowd
 
 - **Every place has its own night sky** (`STYSKY` keys ending in `_n`, picked by `skyKey`): northern lights on the mountain, city glow on the rooftop, last light of sunset and a milky way at the high school, teal at the cage, amber haze at the prison, pink at the street parade, deep blue at the college. The pro stadium keeps its purple. The skyline and the haze take the same colours. Painted into the sky picture, so no extra draws; only the last three skies stay in memory.
