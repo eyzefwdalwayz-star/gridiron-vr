@@ -2,6 +2,13 @@
 
 Last updated: 25 December 2026
 
+## g515: night skies, grass up close, calmer crowd
+
+- **Every place has its own night sky** (`STYSKY` keys ending in `_n`, picked by `skyKey`): northern lights on the mountain, city glow on the rooftop, last light of sunset and a milky way at the high school, teal at the cage, amber haze at the prison, pink at the street parade, deep blue at the college. The pro stadium keeps its purple. The skyline and the haze take the same colours. Painted into the sky picture, so no extra draws; only the last three skies stay in memory.
+- **Grass up close** (`grassDetail`): darker roots and lighter tips, and painted lines and logos follow the blades with a clean edge instead of a blur.
+- **Calmer far crowd** (`rowJitter`): people only a few dots wide melt into the colours of their section. 21% less sparkle when the head turns.
+- No network change. Draw time measured against g514 on the test renderer, three views, three runs each: the same looking ahead and at the stands, about 5% quicker looking down. Not measured on a real headset.
+
 ## g514: night light, your own arm, night shadows
 
 - **Softer glow at night** (`plyShade`): the bright edge from the floodlights only gets as much room as the colour under it leaves, so white jerseys and helmets keep their folds and dark ones still get their line.
