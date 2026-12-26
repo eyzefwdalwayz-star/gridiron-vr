@@ -68,7 +68,7 @@ import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUt
 {
 const $=id=>document.getElementById(id);
 const YD=0.9144, HASH=3.08; let HW=26.667;
-// DU: route battles (one receiver, one corner, first to 5). EV: the weekend event. TNT: taunts and their flags. CBM: the plaza combine
+// DU: the old one-receiver-one-corner mode, always off now (street 3-on-3 still uses some of its code). EV: the weekend event. TNT: taunts and their flags. CBM: the plaza combine
 const ST3={on:false,five:false,solo:false,top:21},DU={on:false,solo:false,need:5,rt:'',rot:0,keep:null,ct:0},EV={on:null,want:false},TNT={cd:0,hold:0,pt:0,wv:[],end:-9,was:false,carry:false,rec:{},pn:0},CBM={lock:false,hoops:[],mac:null};
 const NOCROWD=v=>['indoor','roof','beach','cage','mountain','carrier','canyon','prison','parade'].includes(v),INDOORV=v=>v==='dome'||v==='indoor';
 // some venues only play at certain times of day: indoors is always lit 'day', the rooftop is a night pitch, Friday Night Lights is dusk or night
@@ -7968,7 +7968,7 @@ function vmMainRows(){const pl=PROF.player,n=(PROF.builds||[]).filter(Boolean).l
     {k:'diff',label:`Difficulty: ${VMSEL.diffN[+$('sDiff').value]}  ›`},
     {k:'tutorial',label:'Tutorial'},{k:'set',label:'Settings  ›'},{k:'exit',label:'Exit VR'}]}
 // in a friend room the menu holds the match setup: team, players, quarters, AI, start, and a way back to the main menu
-const DUN=['Full match','Route battle 1v1','Street 3-on-3'],RCYC={du:[0,1,2],ppt:[1,2,3,4,5,6,7,8,9],q:[1,2,3,4],ql:[1,2,3,4,5,8],ai:[1,0],tm:[0,1,2],pr:[0,1,2]};
+const DUN=['Full match','Full match','Street 3-on-3'],RCYC={du:[0,2],ppt:[1,2,3,4,5,6,7,8,9],q:[1,2,3,4],ql:[1,2,3,4,5,8],ai:[1,0],tm:[0,1,2],pr:[0,1,2]};
 function vmRoomRows(){const host=mpMaster(),me=mpMe(),t=MATCH.teams[me]||'red';
   if(NET.kind==='practice'&&!NET.match)return[{k:'h_social',label:'Invite friends'},{k:'camera',label:camLab()},{k:'trn',label:`Training gear: ${trnOn()?'On':'Off'}  ›`},...(trnOn()?[{k:'lstop',label:LN.cur?'Stop my ball launcher':'Press START on a launcher to use it',off:!LN.cur},{k:'treset',label:`Target hits: ${PG.hits}  ·  reset`}]:[]),{k:'rec',label:RCD.on?`Stop recording · ${fmtT(RCD.t)}`:'Record gameplay'},{k:'cal',label:'Recalibrate height and arms'},{k:'set',label:'Settings  ›'},{k:'leave',label:'Leave room · main menu'}];
   if(NET.match){const tmM=myTeam()==='blue'?'blue':'red',toN=NET.client?(tmM==='blue'?NM.toB:NM.toR)??3:(tmM==='blue'?(G.toB??3):(G.timeouts??3)),pre=NET.client?!!NM.pres:G.state==='presnap';return[{k:'resume',label:'Resume'},...(NET.spec?[]:[{k:'timeout',label:`Call timeout (${toN} left)`,off:!pre||toN<=0}]),{k:'h_social',label:'Invite friends'},{k:'camera',label:camLab()},...(NET.pub?[{k:'qvote',label:`Vote for QB  ›  ${QV.mine?qvName(QV.mine):'no vote yet'}`}]:[]),{k:'rec',label:RCD.on?`Stop recording · ${fmtT(RCD.t)}`:'Record gameplay'},{k:'cal',label:'Recalibrate height and arms'},{k:'set',label:'Settings  ›'},...(!NET.pub?[{k:'mend',label:'End match · back to room'}]:[]),{k:'leave',label:'Leave · return to main menu'}]}
@@ -8319,7 +8319,7 @@ function homeRows(){const pl=PROF.player,t=pl?tourCur():null,inL=isHome();
   return[{k:'play',label:pl?'Play now':'Play now · pick a position',hero:true},{k:'h_where',label:VMSEL.venueN[$('sVenue').value]||'Stadium'},
     {k:'h_lobbies',label:'Public lobbies'},{k:'h_friend',label:'Private lobbies'},
     {k:'tour',label:t?`Tournament · ${STAGEN[t.res.length]}`:'Tournament',off:!pl},
-    {k:'h_st3',label:'Street 3-on-3',off:!pl},{k:'h_duel',label:'Route battle 1v1',off:!pl},evRow(),
+    {k:'h_st3',label:'Street 3-on-3',off:!pl},evRow(),
     {k:'h_mp',label:'MyPlayer'},
     {k:TUT.plaza&&G.mode==='tut'?'h_room':'h_plaza',label:TUT.plaza&&G.mode==='tut'?'Locker room':'Football Plaza'},...(TUT.field&&G.mode==='tut'?[{k:'h_room',label:'Locker room'}]:[{k:'h_field',label:'Home field'}]),
     {k:inL?'h_practice':'h_resume',label:inL?'Practice field':'Back to practice'},
@@ -8527,11 +8527,11 @@ function homeHub(k){const x=HUBX[k];if(!x){VM.want='home';if(VM.open){VM.page='h
 const HIMG={};
 function cssImg(cls){if(HIMG[cls]!==undefined)return HIMG[cls];HIMG[cls]=null;try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.selectorText&&r.selectorText.split(',').some(s=>s.trim()==='.'+cls)){const m=/url\("?([^")]+)"?\)/.exec(r.style.backgroundImage||'');if(m){const im=new Image();im.onload=()=>{if(VM.open&&(VM.page==='home'||VM.page==='x:maps'))vmDraw()};im.src=new URL(m[1],sh.href||location.href).href;HIMG[cls]=im;return im}}}}}catch(e){}return null}
 function cover(x,im,X,Y,W,H){if(!im||!im.complete||!im.naturalWidth)return false;const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;x.drawImage(im,X+(W-iw)/2,Y+(H-ih)/2,iw,ih);return true}
-const HSUB={h_plays:'Draw routes · save them · run them with friends',h_st3:'No linemen · first to 21',h_duel:'You against a corner · first to 5',h_where:'Tap to change stadium or difficulty',cal:'So your body fits you',h_party:'Play together',h_challenges:'Mini game goals',h_lobbies:'Join a game with anyone',h_friend:'Private room · share the code',tour:'Win the bracket, climb a tier',h_practice:'Drills, routes, ball machine',h_plaza:'Shops, mini games and everyone online',h_field:'Throw around with whoever is there',h_room:'Back to your locker',h_resume:'Back to your drills',
+const HSUB={h_plays:'Draw routes · save them · run them with friends',h_st3:'No linemen · first to 21',h_where:'Tap to change stadium or difficulty',cal:'So your body fits you',h_party:'Play together',h_challenges:'Mini game goals',h_lobbies:'Join a game with anyone',h_friend:'Private room · share the code',tour:'Win the bracket, climb a tier',h_practice:'Drills, routes, ball machine',h_plaza:'Shops, mini games and everyone online',h_field:'Throw around with whoever is there',h_room:'Back to your locker',h_resume:'Back to your drills',
   set:'Controls, comfort, display, sound',h_mp:'Look, gear and builds',h_shop:'Gloves, cleats, footballs, effects',h_boards:'Top players everywhere',h_social:'Friends and all players',h_replays:'Your saved games',h_tasks:'Daily challenges',h_store:'Gear and looks',h_pass:'Season rewards',h_learn:'How to play'};
 // content layout (scrolls under the fixed header): the big card, four picture cards, then everything else
 Object.defineProperty(HSUB,'h_tasks',{get:()=>{try{return streakSub()}catch(e){return'Daily challenges'}}});Object.defineProperty(HSUB,'h_lobbies',{get:()=>gameNight()?'Game night · double coins':'Double coins Fri & Sat, 6–11'});
-const HART={h_plays:'hb-i-learn',h_st3:'lv-roof',h_duel:'mp-a-CB',h_event:'lv-beach',play:'mp-a-HERO',h_lobbies:'hb-i-park',h_friend:'lv-cage',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_room:'hb-i-mp',h_resume:'hb-i-learn',h_mp:'mp-a-WR',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome',h_party:'lv-indoor',h_challenges:'lv-plaza',h_social:'lv-roof',h_tasks:'lv-college',h_shop:'hb-i-mp',set:'lv-indoor',cal:'lv-indoor'};
+const HART={h_plays:'hb-i-learn',h_st3:'lv-roof',h_event:'lv-beach',play:'mp-a-HERO',h_lobbies:'hb-i-park',h_friend:'lv-cage',tour:'lv-college',h_practice:'hb-i-learn',h_plaza:'lv-plaza',h_field:'lv-hs',h_room:'hb-i-mp',h_resume:'hb-i-learn',h_mp:'mp-a-WR',h_learn:'lv-hs',h_boards:'lv-pro',h_replays:'lv-dome',h_party:'lv-indoor',h_challenges:'lv-plaza',h_social:'lv-roof',h_tasks:'lv-college',h_shop:'hb-i-mp',set:'lv-indoor',cal:'lv-indoor'};
 const HTOP=124,HBOT=1060,HCW=1240,HP=44;
 const MAPART={pro:'lv-pro',dome:'lv-dome',college:'lv-college',hs:'lv-hs',indoor:'lv-indoor',roof:'lv-roof',cage:'lv-cage',beach:'lv-beach',mountain:'lv-mountain',carrier:'lv-carrier',canyon:'lv-canyon',prison:'lv-prison',parade:'lv-parade'};
 // the stadium picker: every venue as a picture. From Play a match it starts the game; from settings or a private lobby it just sets the venue
@@ -8628,7 +8628,7 @@ function vmDo(r){if(!r){return}if(r.off){uiSnd('error');return}if(r.fn){uiSnd('c
   else if(r.k==='qvote'){VM.page='qv';VM.sel=0;vmDraw()}else if(r.k==='qvc'){qvCast(r.nr);vmDraw()}
   else if(r.k==='set'){VM.page='set';VM.sel=0;vmDraw()}else if(r.k==='back'){VM.page='home';VM.sel=0;vmDraw()}
   else if(r.k==='h_where'){VM.mapsFor='set';vmGo('maps')}
-  else if(r.k==='h_st3')st3Go();else if(r.k==='h_plays')vmGo('plays',true);else if(r.k==='h_duel'||r.k==='h_event'){r.k==='h_duel'?duelGo():evGo()}
+  else if(r.k==='h_st3')st3Go();else if(r.k==='h_plays')vmGo('plays',true);else if(r.k==='h_event')evGo()
   else if(r.k==='play'&&PROF.player){vmGo('setup');VM.sel=7;vmDraw();return}
   else if(r.k==='play'||r.k==='tour'){$('sMode').value=r.k==='tour'?'tour':'quick';setPause(false);musicOff();switchTo(startGame)}
   else if(r.k==='tutorial'){setPause(false);switchTo(startTutorial)}
@@ -13745,7 +13745,7 @@ function mpAutoTeam(){const v=Object.values(MATCH.teams);return v.filter(t=>t===
 const RQV={du:[0,1,2],ppt:[1,2,3,4,5,6,7,8,9],q:[1,2,3,4],ql:[1,2,3,4,5,8],ai:[0,1],tm:[0,1,2],pr:[0,1,2]};
 function rqGot(from,d){if(!mpMaster()||NET.pub||NET.kind==='practice')return;if(d.k==='start'){if(!NET.match){tip(`${mpName(from)} started the match`);VM.open&&setPause(false);RM.on=false;netMatchStart()}}else if(d.k==='end'){if(NET.match&&!NET.client){tip(`${mpName(from)} ended the match`);netEndNow()}}else if(RQV[d.k]&&RQV[d.k].includes(d.v)&&!NET.match){mpSetCfg(d.k,d.v);if(VM.open)vmDraw()}}
 function netEndNow(){mpSend({t:'mend',h:G.home,a:G.away,early:1});netMatchOver()}
-function mpSetCfg(k,v){if(!mpMaster()){if(!NET.pub&&!NET.match){uiSnd('click');mpSend({t:'rq',k,v})}return}MATCH[k]=v;if(k==='du'){MATCH.ai=v===1?0:1;MATCH.ppt=v===2?3:9}if(k==='ai'&&v&&MATCH.du===1)MATCH.du=0;if(MATCH.du===2)MATCH.ppt=Math.min(MATCH.ppt,3);uiSnd('click');mpSend({t:'cfg',m:MATCH});frMatch()}
+function mpSetCfg(k,v){if(!mpMaster()){if(!NET.pub&&!NET.match){uiSnd('click');mpSend({t:'rq',k,v})}return}if(k==='du'&&v!==2)v=0;MATCH[k]=v;if(k==='du'){MATCH.ai=1;MATCH.ppt=v===2?3:9}if(MATCH.du===2)MATCH.ppt=Math.min(MATCH.ppt,3);uiSnd('click');mpSend({t:'cfg',m:MATCH});frMatch()}
 function mpPickTeam(t){if(NET.match){hbToast?.('Teams are locked until the match ends');return}if(mpMaster()&&t!=='red'){hbToast?.('The room maker plays for Red');return}const n=Object.entries(MATCH.teams).filter(([k,v])=>v===t&&+k!==mpMe()).length;if(n>=MATCH.ppt){hbToast?.(t.toUpperCase()+' is full');return}uiSnd('toggle');NET.spec=false;if(mpMaster()){MATCH.teams[mpMe()]=t;mpSend({t:'cfg',m:MATCH})}else{MATCH.teams[mpMe()]=t;mpSend({t:'team',team:t})}frMatch()}
 // the match box in the Private Arena menu: teams for everyone, settings for the room maker
 function frMatch(){const box=$('frMatch');if(!box)return;const inRoom=mpN()>0&&NET.kind!=='practice';box.style.display=inRoom?'block':'none';if(!inRoom)return;const me=mpMe(),host=mpMaster()||!NET.pub;
@@ -13755,7 +13755,7 @@ function frMatch(){const box=$('frMatch');if(!box)return;const inRoom=mpN()>0&&N
   const vkBox=VK.tg?`<div style="margin:10px 0;padding:10px;border-radius:10px;background:#e0453a22;border:1px solid #e0453a88">Vote to kick <b>${VK.tg===me?'you':mpName(VK.tg)}</b> · ${vkVoters().filter(a=>VK.yes.has(a)).length}/${Math.floor(vkVoters().length/2)+1} yes${VK.tg===me?'':` <button class="hb-btn ghost" data-vk="1">Yes</button> <button class="hb-btn ghost" data-vk="0">No</button>`}</div>`:'';
   box.innerHTML=`<div class="hb-h" style="margin:18px 0 8px">Match</div>${vkBox}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${col('red','#e0453a','RED')}${col('blue','#3a7be0','BLUE')}</div>
     <div style="text-align:left;display:grid;gap:8px">
-    <div>Mode<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${opt('du',[0,1,2],v=>DUN[v])}</div></div>
+    <div>Mode<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${opt('du',[0,2],v=>DUN[v])}</div></div>
     <div>Real players per team ${host?'':'<span style="opacity:.6">(room maker sets these)</span>'}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${opt('ppt',[1,2,3,4,5,6,7,8,9],v=>v+'v'+v)}</div></div>
     <div>Periods (2 = halves)<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${opt('q',[1,2,3,4],v=>v)}</div></div>
     <div>Period length<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${opt('ql',[1,2,3,4,5,8],v=>v+' min')}</div></div>
@@ -13843,7 +13843,7 @@ function netCarryIn(C){const me=mpMe(),ids=NET.lbc.myRoomActorsArray().map(a=>a.
   if(T[me]==='blue'){for(const n in T)if(T[n]!=='spec')T[n]=T[n]==='blue'?'red':'blue';[C.home,C.away]=[C.away,C.home];if(C.cs&&Array.isArray(C.cs.st))C.cs={...C.cs,st:[C.cs.st[1],C.cs.st[0]]};[C.toR,C.toB]=[C.toB,C.toR];C.poss=C.poss==='home'?'away':'home';if(Array.isArray(C.tn))C.tn=[C.tn[1],C.tn[0]]}
   T[me]='red';MATCH.teams=T;mpSend({t:'cfg',m:MATCH})}
 function netMatchStart0(){if(!mpMaster()||NET.kind==='practice')return;NET.fld=false;const C0=NM.carry&&Date.now()-NM.carry.at<30000?NM.carry:null;if(!C0)ejReset(true);if(C0)try{netCarryIn(C0)}catch(e){console.warn('carry',e)}if(MATCH.teams[mpMe()]==='spec')MATCH.teams[mpMe()]='red';NET.spec=false;NM.autoSpec=false;NM.fin=false;try{mpMasterRed()}catch(e){}uiSnd('confirm');{const ks=Object.keys(OPPS),a=ks[(Math.random()*ks.length)|0];let b=a;while(b===a)b=ks[(Math.random()*ks.length)|0];MATCH.tn=C0&&Array.isArray(C0.tn)?C0.tn:[a,b]}/* Red plays as one real team, Blue as another */MATCH.flag=FLAGON;NM.sub=NM.fillU=null;NM.gen=(NM.gen||0)+1;if(C0){MATCH.tm=C0.tm|0;MATCH.pr=C0.pr|0}else if(NET.pub){const r=rnd();MATCH.tm=r<0.45?0:r<0.7?1:2;const w=rnd();MATCH.pr=w<0.6?0:w<0.8?1:2}/* public games: a different sky every time */NET.match=true;NET.client=false;NM.in={};NM.pubPlaced=false;
-  if(MATCH.du===1&&!NET.pub)duelTeams();if(MATCH.du===2&&!NET.pub&&!STREETV(NET.venue))NET.venue=ST3V[(Math.random()*ST3V.length)|0];
+  if(MATCH.du===1)MATCH.du=0;if(MATCH.du===2&&!NET.pub&&!STREETV(NET.venue))NET.venue=ST3V[(Math.random()*ST3V.length)|0];
   {const ids0=NET.lbc.myRoomActorsArray().map(a=>a.actorNr),red=ids0.filter(n=>(MATCH.teams[n]||'red')==='red').length,blue=ids0.filter(n=>MATCH.teams[n]==='blue').length;NM.oneVone=!NET.pub&&!MATCH.ai&&MATCH.du!==2&&red===1&&blue===1}
   NM.taking=!!C0;try{startGame()}finally{NM.taking=false}/* taking over a match already under way: no opening kickoff */if(C0){G.ko=null;G.koT=null;G.kickR=null;G.kick=null}G.toB=3;
   {const C=NM.carry;NM.carry=null;if(C&&Date.now()-C.at<30000){try{if(C.cs&&Array.isArray(C.cs.st)){/* everybody keeps the numbers he had when the last room maker left */const ps=C.cs.ps||{},m=ps[mpMe()]||{};Object.assign(G.st,C.cs.st[0]||{},{rec:m.rec|0,recY:m.recY|0,recTd:m.recTd|0});Object.assign(G.ost,C.cs.st[1]||{});Object.assign(G.dst,{tk:m.tk|0,sk:m.sk|0,int:m.int|0,pbu:m.pbu|0});G.nps={...ps};delete G.nps[mpMe()]}}catch(e){console.warn('numbers',e)}try{Object.assign(G,{home:C.home|0,away:C.away|0,qtr:C.qtr||1,clock:C.clock??G.clock,down:C.down||1,los:C.los??G.los,firstY:C.firstY??G.firstY});
@@ -15710,7 +15710,7 @@ function startLobby(){if(xrOn&&!RV.on&&!NET.on){startHome();return}startLobby0()
 /* a headset starts in the locker room; the practice field is one door (or one menu card) away */
 function startHome(){TUT.wantRoom=true;startTutorial(true)}
 function startField(){TUT.wantField=true;startTutorial(true)}
-function startLobby0(){DU.solo=DU.on=ST3.solo=ST3.on=ST3.five=false;evSet(null);EV.want=false;
+function startLobby0(){DU.on=ST3.solo=ST3.on=ST3.five=false;evSet(null);EV.want=false;
   stopAmbience();readSettings();S.demo=false;demoMode=false;newGame();G.mode='lobby';G.state='menu';
   buildWorld({empty:true});startAmbience();O=[];D=[];ALL=[];P={};REFS=[];TEAMS={};USR=null;if(QB.mesh){scene.remove(QB.mesh);QB.mesh=null}QB.ai=false;
   losLine.visible=fdLine.visible=false;ball.state='none';ball.carrier=null;ballMesh.visible=false;if(TUT.board)scene.remove(TUT.board);if(TUT.coach?.parent)TUT.coach.parent.remove(TUT.coach);
@@ -16538,15 +16538,13 @@ function duelEnd(res){const off=G.poss,got=['td','tackle','oob','slide'].include
   if(!redo){cheer(mine?0.55:0.25,2);buzz('both',mine?0.6:0.3,120)}REC.endT=G.now;G.state='wait';G.wait={t:0,dur:done?3:2,then:()=>{if(done){finalScreen();return}changePossession(G.next,realF()?60:FS.start);G.firstY=100;G.clock=S.qlen*60;setupPlay()}};updateHud()}
 function duelMsg(){const o=G.poss==='home',m=o?[`Your ball · ${RTN[DU.rt]||DU.rt}`,'Follow the gold line · catch it for a point']:['You’re the corner','Cover him · stop the catch for a point'];if(xrOn)setTimeout(()=>{if(DU.on&&G.state==='presnap')showPanel(m,2.2)},400);else flashMe(m[0],m[1],'')}
 function duelPay(win){const c=win?90:40;PROF.coins=(PROF.coins||0)+c;profSave();return`Route battle ${win?'won':'lost'} · +${c} coins`}
-function duelTeams(){const me=mpMe(),ids=NET.lbc.myRoomActorsArray().map(a=>a.actorNr).filter(n=>n!==me).sort((a,b)=>a-b);if(!ids.length)return;MATCH.ai=0;DU.keep={...MATCH.teams};const nx=ids.find(n=>n>DU.rot)??ids[0];DU.rot=nx;const T={[me]:'red'};for(const n of ids)T[n]=n===nx?'blue':'spec';MATCH.teams=T}
-function duelGo(){if(NET.on){tip('Leave the room first');return}if(!PROF.player){needBuild(true);return}EV.want=false;curtain(()=>{DU.solo=true;ST3.solo=false;EV.want=false;gameFrom()})}
 // ---------- street 3-on-3: a quarterback and two receivers against two corners and a rusher who has to count first. No linemen, no kicks,
 // every touchdown is 7, first to 21. The other players stay parked off the field
 const ST3V=['beach','cage','roof','prison','parade'],ST3R=['X','Z','CB1','CB2','MLB'],ST5R=['X','Z','RB','C','LE','CB1','CB2','MLB','FS'],st3Set=()=>ST3.five?ST5R:ST3R;
 const st3Pl=pl=>!ST3.on||!pl.scr&&!pl.trick&&(pl.t==='pass'||ST3.five);
 function st3In(r){if(!ST3.on||r==='QB'||st3Set().includes(r))return true;return NET.match?Object.values(NM.asg||{}).some(v=>v.o===r||v.d===r):false}
 function st3Park(){if(!ST3.on||NET.client)return;for(const p of[...TEAMS.HO,...TEAMS.AD,...TEAMS.AO,...TEAMS.HD])p.ghost=!(p.net||p.isUser||p===ME||st3Set().includes(p.role)&&(!NET.match||MATCH.ai))}
-function st3Go(){if(NET.on){tip('Leave the room first');return}if(!PROF.player){needBuild(true);return}curtain(()=>{ST3.solo=true;DU.solo=false;EV.want=false;gameFrom()})}
+function st3Go(){if(NET.on){tip('Leave the room first');return}if(!PROF.player){needBuild(true);return}curtain(()=>{ST3.solo=true;EV.want=false;gameFrom()})}
 function gameFrom(){$('sMode').value='quick';demoMode=false;if(VM.open||G.paused)setPause(false);musicOff();startGame();if(!xrOn){$('cross').classList.add('hide');$('lock').classList.remove('hide')}}
 // ---------- draw your own plays. Up to eight, saved with your profile. A route is a line drawn from a man's spot, kept in yards from where he lines
 // up (first number: towards the middle, second: downfield). Your plays sit at the end of the playbook, after the built-in ones. Online the
@@ -16614,7 +16612,7 @@ const evLive=()=>evDay().w,evKey=()=>evDay().k;
 function evSet(k){EV.on=k;ballMesh.scale.setScalar(k==='big'?2:1)}
 function evPrize(k){return COS.ball.find(b=>b.ev===k)}
 function evRow(){const k=evKey(),e=EVS[k],lv=evLive(),pz=evPrize(k);HSUB.h_event=lv?(PROF.owned.includes(pz.id)?e.d:`${e.d} · win the ${pz.n} ball`):`Opens Saturday · ${e.d}`;return{k:'h_event',label:lv?`Event · ${e.n}`:`Saturday · ${e.n}`,off:!lv||!PROF.player}}
-function evGo(){if(!evLive()){(xrOn?tip:hbToast)(`${EVS[evKey()].n} opens Saturday`);return}if(NET.on){tip('Leave the room first');return}if(!PROF.player){needBuild(true);return}curtain(()=>{EV.want=true;DU.solo=ST3.solo=false;gameFrom()})}
+function evGo(){if(!evLive()){(xrOn?tip:hbToast)(`${EVS[evKey()].n} opens Saturday`);return}if(NET.on){tip('Leave the room first');return}if(!PROF.player){needBuild(true);return}curtain(()=>{EV.want=true;ST3.solo=false;gameFrom()})}
 function evPay(){if(!EV.on||NET.match||S.demo)return'';const pz=evPrize(EV.on);if(!(G.home>G.away))return`Win to get the ${pz.n} ball`;if(PROF.owned.includes(pz.id)){PROF.coins=(PROF.coins||0)+150;profSave();return'Event win · +150 coins'}PROF.owned.push(pz.id);profSave();setTimeout(sxLevel,900);return`You won the ${pz.n} ball · it’s in the shop under Ball`}
 function evMenu(){const b=$('mhEvent');if(!b)return;const r=evRow();b.textContent=r.label;b.title=HSUB.h_event}
 // ---------- rivals: your record against each person you've played, by their player id
@@ -16714,7 +16712,7 @@ Object.assign(XPG,{
 const frRoomOK=()=>!!NET.on&&!!NET.lbc&&!NET.pub&&NET.kind!=='practice'&&!NET.match&&!NET.fld;
 /* a private room can go out to the practice field together and back in again. Anybody in it can do it */
 function frField(v,from){if(!NET.on||!NET.lbc||NET.pub||NET.match||NET.kind==='practice')return;v=!!v;if(from==null){mpSend({t:'fld',v:v?1:0});uiSnd('confirm')}if(!!NET.fld===v)return;NET.fld=v;if(VM.open)setPause(false);if(from!=null)tip(v?`${mpName(from)} took everyone to the field`:`${mpName(from)} took everyone back in`);curtain(()=>{if(NET.on&&!NET.match&&isPractice()&&!!NET.fld===v)startTutorial(true)},1)}
-function startTutorial(prac){DU.solo=DU.on=ST3.solo=ST3.on=ST3.five=false;evSet(null);EV.want=false;CBM.lock=false;
+function startTutorial(prac){DU.on=ST3.solo=ST3.on=ST3.five=false;evSet(null);EV.want=false;CBM.lock=false;
   TUT.basic=prac!==true&&!PROF.tut;
   TUT.plaza=!!TUT.wantPlaza&&prac===true;TUT.field=!TUT.plaza&&!!TUT.wantField&&prac===true;if(TUT.room)roomLeave();TUT.room=!TUT.plaza&&!TUT.field&&prac===true&&(!NET.on?!!TUT.wantRoom:frRoomOK());TUT.wantPlaza=TUT.wantField=TUT.wantRoom=false;PLZ.game=null;
   {const kind=TUT.plaza?'plaza':TUT.field?'field':'';if(PZ.c&&PZ.kind!==kind)pzLeave();PZ.kind=kind}
@@ -16849,7 +16847,7 @@ function startGame(){
   else if($('sOpp').value==='rand'){const ks=Object.keys(OPPS).filter(k=>OPPS[k].name!==S.home);Object.assign(AWAY,OPPS[ks[(Math.random()*ks.length)|0]])}
   if(NET.match){S.demo=false;S.qlen=MATCH.ql;S.venue=NET.venue==='practice'||/^lk-/.test(NET.venue||'')?'hs':NET.venue;S.wx=TMS[MATCH.tm|0]||'day';S.prec=PRS[MATCH.pr|0]||'clear';if(INDOORV(S.venue)){S.wx='day';S.prec='clear'}S.wx=vTod(S.venue,S.wx);{const tn=Array.isArray(MATCH.tn)?MATCH.tn:['titans','mariners'],A=OPPS[tn[0]]||OPPS.titans,Bt=OPPS[tn[1]]||OPPS.mariners;S.home=A.name;S.homeColor=A.color;Object.assign(AWAY,Bt,{n:Bt.name});NMTC.red=A.color;NMTC.blue=Bt.color}TS=null}
   if(NET.match){NM.votes={};Object.assign(QV,{mine:0,cnt:{},lead:{red:0,blue:0}})}
-  evSet(!NET.match&&!S.demo&&!CARG&&!TS&&EV.want?evKey():null);DU.on=NET.match?MATCH.du===1&&!!NM.oneVone:DU.solo&&!S.demo&&!CARG&&!TS;ST3.on=!DU.on&&(NET.match?MATCH.du===2&&!NET.pub:ST3.solo&&!S.demo&&!CARG&&!TS);if(ST3.on&&!STREETV(S.venue)){S.venue=ST3V[(Math.random()*ST3V.length)|0];S.wx=vTod(S.venue,S.wx)}/* the small maps are always five a side */ST3.five=!ST3.on&&!DU.on&&!CARG&&!TS&&!(NET.match&&NM.oneVone)&&FIVEV(S.venue);if(ST3.five)ST3.on=true;TNT.rec={};G.tntPen=null;
+  evSet(!NET.match&&!S.demo&&!CARG&&!TS&&EV.want?evKey():null);DU.on=false;ST3.on=!DU.on&&(NET.match?MATCH.du===2&&!NET.pub:ST3.solo&&!S.demo&&!CARG&&!TS);if(ST3.on&&!STREETV(S.venue)){S.venue=ST3V[(Math.random()*ST3V.length)|0];S.wx=vTod(S.venue,S.wx)}/* the small maps are always five a side */ST3.five=!ST3.on&&!DU.on&&!CARG&&!TS&&!(NET.match&&NM.oneVone)&&FIVEV(S.venue);if(ST3.five)ST3.on=true;TNT.rec={};G.tntPen=null;
   if(EV.on==='snow'){S.prec='snow';if(INDOORV(S.venue)||NOCROWD(S.venue))S.venue='pro';S.wx=vTod(S.venue,S.wx)}
   if(ST3.on&&!ST3.five&&!NET.match)S.qlen=8;S.prec=vPrec(S.venue,S.prec);newGame();if(ST3.on&&!ST3.five)G.np=1;else if(NET.match)G.np=MATCH.q;G.tour=TS;G.koOT=!!TS&&TS.res.length>=3;G.tourMsg=null;buildWorld();createTeams();if(XT.sd)try{sdBuild()}catch(e){console.error('sideline',e);sdReset()}try{fxWarm()}catch(e){console.warn('fx',e)}try{pdLoad()}catch(e){console.error(e)}
   $('menu').classList.add('hide');hbHideAll();$('final').classList.add('hide');$('pause').classList.add('hide');
@@ -16862,7 +16860,7 @@ function startGame(){
   if(woOK())woGo(()=>advanceTo('home'));else if(realF()&&G.ko)advanceTo('home');
 }
 function restart(){if(CARG){carEnd(true);return}const t=G.mode==='tut';G.paused=false;G.finT=0;panel.visible=false;$('final').classList.add('hide');$('pause').classList.add('hide');curtain(()=>t?startTutorial():startGame())}
-function toMenu(){DU.solo=DU.on=ST3.solo=ST3.on=ST3.five=false;evSet(null);EV.want=false;if(CARG){carEnd(true);return}stopAmbience();G.paused=false;G.state='menu';panel.visible=false;document.exitPointerLock?.();if(G.mode!=='lobby'){try{startLobby()}catch(e){console.warn(e)}}
+function toMenu(){DU.on=ST3.solo=ST3.on=ST3.five=false;evSet(null);EV.want=false;if(CARG){carEnd(true);return}stopAmbience();G.paused=false;G.state='menu';panel.visible=false;document.exitPointerLock?.();if(G.mode!=='lobby'){try{startLobby()}catch(e){console.warn(e)}}
   S.demo=false;demoMode=false;if(QB.mesh){scene.remove(QB.mesh);QB.mesh=null}QB.ai=false;
   ['pause','final','hud','help','charge','cross','lock','exitDemo','tut','camBtn'].forEach(i=>$(i).classList.add('hide'));showHub();$('mT').textContent='';$('mS').textContent=''}
 $('bCal').onclick=()=>{uiSnd('confirm');calStart()};
@@ -17574,7 +17572,7 @@ function musicOn(){}// menu music was removed
 function musicOff(){songOff();if(!MUS.on)return;MUS.on=false;clearInterval(MUS.id);const g=MUS.g,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+0.8);setTimeout(()=>g.disconnect(),1000)}
 
 function hbOpen(k){
-  if(k==='event'){evGo();return}if(k==='duel'){duelGo();return}if(k==='st3'){st3Go();return}if(k==='plays'){pdOpen();return}
+  if(k==='event'){evGo();return}if(k==='st3'){st3Go();return}if(k==='plays'){pdOpen();return}
   if(k==='play1'){if(!PROF.player){menusPlay();return}$('sMode').value='quick';k='play'}if(k==='first'){menusFirst();return}if(k==='gear'){k=HBP.shop?'shop':'myplayer';if(k==='myplayer'){if(!PROF.player){menusFirst(null,'myplayer');return}hbHideAll();$('hbMyPlayer').classList.remove('hide');uiSnd('open');MPS.view='edit';renderMP();hbRefresh();return}}
   if(k==='tour'){if(!PROF.player){menusFirst(()=>hbOpen('tour'));return}$('sMode').value='tour';hbOpen('play');return}
   if(k==='career'){carOpen();return}

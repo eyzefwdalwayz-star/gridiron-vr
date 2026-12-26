@@ -29,7 +29,7 @@ A static web page with no build step. three.js r160 (from a CDN import map) draw
 | `TUT`, `PLZ`, `PZ` | tutorial/practice, plaza objects, plaza's online room |
 | `NET`, `MATCH`, `NM` | online connection, room settings, online match state (see ONLINE.md) |
 | `FUN` | heat, drive goals, chatter between plays |
-| `DU`, `ST3`, `EV`, `TNT`, `CBM` | route battle, street 3-on-3, weekend event, taunts, Combine |
+| `DU`, `ST3`, `EV`, `TNT`, `CBM` | old one-on-one mode (always off), street 3-on-3, weekend event, taunts, Combine |
 | `PD`, `FRSH` | drawn plays, fans on the field |
 | `PERF` | automatic quality level |
 
