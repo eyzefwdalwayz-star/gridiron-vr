@@ -2,6 +2,14 @@
 
 Last updated: 25 December 2026
 
+## g514: night light, your own arm, night shadows
+
+- **Softer glow at night** (`plyShade`): the bright edge from the floodlights only gets as much room as the colour under it leaves, so white jerseys and helmets keep their folds and dark ones still get their line.
+- **Your own arm has shape** (`armForm`, `armSkin`, `armRip`): biceps, forearm, elbow crease and wrist tendons are painted softly in the skin colour, with a slight dent to match. Only the arm you see in the headset; no extra draws.
+- **Shadows under floodlights** (`lshTick`): the nearest tower throws a clear shadow and the other three stay faint, so players stand on the ground.
+- **Rolled up sleeves work again**: `yokeRings` threw an error on such a short sleeve, so the player's body could not be built. An armband over a full arm sleeve no longer sinks into it.
+- No network change. Checked: 96 mixes of sleeves, bands and tape, four skin colours, five maps, two headsets. Not measured on a real headset.
+
 ## g513: route battles removed
 
 - The one-on-one mode is gone from every menu and from the room settings; the mode choice is full match or street 3-on-3. `DU.on` is always false. Street 3-on-3 shares some of its functions, so those stay.
