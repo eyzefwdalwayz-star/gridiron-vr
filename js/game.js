@@ -11932,6 +11932,7 @@ function tick(dt){
   if(ribbon?.userData.list)for(const t of ribbon.userData.list)t.offset.x+=dt*0.04;adTick(dt);
   if(sky)sky.position.copy(headPos());
   G.now+=dt;
+  if(G.state==='wait'&&G.mode==='match')fgtOver();
   precipTick();snowTrailTick(dt);if(!snowDone)snowify();
   if(G.state==='presnap'){seenTick();
     G.pc-=dt;if(G.clockRun)G.clock-=dt;
@@ -14287,13 +14288,13 @@ function mscMaybe(){if(G.mode!=='match'||S.demo||NET.match&&NET.client||DU.on||!
 function spatMaybe(res,flag){mscMaybe();if(G.mode!=='match'||S.demo||DU.on||FLG.on||NET.match&&NET.client||!G.wait)return;if(SPAT.g!==G.st){SPAT.g=G.st;SPAT.sN=0;SPAT.cd=3;SPAT.since=9}SPAT.cd--;SPAT.since++;if(!['tackle','sack','inc'].includes(res.type))return;
   const body=p=>p&&!p.isUser&&!p.net&&!p.ghost&&p!==QB&&p.mesh&&p.mesh.visible&&(O.includes(p)||D.includes(p)),up=p=>body(p)&&!(p.down>0)&&!p.gu,ok=p=>up(p)&&p.act!=='celebrate'&&!p.help,wide=p=>Math.abs(p.x)>(HW-1)*YD;
   if(res.type==='sack'&&res.d)beef(res.d,res.c||QB,'sack',0.45);const F=G.beef;
-  if(F&&SPAT.since>2&&rnd()<F.w){/* the man it was done to goes and finds the man who did it. If he can't, somebody on his side does it for him */
+  if(F&&SPAT.since>5&&rnd()<F.w*0.3){/* the man it was done to goes and finds the man who did it. If he can't, somebody on his side does it for him */
     const man=(p,near)=>{if(up(p)||body(p)&&p.down<1.9&&rnd()<0.6)return p;const T_=O.includes(p)||p===QB?O:D;return T_.filter(q=>q!==p&&up(q)&&dist(q,near)<14).sort((x,y)=>dist(x,near)-dist(y,near))[0]||(body(p)?p:null)},b=man(F.by,F.by),a=man(F.on,b||F.by);
-    if(a&&b&&!wide(b)){for(const p of[a,b]){p.help=null;p.five=false;p.wt=null;p.ges=null;p.celUp=null;p.gesUp=null;if(p.act==='celebrate')p.act=null}spatGo(a,b,rnd()<0.6,F.k,4.3);return}}
-  if(flag||SPAT.cd>0||rnd()>0.34)return;
+    if(a&&b&&!wide(b)){for(const p of[a,b]){p.help=null;p.five=false;p.wt=null;p.ges=null;p.celUp=null;p.gesUp=null;if(p.act==='celebrate')p.act=null}spatGo(a,b,rnd()<0.35,F.k,4.3);return}}
+  if(flag||SPAT.cd>0||rnd()>0.12)return;
   let bs=null,bd=3.6;for(const a of O)if(ok(a))for(const b of D)if(ok(b)){const d=dist(a,b);if(d<bd){bd=d;bs=[a,b]}}
-  if(!bs||wide(bs[0]))return;if(rnd()<0.5)bs.reverse();spatGo(bs[0],bs[1],rnd()<0.5,null,0)}
-function spatGo(a,b,sh,k,run){SPAT.a=a;SPAT.b=b;SPAT.k=k;SPAT.run=run;SPAT.t=0;SPAT.n=0;SPAT.said=0;SPAT.hl=SPAT.m=SPAT.q=null;SPAT.ko=rnd()<0.5;SPAT.sh=sh&&(SPAT.sN||0)<2&&G.clock>0&&!G.pat&&!G.tntPen;if(SPAT.sh)SPAT.sN=(SPAT.sN||0)+1;SPAT.cd=SPAT.sh?8:4;SPAT.since=0;a.spat=b;b.spat=a;SPAT.end=SPAT.sh?7.2:4.2;if(!run)G.wait.dur=Math.max(G.wait.dur,SPAT.end+0.5)}
+  if(!bs||wide(bs[0]))return;if(rnd()<0.5)bs.reverse();spatGo(bs[0],bs[1],rnd()<0.2,null,0)}
+function spatGo(a,b,sh,k,run){SPAT.a=a;SPAT.b=b;SPAT.k=k;SPAT.run=run;SPAT.t=0;SPAT.n=0;SPAT.said=0;SPAT.hl=SPAT.m=SPAT.q=null;SPAT.ko=rnd()<0.5;SPAT.sh=sh&&(SPAT.sN||0)<1&&G.clock>0&&!G.pat&&!G.tntPen;if(SPAT.sh)SPAT.sN=(SPAT.sN||0)+1;SPAT.cd=SPAT.sh?14:7;SPAT.since=0;a.spat=b;b.spat=a;SPAT.end=SPAT.sh?7.2:4.2;if(!run)G.wait.dur=Math.max(G.wait.dur,SPAT.end+0.5)}
 /* on his way over to him: he runs, and the other man gets up and waits for it */
 function spatRun(dt){const{a,b}=SPAT,up=p=>!(p.down>0)&&!p.gu,l=dist(a,b)||1;SPAT.run-=dt;G.wait.dur=Math.max(G.wait.dur,G.wait.t+0.7);
   if(up(a)&&up(b)&&l<1.5){SPAT.run=0;G.wait.dur=Math.max(G.wait.dur,G.wait.t+SPAT.end+0.5);return}if(SPAT.run<=0){spatOff();return}
@@ -14321,12 +14322,15 @@ function spatCall(){const f=G.spPen;if(!f||f.said)return;f.said=true;G.refSig='f
   if(f.t)flash(`FLAG · ${f.why||'Unsportsmanlike conduct'}, #${f.who.num}`,spatFar(f.t)?`First down moves back 10 yards for ${tname(f.t)}`:`${n} yards on ${tname(f.t)}`,'');else flash('FLAG · Unsportsmanlike conduct','Both teams · the penalties cancel out','')}
 /* your own hands, once the whistle has gone and until they line up: an open hand shoves, a closed fist (grip) punches. Before the snap it stops the play; during it only a fist counts. A soft shove is a warning; a hard one,
    a second one or any punch is 15 yards on you, and both teams come running. Teammates only tell you off, an official is a flag straight away */
-const FGT={wn:new Map(),f:null,n:new Map(),rec:new Map(),g:null,v:null,q:[]},FGTM=['Same team, man!','What are you doing?','Wrong jersey, bro!','Save it for them!'];
+const FGT={wn:new Map(),f:null,n:new Map(),rec:new Map(),hb:new Map(),g:null,v:null,q:[]},FGTM=['Same team, man!','What are you doing?','Wrong jersey, bro!','Save it for them!'];
 const fgtId=p=>p===QB?(QB.net||'me'):p.net||'me';
 function fgtReset(){FGT.f=null;FGT.wn.clear();FGT.n.clear();FGT.v=null;FGT.br=null;FGT.q=[]}
 SXO.felt=(id,pun,x,z)=>{if(id!==mpMe())return;fgtFelt(pun)};
 function fgtFelt(pun){HITP.t=0.28;const h=headPos(),at={x:h.x,y:h.y-(pun?0:0.4),z:h.z};if(pun)helmetSnd(at,0.9);padSnd(at,pun?1:0.8);buzz('both',pun?1:0.7,pun?120:80)}
 function fgtHurt(h,pun){const id=fgtId(h);if(id==='me')fgtFelt(pun);else if(NET.match)sxOut('felt',[id,pun?1:0,0,0])}
+/* who started it. A real player who has just been hit may hit back: no flag, no fight on his record. The man who threw the first one gets no such right out of the answer he gets */
+const fgtOwed=id=>G.now-(FGT.hb.get(id)??-99)<20;
+function fgtHitBy(q,by){if(!(q.isUser||q.net||q===QB&&!QB.ai))return;const id=fgtId(q);if(FGT.f===id)return;const real=by&&(by.isUser||by.net||by===QB&&!QB.ai);if(real&&fgtOwed(fgtId(by)))return;FGT.hb.set(id,G.now)}
 /* off his feet: the body flies the way he was hit */
 function spatDrop(q,ux,uz,v=5,up=1){q.down=2.3;q.act='fall';q.vx=ux*v;q.vz=uz*v;const u=q.mesh&&q.mesh.userData,a=angD(Math.atan2(-ux,-uz),u&&u.face||0);q.fallDir=Math.abs(a)<1.57?1:-1;q.fallAng=Math.atan2(ux,uz);q.fallK=1.5;q.fallT=0;q.noRag=0;q.jv=up;q.jy=Math.max(q.jy||0,0.02);q.hug=null;q.wrap=null;q.ges=null;q.spB=0;q.stun=0;q.stagT=0;q.knT=0}
 /* hands up in front of the face stop a punch. How much of it (0 to 1) comes through the guard is what is left: one hand takes some of it, two take most.
@@ -14368,35 +14372,45 @@ function spatHand(me,x,z,vx,vz,y=1.3,fist=false,o={}){const pre=G.state==='presn
   /* brushing against your own man or an official is nothing. Only a real swing or a hard two-handed push is meant */
   if((mate||ref)&&(sp<(fist?4:4.6)||!fist&&y>1.6&&!lv||q.five||q.help))return false;
   /* lined up shoulder to shoulder, and right after the whistle while the two of you are still untangling: hands on each other are part of the game */
-  const calm=pre&&sp<(fist?3.6:4.6)||!pre&&!lv&&!soft&&sp<(fist?2.6:2);if(calm)return false;const still=!pre&&!lv&&!soft&&G.wait.t<1.6&&sp<5;
-  if(FGT.g!==G.st){FGT.g=G.st;FGT.rec=new Map()}const id=fgtId(me),ux=vx/sp,uz=vz/sp;q.mCd=G.now+0.4;
+  const calm=pre&&sp<(fist?3.6:4.6)||!pre&&!lv&&!soft&&sp<(fist?3.2:2.8);if(calm)return false;const still=!pre&&!lv&&!soft&&G.wait.t<1.6&&sp<5;
+  if(FGT.g!==G.st){FGT.g=G.st;FGT.rec=new Map();FGT.hb.clear()}const id=fgtId(me),ux=vx/sp,uz=vz/sp;q.mCd=G.now+0.4;
+  /* he was hit first, this man did him dirty on the play, or a fight is on already: hitting back is not starting one */
+  const back=!ref&&!mate&&(fgtOwed(id)||!!G.beef&&G.beef.on===me&&G.beef.by===q||!!SPAT.a&&SPAT.sh&&!SPAT.brawl&&!(SPAT.run>0));if(hum&&!mate&&!back&&!(lv&&(car||tied))&&(pun||sp>=3))fgtHitBy(q,me);
   const dn=punHit(me,q,ux,uz,sp,pun,o.two,car,y,o.ln);dayTo(me,'hit');
   if(car){/* the man with the ball: a good shove is a tackle, anything less knocks him off his stride */if(!mate&&dn&&G.state==='live'&&!FLG.on&&!(ST3.on&&!ST3.five&&q===QB&&!G.qbRun&&G.t<G.rushAt)){if(q===QB&&qbHasBall()&&!G.qbRun)G.sackNow=true;me.tkCd=0.45;if(me.isUser){G.dst.tk++;cheer(0.5,2)}tackled(q,me)}else{q.slowT=Math.max(q.slowT||0,0.6);if(!hum){q.vx=q.vx*0.35+ux*1.6;q.vz=q.vz*0.35+uz*1.6;hitImp(q,ux,uz,0.6)}}return true}
   if(lv||soft){/* working off a block, fighting for the ball or getting at the runner is never a foul. Twice a hard fist at a man who has nothing to do with it is */
-    const wild=lv&&!soft&&(ref?pun:pun&&sp>=4.2&&!tied&&!e&&!car&&!['OL','DL'].includes(q.pos)&&Math.hypot(q.x-ball.x,q.z-ball.z)>3);if(wild)FGT.wn.set(id,(FGT.wn.get(id)||0)+1);
+    const wild=lv&&!soft&&!back&&(ref?pun:pun&&sp>=4.2&&!tied&&!e&&!car&&!['OL','DL'].includes(q.pos)&&Math.hypot(q.x-ball.x,q.z-ball.z)>3);if(wild)FGT.wn.set(id,(FGT.wn.get(id)||0)+1);
     if(wild&&(ref||FGT.wn.get(id)>=2)&&FGT.f==null){/* a flag in the middle of the play. The play runs on, and a side never gains from it: its own score is wiped out, or the other side may take the down again */FGT.f=id;ejCount(id,me);ooh();dropFlag(me);const t=mo?G.poss:other(G.poss),who={num:me.num??PROF.num??12};
       if(G.state==='live'&&!G.ret&&mo)G.flags.push({k:'hold',who,pun:true});else{G.spPen={who,t,said:false,why:ref?'Hitting an official':'Fighting',lv:1};if(G.state==='live'&&!G.ret&&!G.offD){G.offD=me;G.offP=true}}youTip(me,me.pwS+(ref?' · flag on you, hitting an official':' · flag on you, punching'),0.5)}
     else youTip(me,me.pwS+(dn?' · down he goes!':''),0.7);return true}
+  /* lined up: a push or a punch is felt, but the play goes on. Only a man put on the ground stops it */
+  if(pre&&!dn){if(!hum)q.stun=q.stagT=q.tkCd=q.spB=0;youTip(me,me.pwS+' · save it for the play',0.4);return true}
   if(dn&&!hum)boardFx('DOWN HE GOES!',2);ooh();
-  if(mate){if(!hum)funLater(dn?2.6:0.5,()=>{const i=netList().findIndex(p=>p===q||p.mesh===q.mesh);if(i>=0&&G.state==='wait'&&!(q.down>0)){const l=FGTM[(rnd()*FGTM.length)|0];q.ges={k:'arms',t:1.1,w:0};SXO.funTalk(i,l,q.num);sxOut('funTalk',[i,l,q.num])}});if(G.wait)G.wait.dur=Math.max(G.wait.dur,G.wait.t+(dn?3.6:1.8));return true}
-  if(pre){/* before the snap: the play is blown dead, the flag comes out and everybody lines up again */G.next=G.poss;G.state='wait';G.wait={t:1,dur:5,then:advance};G.clockRun=false;G.lastMsg='Flag before the snap';G.result={title:'FLAG',sub:'Replay the down'};panel.visible=false;updateHud()}
+  if(mate){if(!hum)funLater(dn?2.6:0.5,()=>{const i=netList().findIndex(p=>p===q||p.mesh===q.mesh);if(i>=0&&G.state==='wait'&&!(q.down>0)){const l=FGTM[(rnd()*FGTM.length)|0];q.ges={k:'arms',t:1.1,w:0};SXO.funTalk(i,l,q.num);sxOut('funTalk',[i,l,q.num])}});if(G.wait&&dn){fgtHold();G.wait.dur=Math.max(G.wait.dur,G.wait.t+3)}return true}
+  if(pre){/* before the snap: the play is blown dead, the flag comes out and everybody lines up again */G.next=G.poss;G.state='wait';G.wait={t:1,dur:4,then:advance};G.clockRun=false;G.lastMsg=back?'Line up again':'Flag before the snap';G.result={title:back?'LINE UP AGAIN':'FLAG',sub:'Replay the down'};panel.visible=false;updateHud()}
   if(still){youTip(me,me.pwS+' · the play is over',0.35);return true}
-  const n=(FGT.n.get(id)||0)+(pun||sp>=3?1:0);FGT.n.set(id,n);if(FGT.br&&FGT.br.w){/* they have already been pulled apart: it changes nothing and holds nothing up */youTip(me,'The officials have it · back to your side',0.4);return true}G.wait.dur=Math.max(G.wait.dur,G.wait.t+3.2);if(SPAT.a)SPAT.end=Math.max(SPAT.end,SPAT.t+2.6);
-  if(!(pre||pun||dn||n>=3)){if(!hum)funLater(0.6,()=>{if(spatIn(q)&&G.state==='wait'){q.ges={k:'arms',t:1.2,w:0};spatSay(q,'back')}});youTip(me,me.pwS+' · easy, one more and it’s a flag',0.35);return true}
-  if(FGT.f==null){FGT.f=id;ejCount(id,me);const t=mo?G.poss:other(G.poss),had=G.spPen;whistle();G.clockRun=false;dropFlag(me);if(had&&!had.said&&had.t&&had.t!==t)G.spPen={who:null,t:null,said:false};else if(!had)G.spPen={who:{num:me.num??PROF.num??12},t,said:false,why:ref?'Hitting an official':pun?'Fighting':'Unnecessary roughness'};funLater(1.6,spatCall);G.wait.dur=Math.max(G.wait.dur,G.wait.t+4.6);youTip(me,me.pwS+(pun?' · flag on you, punching':' · flag on you, shoving'),0.5)}else youTip(me,me.pwS,0.5);
-  if(!SPAT.brawl&&!ref&&!FGT.br)try{fgtBrawl(me,q)}catch(e){console.error(e)}if(!FGT.br&&G.wait)FGT.br={t:0,me,q,w:0};return true}
+  if(back){/* it costs him nothing and it holds nothing up */youTip(me,me.pwS+' · he started it, no flag on you',0.4);return true}
+  const n=(FGT.n.get(id)||0)+(pun?1.5:sp>=3?1:0)/* the second punch or the third hard shove is a fight */;FGT.n.set(id,n);if(FGT.br&&FGT.br.w){/* they have already been pulled apart: it changes nothing and holds nothing up */youTip(me,'The officials have it · back to your side',0.4);return true}fgtHold();
+  if(!(dn||n>=3)){G.wait.dur=Math.max(G.wait.dur,G.wait.t+1.2);if(!hum)funLater(0.6,()=>{if(spatIn(q)&&G.state==='wait'){q.ges={k:'arms',t:1.2,w:0};spatSay(q,'back')}});youTip(me,me.pwS+(n>=1.5?' · easy, one more and it’s a flag':' · the play is over'),0.35);return true}
+  if(FGT.f==null){FGT.f=id;ejCount(id,me);const t=mo?G.poss:other(G.poss),had=G.spPen;whistle();G.clockRun=false;dropFlag(me);if(had&&!had.said&&had.t&&had.t!==t)G.spPen={who:null,t:null,said:false};else if(!had)G.spPen={who:{num:me.num??PROF.num??12},t,said:false,why:ref?'Hitting an official':pun?'Fighting':'Unnecessary roughness'};funLater(1.6,spatCall);G.wait.dur=Math.max(G.wait.dur,G.wait.t+4);youTip(me,me.pwS+(pun?' · flag on you, punching':' · flag on you, shoving'),0.5)}else youTip(me,me.pwS,0.5);
+  /* one time in three both teams come running; mostly the officials just step in */if(!SPAT.brawl&&!ref&&!FGT.br&&(FGT.all??rnd()<0.33))try{fgtBrawl(me,q)}catch(e){console.error(e)}if(!FGT.br&&G.wait)FGT.br={t:0,me,q,w:0};return true}
 /* both teams come running. The nearest teammate goes at the nearest of theirs, up to five a side join, and two of them come for you */
 function fgtBrawl(me,q){const mine=D.includes(me)||me===ME&&G.poss==='away'?D:O,th=mine===O?D:O,ok=p=>p&&p!==me&&p!==QB&&!p.isUser&&!p.net&&!p.ghost&&p.mesh&&p.mesh.visible&&!p.gu&&!(p.down>0),near=(L,o)=>L.filter(ok).sort((x,y)=>dist(x,o)-dist(y,o));
   const T=near(th,q),M=near(mine,q);FGT.v=[q,...T].filter((p,i,L)=>p!==QB&&!p.isUser&&!p.net&&p.mesh&&L.indexOf(p)===i).slice(0,2).map((p,i)=>({p,me,i,cd:0.9+i*0.9+rnd()*0.5,n:0}));const V=new Set(FGT.v.map(v=>v.p)),b=T.find(p=>!V.has(p)),a=M[0];
   for(const p of[...V,a,b])if(p){p.help=null;p.five=false;p.wt=null;p.ges=null;p.celUp=null;p.gesUp=null;if(p.act==='celebrate')p.act=null}
-  if(a&&b){if(SPAT.a)spatOff();spatGo(a,b,true,'hit',3.4);SPAT.sh=true;SPAT.ko=rnd()<0.35;SPAT.brawl=true;SPAT.end=6.6}G.wait.dur=Math.max(G.wait.dur,G.wait.t+6);cheer(0.6,3);boardFx('IT’S A FIGHT!',3)}
+  if(a&&b){if(SPAT.a)spatOff();spatGo(a,b,true,'hit',3.4);SPAT.sh=true;SPAT.ko=rnd()<0.35;SPAT.brawl=true;SPAT.end=6.6}fgtHold();G.wait.dur=Math.max(G.wait.dur,G.wait.t+6);cheer(0.6,3);boardFx('IT’S A FIGHT!',3)}
 /* the two who came for you: in your face, fists up, and they swing */
+/* however it goes, a fight never holds the match up for longer than this (seconds from the moment it began) */
+const FGTMAX=8.5;function fgtHold(){if(G.wait&&G.wait.fh==null)G.wait.fh=G.wait.t}
+/* first thing in a wait, before anything that could go wrong in it: time is up, the men are pulled apart and the next play comes */
+function fgtOver(){const W=G.wait;if(!W)return false;if(SPAT.a||FGT.br)fgtHold();if(W.fh==null||typeof W.then!=='function'||WO.on||HT.on||INJ.on)return false;if(W.t<W.fh+FGTMAX){W.dur=Math.min(W.dur,Math.max(W.fh+FGTMAX,0));return false}
+  for(const p of[...ALL,QB])if(p){p.spat=null;p.ges=null;p.spB=0;p.help=null}spatOff();FGT.br=null;FGT.v=null;FGT.q=[];const f=W.then;G.wait=null;try{f()}catch(e){console.error('after a fight',e);G.state='wait';G.wait={t:0,dur:0.5,then:setupPlay}}return true}
 /* the officials break it up: two of them sprint over, whistle, get between the two of you and walk him back. About three seconds from the first punch, never longer than four */
 function refStop(dt){const B=FGT.br;if(!B)return;if(G.state!=='wait'||!G.wait){FGT.br=null;return}B.t+=dt;const{me,q}=B,X=q.x-me.x,Z=q.z-me.z,l=Math.hypot(X,Z)||1,ux=X/l,uz=Z/l,k=1-Math.exp(-dt*9);let near=false;
   for(const[i,r]of[REFS[0],REFS[1]].entries()){if(!r)continue;const gx=me.x+(i?X+ux*0.75:Math.max(l*0.5,0.62)*ux)-(i?0:uz*0.1),gz=me.z+(i?Z+uz*0.75:Math.max(l*0.5,0.62)*uz),d=Math.hypot(gx-r.x,gz-r.z)||1,v=Math.min(B.w>3?0:8.2,d*5);r.vx+=((gx-r.x)/d*v-r.vx)*k;r.vz+=((gz-r.z)/d*v-r.vz)*k;if(d<1.3)near=true;if(d<1.6&&!r.ges)r.ges={k:'arms',t:1.2,w:0}}
-  if(!B.w&&(near&&B.t>1.6||B.t>3.4)){B.w=0.01;whistle();boardFx('BREAK IT UP!',2.4);flash('BREAK IT UP!','The officials step in','');G.wait.dur=Math.min(Math.max(G.wait.dur,G.wait.t+3.4),G.wait.t+4.6);FGT.q=[];if(SPAT.brawl){SPAT.run=0;if(SPAT.t<3.7)SPAT.t=3.7;SPAT.q=null;SPAT.end=Math.min(SPAT.end,SPAT.t+3)}}
+  if(!B.w&&(near&&B.t>1.4||B.t>2.8)){B.w=0.01;whistle();boardFx('BREAK IT UP!',2.4);flash('BREAK IT UP!','The officials step in','');G.wait.dur=Math.min(Math.max(G.wait.dur,G.wait.t+2.4),G.wait.t+3);FGT.q=[];if(SPAT.brawl){SPAT.run=0;if(SPAT.t<3.7)SPAT.t=3.7;SPAT.q=null;SPAT.end=Math.min(SPAT.end,SPAT.t+3)}}
   if(B.w){B.w+=dt;/* his own man and the official walk him back */if(q!==QB&&!q.isUser&&!q.net&&!q.isRef&&spatIn(q)&&l<4){q.vx+=(ux*2.4-q.vx)*k;q.vz+=(uz*2.4-q.vz)*k}}}
-function fgtTick(dt){refStop(dt);if(FGT.q.length){for(const h of FGT.q)if((h.t-=dt)<=0&&dist(h.p,h.me)<1.35&&spatIn(h.p)){const X=h.me.x-h.p.x,Z=h.me.z-h.p.z,l=Math.hypot(X,Z)||1;if(h.pun&&guardOf(h.me,X/l,Z/l)>0.4){youTip(h.me,'Blocked!',0.5);padSnd({x:h.me.x,y:1.4,z:h.me.z},0.5)}else{fgtHurt(h.me,h.pun);if(h.pun)ooh()}}FGT.q=FGT.q.filter(h=>h.t>0)}
+function fgtTick(dt){refStop(dt);if(FGT.q.length){for(const h of FGT.q)if((h.t-=dt)<=0&&dist(h.p,h.me)<1.35&&spatIn(h.p)){const X=h.me.x-h.p.x,Z=h.me.z-h.p.z,l=Math.hypot(X,Z)||1;if(h.pun&&guardOf(h.me,X/l,Z/l)>0.4){youTip(h.me,'Blocked!',0.5);padSnd({x:h.me.x,y:1.4,z:h.me.z},0.5)}else{fgtHurt(h.me,h.pun);if(h.pun)ooh()}fgtHitBy(h.me,h.p)}FGT.q=FGT.q.filter(h=>h.t>0)}
   if(!FGT.v)return;FGT.t=(FGT.t||0)+dt;const end=!!(FGT.br&&FGT.br.w)||FGT.v.t0>4;FGT.v.t0=(FGT.v.t0||0)+dt;if(G.state!=='wait'||FGT.v.t0>12){for(const v of FGT.v)v.p.spat=null;FGT.v=null;return}const k=1-Math.exp(-dt*6);
   for(const v of FGT.v){const p=v.p,me=v.me;if(!spatIn(p))continue;p.spat=me;p.wt=null;p.help=null;if(p.spB>0){p.spB-=dt;continue}const X=p.x-me.x,Z=p.z-me.z,l=Math.hypot(X,Z)||1,r=end?2.6:0.98,a=Math.atan2(X,Z)+(v.i?0.9:0)*(l>1.6?1:0),gx=me.x+Math.sin(a)*r,gz=me.z+Math.cos(a)*r,d=Math.hypot(gx-p.x,gz-p.z)||1,w=Math.min(end?2:5.6,d*4);p.vx+=((gx-p.x)/d*w-p.vx)*k;p.vz+=((gz-p.z)/d*w-p.vz)*k;
     if(end){if(!p.ges)p.ges={k:rnd()<0.6?'arms':'jaw',t:1.2,w:0};continue}if(l<1.3&&(v.cd-=dt)<=0){v.cd=1.3+rnd()*1.3;const pun=v.n++%2===0;p.ges={k:pun?'punch':'shove',t:0.62,w:0,a:0.06,s:rnd()<0.4?-1:1};FGT.q.push({t:0.17,p,me,pun})}else if(!p.ges)p.ges={k:'guard',t:0.9,w:0}}}
@@ -17703,15 +17717,15 @@ const userRole=()=>PROF.player&&POSDEF[PROF.player.pos].side==='D'?POSDEF[PROF.p
 function engK(){if(NET.match&&NET.client)return NM.engK??1;if(G.state!=='live')return 1;const u=(typeof ME!=='undefined'&&ME&&ME.eng)?ME:(USR&&USR.eng?USR:null);if(!u)return 1;const e=u.eng;
   if(e.d===u){const r=shedPow(u)/(blkPow(e.b)*(e.n>1?1.6:1));return clamp(0.45+r*0.25,0.45,0.8)*(qbHasBall()&&!G.qbRun&&!G.runPlay?e.b.pos==='OL'?0.38:0.55:1)}return 0.7}// you're the blocker: you move with your man
 const myTeam=()=>(NET.match&&NET.client&&NM.mine&&NM.mine.team)||MATCH.teams[mpMe()]||'red';/* stamina: sprinting (anything faster than a jog) drains it, slowing down or standing refills it, so back-to-back deep routes add up.
-   Your STA rating sets how many seconds of full sprint you get (about 7 at 70, 11 at 90). Below 30% your top speed drops, down to 80% when empty */
+   Your STA rating sets how many seconds of full sprint you get (about 15 at 70, 23 at 90). Below 20% your top speed drops, down to 88% when empty */
 const STAM={v:1,sp:0,lp:null,warn:false,dt:0,bf:0};// bf: seconds left of a drink: you tire half as fast, get your legs back twice as fast and never slow down
 function stamR(){return(myDef()?defR('STA'):skillOn()?skR('STA'):qbR('STA'))??72}
-const stamDur=()=>5+(stamR()-60)*0.2,stamOn=()=>G.mode==='match'&&!S.demo&&!G.replay;
-function stamMul(){return stamOn()&&STAM.v<0.3&&!(STAM.bf>0)?0.8+0.2*STAM.v/0.3:1}
+const stamDur=()=>Math.max(9,11+(stamR()-60)*0.4),stamOn=()=>G.mode==='match'&&!S.demo&&!G.replay;
+function stamMul(){return stamOn()&&STAM.v<0.2&&!(STAM.bf>0)?0.88+0.12*STAM.v/0.2:1}
 function stamTick(dt){if(!(dt>0))return;if(STAM.bf>0&&!G.paused){STAM.bf-=dt;if(STAM.bf<=0&&stamOn())tip('The drink wore off')}if(!stamOn()){STAM.v=1;STAM.lp=null;STAM.sp=0;stamDraw(dt);return}
   const h=headPos();let v=0;if(STAM.lp){v=Math.hypot(h.x-STAM.lp.x,h.z-STAM.lp.z)/dt;if(v>12)v=0}/* a jump to your spot isn't running */STAM.lp=(STAM.lp||new THREE.Vector3()).copy(h);
   STAM.sp=lerp(STAM.sp,v,Math.min(1,dt*6));const s_=STAM.sp,live=G.state==='live'||(NET.client&&!NM.pres);
-  if(s_>4)STAM.v-=clamp((s_-4)/3.4,0,1.2)/stamDur()*(STAM.bf>0?0.5:1)*dt;else STAM.v+=(s_<1.5?0.08:0.04)*(STAM.bf>0?2:1)*dt;/* about 12 s standing to fill up from empty: a long run still shows on the next snap */STAM.v=clamp(STAM.v,0,1);
+  if(s_>4)STAM.v-=clamp((s_-4)/3.4,0,1.2)/stamDur()*(STAM.bf>0?0.5:1)*dt;else STAM.v+=(s_<1.5?0.14:0.07)*(STAM.bf>0?2:1)*dt;/* about 7 s standing to fill up from empty: a long run still shows on the next snap */STAM.v=clamp(STAM.v,0,1);
   if(STAM.v<0.04&&!STAM.warn){STAM.warn=true;tip('Gassed · ease off to get your legs back');buzz('both',0.4,120)}if(STAM.v>0.5)STAM.warn=false;
   stamDraw(dt)}
 function stamDraw(dt){const on=stamOn(),v=STAM.v,col=STAM.bf>0&&(STAM.bf>4||Math.sin(STAM.bf*9)>0)?'#45c8ff':v>0.5?'#3ddc84':v>0.3?'#f2c230':'#ff4b3a';
