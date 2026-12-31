@@ -2,6 +2,14 @@
 
 Last updated: 25 December 2026
 
+## g517: longer stamina, fewer fights, hitting back is not starting it
+
+- **Stamina** (`stamDur`): about 15 seconds of full sprint at a rating of 70 (it was 7), full again after about 7 seconds standing. You only slow down under 20%, and never below 88% of your speed.
+- **A fight never holds the match up for longer than 8.5 seconds** (`FGTMAX`, `fgtHold`, `fgtOver`). Checked first thing in every frame of a wait. Shoving again and again after the whistle used to push the next play back every time, without end.
+- **Fewer fights.** Computer players argue and shove far less, one real fight between them in a match at most. After the whistle it takes a second punch, a third hard shove or a knockdown to be a fight, and only one in three brings both teams running. Before the snap a punch is felt but the play goes on, unless the man goes down.
+- **Who started it** (`FGT.hb`, `fgtHitBy`, `fgtOwed`): a real player who was hit can hit back for 20 seconds without a flag or a strike towards being thrown out. The same against a man who fouled or levelled him on that play, or when a fight is already on. The one who threw the first punch gets no such right.
+- No network change.
+
 ## g516: touchdown effects are always seen in full
 
 - **They used to be cut off.** The next play could start (or a button press could start it) while an effect was still going, and the big ones started at once, even behind your back.
